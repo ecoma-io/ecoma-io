@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "prettier-plugin-sort-package-json",
+  "sourceRoot": "tools/plugins/prettier/sort-package-json/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Prettier plugin that sorts package.json fields according to a canonical field order.",
+    "purpose": "Keep package.json files consistently ordered across the workspace.",
+    "responsibilities": [
+      "Sort top-level package.json fields by a canonical npm order, appending unknown keys alphabetically at the end.",
+      "Recursively sort dependencies, scripts (with pre/post grouping), exports conditions, workspaces, and nested configs like eslintConfig and prettier.",
+      "Detect the package manager (npm vs yarn/pnpm) to choose the dependency comparison style.",
+      "Preserve JSON formatting (indent, newline, trailing newline) after sorting.",
+      "Limit sorting to package.json files via testPath, leaving package-lock.json and other JSON untouched.",
+      "Support a custom packageSortOrder option for overriding the default field order."
+    ],
+    "nonResponsibilities": [
+      "Not responsible for sorting non-package.json files.",
+      "Does not validate package.json schema or dependency versions.",
+      "Does not modify package-lock.json or other lockfiles."
+    ]
+  }
+}

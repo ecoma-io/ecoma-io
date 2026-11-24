@@ -1,0 +1,10 @@
+{
+  "executors": {
+    "tsc": {
+      "implementation": "./src/executors/tsc.ts#tscExecutor",
+      "batchImplementation": "./src/executors/tsc.ts#tscBatchExecutor",
+      "preferBatch": true,
+      "schema": "./src/executors/schema.json"
+    }
+  }
+}

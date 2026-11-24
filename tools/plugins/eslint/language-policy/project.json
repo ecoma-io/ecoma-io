@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "eslint-plugin-language-policy",
+  "sourceRoot": "tools/plugins/eslint/language-policy/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "implicitDependencies": ["english-validator"],
+  "metadata": {
+    "description": "ESLint plugin enforcing the workspace language policy on developer-authored strings, specifically test titles and markdown headings.",
+    "purpose": "Ensure describe/it/test titles and markdown heading text are written in English per the repo language policy.",
+    "responsibilities": [
+      "Provide an english-test-titles rule that runs english-validator on test titles.",
+      "Provide an english-headings rule that runs english-validator on markdown heading text.",
+      "Fail ESLint only on english-validator BLOCK verdicts; REVIEW and ALLOW pass.",
+      "Handle Literal and TemplateLiteral title arguments across describe/it/test call variants.",
+      "Export recommended-setup and recommended-rules configs scoped to test files and markdown files.",
+      "Report the offending tokens and detected languages in the violation message.",
+      "Unwrap callee chains such as it.only, it.skip, and it.each([...])(title, fn)."
+    ],
+    "nonResponsibilities": [
+      "Not responsible for enforcing the language of body prose in markdown documents.",
+      "Does not translate or rewrite test titles or headings; it only reports violations.",
+      "Not a general spell-checker or grammar checker."
+    ]
+  }
+}

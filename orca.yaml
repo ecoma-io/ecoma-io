@@ -1,0 +1,14 @@
+scripts:
+  setup: |
+    pnpm install --frozen-lockfile --offline --trust-lockfile
+
+  archive: |
+    set -euo pipefail
+    pnpm exec nx daemon --stop || true
+
+worktree:
+  sharedDirectories:
+    - .env
+    - .claude/settings.local.json
+
+setupAgentStartupPolicy: wait-for-setup

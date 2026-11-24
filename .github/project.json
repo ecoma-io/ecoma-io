@@ -1,0 +1,20 @@
+{
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "name": "github",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "GitHub repository configuration: CI workflows, reusable composite actions, and Dependabot settings.",
+    "purpose": "To keep GitHub automation in one project so workflow and action files get linted (zizmor and jactionlint) like every other project.",
+    "responsibilities": [
+      "Own the CI workflow (ci.yaml) and any future GitHub workflows.",
+      "Own reusable composite actions under actions/ (setup-node-pnpm, run-nx-target, aggregate-gate).",
+      "Get lint coverage through the devtools engine routing workflow files to zizmor and jactionlint."
+    ],
+    "nonResponsibilities": [
+      "It does not contain application code; apps, contexts, kernels, ui and tools are separate projects.",
+      "It does not install or pin toolchain binaries; that is toolchain.yaml and toolchain-manager's job.",
+      "It does not define Nx targets; the lint target is inferred by nx-plugin-lint and executed by devtools."
+    ]
+  }
+}

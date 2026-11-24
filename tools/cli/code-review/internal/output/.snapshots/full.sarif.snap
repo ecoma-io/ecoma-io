@@ -1,0 +1,278 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ecoma-code-review",
+          "informationUri": "https://github.com/ecoma-io",
+          "rules": [
+            {
+              "id": "ecoma-cr/bug",
+              "shortDescription": {
+                "text": "Code defect"
+              },
+              "fullDescription": {
+                "text": "A defect in the changed code that produces incorrect behavior, such as a logic error, a nil dereference, or a wrong API call."
+              },
+              "help": {
+                "text": "Fix the defect in the changed lines and verify the fix with a test when the behavior is observable."
+              }
+            },
+            {
+              "id": "ecoma-cr/security",
+              "shortDescription": {
+                "text": "Security issue"
+              },
+              "fullDescription": {
+                "text": "A security weakness in the changed code, such as injection, unsafe deserialization, or a hardcoded secret."
+              },
+              "help": {
+                "text": "Fix the issue by following the secure coding practices of the language and framework involved."
+              }
+            },
+            {
+              "id": "ecoma-cr/performance",
+              "shortDescription": {
+                "text": "Performance issue"
+              },
+              "fullDescription": {
+                "text": "Changed code that is unnecessarily slow or memory hungry for the expected input size."
+              },
+              "help": {
+                "text": "Optimize when the change sits on a hot path or the inefficiency is clear; measure when in doubt."
+              }
+            },
+            {
+              "id": "ecoma-cr/maintainability",
+              "shortDescription": {
+                "text": "Maintainability issue"
+              },
+              "fullDescription": {
+                "text": "Changed code that is hard to read, change, or test, such as duplicated logic or unclear naming."
+              },
+              "help": {
+                "text": "Refactor for clarity and consistency with the surrounding code."
+              }
+            },
+            {
+              "id": "ecoma-cr/style",
+              "shortDescription": {
+                "text": "Style issue"
+              },
+              "fullDescription": {
+                "text": "Changed code that deviates from the language conventions or the repository formatting rules."
+              },
+              "help": {
+                "text": "Align the code with the project's standard formatting and naming conventions."
+              }
+            },
+            {
+              "id": "ecoma-cr/test",
+              "shortDescription": {
+                "text": "Test issue"
+              },
+              "fullDescription": {
+                "text": "A problem in the changed tests, such as a missing assertion, a test that cannot fail, or new behavior left untested."
+              },
+              "help": {
+                "text": "Strengthen the test so it exercises the behavior and fails when the behavior regresses."
+              }
+            },
+            {
+              "id": "ecoma-cr/documentation",
+              "shortDescription": {
+                "text": "Documentation issue"
+              },
+              "fullDescription": {
+                "text": "Changed documentation or comments that is inaccurate, incomplete, or misleading for the code it describes."
+              },
+              "help": {
+                "text": "Update the text to match the behavior and intent of the changed code."
+              }
+            },
+            {
+              "id": "ecoma-cr/other",
+              "shortDescription": {
+                "text": "Other issue"
+              },
+              "fullDescription": {
+                "text": "A real issue in the changed code that does not fit any other category."
+              },
+              "help": {
+                "text": "Explain the issue concretely and point to the convention or requirement the change violates."
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": false
+        }
+      ],
+      "properties": {
+        "status": "partial-failed"
+      },
+      "results": [
+        {
+          "ruleId": "ecoma-cr/style",
+          "ruleIndex": 4,
+          "level": "note",
+          "message": {
+            "text": "Trailing whitespace\n\nLine ends with two trailing spaces."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/release%20notes.md"
+                },
+                "region": {
+                  "startLine": 2,
+                  "endLine": 2,
+                  "startColumn": 1,
+                  "endColumn": 27
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "8667e1f0e8ff1bde:1"
+          }
+        },
+        {
+          "ruleId": "ecoma-cr/security",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "SQL injection in user filter\n\nThe name filter is concatenated into the SQL statement, so a quote in user input breaks the query and opens SQL injection.\n\nSuggestion:\nUse parameterized queries:\ndb.Query(\"SELECT * FROM users WHERE name = $1\", name)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/app/query.go"
+                },
+                "region": {
+                  "startLine": 40,
+                  "endLine": 48,
+                  "startColumn": 1,
+                  "endColumn": 23
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "9caaa4ce4e3f9727:1"
+          }
+        },
+        {
+          "ruleId": "ecoma-cr/bug",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Unchecked error from db.Query\n\nThe error from db.Query is discarded before rows is used.\nCallers cannot distinguish an empty result from a failed query."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/app/query.go"
+                },
+                "region": {
+                  "startLine": 60,
+                  "endLine": 62,
+                  "startColumn": 1,
+                  "endColumn": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "157c17107ffcaaff:1"
+          }
+        },
+        {
+          "ruleId": "ecoma-cr/bug",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Rows not closed on error path\n\nrows.Close is only deferred on the success path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/app/query.go"
+                },
+                "region": {
+                  "startLine": 60,
+                  "endLine": 62,
+                  "startColumn": 1,
+                  "endColumn": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "157c17107ffcaaff:2"
+          }
+        },
+        {
+          "ruleId": "ecoma-cr/maintainability",
+          "ruleIndex": 3,
+          "level": "note",
+          "message": {
+            "text": "Handler has too many responsibilities"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/app/server.go"
+                },
+                "region": {
+                  "startLine": 100,
+                  "endLine": 100,
+                  "startColumn": 1,
+                  "endColumn": 72
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "bef082b32dae83de:1"
+          }
+        },
+        {
+          "ruleId": "ecoma-cr/performance",
+          "ruleIndex": 2,
+          "level": "warning",
+          "message": {
+            "text": "Quadratic lookup inside render loop\n\nThe render loop calls indexOf for every item.\n\nSuggestion:\nBuild a Set once before the loop."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/h%E1%BB%8D%20t%C3%AAn/quantre.js"
+                },
+                "region": {
+                  "startLine": 12,
+                  "endLine": 14,
+                  "startColumn": 1,
+                  "endColumn": 46
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "4054442d1a707991:1"
+          }
+        }
+      ]
+    }
+  ]
+}

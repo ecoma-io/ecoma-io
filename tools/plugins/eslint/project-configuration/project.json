@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "eslint-plugin-project-configuration",
+  "sourceRoot": "tools/plugins/eslint/project-configuration/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "ESLint plugin enforcing workspace conventions on Nx project.json configuration files.",
+    "purpose": "Catch common Nx project.json misconfigurations such as redundant root properties, missing metadata, and invalid schema paths.",
+    "responsibilities": [
+      "Provide a no-project-root rule that disallows the redundant root property and offers an autofix to remove it.",
+      "Provide a require-metadata-description rule requiring a non-empty metadata.description.",
+      "Provide a valid-schema-path rule verifying relative $schema paths resolve to existing files.",
+      "Export recommended-setup and recommended-rules configs scoped to project.json files.",
+      "Never throw exceptions so a misconfigured project.json cannot kill an ESLint run.",
+      "Use jsonc-eslint-parser to parse project.json as JSON-with-comments."
+    ],
+    "nonResponsibilities": [
+      "Not responsible for validating Nx target/executor schemas beyond $schema path existence.",
+      "Does not sort or reformat project.json fields; that is the prettier plugin's job.",
+      "Not responsible for runtime Nx project graph validation."
+    ]
+  }
+}

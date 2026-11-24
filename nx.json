@@ -1,0 +1,77 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "analytics": false,
+  "neverConnectToCloud": true,
+  "tui": {
+    "enabled": false
+  },
+  "namedInputs": {
+    "sharedGlobals": [],
+    "default": [
+      "{projectRoot}/**/*",
+      "!{projectRoot}/node_modules",
+      "!{projectRoot}/.output",
+      "!{projectRoot}/.output-*",
+      "!{projectRoot}/.nuxt",
+      "!{projectRoot}/.nuxt-*",
+      "!{projectRoot}/dist",
+      "!{projectRoot}/dist-*",
+      "sharedGlobals"
+    ]
+  },
+  "conformance": {
+    "rules": [
+      {
+        "rule": "@nx/conformance/enforce-project-boundaries",
+        "options": {},
+        "projects": ["*"]
+      }
+    ]
+  },
+  "release": {
+    "projects": ["deployable"],
+    "projectsRelationship": "independent",
+    "version": {
+      "conventionalCommits": true,
+      "fallbackCurrentVersionResolver": "disk"
+    },
+    "versionPlans": true,
+    "git": {
+      "commit": false,
+      "commitMessage": "chore(release): release {projectName} {version}",
+      "tag": false,
+      "push": false
+    },
+    "changelog": {
+      "projectChangelogs": {
+        "file": "{projectRoot}/CHANGELOG.md"
+      }
+    },
+    "releaseTag": {
+      "pattern": "{projectName}@{version}"
+    }
+  },
+  "plugins": [
+    {
+      "plugin": "@ecoma-io/nx-plugin-lint"
+    },
+    {
+      "plugin": "@ecoma-io/nx-plugin-test"
+    },
+    {
+      "plugin": "@ecoma-io/nx-plugin-golang"
+    },
+    {
+      "plugin": "@ecoma-io/nx-plugin-rust"
+    },
+    {
+      "plugin": "@ecoma-io/nx-plugin-serve"
+    },
+    {
+      "plugin": "@ecoma-io/nx-plugin-typecheck"
+    },
+    {
+      "plugin": "@ecoma-io/nx-plugin-prepare"
+    }
+  ]
+}

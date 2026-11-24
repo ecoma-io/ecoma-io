@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://schemas.lbrunner.net/hadolint/config.schema.json
+
+# Fail CI on warnings and errors, but allow info/style suggestions
+failure-threshold: warning
+
+# Restrict base images to verified registries
+trustedRegistries:
+  - docker.io
+  - ghcr.io
+  - quay.io
+  - public.ecr.aws
+  - registry.k8s.io
+
+# Document every ignored rule so future maintainers know the reasoning
+ignored:
+  # Package managers: unpinned versions allow automated base rebuilds to pull security patches
+  - DL3008 # Pin versions in apt-get install
+  - DL3018 # Pin versions in apk add
+  - DL3013 # Pin versions in pip
+
+  # Layer & user conventions
+  - DL3059 # Multiple consecutive RUN instructions (often kept separate for BuildKit cache granularity)
+  - DL3066 # Prefer numeric UID over username (e.g., USER www-data when UID is remapped at runtime)

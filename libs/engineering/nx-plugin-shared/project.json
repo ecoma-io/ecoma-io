@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-shared",
+  "sourceRoot": "libs/engineering/nx-plugin-shared/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Project-ownership guards shared by the local Nx createNodes plugins.",
+    "purpose": "Give every plugin one canonical isRootProject/isInsideExistingProject pair, replacing the eleven inline copies that each carried a keep-in-sync comment and had already drifted (lint-go and prepare lacked the nested check).",
+    "responsibilities": [
+      "Decide whether a manifest at the workspace root counts as a project (only when the root itself has project.json).",
+      "Decide whether a manifest nested under an existing project.json-bearing ancestor is owned by that parent instead of forming a ghost project."
+    ],
+    "nonResponsibilities": [
+      "It does not build targets or register plugins; it only answers the two ownership questions.",
+      "It does not treat package.json as an ownership marker; plugins that do (serve's nearest-root walk) keep their own logic."
+    ]
+  }
+}

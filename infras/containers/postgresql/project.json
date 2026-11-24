@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "postgresql-container",
+  "projectType": "application",
+  "tags": ["kind:infrastructure"],
+  "metadata": {
+    "description": "Container image for PostgreSQL 18.7 with TimescaleDB 2.32.2, pgvector 0.8.7, pgvectorscale 0.9.1, bloom and pg_fts 1.18.4 (BM25 full-text search) activated on first init.",
+    "purpose": "Produce a pinned PostgreSQL container image in which every extension the platform relies on is installed and activated in the default database at first boot.",
+    "responsibilities": [
+      "Pin the base image timescale/timescaledb-ha:pg18.7-ts2.32.2-r634.1, which ships TimescaleDB, pgvector, pgvectorscale and bloom.",
+      "Build pg_fts 1.18.4 from source in a builder stage on the same base image and copy the installed artifacts into the final image.",
+      "Activate timescaledb, vector, vectorscale, bloom and pg_fts in the default database via docker-entrypoint-initdb.d on first init.",
+      "Expose a build target that runs docker build with the image tag ecoma-io/postgresql:18.7-ts2.32.2."
+    ],
+    "nonResponsibilities": [
+      "Does not build TimescaleDB, pgvector, pgvectorscale or bloom from source; they come preinstalled in the pinned base image.",
+      "Does not publish, push or sign the image to a registry.",
+      "Does not manage runtime deployments, volumes, replication or backups.",
+      "Does not bump extension or PostgreSQL versions; an upgrade requires a new compatibility research pass first."
+    ]
+  },
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker build --tag ecoma-io/postgresql:18.7-ts2.32.2 .",
+        "cwd": "infras/containers/postgresql"
+      }
+    }
+  }
+}

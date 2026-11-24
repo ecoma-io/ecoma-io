@@ -1,0 +1,17 @@
+import { defineCommand } from 'citty';
+
+// Ứng dụng CLI citty: mỗi lệnh con là một file riêng khai báo qua
+// `subCommands` (tham khảo tools/cli/agent-hooks). `run` gốc chưa có logic,
+// nên ném lỗi rõ ràng thay vì im lặng.
+const app = defineCommand({
+  meta: {
+    name: '<%- name %>',
+    description: '<%- description %>',
+    version: '0.1.0',
+  },
+  run: () => {
+    throw new Error('Not implemented.');
+  },
+});
+
+export default app;

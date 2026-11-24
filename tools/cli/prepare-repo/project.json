@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "prepare-repo-cli",
+  "sourceRoot": "tools/cli/prepare-repo/src",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "implicitDependencies": ["process", "test-utils"],
+  "metadata": {
+    "description": "Repository setup CLI: installs git hooks (lefthook) and syncs skills and subagent definitions from .agents/ into .claude/ and .opencode/.",
+    "purpose": "Prepare a developer repository by installing pinned toolchain binaries, git hooks, and synchronizing agent skill/subagent definitions from .agents/ into the Claude Code and OpenCode configuration directories.",
+    "responsibilities": [
+      "Install pinned toolchain binaries by delegating to toolchain-manager (manifest toolchain.yaml is the single source of truth).",
+      "Sync remote JSON Schemas into .schemas/ by delegating to toolchain-manager sync-schemas.",
+      "Install git hooks via lefthook in development environments (skipped in CI).",
+      "Mirror .agents/skills SKILL.md files into .claude/skills/ and .opencode/skills/.",
+      "Render .agents/agents definitions into .claude/agents/ (Claude Code format) and .opencode/agents/ (OpenCode format with permissions).",
+      "Run nx run-many -t prepare (excluding the root project to avoid recursion) after synchronization completes.",
+      "Validate skill and agent frontmatter before touching destinations, failing the whole sync on a bad source."
+    ],
+    "nonResponsibilities": [
+      "Does not verify commit signatures (handled by commit-signing-cli).",
+      "Does not watch GitHub CI checks (handled by ci-watch-cli).",
+      "Does not perform LLM code review (handled by code-review-cli).",
+      "Does not run agent hooks/lint on file changes (handled by agent-hooks-cli).",
+      "Does not install or pin toolchain binaries directly (delegates to toolchain-manager-cli)."
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+// Stories tiêu thụ public API qua tên package đúng như một app thật,
+// chứng minh consumer không cần chạm vào source path nội bộ.
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
+
+import { <%- className %> } from '@ecoma-io/ui-<%- name %>';
+
+const meta = {
+  title: 'Primitives/<%- className %>',
+  component: <%- className %>,
+  tags: ['autodocs'],
+} satisfies Meta<typeof <%- className %>>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Basic: Story = {};

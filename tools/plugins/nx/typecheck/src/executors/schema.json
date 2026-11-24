@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "version": 2,
+  "type": "object",
+  "properties": {
+    "cwd": {
+      "type": "string",
+      "description": "Project root to type-check, relative to the workspace root."
+    },
+    "tsConfig": {
+      "type": "string",
+      "description": "TypeScript config file, relative to cwd.",
+      "default": "tsconfig.json"
+    }
+  }
+}

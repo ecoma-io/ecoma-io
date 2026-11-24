@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "test-utils",
+  "sourceRoot": "libs/engineering/test-utils/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Sync temp-dir and real-git fixtures shared by the repository unit tests.",
+    "purpose": "Give every *.test.ts one createTempFixture (mkdtemp + write files + rm cleanup) and one createGitRepo whose git invocations run on a GIT_*-scrubbed env, replacing the mkdtemp copies each plugin and CLI kept inline.",
+    "responsibilities": [
+      "Create a temp directory, write the declared files (mkdir recursive for nested paths) and hand back a cleanup that rm -rf's it.",
+      "Create a real git repo in a temp directory with local identity and signing disabled, optional tracked files and optional initial commit.",
+      "Expose a git() helper on the repo that always passes a GIT_-free env (gitEnv from @ecoma-io/process) and returns stdout as utf8."
+    ],
+    "nonResponsibilities": [
+      "It is not an async fixture API; every call site today is synchronous.",
+      "It does not manage the workspace repo itself, only throwaway fixtures.",
+      "It does not install or locate git; the binary must be on PATH."
+    ]
+  }
+}

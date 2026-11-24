@@ -1,0 +1,118 @@
+{
+  "compilerOptions": {
+    "importHelpers": true,
+    "isolatedModules": true,
+    "lib": ["es2023"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+    "customConditions": ["@ecoma-io/ecoma-io"],
+    "paths": {
+      "@ecoma-io/nx-plugin-lint": ["./tools/plugins/nx/lint/index.ts"],
+      "@ecoma-io/nx-plugin-test": ["./tools/plugins/nx/test/index.ts"],
+      "@ecoma-io/nx-plugin-golang": ["./tools/plugins/nx/golang/index.ts"],
+      "@ecoma-io/nx-plugin-rust": ["./tools/plugins/nx/rust/index.ts"],
+      "@ecoma-io/nx-plugin-serve": ["./tools/plugins/nx/serve/index.ts"],
+      "@ecoma-io/nx-plugin-typecheck": [
+        "./tools/plugins/nx/typecheck/index.ts"
+      ],
+      "@ecoma-io/nx-plugin-prepare": ["./tools/plugins/nx/prepare/index.ts"],
+      "@ecoma-io/nx-plugin-generators": [
+        "./tools/plugins/nx/generators/index.ts"
+      ],
+      "eslint-plugin-project-configuration": [
+        "./tools/plugins/eslint/project-configuration/index.ts"
+      ],
+      "@ecoma-io/account-domain": ["./contexts/account/domain/src/index.ts"],
+      "@ecoma-io/account-usecase": ["./contexts/account/usecase/src/index.ts"],
+      "@ecoma-io/auth-domain": ["./contexts/auth/domain/src/index.ts"],
+      "@ecoma-io/auth-usercase": ["./contexts/auth/usecase/src/index.ts"],
+      "@ecoma-io/domain-primitives": [
+        "./kernels/domain-primitives/src/index.ts"
+      ],
+      "@ecoma-io/llm-consumer-routing-domain": [
+        "./contexts/llm/consumer-routing/domain/src/index.ts"
+      ],
+      "@ecoma-io/llm-consumer-tenant-domain": [
+        "./contexts/llm/consumer-tenant/domain/src/index.ts"
+      ],
+      "@ecoma-io/llm-financial-domain": [
+        "./contexts/llm/financial/domain/src/index.ts"
+      ],
+      "@ecoma-io/llm-inference-domain": [
+        "./contexts/llm/inference/domain/src/index.ts"
+      ],
+      "@ecoma-io/llm-marketplace-domain": [
+        "./contexts/llm/marketplace/domain/src/index.ts"
+      ],
+      "@ecoma-io/llm-seller-governance-domain": [
+        "./contexts/llm/seller-governance/domain/src/index.ts"
+      ],
+      "@ecoma-io/llm-seller-pricing-domain": [
+        "./contexts/llm/seller-pricing/domain/src/index.ts"
+      ],
+      "@ecoma-io/llm-seller-tenant-domain": [
+        "./contexts/llm/seller-tenant/domain/src/index.ts"
+      ],
+      "@ecoma-io/llm-serving-usecase": [
+        "./contexts/llm/serving/usecase/src/index.ts"
+      ],
+      "@ecoma-io/llm-usage-domain": [
+        "./contexts/llm/usage/domain/src/index.ts"
+      ],
+      "@ecoma-io/staff-access-domain": [
+        "./contexts/staff-access/domain/src/index.ts"
+      ],
+      "@ecoma-io/tenant-kernel-domain": [
+        "./kernels/tenant-kernel-domain/src/index.ts"
+      ],
+      "@ecoma-io/transactional-mail-domain": [
+        "./contexts/transactional-mail/domain/src/index.ts"
+      ],
+      "@ecoma-io/transactional-mail-usecase": [
+        "./contexts/transactional-mail/usecase/src/index.ts"
+      ],
+      "@ecoma-io/process": ["./libs/engineering/process/src/index.ts"],
+      "@ecoma-io/test-utils": ["./libs/engineering/test-utils/src/index.ts"],
+      "@ecoma-io/nx-plugin-shared": [
+        "./libs/engineering/nx-plugin-shared/src/index.ts"
+      ],
+      "@ecoma-io/ui-button": ["./libs/ui/primitives/button/src/index.ts"],
+      "@ecoma-io/ui-ecoma-logo": [
+        "./libs/ui/primitives/ecoma-logo/src/index.ts"
+      ],
+      "@ecoma-io/ui-foundation": ["./libs/ui/foundation/src/index.ts"],
+      "@ecoma-io/usecase-primitives": [
+        "./kernels/usecase-primitives/src/index.ts"
+      ],
+      "@ecoma-io/ui-input": ["./libs/ui/primitives/input/src/index.ts"],
+      "@ecoma-io/ui-label": ["./libs/ui/primitives/label/src/index.ts"],
+      "@ecoma-io/ui-textarea": ["./libs/ui/primitives/textarea/src/index.ts"],
+      "@ecoma-io/ui-badge": ["./libs/ui/primitives/badge/src/index.ts"],
+      "@ecoma-io/ui-switch": ["./libs/ui/primitives/switch/src/index.ts"],
+      "@ecoma-io/ui-checkbox": ["./libs/ui/primitives/checkbox/src/index.ts"],
+      "@ecoma-io/ui-radio-group": [
+        "./libs/ui/primitives/radio-group/src/index.ts"
+      ],
+      "@ecoma-io/ui-select": ["./libs/ui/primitives/select/src/index.ts"],
+      "@ecoma-io/ui-dialog": ["./libs/ui/primitives/dialog/src/index.ts"],
+      "@ecoma-io/ui-tooltip": ["./libs/ui/primitives/tooltip/src/index.ts"],
+      "@ecoma-io/ui-field": ["./libs/ui/composites/field/src/index.ts"],
+      "@ecoma-io/ui-tabs": ["./libs/ui/primitives/tabs/src/index.ts"],
+      "@ecoma-io/ui-dropdown-menu": [
+        "./libs/ui/primitives/dropdown-menu/src/index.ts"
+      ],
+      "@ecoma-io/ui-combobox": ["./libs/ui/primitives/combobox/src/index.ts"],
+      "@ecoma-io/ui-toast": ["./libs/ui/primitives/toast/src/index.ts"]
+    }
+  }
+}

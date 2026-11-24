@@ -1,0 +1,38 @@
+{
+  "graph": {
+    "nodes": {
+      "npm::lodash": {
+        "name": "npm::lodash",
+        "type": "npm",
+        "data": { "name": "npm::lodash", "type": "npm" }
+      },
+      "apps-demo-web": {
+        "name": "apps-demo-web",
+        "type": "static",
+        "data": {
+          "name": "apps-demo-web",
+          "root": "apps/demo/web",
+          "metadata": { "description": "Demo web application." }
+        }
+      },
+      "libs-engineering-process": {
+        "name": "libs-engineering-process",
+        "type": "static",
+        "data": {
+          "name": "libs-engineering-process",
+          "root": "libs/engineering/process",
+          "metadata": { "description": "" }
+        }
+      },
+      "tools-cli-agent-hooks": {
+        "name": "tools-cli-agent-hooks",
+        "type": "static",
+        "data": {
+          "name": "tools-cli-agent-hooks",
+          "root": "tools/cli/agent-hooks",
+          "metadata": { "description": "Agent hooks CLI." }
+        }
+      }
+    }
+  }
+}

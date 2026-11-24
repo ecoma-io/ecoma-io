@@ -1,0 +1,4 @@
+{
+  "name": "@ecoma-io/nx-plugin-typecheck",
+  "executors": "./executors.json"
+}

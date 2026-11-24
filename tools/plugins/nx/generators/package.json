@@ -1,0 +1,5 @@
+{
+  "name": "@ecoma-io/nx-plugin-generators",
+  "type": "module",
+  "generators": "./generators.json"
+}

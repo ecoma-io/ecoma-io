@@ -1,0 +1,19 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "../../../libs/ui/foundation/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../libs/ui/primitives/button/tsconfig.lib.json"
+    }
+  ]
+}

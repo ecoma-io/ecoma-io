@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "english-enforcement",
+  "sourceRoot": "tools/plugins/commitlint/english-enforcement/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Commitlint plugin that fails only english-validator BLOCK verdicts on commit messages.",
+    "purpose": "Enforce English-only commit messages by failing the hook only on a definite BLOCK verdict, letting the softer REVIEW and ALLOW verdicts pass.",
+    "responsibilities": [
+      "Run english-validator over the full commit message (header, body, and footer).",
+      "Fail commitlint only on english-validator BLOCK verdicts; REVIEW and ALLOW always pass.",
+      "Provide an ascii-only-header rule that blocks any non-ASCII character in commit titles.",
+      "Export the english-only and ascii-only-header commitlint rules.",
+      "Report BLOCK findings with guidance to rewrite the message in English.",
+      "Keep title charset policy (ASCII-only) separate from body language policy."
+    ],
+    "nonResponsibilities": [
+      "Not a general commit-message-format linter; it does not enforce conventional-commit types or scopes.",
+      "Does not translate or rewrite commit messages; it only reports violations.",
+      "Not responsible for English-language validation logic itself; that lives in english-validator."
+    ]
+  }
+}

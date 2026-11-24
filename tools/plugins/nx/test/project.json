@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-test",
+  "sourceRoot": "tools/plugins/nx/test/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin inferring `test` targets from Vitest configs.",
+    "purpose": "Give every Vitest-configured project a consistent `test` target with correct cache inputs, including setup-file and tsconfig-extends-chain awareness.",
+    "responsibilities": [
+      "Infer `test` targets from Vitest config files using the detected package manager.",
+      "Compute cache hashes from vitest config, lockfile and root tsconfig.",
+      "Collect setup files into named inputs so their changes invalidate the cache.",
+      "Walk tsconfig extends chains and cache results via PluginCache."
+    ],
+    "nonResponsibilities": [
+      "It does not support runners other than Vitest.",
+      "It does not write or enforce test conventions in source files.",
+      "It does not run the tests itself; Nx executes the inferred targets."
+    ]
+  }
+}

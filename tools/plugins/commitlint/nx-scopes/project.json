@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-scopes",
+  "sourceRoot": "tools/plugins/commitlint/nx-scopes/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Commitlint plugin that replaces @commitlint/config-nx-scopes with a filesystem walk of project.json manifests.",
+    "purpose": "Restrict commit scopes to Nx project names (plus declared extras) without loading the Nx project graph engine.",
+    "responsibilities": [
+      "Enumerate Nx projects by walking project.json manifests from the workspace root.",
+      "Skip nested manifests whose parent project already owns the subtree.",
+      "Strip the npm scope prefix from scoped project names.",
+      "Fall back to the directory name when a manifest declares no name.",
+      "Validate commit scope against the enumerated project list via the nx-scopes/scope-enum rule."
+    ],
+    "nonResponsibilities": [
+      "Not responsible for reading the Nx project graph through nx APIs or its daemon.",
+      "Does not validate commit types, subject tense, or message language.",
+      "Does not resolve project targets or dependencies, only project names."
+    ]
+  }
+}

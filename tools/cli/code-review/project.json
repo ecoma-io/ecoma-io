@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "code-review-cli",
+  "sourceRoot": "tools/cli/code-review",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Local-first LLM code review CLI: reviews a git diff with a bounded agent loop and renders findings as text, JSON, or SARIF.",
+    "purpose": "Review a git diff using an LLM with bounded rounds and concurrency, applying review rules and emitting findings in text, JSON, or SARIF formats.",
+    "responsibilities": [
+      "Review a git diff using an LLM with a bounded agent loop (max rounds, concurrency, token budget).",
+      "Support workspace, single-commit, and diff-range review modes.",
+      "Render findings as text, JSON, or SARIF output to stdout or a file.",
+      "Accept LLM configuration via flags and CODE_REVIEW_* env vars, plus .env files and background context.",
+      "Apply language-specific review rules (TypeScript/JavaScript, Go, YAML) to grouped findings.",
+      "Validate manifest rule files and sanitize background context input."
+    ],
+    "nonResponsibilities": [
+      "Does not watch GitHub CI checks (handled by ci-watch-cli).",
+      "Does not verify commit signatures (handled by commit-signing-cli).",
+      "Does not install or pin toolchain binaries (handled by toolchain-manager-cli).",
+      "Does not sync agent configs or install git hooks (handled by prepare-repo-cli).",
+      "Does not run agent hooks/lint on file changes (handled by agent-hooks-cli)."
+    ]
+  }
+}

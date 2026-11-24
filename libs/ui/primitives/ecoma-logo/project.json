@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-ecoma-logo",
+  "sourceRoot": "libs/ui/primitives/ecoma-logo/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Ecoma brand logo rendered as inline SVG whose fills use ui-foundation design tokens.",
+    "purpose": "Render the ecoma.io logo so the mark follows the brand token and the wordmark stays readable in light and dark themes (CSS-controlled fills instead of baked hex colors).",
+    "responsibilities": [
+      "Render the primary horizontal Ecoma logo as inline SVG sharing the page document.",
+      "Color the mark with fill-brand-primary and the wordmark with fill-foreground so dark themes work.",
+      "Strip the artwork source file's baked <style> to avoid leaking generic classes into the page.",
+      "Ship logo artwork/asset data as plain exports."
+    ],
+    "nonResponsibilities": [
+      "It does not manage design tokens; fill values resolve through ui-foundation tokens.",
+      "It is not a general SVG icon set or image component.",
+      "It does not handle logo variants (mark-only, stacked) beyond the primary horizontal artwork."
+    ]
+  }
+}

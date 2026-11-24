@@ -1,0 +1,22 @@
+import type { Linter } from 'eslint';
+
+// Skeleton plugin: thêm rule vào `rules` và đăng ký tương ứng trong
+// `recommended` bên dưới. Mỗi config phải set `files`: `[]` khớp không file
+// nào nên skeleton này vô hại cho tới khi được khai báo đúng phạm vi.
+export const plugin = {
+  meta: {
+    name: 'eslint-plugin-<%- name %>',
+    version: '0.0.0',
+  },
+  rules: {},
+};
+
+export const configs: { recommended: Linter.Config[] } = {
+  recommended: [
+    {
+      name: '<%- name %>/recommended-setup',
+      files: [],
+      plugins: { '<%- name %>': plugin },
+    },
+  ],
+};

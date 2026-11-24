@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "process",
+  "sourceRoot": "libs/engineering/process/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "A small promise-based child process runner plus the duplicated spawn/fs helpers shared by the repository CLIs.",
+    "purpose": "Give every CLI one execFile-based runner with fail-closed semantics (exit code is data, spawn failure and buffer overflow are typed) and one home for the ROOT_DIR/gitEnv/hasCode/lstatOrNull helpers each tool had copied verbatim.",
+    "responsibilities": [
+      "Run an argv array through node:child_process execFile without a shell and resolve a RunResult for every outcome that is data (exit code, signal, timeout).",
+      "Reject with ProcessError when stdout/stderr exceed maxBufferBytes so no truncated output can ever be consumed.",
+      "Expose spawn failures (ENOENT, EACCES...) as result.spawnError with status null instead of throwing.",
+      "Provide gitEnv (GIT_* scrub), errorMessage, hasCode, lstatOrNull and rootFrom so tools stop duplicating them."
+    ],
+    "nonResponsibilities": [
+      "It does not support shell strings, inherited stdio streaming or Windows-specific options; argv-only execFile is the whole contract.",
+      "It does not interpret exit codes; callers decide what non-zero means for their command.",
+      "It does not manage processes beyond the lifetime of one run (no daemons, no pools)."
+    ]
+  }
+}

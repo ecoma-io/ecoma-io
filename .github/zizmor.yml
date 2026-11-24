@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../.schemas/zizmor-config.json
+
+rules:
+  # ci.yaml đang pin mọi `uses:` bằng commit SHA đầy đủ; ép thành policy để một
+  # `uses:` mới chỉ pin theo tag cũng fail lint thay vì lọt qua mặc định.
+  unpinned-uses:
+    config:
+      policies:
+        'actions/*': hash-pin
+        '*': ref-pin

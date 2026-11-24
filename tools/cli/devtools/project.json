@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "devtools",
+  "sourceRoot": "tools/cli/devtools",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Unified format/lint dispatcher: routes files to their owning tools from the lint-format.json manifest (single source of truth) and runs format (write/check) or lint (fix/check) pipelines.",
+    "purpose": "Give lefthook and agent hooks one command that classifies input files by manifest class and spawns the owning formatter/linter per group, replacing per-consumer glob tables that drift.",
+    "responsibilities": [
+      "Parse and validate lint-format.json (classes, tool resolution, dialect rule, scope markers).",
+      "Route input files to classes by case-sensitive glob/extension precedence and group SQL files by declared dialect suffix.",
+      "Run format pipelines (prettier, shfmt, sqlfluff, gofmt, rustfmt, dockerfmt) in write or check mode.",
+      "Run lint pipelines (eslint, golangci-lint, cargo clippy, sqlfluff, hadolint, zizmor, jactionlint) in fix or check mode, formatting before linting.",
+      "Classify every tool run as ok, files-failed, tool-error, or formatter-failed and emit a machine-readable result JSON for consumer exit-code policies."
+    ],
+    "nonResponsibilities": [
+      "Does not own tool-internal configuration (eslint.config.ts, .golangci.yml, prettier.config.ts, .sqlfluff).",
+      "Does not decide consumer exit-code policy; it reports classified results (agent-hooks maps them to 0/2).",
+      "Does not install or pin toolchain binaries (handled by toolchain-manager-cli).",
+      "Does not run git hooks or parse hook payloads (handled by lefthook and agent-hooks-cli).",
+      "Does not run project-level nx targets such as verify or conformance checks."
+    ]
+  }
+}

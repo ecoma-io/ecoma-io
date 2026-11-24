@@ -1,0 +1,226 @@
+name: 'Run Nx target'
+description: 'Runs one or more Nx targets, scoped to the affected projects by default'
+
+inputs:
+  affected:
+    description: |
+      Scope the run to the projects affected since the merge base ('true'), or run
+      the targets on every project in the workspace ('false').
+    required: false
+    default: 'false'
+  base:
+    description: |
+      Git SHA forwarded to Nx as `--base` when `affected` is 'true'. Required
+      in affected mode, ignored otherwise. Typically wired from the `base`
+      output of `nrwl/nx-set-shas`, which the calling workflow is expected to
+      run before this action.
+    required: false
+    default: ''
+  head:
+    description: |
+      Git SHA forwarded to Nx as `--head` when `affected` is 'true'. See
+      `base`.
+    required: false
+    default: ''
+  exclude:
+    description: |
+      Projects to leave out of the run, comma or space separated. Forwarded to
+      Nx as `--exclude`; the negation form (`*,!project`) selects only the named
+      projects and excludes every other. Empty (the default) excludes nothing,
+      so existing callers keep their behaviour unchanged.
+    required: false
+    default: ''
+  targets:
+    description: |
+      Target names to run, e.g. 'test' or 'test,typecheck'. Separate multiple
+      targets with a comma; surrounding whitespace is ignored, so 'test, typecheck'
+      and 'test typecheck' are both accepted.
+    required: true
+  threads:
+    description: 'Maximum number of Nx tasks to run in parallel.'
+    required: false
+    default: '6'
+  bail:
+    description: |
+      Stop the Nx run after the first failed task ('--nxBail'). Tasks already
+      running still finish; the exit code stays non-zero. Callers opt in where
+      a red run carries no diagnostic value beyond the first failure — the
+      merge queue re-runs each entry separately, so later failures in the same
+      run are re-reported there anyway.
+    required: false
+    default: 'false'
+  configuration:
+    description: |
+      Nx configuration ('-c') forwarded to the run, e.g. 'local' to select the
+      local deployment lane of the deploy projects a target depends on. Empty
+      (the default) runs the targets without a configuration, exactly as this
+      action did before the input existed, so existing callers keep their
+      behaviour unchanged.
+    required: false
+    default: ''
+  retries:
+    description: |
+      Total number of attempts (1 = no retry). Between two attempts the action
+      runs the 'retry-command' script when one is provided. The Nx invocation
+      itself is byte-identical on every attempt — retrying never changes the
+      command shape, only repeats it. A failing run after the last attempt
+      fails the step; nothing swallows an error.
+    required: false
+    default: '1'
+  retry-command:
+    description: |
+      Bash script executed before every attempt except the first (bounded,
+      must not fail the run — its output is informational). Typical use:
+      cleaning stale lock files left behind by a killed deployment lane so
+      the next attempt starts from a state the lane can resume.
+    required: false
+    default: ''
+  includes:
+    description: |
+      Projects to include in the run, comma or space separated. Forwarded to
+      Nx as a positional project list (e.g. `nx run-many -t test project-a
+      project-b`). Empty (the default) runs the targets across the whole
+      (affected) set, as before.
+    required: false
+    default: ''
+  debug:
+    description: |
+      When 'true', adds `--verbose` to the Nx command for easier diagnosis of
+      failing CI runs. Default 'false'.
+    required: false
+    default: 'false'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Nx targets
+      shell: bash
+      env:
+        # Đọc qua `env:` chứ không nội suy thẳng vào `run:`: người gọi kiểm soát
+        # giá trị này, và `env:` giữ nó là dữ liệu vô hại thay vì văn bản script.
+        AFFECTED: ${{ inputs.affected }}
+        RAW_TARGETS: ${{ inputs.targets }}
+        BASE: ${{ inputs.base }}
+        HEAD: ${{ inputs.head }}
+        THREADS: ${{ inputs.threads }}
+        BAIL: ${{ inputs.bail }}
+        RAW_EXCLUDE: ${{ inputs.exclude }}
+        RAW_INCLUDES: ${{ inputs.includes }}
+        CONFIGURATION: ${{ inputs.configuration }}
+        RETRIES: ${{ inputs.retries }}
+        RETRY_COMMAND: ${{ inputs.retry-command }}
+        DEBUG: ${{ inputs.debug }}
+        NX_SELF_HOSTED_REMOTE_CACHE_SERVER: ${{ env.ECOMA_NX_CACHE_SERVER }}
+        NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: ${{ env.ECOMA_NX_CACHE_ACCESS_TOKEN }}
+      run: |
+        set -euo pipefail
+
+        # Nx coerce `-t` bằng `parseCSV`, hàm chỉ tách theo dấu phẩy và KHÔNG trim.
+        # "test, typecheck" vì thế cho ra phần tử " typecheck", tức một target
+        # không
+        # tồn tại, và lệnh sập xuống bằng thông báo lỗi khó hiểu. Chuẩn hoá ở đây
+        # để cả ba cách viết dưới đây ra cùng một lệnh:
+        #   "test,typecheck"   "test, typecheck"   "test typecheck"
+        IFS=$', \t\n' read -ra words <<< "$RAW_TARGETS"
+        targets="$(IFS=,; echo "${words[*]}")"
+
+        if [ -z "$targets" ]; then
+          echo "::error::run-nx-target: input 'targets' resolved to nothing. Pass at least one target, e.g. 'test' or 'test,typecheck'."
+          exit 1
+        fi
+
+        # `--exclude` cũng dùng `parseCSV` không trim, nên chuẩn hoá y như
+        # `targets`. Rỗng là giá trị hợp lệ: không loại project nào. Dạng phủ
+        # định `*,!project` được Nx hiểu là "chỉ project này", dùng để chọn một
+        # tập con thay cho một danh sách loại trừ.
+        IFS=$', \t\n' read -ra excluded <<< "$RAW_EXCLUDE"
+        exclude="$(IFS=,; echo "${excluded[*]}")"
+
+        # Danh sách project tường minh (`includes`) cũng chuẩn hoá như targets:
+        # cùng quy tắc whitespace, rỗng là hợp lệ (chạy trên toàn bộ set).
+        IFS=$', \t\n' read -ra included <<< "$RAW_INCLUDES"
+        includes="$(IFS=,; echo "${included[*]}")"
+
+        # Dựng argv bằng bash array, KHÔNG nối cờ thành chuỗi rồi để bash tách
+        # lại. `--exclude` ở bước browser mang `*` (dạng phủ định `*,!project`);
+        # một expansion không quote sẽ bị pathname expansion thay bằng tên file
+        # khớp trong cwd, và Nx nhận exclude set rác thay vì một lỗi rõ ràng.
+        # Quote từng phần tử cũng làm cờ rỗng biến mất đúng cách vì không sinh
+        # đối số rỗng, nên hành vi cũ (không truyền cờ) giữ nguyên.
+        nx_args=(-t "$targets" --parallel="$THREADS")
+        if [ "$AFFECTED" = 'true' ]; then
+          # Base/head là đầu vào bắt buộc của chế độ affected: người gọi phải
+          # chạy `nrwl/nx-set-shas` trước và nối `base`/`head` output vào đây.
+          if [ -z "$BASE" ] || [ -z "$HEAD" ]; then
+            echo "::error::run-nx-target: affected=true requires 'base' and 'head' inputs (wire them from nrwl/nx-set-shas outputs)."
+            exit 1
+          fi
+          nx_args+=("--base=$BASE" "--head=$HEAD")
+        fi
+        if [ "$BAIL" = 'true' ]; then
+          nx_args+=(--nxBail)
+        fi
+        if [ "$DEBUG" = 'true' ]; then
+          nx_args+=(--verbose)
+        fi
+        if [ -n "$CONFIGURATION" ]; then
+          nx_args+=("--configuration=$CONFIGURATION")
+        fi
+        if [ -n "$exclude" ]; then
+          nx_args+=("--exclude=$exclude")
+        fi
+        if [ -n "$includes" ]; then
+          # Danh sách project tường minh đi dạng positional sau tất cả cờ.
+          IFS=',' read -ra include_items <<< "$includes"
+          nx_args+=("${include_items[@]}")
+        fi
+
+        run_nx() {
+          if [ "$AFFECTED" = 'true' ]; then
+            echo "Running on the affected set: pnpm exec nx affected ${nx_args[*]}"
+            pnpm exec nx affected "${nx_args[@]}"
+          else
+            echo "Running on every project: pnpm exec nx run-many ${nx_args[*]}"
+            pnpm exec nx run-many "${nx_args[@]}"
+          fi
+        }
+
+        # Retry mặc định 1 attempt: callers không truyền `retries` giữ nguyên hành
+        # vi cũ (một lần chạy, lỗi là đỏ ngay). Caller có `retries` > 1 thì mỗi
+        # attempt chạy lại CÙNG lệnh (hàm `run_nx` ở trên), và `retry-command`
+        # (nếu có) chạy trước mọi attempt trừ attempt đầu, đây là điểm níu
+        # giữa hai attempt, ví dụ dọn stack lock mồ côi của một lane deploy bị
+        # giết giữa chừng. Lỗi của lệnh thật KHÔNG bao giờ bị nuốt: hết attempts
+        # là `exit 1` của chính lệnh `nx`, không bó thêm gì.
+        attempts="$(printf '%d' "$RETRIES" 2>/dev/null)" || attempts=1
+        case "$attempts" in
+          ''|*[!0-9]*|0) attempts=1 ;;
+        esac
+
+        attempt=1
+        while [ "$attempt" -le "$attempts" ]; do
+          if [ "$attempt" -gt 1 ]; then
+            echo "run-nx-target: retry attempt ${attempt}/${attempts}"
+            if [ -n "$RETRY_COMMAND" ]; then
+              # `retry-command` là script tin cậy của chính repo (nội dung nằm
+              # trong action metadata/workflow của repo, không phải dữ liệu
+              # event), nên ghi ra file rồi bash chạy, để không dính quoting của
+              # một chuỗi nhúng vào dòng lệnh.
+              retry_script="$(mktemp)"
+              printf '%s\n' "$RETRY_COMMAND" > "$retry_script"
+              # Lỗi của dọn dẹp được in ra nhưng không chặn vòng retry: mục đích
+              # của nó là cho attempt kế một lối thoát, không phải phán xét lần
+              # này. Lệnh `nx` ở dưới vẫn quyết định đỏ/xanh.
+              bash "$retry_script" || echo "run-nx-target: retry-command exited non-zero (continuing)" >&2
+              rm -f "$retry_script"
+            fi
+          fi
+          if run_nx; then
+            exit 0
+          fi
+          echo "run-nx-target: attempt ${attempt} failed" >&2
+          attempt=$((attempt + 1))
+          # Ngủ chỉ nằm trên đường thất bại, giữ nhịp với vòng retry cũ.
+          [ "$attempt" -le "$attempts" ] && sleep 10
+        done
+        exit 1

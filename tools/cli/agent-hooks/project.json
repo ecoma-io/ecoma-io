@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "agent-hooks-cli",
+  "sourceRoot": "tools/cli/agent-hooks/src",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "implicitDependencies": ["process", "test-utils"],
+  "metadata": {
+    "description": "CLI that runs agent hooks (Claude Code / OpenCode): format + lint recently modified files.",
+    "purpose": "Run pre-commit-equivalent lint/format on files touched by an agent edit/write hook so agent changes stay consistent with repo standards without blocking the agent on tool failures.",
+    "responsibilities": [
+      "Parse Claude Code/OpenCode PostToolUse hook payloads from stdin and extract touched file paths.",
+      "Filter touched files to those inside the project root (root boundary enforcement).",
+      "Format and lint touched files with the repo formatter/linter that owns each file type, mirroring the lefthook pre-commit job set.",
+      "Return exit code 0 for OK, tool or formatter errors (never block the agent), or exit 2 when lint issues remain for the agent to fix."
+    ],
+    "nonResponsibilities": [
+      "Does not verify commit signatures (handled by commit-signing-cli).",
+      "Does not watch GitHub CI checks (handled by ci-watch-cli).",
+      "Does not install or pin toolchain binaries (handled by toolchain-manager-cli).",
+      "Does not sync agent configs or install git hooks (handled by prepare-repo-cli).",
+      "Does not perform LLM code review (handled by code-review-cli)."
+    ]
+  }
+}

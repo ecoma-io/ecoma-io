@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://golangci-lint.run/jsonschema/golangci.jsonschema.json
+
+version: '2'
+
+# Nx owns task-level parallelism; don't let concurrent golangci-lint processes
+# block on golangci-lint's global file lock (/tmp/golangci-lint.lock).
+run:
+  allow-parallel-runners: true
+  concurrency: 0
+
+linters:
+  # standard = errcheck, govet, ineffassign, staticcheck, unused (v2 default,
+  # kept explicit as documentation)
+  default: standard
+  # Considered and rejected (measured on this codebase, 2026-12-03):
+  # - gosec: all 14 findings by-design for a CLI (G204 git subprocess with
+  #   LLM-derived args, argv-separated; G304 user-supplied rule path) or
+  #   test-fixture FPs (G301/G306) or FP (G602 glob.go).
+  # - wrapcheck: 17 real unwrapped-boundary errors; deferred until cleanup.
+  # - contextcheck: overlaps noctx + constructor-context FPs.
+  # - godoclint: revive package-comments covers the same ground.
+  # - cyclop/funlen: gocognit covers complexity; goconst/mnd/varnamelen/lll/
+  #   ireturn/testpackage/err113/exhaustruct/wsl_v5: style or noisy.
+  enable:
+    # Correctness / safety
+    - errorlint # %w wrapping + errors.As instead of type assertions
+    - noctx # exec.Command/HTTP without context
+    - gocheckcompilerdirectives
+    - bodyclose
+    - fatcontext
+    - nilnesserr
+    - wastedassign
+    - copyloopvar
+    - modernize # Go 1.27 stdlib migrations (slices.Clip, min/max, SplitSeq, errors.AsType)
+    # API / maintainability
+    - revive
+    - gocritic # default checks only; hugeParam/rangeValCopy intentionally off
+    - gocognit # default min-complexity 30
+    - exhaustive
+    - unparam
+    - unconvert
+    - perfsprint
+    - predeclared
+    - interfacebloat
+    - nakedret
+    # Hygiene / zero-noise guards
+    - misspell
+    - usestdlibvars
+    - whitespace
+    - nolintlint
+    - errname
+    # Test quality
+    - tparallel
+    - thelper
+    - testableexamples
+
+formatters:
+  enable:
+    - gofmt

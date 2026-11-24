@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-foundation",
+  "sourceRoot": "libs/ui/foundation/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Design system foundation: Tailwind CSS 4 design tokens (brand, semantic, motion), theme contracts, localization contracts and synthesized UI sound effects for Ecoma UI libraries.",
+    "purpose": "Give every Ecoma UI library a single source of truth for colors, contrast math, motion, light/dark theming, text direction and interaction sound effects so components stay visually and behaviorally consistent.",
+    "responsibilities": [
+      "Define brand, semantic and motion design token names with typed exports.",
+      "Provide color contrast utilities (relative luminance, contrast ratio, composite over).",
+      "Provide light/dark theme class-name contracts and CSS token files (tokens.css, theme.css, foundation.css).",
+      "Provide localization contracts such as text-direction resolution.",
+      "Provide synthesized UI sound effects over a shared AudioContext (playSound, enabled/volume preferences)."
+    ],
+    "nonResponsibilities": [
+      "It does not implement UI components; those live in libs/ui/primitives/*.",
+      "It does not host Storybook or documentation; that is the storybook project.",
+      "It does not depend on any UI component."
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "rules": [
+    {
+      "path": "**/AGENTS.md",
+      "rule": "This file is agent instructions written in English by policy. Do not flag its language. Review only factual or structural defects."
+    },
+    {
+      "path": "**/skills/**/*.md",
+      "rule": "Skill documentation is English-exempt per the repo language policy. Do not flag its language."
+    },
+    {
+      "path": ".code-review/**",
+      "rule": "Internal code-review configuration. Rule bodies in this directory are English prompt assets by design; do not flag their language. For rule.json changes, check the JSON stays schema-valid (rules/include/exclude) and that specific path patterns stay above broad ones (first match wins)."
+    },
+    { "path": "**/*.md", "rule_file": "rules/docs-markdown.md" },
+    {
+      "path": "libs/ui/**/*.{vue,ts,tsx,mts,css}",
+      "rule_file": "rules/ui-components.md",
+      "merge_system_rule": true
+    },
+    {
+      "path": "apps/**/*.{vue,ts,tsx,mts,mjs,css}",
+      "rule_file": "rules/nuxt-app.md",
+      "merge_system_rule": true
+    },
+    {
+      "path": "tools/plugins/nx/**/*.ts",
+      "rule_file": "rules/nx-plugin.md",
+      "merge_system_rule": true
+    },
+    {
+      "path": "tools/**/*.{ts,tsx,mts,mjs,js,cjs}",
+      "rule_file": "rules/tools-ts.md",
+      "merge_system_rule": true
+    },
+    {
+      "path": "**/*.go",
+      "rule_file": "rules/go-repo.md",
+      "merge_system_rule": true
+    },
+    {
+      "path": "**/*.rs",
+      "rule_file": "rules/rust.md",
+      "merge_system_rule": true
+    },
+    {
+      "path": "**/*.sql",
+      "rule_file": "rules/sql.md",
+      "merge_system_rule": true
+    }
+  ],
+  "exclude": ["pnpm-lock.yaml", "go.work.sum"]
+}

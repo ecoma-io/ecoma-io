@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest';
+
+import * as surface from './index';
+import { <%- className %> } from './lib';
+
+describe('public surface', () => {
+  // Stub tối thiểu theo component-contract.md: entry công khai duy nhất phải
+  // export đúng component. Thay bằng surface thật (variants, types…) khi
+  // hiện thực hóa primitive.
+  it('exports the component from the single public entry', () => {
+    expect(surface.<%- className %>).toBe(<%- className %>);
+  });
+});

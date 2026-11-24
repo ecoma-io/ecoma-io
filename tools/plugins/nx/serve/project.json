@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-serve",
+  "sourceRoot": "tools/plugins/nx/serve/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin inferring `serve` targets from Storybook (main.*) and Nuxt (nuxt.config.*) configs.",
+    "purpose": "Let developers and agents start dev servers uniformly with `nx serve <project>` regardless of whether the project is a Nuxt app or a Storybook.",
+    "responsibilities": [
+      "Infer a `serve` target for projects with nuxt.config.* files.",
+      "Infer a `serve` target for Storybook projects, detected by main.* files referencing @storybook/.",
+      "Use the detected package manager's command to build the serve command.",
+      "Share the skip-root rule with other inference plugins."
+    ],
+    "nonResponsibilities": [
+      "It does not serve arbitrary main.* entry points; main.* only identifies Storybook projects.",
+      "It does not build for production.",
+      "It does not run the servers itself; Nx executes the inferred targets."
+    ]
+  }
+}

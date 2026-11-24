@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "opencode-plugin-cc-hooks-adapter",
+  "sourceRoot": "tools/plugins/opencode/cc-hooks-adapter/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "OpenCode plugin that runs Claude Code-format hooks by reading .claude/settings.json files.",
+    "purpose": "Bring Claude Code hook lifecycle events (PreToolUse, SessionStart, etc.) into OpenCode V2, which lacks native hook points for those events.",
+    "responsibilities": [
+      "Load and merge Claude Code settings from global, project, and local .claude/settings.json files.",
+      "Map OpenCode tool events to Claude Code hook input format and run matching handlers.",
+      "Support command, http, prompt, and agent handler types with configurable timeouts.",
+      "Bridge session lifecycle events (SessionStart, SessionEnd, Stop) and UserPromptSubmit via slash commands.",
+      "Apply hook results: blocking tools, updating tool input, and injecting additional context.",
+      "Warn about configured events that OpenCode has no matching lifecycle point for."
+    ],
+    "nonResponsibilities": [
+      "Not responsible for OpenCode's native hook system or other OpenCode plugins.",
+      "Does not implement Claude Code events without OpenCode equivalents (PermissionRequest, SubagentStart, etc.).",
+      "Not a hook editor or settings UI; it only reads and executes existing settings."
+    ]
+  }
+}

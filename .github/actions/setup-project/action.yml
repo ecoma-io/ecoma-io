@@ -1,0 +1,31 @@
+name: Setup Project
+description: Set up the repository environment and install dependencies
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Go
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: go.work
+
+    - name: Setup pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+    - name: Setup Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+
+    - name: Cache pinned toolchain binaries
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ~/.cache/ecoma-io/toolchain
+        key: toolchain-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('toolchain.yaml') }}
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        set -euo pipefail
+        pnpm install --frozen-lockfile --trust-lockfile

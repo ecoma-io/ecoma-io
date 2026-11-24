@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "storybook",
+  "sourceRoot": "tools/workbenches/storybook/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "implicitDependencies": [
+    "ui-badge",
+    "ui-button",
+    "ui-checkbox",
+    "ui-combobox",
+    "ui-dialog",
+    "ui-dropdown-menu",
+    "ui-ecoma-logo",
+    "ui-field",
+    "ui-foundation",
+    "ui-input",
+    "ui-label",
+    "ui-radio-group",
+    "ui-select",
+    "ui-switch",
+    "ui-tabs",
+    "ui-textarea",
+    "ui-toast",
+    "ui-tooltip"
+  ],
+  "metadata": {
+    "description": "A central Storybook environment for developing, documenting, and visually verifying Ecoma UI Foundation and UI primitives.",
+    "purpose": "To provide a centralized dev, docs, and visual verification environment where stories colocated in each ui project are discovered via glob and verified with accessibility and theming addons.",
+    "responsibilities": [
+      "Provide a centralized Storybook environment for developing Ecoma UI components.",
+      "Discover and render stories colocated in ui/* projects via the stories glob.",
+      "Configure visual and accessibility verification (a11y failing on violations, docgen code panel, light/dark themes).",
+      "Serve as documentation and a visual reference for UI Foundation and primitives."
+    ],
+    "nonResponsibilities": [
+      "It does not author UI components; components and their stories live in the ui/* packages.",
+      "It is not a production app or a consumer-facing website.",
+      "Generated build output (dist/ and storybook-static) is not maintained here."
+    ]
+  }
+}

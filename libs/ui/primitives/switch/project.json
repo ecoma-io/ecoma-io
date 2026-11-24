@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-switch",
+  "sourceRoot": "libs/ui/primitives/switch/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Switch toggle primitive over reka-ui Switch (root plus thumb) with size variants.",
+    "purpose": "Provide an accessible on/off toggle (role=switch, aria-checked, Space/Enter) where reka-ui owns semantics and form participation via name, and this component only wraps styling.",
+    "responsibilities": [
+      "Wrap the corresponding reka-ui primitive (or native element) with Ecoma styling built on ui-foundation tokens.",
+      "Preserve native attrs/listener fallthrough so consumer ids, aria-* and event handlers reach the root element.",
+      "Expose size/variant props and shadcn-style composite exports (root plus sub-components of the same primitive).",
+      "Ship colocated unit tests and Storybook stories."
+    ],
+    "nonResponsibilities": [
+      "It does not own design tokens or theming; those live in ui-foundation.",
+      "It does not add behavior beyond the underlying primitive (state, keyboard and a11y semantics come from reka-ui/the native element).",
+      "It is not an app-level composition or business component."
+    ]
+  }
+}

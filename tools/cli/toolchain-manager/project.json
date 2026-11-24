@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "toolchain-manager-cli",
+  "sourceRoot": "tools/cli/toolchain-manager/src",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "implicitDependencies": ["process", "test-utils"],
+  "metadata": {
+    "description": "CLI that installs, checks and pins external toolchain binaries from the repository toolchain.yaml manifest.",
+    "purpose": "Install and verify external toolchain binaries pinned in toolchain.yaml with SHA-256 checksum verification before any byte is executed or cached.",
+    "responsibilities": [
+      "Parse and validate toolchain.yaml using a strict JSON Schema plus custom constraints (http(s) URLs, tar.gz requires executable path).",
+      "Install tools: download asset, verify SHA-256 checksum before writing to disk, extract tar.gz, verify version by running the binary, cache with metadata, symlink into the bin directory.",
+      "Check installed tools: verify binary existence, metadata match, checksum match, and correct version output.",
+      "List tool versions and installation status in text or stable JSON output.",
+      "Print the cached binary path for a tool without falling back to system PATH.",
+      "Use atomic file locks to prevent concurrent install corruption and stale-lock takeover after 10 minutes."
+    ],
+    "nonResponsibilities": [
+      "Does not verify commit signatures (handled by commit-signing-cli).",
+      "Does not watch GitHub CI checks (handled by ci-watch-cli).",
+      "Does not perform LLM code review (handled by code-review-cli).",
+      "Does not run agent hooks/lint on file changes (handled by agent-hooks-cli).",
+      "Does not sync agent configs or install git hooks (handled by prepare-repo-cli)."
+    ]
+  }
+}

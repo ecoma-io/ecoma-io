@@ -1,0 +1,11 @@
+{
+  "status": "no-files",
+  "findings": [],
+  "warnings": [],
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0
+  },
+  "tool_calls": 0,
+  "groups": []
+}

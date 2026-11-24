@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "mood",
+  "sourceRoot": "tools/plugins/commitlint/mood/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Commitlint plugin that requires commit subjects in present-imperative mood, detected by POS verb-tense tagging.",
+    "purpose": "Enforce imperative mood on commit subjects (e.g., \"add\" not \"adds\" or \"added\") so subjects read as commands.",
+    "responsibilities": [
+      "POS-tag commit subjects using fast-tag-pos to detect verb tense.",
+      "Fail commitlint when the subject verb is not present-imperative (past, third-person, participle, etc.).",
+      "Maintain an allowlist of verbs exempt from tense checking.",
+      "Report offending words together with their detected tense.",
+      "Ignore subjects that do not start with a lowercase letter.",
+      "Support the commitlint never/always polarity for the rule."
+    ],
+    "nonResponsibilities": [
+      "Not responsible for English-language validation of commit messages.",
+      "Does not enforce conventional-commit types, scopes, or formatting.",
+      "Does not check tense in commit bodies or footers, only the subject."
+    ]
+  }
+}

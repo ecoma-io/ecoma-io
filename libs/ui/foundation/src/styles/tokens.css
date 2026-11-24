@@ -1,0 +1,105 @@
+/*
+ * Light values live on `:root` AND `.light` — the explicit class lets any
+ * subtree opt back into light values even when `<html>` carries `.dark`
+ * (browser tests assert light and dark side by side; a toolbar theme choice
+ * must not change what a light-labeled section computes). Keep both selectors
+ * in sync with `lightThemeClassName`/`darkThemeClassName` in
+ * `themes/theme-modes.ts` — pinned by its unit test.
+ */
+/*
+ * Motion tokens: timing and easing contracts for every UI transition and
+ * animation. Theme-independent by design — motion must not differ between
+ * light and dark when only the color theme changes — so they live on `:root`
+ * alone, outside the `.light`/`.dark` blocks below.
+ *
+ * Values are mapped into Tailwind utilities in theme.css:
+ *   --ecoma-duration-*  → duration-micro | duration-standard | duration-deliberate
+ *                         (duration-standard is also the implicit default for
+ *                         every transition-* utility)
+ *   --ecoma-ease-*      → ease-standard | ease-enter | ease-exit
+ *                         (ease-standard is also the implicit default easing)
+ * Role rationale:
+ *   micro     — tiny physical feedback (switch/checkbox thumb) must read as instant.
+ *   standard  — color/ring feedback on interactive controls; equals the previous
+ *               hardcoded Tailwind default so adoption causes zero timing drift.
+ *   deliberate— overlay entrances (dialog) that deserve a beat without blocking use.
+ *   enter     — decelerate: things arrive fast and settle gently.
+ *   exit      — accelerate: things leave quickly, no lingering.
+ */
+:root {
+  --ecoma-duration-micro: 100ms;
+  --ecoma-duration-standard: 150ms;
+  --ecoma-duration-deliberate: 250ms;
+  --ecoma-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ecoma-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ecoma-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+:root,
+.light {
+  /*
+   * Brand tokens: product identity. Products override these per brand.
+   * To tint an interaction role with brand identity, re-point the semantic
+   * variable in the product's own CSS, e.g.:
+   *   --ecoma-color-primary: var(--ecoma-brand-primary);
+   * Brand and semantic tokens are separate axes and stay unlinked by default.
+   */
+  --ecoma-brand-primary: oklch(0.546 0.245 262.881);
+  --ecoma-brand-secondary: oklch(0.496 0.265 301.924);
+  --ecoma-brand-accent: oklch(0.627 0.194 149.214);
+
+  /* Semantic UI tokens: light mode (default theme). */
+  --ecoma-color-background: oklch(1 0 0);
+  --ecoma-color-foreground: oklch(0.145 0 0);
+  --ecoma-color-card: oklch(1 0 0);
+  --ecoma-color-card-foreground: oklch(0.145 0 0);
+  --ecoma-color-primary: oklch(0.205 0 0);
+  --ecoma-color-primary-foreground: oklch(0.985 0 0);
+  --ecoma-color-secondary: oklch(0.97 0 0);
+  --ecoma-color-secondary-foreground: oklch(0.205 0 0);
+  --ecoma-color-accent: oklch(0.97 0 0);
+  --ecoma-color-accent-foreground: oklch(0.205 0 0);
+  --ecoma-color-muted: oklch(0.97 0 0);
+  /* 0.556 chỉ đạt 4.33:1 trên nền muted — dưới ngưỡng AA 4.5:1 (1.4.3).
+     0.54 đạt 4.64:1 trên muted và 5.06:1 trên background; xem
+     storybook/docs/accessibility.md, mục Token Corrections. */
+  --ecoma-color-muted-foreground: oklch(0.54 0 0);
+  --ecoma-color-border: oklch(0.922 0 0);
+  --ecoma-color-input: oklch(0.922 0 0);
+  /* 0.708 chỉ đạt 2.6:1 trên nền background — dưới ngưỡng non-text 3:1
+     (1.4.11). 0.64 đạt ≥3:1 với background/card/primary/secondary/accent/
+     muted ở light; dark giữ 0.556 (đã đạt). ContrastMatrix story enforce. */
+  --ecoma-color-ring: oklch(0.64 0 0);
+  /* 0.577 chỉ đạt 4.56:1 với destructive-foreground — hover:bg-destructive/90
+     pha với nền sáng rơi xuống 4.32:1 < 4.5 (1.4.3). 0.55 (#dd0000): opaque
+     4.93:1, hover/90 4.63:1, active/95 4.80:1; dark giữ 0.704 (hover dark
+     vẫn 5.14:1). HoverContrast story enforce. */
+  --ecoma-color-destructive: oklch(0.55 0.245 27.325);
+  --ecoma-color-destructive-foreground: oklch(0.985 0 0);
+  --ecoma-color-success: oklch(0.627 0.17 149.2);
+  --ecoma-color-warning: oklch(0.769 0.164 70.08);
+  --ecoma-color-info: oklch(0.623 0.214 259.815);
+}
+
+.dark {
+  --ecoma-color-background: oklch(0.145 0 0);
+  --ecoma-color-foreground: oklch(0.985 0 0);
+  --ecoma-color-card: oklch(0.205 0 0);
+  --ecoma-color-card-foreground: oklch(0.985 0 0);
+  --ecoma-color-primary: oklch(0.922 0 0);
+  --ecoma-color-primary-foreground: oklch(0.205 0 0);
+  --ecoma-color-secondary: oklch(0.269 0 0);
+  --ecoma-color-secondary-foreground: oklch(0.985 0 0);
+  --ecoma-color-accent: oklch(0.269 0 0);
+  --ecoma-color-accent-foreground: oklch(0.985 0 0);
+  --ecoma-color-muted: oklch(0.269 0 0);
+  --ecoma-color-muted-foreground: oklch(0.708 0 0);
+  --ecoma-color-border: oklch(0.269 0 0);
+  --ecoma-color-input: oklch(0.269 0 0);
+  --ecoma-color-ring: oklch(0.556 0 0);
+  --ecoma-color-destructive: oklch(0.704 0.191 22.216);
+  --ecoma-color-destructive-foreground: oklch(0.205 0 0);
+  --ecoma-color-success: oklch(0.696 0.17 162.48);
+  --ecoma-color-warning: oklch(0.795 0.184 86.047);
+  --ecoma-color-info: oklch(0.707 0.165 254.624);
+}

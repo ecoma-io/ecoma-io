@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ci-watch-cli",
+  "sourceRoot": "tools/cli/ci-watch/src",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "CLI that watches GitHub CI checks for a pull request with trap-hardened output for agents.",
+    "purpose": "Poll GitHub CI status until a terminal verdict is reached, emitting deterministic verdict blocks with WHY/NOTE/NEXT teaching so agents don't misread stale tables or partial data.",
+    "responsibilities": [
+      "Fetch PR CI check snapshots via gh GraphQL statusCheckRollup (the authoritative per-check source).",
+      "Fetch workflow run snapshots via the REST actions API for run-mode (push/workflow_dispatch without a PR).",
+      "Classify checks into active/failing/cancelled/rerunning/ambiguous/passed using status, not stale conclusions.",
+      "Emit verdicts with an exit-code contract: 0 success/merged, 1 fail, 2 not-terminal/timeout, 3 no-checks/closed, 4 error.",
+      "Detect head changes mid-watch and restart the precondition phase for the new head.",
+      "Distinguish gh authentication failures and point to the device-login flow.",
+      "Poll until terminal, timeout, or the no-checks grace window elapses."
+    ],
+    "nonResponsibilities": [
+      "Does not lint or format files (handled by agent-hooks-cli).",
+      "Does not verify commit signatures (handled by commit-signing-cli).",
+      "Does not install or pin toolchain binaries (handled by toolchain-manager-cli).",
+      "Does not sync agent configs or install git hooks (handled by prepare-repo-cli).",
+      "Does not perform LLM code review (handled by code-review-cli)."
+    ]
+  }
+}

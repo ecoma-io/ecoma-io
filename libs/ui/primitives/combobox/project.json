@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-combobox",
+  "sourceRoot": "libs/ui/primitives/combobox/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Filterable single-select combobox over reka-ui Combobox (anchor, input, content, items).",
+    "purpose": "Let users search-filter a single selection from a list while reka-ui handles popup positioning, filtering wiring and a11y.",
+    "responsibilities": [
+      "Wrap the corresponding reka-ui primitive (or native element) with Ecoma styling built on ui-foundation tokens.",
+      "Preserve native attrs/listener fallthrough so consumer ids, aria-* and event handlers reach the root element.",
+      "Expose size/variant props and shadcn-style composite exports (root plus sub-components of the same primitive).",
+      "Ship colocated unit tests and Storybook stories."
+    ],
+    "nonResponsibilities": [
+      "It does not own design tokens or theming; those live in ui-foundation.",
+      "It does not add behavior beyond the underlying primitive (state, keyboard and a11y semantics come from reka-ui/the native element).",
+      "It is not an app-level composition or business component."
+    ]
+  }
+}

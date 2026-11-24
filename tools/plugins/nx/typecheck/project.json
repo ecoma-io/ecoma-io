@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-typecheck",
+  "sourceRoot": "tools/plugins/nx/typecheck/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin inferring `typecheck` targets for Rust (cargo check), Nuxt (nuxt typecheck) and TypeScript (batch tsc -b / vue-tsc -b).",
+    "purpose": "Unify type checking under one `typecheck` target per language, including Vue SFC projects (vue-tsc) that plain tsc cannot check, and replace the built-in @nx/js/typescript inference it took over.",
+    "responsibilities": [
+      "Infer `typecheck` targets for Cargo.toml (cargo check) and nuxt.config.* (nuxt typecheck) projects.",
+      "Infer batch tsc -b typecheck for TS projects, switching to vue-tsc -b when the project contains .vue SFCs.",
+      "Own a batch tsc executor declared via batchImplementation/preferBatch so Nx merges TS typecheck tasks into one process.",
+      "Keep registration globs, target inputs and extension lists in sync so no project gets duplicate typecheck targets.",
+      "Share the skip-root rule with nx-plugin-prepare."
+    ],
+    "nonResponsibilities": [
+      "It does not typecheck Go (compiled language; covered by build/lint targets).",
+      "It does not register the projects it typechecks; registration belongs to nx-plugin-golang/rust.",
+      "It does not run the tools it configures; Nx executes the inferred targets."
+    ]
+  }
+}

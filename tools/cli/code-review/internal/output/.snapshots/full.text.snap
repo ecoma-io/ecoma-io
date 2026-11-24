@@ -1,0 +1,18 @@
+[LOW] docs/release notes.md:2-2 Trailing whitespace
+  Line ends with two trailing spaces.
+[CRITICAL] src/app/query.go:40-48 SQL injection in user filter
+  The name filter is concatenated into the SQL statement, so a quote in user input breaks the query and opens SQL injection.
+  suggestion: Use parameterized queries:
+  db.Query("SELECT * FROM users WHERE name = $1", name)
+[HIGH] src/app/query.go:60-62 Unchecked error from db.Query
+  The error from db.Query is discarded before rows is used.
+  Callers cannot distinguish an empty result from a failed query.
+[HIGH] src/app/query.go:60-62 Rows not closed on error path
+  rows.Close is only deferred on the success path.
+[LOW] src/app/server.go:100-100 Handler has too many responsibilities
+[MEDIUM] src/họ tên/quantre.js:12-14 Quadratic lookup inside render loop
+  The render loop calls indexOf for every item.
+  suggestion: Build a Set once before the loop.
+warning: group 2 exceeded max rounds, stopping early
+warning: finding dropped: quote not found in src/legacy/format.go
+status: partial-failed; findings: 6 (critical 1, high 2, medium 1, low 2); tokens: prompt=10240, completion=512; warnings: 2

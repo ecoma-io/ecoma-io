@@ -1,0 +1,3 @@
+apps-demo-web (apps/demo/web): Demo web application.
+libs-engineering-process (libs/engineering/process):
+tools-cli-agent-hooks (tools/cli/agent-hooks): Agent hooks CLI.

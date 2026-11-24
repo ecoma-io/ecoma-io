@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "tools": {
+    "prettier": {
+      "path": "node_modules/.bin/prettier",
+      "configs": ["prettier.config.*", ".prettierignore"]
+    },
+    "eslint": {
+      "path": "node_modules/.bin/eslint",
+      "configs": [
+        "eslint.config.*",
+        "tsconfig*.json",
+        "tools/plugins/eslint/**"
+      ]
+    },
+    "shfmt": {
+      "path": ".toolchains/shfmt",
+      "configs": [".editorconfig"]
+    },
+    "sqlfluff": {
+      "path": ".toolchains/sqlfluff",
+      "configs": [".sqlfluff", ".sqlfluffignore"]
+    },
+    "dockerfmt": {
+      "path": ".toolchains/dockerfmt"
+    },
+    "hadolint": {
+      "path": ".toolchains/hadolint",
+      "configs": [".hadolint.yaml"]
+    },
+    "golangci-lint": {
+      "path": ".toolchains/golangci-lint",
+      "configs": [".golangci.y*ml"]
+    },
+    "zizmor": {
+      "path": ".toolchains/zizmor",
+      "envPathPrepend": true
+    },
+    "jactionlint": {
+      "path": ".toolchains/jactionlint",
+      "envPathPrepend": true
+    },
+    "gofmt": {
+      "path": "gofmt",
+      "pathTool": true
+    },
+    "rustfmt": {
+      "path": "rustfmt",
+      "pathTool": true
+    },
+    "cargo-clippy": {
+      "path": "cargo",
+      "pathTool": true,
+      "configs": ["rust-toolchain*"]
+    }
+  },
+  "classes": [
+    {
+      "name": "code-text",
+      "extensions": [
+        "ts",
+        "tsx",
+        "mts",
+        "cts",
+        "js",
+        "jsx",
+        "mjs",
+        "cjs",
+        "vue",
+        "json",
+        "json5",
+        "jsonc",
+        "yaml",
+        "yml",
+        "toml",
+        "md",
+        "css"
+      ],
+      "format": {
+        "tool": "prettier",
+        "write": ["--ignore-path", ".gitignore", "--write"],
+        "check": ["--ignore-path", ".gitignore", "--check"]
+      },
+      "lint": [
+        {
+          "tool": "eslint",
+          "fix": ["--fix", "--max-warnings", "0", "--no-warn-ignored"],
+          "check": ["--max-warnings", "0", "--no-warn-ignored"]
+        }
+      ]
+    },
+    {
+      "name": "scss",
+      "extensions": ["scss"],
+      "format": {
+        "tool": "prettier",
+        "write": ["--write"],
+        "check": ["--check"]
+      }
+    },
+    {
+      "name": "shell",
+      "extensions": ["sh", "bash"],
+      "format": {
+        "tool": "shfmt",
+        "write": ["-w"],
+        "check": ["-l"]
+      },
+      "lint": [
+        {
+          "tool": "eslint",
+          "fix": ["--fix", "--max-warnings", "0", "--no-warn-ignored"],
+          "check": ["--max-warnings", "0", "--no-warn-ignored"]
+        }
+      ]
+    },
+    {
+      "name": "sql",
+      "extensions": ["sql"],
+      "dialectSuffixRegex": "\\.([^.]+)\\.sql$",
+      "format": {
+        "tool": "sqlfluff",
+        "write": ["format"],
+        "check": ["lint"],
+        "dialectArg": "--dialect"
+      },
+      "lint": [
+        {
+          "tool": "sqlfluff",
+          "fix": ["lint"],
+          "check": ["lint"],
+          "dialectArg": "--dialect"
+        }
+      ]
+    },
+    {
+      "name": "go",
+      "extensions": ["go"],
+      "format": {
+        "tool": "gofmt",
+        "write": ["-w"],
+        "check": ["-s", "-l"]
+      },
+      "lint": [
+        {
+          "tool": "golangci-lint",
+          "fix": ["run", "--fix"],
+          "check": ["run"]
+        }
+      ],
+      "lintScope": {
+        "mode": "project",
+        "marker": "go.mod"
+      }
+    },
+    {
+      "name": "rust",
+      "extensions": ["rs"],
+      "format": {
+        "tool": "rustfmt",
+        "write": [],
+        "check": ["--check"]
+      },
+      "lint": [
+        {
+          "tool": "cargo-clippy",
+          "fix": [
+            "clippy",
+            "--fix",
+            "--allow-dirty",
+            "--all-targets",
+            "--",
+            "-Dwarnings"
+          ],
+          "check": ["clippy", "--all-targets", "--", "-Dwarnings"]
+        }
+      ],
+      "lintScope": {
+        "mode": "project",
+        "marker": "Cargo.toml"
+      }
+    },
+    {
+      "name": "dockerfile",
+      "fileGlobs": ["**/Dockerfile", "**/Dockerfile.*", "**/*.dockerfile"],
+      "format": {
+        "tool": "dockerfmt",
+        "write": ["--write", "--indent", "2"],
+        "check": ["--check", "--indent", "2"]
+      },
+      "lint": [
+        {
+          "tool": "hadolint",
+          "fix": [],
+          "check": []
+        }
+      ]
+    },
+    {
+      "name": "actions",
+      "fileGlobs": [
+        "**/.github/workflows/**/*.yml",
+        "**/.github/workflows/**/*.yaml",
+        "**/action.yml",
+        "**/action.yaml"
+      ],
+      "lint": [
+        {
+          "tool": "zizmor",
+          "check": ["-qq", "--no-progress"]
+        },
+        {
+          "tool": "jactionlint",
+          "check": ["--no-hints"]
+        }
+      ]
+    }
+  ]
+}

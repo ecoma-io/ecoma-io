@@ -1,0 +1,56 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--ecoma-color-background);
+  --color-foreground: var(--ecoma-color-foreground);
+  --color-card: var(--ecoma-color-card);
+  --color-card-foreground: var(--ecoma-color-card-foreground);
+  --color-primary: var(--ecoma-color-primary);
+  --color-primary-foreground: var(--ecoma-color-primary-foreground);
+  --color-secondary: var(--ecoma-color-secondary);
+  --color-secondary-foreground: var(--ecoma-color-secondary-foreground);
+  --color-accent: var(--ecoma-color-accent);
+  --color-accent-foreground: var(--ecoma-color-accent-foreground);
+  --color-muted: var(--ecoma-color-muted);
+  --color-muted-foreground: var(--ecoma-color-muted-foreground);
+  --color-border: var(--ecoma-color-border);
+  --color-input: var(--ecoma-color-input);
+  --color-ring: var(--ecoma-color-ring);
+  --color-destructive: var(--ecoma-color-destructive);
+  --color-destructive-foreground: var(--ecoma-color-destructive-foreground);
+  --color-success: var(--ecoma-color-success);
+  --color-warning: var(--ecoma-color-warning);
+  --color-info: var(--ecoma-color-info);
+  --color-brand-primary: var(--ecoma-brand-primary);
+  --color-brand-secondary: var(--ecoma-brand-secondary);
+  --color-brand-accent: var(--ecoma-brand-accent);
+
+  /*
+   * Hợp đồng motion. Hai entry default được mọi utility transition-* ngầm
+   * tiêu thụ, nên `transition-colors` thuần đã dùng timing của Foundation.
+   * Lưu ý vì dùng `@theme inline`: giá trị được nhúng thẳng vào utility phát
+   * sinh, khoá override thuần Tailwind `--default-transition-duration` và
+   * `--default-transition-timing-function` trong theme của consumer KHÔNG còn
+   * chạm tới utilities biên dịch qua file này — điểm mở rộng duy nhất là các
+   * biến `--ecoma-duration-` và `--ecoma-ease-` (giá trị trước dấu gạch
+   * ngang cuối). Entry đặt tên sinh duration-/ease- utilities; entry animate
+   * sinh preset overlay từ keyframes trong foundation.css.
+   */
+  --default-transition-duration: var(--ecoma-duration-standard);
+  --default-transition-timing-function: var(--ecoma-ease-standard);
+  --transition-duration-micro: var(--ecoma-duration-micro);
+  --transition-duration-standard: var(--ecoma-duration-standard);
+  --transition-duration-deliberate: var(--ecoma-duration-deliberate);
+  --ease-standard: var(--ecoma-ease-standard);
+  --ease-enter: var(--ecoma-ease-enter);
+  --ease-exit: var(--ecoma-ease-exit);
+  --animate-ecoma-fade-in: ecoma-fade-in var(--ecoma-duration-standard)
+    var(--ecoma-ease-enter);
+  --animate-ecoma-fade-out: ecoma-fade-out var(--ecoma-duration-standard)
+    var(--ecoma-ease-exit);
+  --animate-ecoma-overlay-in: ecoma-overlay-in var(--ecoma-duration-deliberate)
+    var(--ecoma-ease-enter);
+  --animate-ecoma-overlay-out: ecoma-overlay-out var(--ecoma-duration-standard)
+    var(--ecoma-ease-exit);
+  --animate-ecoma-loader: ecoma-loader-spin 0.9s linear infinite;
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "eslint-plugin-markdown-integrity",
+  "sourceRoot": "tools/plugins/eslint/markdown-integrity/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "ESLint plugin verifying the integrity of links inside markdown documents.",
+    "purpose": "Ensure relative link targets and their fragments resolve to real files and headings.",
+    "responsibilities": [
+      "Provide a no-dead-links rule that checks relative link, image, and definition targets exist on disk.",
+      "Validate link fragments against GitHub-style heading slugs of the target document.",
+      "Reuse the MarkdownLanguage parser from @eslint/markdown to extract target headings.",
+      "Skip absolute URLs, protocol-relative URLs, and same-document anchors covered by markdown/no-missing-link-fragments."
+    ],
+    "nonResponsibilities": [
+      "Not responsible for checking fragments inside the linted document itself; the built-in no-missing-link-fragments rule owns that.",
+      "Not responsible for language policy; see eslint-plugin-language-policy.",
+      "Does not rewrite or fix links; it only reports violations."
+    ]
+  }
+}

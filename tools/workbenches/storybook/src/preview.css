@@ -1,0 +1,8 @@
+/*
+ * Entrypoint CSS của portal: ghép entrypoint gốc của Foundation (Tailwind +
+ * token + theme contract, nguồn chân lý duy nhất) và khai báo nguồn scan
+ * cho utilities. Cần khai báo tường minh vì scanner của Tailwind quét từ Vite
+ * root (thư mục portal), không thấy class trong ui.
+ */
+@import '../../../../libs/ui/foundation/src/styles/foundation.css';
+@source '../../../../libs/ui';

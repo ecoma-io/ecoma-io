@@ -1,0 +1,11 @@
+<script setup lang="ts">
+// Attrs và listeners ngoài (class, disabled, aria-label, @click…) tự
+// fallthrough vào phần tử gốc: component không nuốt sự kiện và không ghi đè
+// a11y attrs của người dùng.
+</script>
+
+<template>
+  <div>
+    <slot />
+  </div>
+</template>

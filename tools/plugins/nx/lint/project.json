@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-lint",
+  "sourceRoot": "tools/plugins/nx/lint/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin inferring one devtools-executed `lint` target per project declared via project.json.",
+    "purpose": "Give every project a single cacheable `lint` target routed by lint-format.json, without per-project config; file ownership and tool invocation live in the devtools engine.",
+    "responsibilities": [
+      "Infer the `lint` target on every project with a project.json, including the workspace root.",
+      "Derive target hash inputs (manifest plus tool config globs) from lint-format.json."
+    ],
+    "nonResponsibilities": [
+      "It does not collect or attribute files; the devtools engine owns the ownership convention at run time.",
+      "It does not implement lint rules; those live in tools/plugins/eslint/* and the external tools.",
+      "It does not run the tools it configures; Nx executes the inferred targets.",
+      "It does not register projects; nx-plugin-golang, nx-plugin-rust and the root project own registration."
+    ]
+  }
+}

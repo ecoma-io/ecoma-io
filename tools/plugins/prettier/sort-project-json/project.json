@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "prettier-plugin-sort-project-json",
+  "sourceRoot": "tools/plugins/prettier/sort-project-json/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Prettier plugin that sorts Nx project.json fields according to a canonical field order.",
+    "purpose": "Keep Nx project.json files consistently ordered across the workspace.",
+    "responsibilities": [
+      "Sort top-level project.json fields (identity, classification, metadata, and config blocks).",
+      "Sort target names and each target's config keys, placing executor/command/options/configurations first.",
+      "Sort tags and implicitDependencies as sets since their order is meaningless.",
+      "Sort namedInputs keys alphabetically while keeping named input set values unchanged.",
+      "Preserve JSON formatting (indent, newline, trailing newline) after sorting.",
+      "Limit sorting to project.json files via testPath, leaving other JSON untouched."
+    ],
+    "nonResponsibilities": [
+      "Not responsible for sorting package.json or other JSON files.",
+      "Does not validate Nx project configuration semantics or executor implementations.",
+      "Does not modify target executor code or Nx workspace behavior at runtime."
+    ]
+  }
+}

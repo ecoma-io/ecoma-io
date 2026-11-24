@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-prepare",
+  "sourceRoot": "tools/plugins/nx/prepare/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin inferring an uncacheable `prepare` target (`nuxt prepare`) for every Nuxt project.",
+    "purpose": "Guarantee fresh Nuxt .nuxt generated types/configs before builds that depend on them, without caching stale .nuxt output.",
+    "responsibilities": [
+      "Infer a `prepare` target (nuxt prepare) for every project with a nuxt.config.*.",
+      "Keep the target uncacheable so .nuxt (gitignored, unhashable) is always fresh.",
+      "Attach technology metadata and help info to the target.",
+      "Share the skip-root rule with nx-plugin-typecheck: root configs only count when the root itself is a project."
+    ],
+    "nonResponsibilities": [
+      "It does not handle non-Nuxt projects.",
+      "It does not run `nuxt build` or `serve`; nx-plugin-serve and other targets own those.",
+      "It does not run the tools it configures; Nx executes the inferred targets."
+    ]
+  }
+}
