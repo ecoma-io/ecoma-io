@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "eslint-plugin-agent-instructions",
+  "sourceRoot": "tools/plugins/eslint/agent-instructions/src",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "ESLint plugin enforcing English-only on agent instructions: AGENTS.md and .agents skill and subagent markdown.",
+    "purpose": "Mixed-language prose degrades agent instructions; heading rules alone leave body prose and skill descriptions unchecked.",
+    "responsibilities": [
+      "English-only rule validating paragraphs, table cells and frontmatter via english-validator, failing on BLOCK only.",
+      "Skip headings because language-policy english-headings already covers every markdown file.",
+      "Skip code spans and fenced blocks: identifiers, flags and sample strings inside code are not prose.",
+      "Own scope: AGENTS.md (any depth), .agents skills and agents markdown, excluding generated .claude/.opencode mirrors.",
+      "Report at the offending mdast node so the message points at the paragraph, table cell or frontmatter that failed."
+    ],
+    "nonResponsibilities": [
+      "Does not own the wordlist or verdict logic; libs/foundation/quality/english-validator is the single source of truth.",
+      "Does not own markdown links; that is eslint-plugin-markdown-integrity's job.",
+      "Does not own headings or test titles; that is eslint-plugin-language-policy's job.",
+      "Does not enforce the English policy on human-facing prose surfaces the policy allows in Vietnamese."
+    ]
+  }
+}

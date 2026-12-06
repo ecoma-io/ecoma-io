@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "erp-site",
+  "projectType": "application",
+  "tags": ["kind:app"],
+  "metadata": {
+    "description": "Internal ERP of Ecoma: resource and operations management for Ecoma staff only.",
+    "purpose": "Run Ecoma's internal ERP: staff-only resource, operations and administration management.",
+    "responsibilities": [
+      "Render the internal ERP pages for operating and administering Ecoma (currently a placeholder page).",
+      "Follow the workspace Nuxt app setup (config, ESLint, Vitest + Vue Test Utils) shared by all Nuxt apps."
+    ],
+    "nonResponsibilities": [
+      "It is internal-only: no consumer- or provider-facing features.",
+      "It does not own authentication; login flows through id-site (SSO).",
+      "It does not develop UI components; those live in the ui/* packages.",
+      "It does not handle English text validation or commitlint enforcement."
+    ]
+  }
+}

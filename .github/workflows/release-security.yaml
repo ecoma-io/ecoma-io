@@ -1,0 +1,93 @@
+name: release-security
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-security
+  cancel-in-progress: false
+
+jobs:
+  build-artifact:
+    name: build-artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Announce pending state
+        env:
+          JOB_ROLE: build-artifact
+        run: |
+          set -euo pipefail
+          {
+            echo "### ${JOB_ROLE}"
+            echo '- Status: placeholder — the release process is not yet defined.'
+            echo '- Target contract: build real deployable artifacts; nothing is built or published today.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  sbom:
+    name: sbom
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Announce pending state
+        env:
+          JOB_ROLE: sbom
+        run: |
+          set -euo pipefail
+          {
+            echo "### ${JOB_ROLE}"
+            echo '- Status: placeholder — the release process is not yet defined.'
+            echo '- Target contract: generate a CycloneDX SBOM from the real built artifacts; nothing is generated today.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  scan-artifact:
+    name: scan-artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Announce pending state
+        env:
+          JOB_ROLE: scan-artifact
+        run: |
+          set -euo pipefail
+          {
+            echo "### ${JOB_ROLE}"
+            echo '- Status: placeholder — the release process is not yet defined.'
+            echo '- Target contract: scan the real artifacts (image/files) and gate on vulnerability policy with time-boxed exceptions; today only the source-level scan below runs.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Thứ thật duy nhất hiện có: quét source-level. Gate chỉ evaluate kết quả
+  # này; `upload: false` khiến security-events: write dưới đây không bao giờ
+  # được dùng, nhưng jactionlint (workflow-call-permissions) yêu cầu caller
+  # khớp permissions mà job reusable khai báo.
+  dependency-scan:
+    name: dependency-scan
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/_dependency-scan.yaml
+    with:
+      upload: false
+
+  gate:
+    name: gate
+    if: always()
+    needs: [build-artifact, sbom, scan-artifact, dependency-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Evaluate gate
+        uses: $/.github/actions/aggregate-gate
+        with:
+          results: ${{ join(needs.*.result, ' ') }}
+          gate-name: release-security-gate

@@ -1,0 +1,34 @@
+name: 'Commitlint pull request'
+description: |
+  Verify the pull request title and validate its commit messages with
+  commitlint. Requires pnpm dependencies to be installed (setup-project) and
+  full history (fetch-depth: 0) so the base..head range is resolvable.
+
+inputs:
+  title:
+    description: 'Pull request title piped to `commitlint` stdin.'
+    required: true
+  base:
+    description: 'Git SHA of the commit range start, forwarded to `commitlint --from`.'
+    required: true
+  head:
+    description: 'Git SHA of the commit range end, forwarded to `commitlint --to`.'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Verify pull request title
+      shell: bash
+      env:
+        # Đọc qua `env:` thay vì nội suy thẳng vào `run:`: title chỉ là dữ liệu
+        # vô hại, không bao giờ thành một phần văn bản script của shell.
+        PR_TITLE: ${{ inputs.title }}
+      run: echo "$PR_TITLE" | pnpm exec commitlint --verbose
+
+    - name: Validate PR commits with commitlint
+      shell: bash
+      env:
+        BASE_SHA: ${{ inputs.base }}
+        HEAD_SHA: ${{ inputs.head }}
+      run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose

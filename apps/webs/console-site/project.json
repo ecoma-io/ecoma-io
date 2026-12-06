@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "console-site",
+  "projectType": "application",
+  "tags": ["kind:app"],
+  "metadata": {
+    "description": "Consumer app of Ecoma: where consumers use Ecoma services and manage their usage; currently a placeholder scaffold.",
+    "purpose": "Let consumers use Ecoma services and manage everything about their own usage.",
+    "responsibilities": [
+      "Render the consumer-facing pages for using and managing Ecoma services (currently a placeholder page).",
+      "Follow the workspace Nuxt app setup (config, ESLint, Vitest + Vue Test Utils) shared by all Nuxt apps."
+    ],
+    "nonResponsibilities": [
+      "It does not serve providers; provider-side service management lives in provider-site.",
+      "It does not implement service backends; it is a consumer UI surface.",
+      "It does not own authentication; login flows through id-site (SSO).",
+      "It does not develop UI components; those live in the ui/* packages.",
+      "It does not handle English text validation or commitlint enforcement."
+    ]
+  }
+}

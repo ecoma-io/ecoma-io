@@ -1,0 +1,5 @@
+{
+  "name": "@workspace/nx-plugin-generators",
+  "type": "module",
+  "generators": "./generators.json"
+}

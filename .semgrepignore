@@ -1,0 +1,4 @@
+# Rule fixtures chúa các vi phạm cố ý cho `opengrep test`; loại khỏi scan
+# CI (xem .opengrep/README.md). Mọi mở rộng danh sách này cần review kỹ:
+# file này nằm trong checkout nên một PR có thể chỉnh sửa nó.
+/.opengrep/tests/

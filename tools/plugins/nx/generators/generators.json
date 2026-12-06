@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "name": "@workspace/nx-plugin-generators",
+  "version": "0.0.1",
+  "generators": {
+    "eslint-plugin": {
+      "factory": "./src/generators/eslint-plugin/generator",
+      "schema": "./src/generators/eslint-plugin/schema.json",
+      "description": "Scaffold an ESLint plugin project under tools/plugins/eslint/<name>"
+    },
+    "cli": {
+      "factory": "./src/generators/cli/generator",
+      "schema": "./src/generators/cli/schema.json",
+      "description": "Scaffold a citty CLI project under tools/cli/<name>"
+    },
+    "ui-component": {
+      "factory": "./src/generators/ui-component/generator",
+      "schema": "./src/generators/ui-component/schema.json",
+      "description": "Scaffold a UI primitive under libs/ui/components/<name>"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "title": "CLI generator options",
+  "description": "Scaffold a citty CLI project under tools/cli",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "CLI name in kebab-case",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "CLI name in kebab-case"
+    },
+    "description": {
+      "type": "string",
+      "description": "English description shown in the CLI help output",
+      "x-prompt": "English description for the CLI help output"
+    }
+  },
+  "required": ["name", "description"]
+}

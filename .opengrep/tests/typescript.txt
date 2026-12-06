@@ -1,0 +1,72 @@
+declare const el: HTMLElement;
+declare const userInput: string;
+declare const window: { eval: (s: string) => unknown };
+declare const document: { write: (s: string) => void };
+
+// ruleid: ecoma.typescript.dynamic-code-execution
+eval(userInput);
+
+// ruleid: ecoma.typescript.dynamic-code-execution
+window.eval(userInput);
+
+// ruleid: ecoma.typescript.dynamic-code-execution
+(0, eval)(userInput);
+
+// ruleid: ecoma.typescript.dynamic-code-execution
+new Function(userInput);
+
+// ruleid: ecoma.typescript.dynamic-code-execution
+Function(userInput);
+
+// ok: ecoma.typescript.dynamic-code-execution
+JSON.parse(userInput);
+
+// ok: ecoma.typescript.dynamic-code-execution
+new Function();
+
+// ok: ecoma.typescript.dynamic-code-execution
+eval('1+1');
+
+// ok: ecoma.typescript.dynamic-code-execution
+const staticFn = Function('return 1');
+void staticFn;
+
+// ruleid: ecoma.typescript.raw-html-write
+el.innerHTML = userInput;
+
+// ruleid: ecoma.typescript.raw-html-write
+el.innerHTML = `<b>${userInput}</b>`;
+
+// ruleid: ecoma.typescript.raw-html-write
+el['innerHTML'] = userInput;
+
+// ruleid: ecoma.typescript.raw-html-write
+(el as HTMLElement).outerHTML = userInput;
+
+// ruleid: ecoma.typescript.raw-html-write
+el.insertAdjacentHTML('beforeend', userInput);
+
+// ruleid: ecoma.typescript.raw-html-write
+document.write(userInput);
+
+// ok: ecoma.typescript.raw-html-write
+el.innerHTML = '';
+
+// ok: ecoma.typescript.raw-html-write
+el.innerHTML = '<b>static</b>';
+
+// ok: ecoma.typescript.raw-html-write
+el.innerHTML = `<i>static template</i>`;
+
+// ok: ecoma.typescript.raw-html-write
+el.insertAdjacentHTML('beforeend', '<br>');
+
+// ok: ecoma.typescript.raw-html-write
+document.write('<!doctype html>');
+
+// ok: ecoma.typescript.raw-html-write
+el.textContent = userInput;
+
+// ok: ecoma.typescript.raw-html-write
+const inspected = el.innerHTML;
+void inspected;

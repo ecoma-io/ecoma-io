@@ -1,0 +1,8 @@
+import { describe, it } from 'vitest';
+
+describe('Nội dung test', () => {
+  it('bỏ qua chuỗi tiếng Việt', () => {
+    const label = 'Tiếng Việt trong test';
+    void label;
+  });
+});

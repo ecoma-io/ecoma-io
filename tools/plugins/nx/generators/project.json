@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-generators",
+  "sourceRoot": "tools/plugins/nx/generators/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin hosting workspace generators that scaffold new projects from the established house patterns.",
+    "purpose": "Ensure new CLI, eslint-plugin and UI projects start with house structure and conventions, not hand-assembly.",
+    "responsibilities": [
+      "Provide generators: cli (citty CLI at tools/cli/<name>), eslint-plugin, and ui-component.",
+      "Scaffold project.json, tsconfig and source files from template files.",
+      "Write project configs via the shared writeProjectConfigs utility with a consistent tsconfig exclude list.",
+      "Validate options (e.g. kebab-case names) and apply Nx formatFiles after generation."
+    ],
+    "nonResponsibilities": [
+      "It does not infer or register runtime targets (build/lint/test) for generated projects; the inference plugins own those.",
+      "It does not generate applications or Nuxt pages.",
+      "Does not enforce conventions on existing projects; the project-configuration and tsconfig plugins own that."
+    ]
+  }
+}

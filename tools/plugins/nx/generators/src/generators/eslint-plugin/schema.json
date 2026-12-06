@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "title": "ESLint plugin generator options",
+  "description": "Scaffold an ESLint plugin project under tools/plugins/eslint",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Plugin name without the eslint-plugin- prefix",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "Plugin name without the eslint-plugin- prefix"
+    },
+    "description": {
+      "type": "string",
+      "description": "English project metadata description",
+      "x-prompt": "English description for the project metadata"
+    }
+  },
+  "required": ["name", "description"]
+}

@@ -1,0 +1,43 @@
+name: Dependency scan
+
+on:
+  workflow_call:
+    inputs:
+      upload:
+        description: |
+          Upload the SARIF report to GitHub code scanning. Callers that only
+          evaluate the report locally (release gate) pass 'false' and do not
+          need security-events: write.
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  dependency-scan:
+    name: dependency-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Project
+        uses: $/.github/actions/setup-project
+
+      - parallel:
+        - name: Scan dependencies with osv-scan
+          uses: $/.github/actions/osv-scan
+          with:
+            category: /osv-scanner
+
+        - name:  Scan dependencies with trivy
+          uses: $/.github/actions/trivy-fs-scan
+          with:
+            scanners: vuln

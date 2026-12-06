@@ -1,0 +1,67 @@
+{
+  "compilerOptions": {
+    "importHelpers": true,
+    "isolatedModules": true,
+    "lib": ["es2023"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2022",
+    "customConditions": ["@ecoma-io/ecoma-io"],
+    "paths": {
+      "@workspace/nx-plugin-lint": ["./tools/plugins/nx/lint/index.ts"],
+      "@workspace/nx-plugin-test": ["./tools/plugins/nx/test/index.ts"],
+      "@workspace/nx-plugin-golang": ["./tools/plugins/nx/golang/index.ts"],
+      "@workspace/nx-plugin-rust": ["./tools/plugins/nx/rust/index.ts"],
+      "@workspace/nx-plugin-serve": ["./tools/plugins/nx/serve/index.ts"],
+      "@workspace/nx-plugin-typecheck": [
+        "./tools/plugins/nx/typecheck/index.ts"
+      ],
+      "@workspace/nx-plugin-prepare": ["./tools/plugins/nx/prepare/index.ts"],
+      "@workspace/nx-plugin-generators": [
+        "./tools/plugins/nx/generators/index.ts"
+      ],
+      "@workspace/process": ["./libs/engineering/process/src/index.ts"],
+      "@workspace/test-utils": ["./libs/engineering/test-utils/src/index.ts"],
+      "@workspace/nx-plugin-shared": [
+        "./libs/engineering/nx-plugin-shared/src/index.ts"
+      ],
+      "@workspace/ui-button": ["./libs/ui/primitives/button/src/index.ts"],
+      "@workspace/ui-ecoma-logo": [
+        "./libs/ui/primitives/ecoma-logo/src/index.ts"
+      ],
+      "@workspace/ui-foundation": ["./libs/ui/foundation/src/index.ts"],
+      "@workspace/ui-input": ["./libs/ui/primitives/input/src/index.ts"],
+      "@workspace/ui-label": ["./libs/ui/primitives/label/src/index.ts"],
+      "@workspace/ui-textarea": ["./libs/ui/primitives/textarea/src/index.ts"],
+      "@workspace/ui-badge": ["./libs/ui/primitives/badge/src/index.ts"],
+      "@workspace/ui-switch": ["./libs/ui/primitives/switch/src/index.ts"],
+      "@workspace/ui-checkbox": ["./libs/ui/primitives/checkbox/src/index.ts"],
+      "@workspace/ui-radio-group": [
+        "./libs/ui/primitives/radio-group/src/index.ts"
+      ],
+      "@workspace/ui-select": ["./libs/ui/primitives/select/src/index.ts"],
+      "@workspace/ui-dialog": ["./libs/ui/primitives/dialog/src/index.ts"],
+      "@workspace/ui-tooltip": ["./libs/ui/primitives/tooltip/src/index.ts"],
+      "@workspace/ui-field": ["./libs/ui/composites/field/src/index.ts"],
+      "@workspace/ui-tabs": ["./libs/ui/primitives/tabs/src/index.ts"],
+      "@workspace/ui-dropdown-menu": [
+        "./libs/ui/primitives/dropdown-menu/src/index.ts"
+      ],
+      "@workspace/ui-combobox": ["./libs/ui/primitives/combobox/src/index.ts"],
+      "@workspace/ui-toast": ["./libs/ui/primitives/toast/src/index.ts"],
+      "eslint-plugin-tsconfig": ["./tools/plugins/eslint/tsconfig/index.ts"],
+      "eslint-plugin-agent-instructions": [
+        "./tools/plugins/eslint/agent-instructions/index.ts"
+      ]
+    }
+  }
+}

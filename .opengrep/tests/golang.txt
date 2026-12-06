@@ -1,0 +1,58 @@
+package fixtures
+
+import (
+	"os"
+	"os/exec"
+)
+
+func F(userInput string) {
+	// ruleid: ecoma.golang.shell-command-interpolation
+	exec.Command("sh", "-c", "ls "+userInput)
+
+	// ruleid: ecoma.golang.shell-command-interpolation
+	exec.CommandContext(nil, "bash", "-c", userInput)
+
+	// ruleid: ecoma.golang.shell-command-interpolation
+	exec.Command("/bin/sh", "-c", userInput)
+
+	// ruleid: ecoma.golang.shell-command-interpolation
+	exec.Command("/usr/bin/bash", "-c", userInput)
+
+	// ruleid: ecoma.golang.shell-command-interpolation
+	exec.Command("sh", "-lc", userInput)
+
+	// ruleid: ecoma.golang.shell-command-interpolation
+	exec.Command("bash", "-c", userInput, "bash")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.Command("sh", "-c", "ls -la")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.CommandContext(nil, "bash", "-c", "echo done")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.Command("/bin/sh", "-c", "ls -la")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.Command("bash", "-lc", "echo done")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.Command("bash", "-c", "echo hi", "bash")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.Command("git", "-c", "user.name=x", "commit")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.Command("git", "status")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.CommandContext(nil, "git", "status")
+
+	// ok: ecoma.golang.shell-command-interpolation
+	exec.Command("python", "-c", userInput)
+
+	shellPath := "sh"
+	exec.Command(shellPath, "-c", userInput)
+
+	exec.Command(os.Getenv("SHELL"), "-c", userInput)
+}

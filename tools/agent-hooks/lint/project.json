@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "lint-hook",
+  "sourceRoot": "tools/agent-hooks/lint",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Hook that formats and lints files an agent just edited, via the devtools lint pipeline.",
+    "purpose": "Run the repo format+lint pipeline on agent-touched files (exit 2 on lint issues), failing open on tool errors.",
+    "responsibilities": [
+      "Parse PostToolUse hook payloads from stdin and extract touched paths, file lists and diff-hunk paths.",
+      "Filter touched files to regular files inside the workspace root with order-preserving dedupe.",
+      "Delegate routing to `devtools lint --fix --result json` in one run, parsing per-run statuses from its JSON result.",
+      "Exit 2 on files-failed; report formatter-failed, tool-error and infra failures without blocking (fail open)."
+    ],
+    "nonResponsibilities": [
+      "Does not own the format/lint boundary — lint-format.json and devtools do.",
+      "Does not verify or block git commands (handled by git-guard-hook).",
+      "Does not map workspace projects for agent context (handled by projects-map-hook).",
+      "Does not lint the whole workspace; only files named in the hook payload.",
+      "Does not install or sync agent hook configuration (handled by prepare-repo-cli)."
+    ]
+  }
+}

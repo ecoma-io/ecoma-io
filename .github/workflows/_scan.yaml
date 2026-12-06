@@ -1,0 +1,38 @@
+name: Scan
+
+on:
+  workflow_call:
+
+jobs:
+  code-quality:
+    name: code-quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Project
+        uses: $/.github/actions/setup-project
+
+      - parallel: 
+        - name: Scan with CodeQL        
+          uses: $/.github/actions/codeql-scan
+          id: codeql
+        
+        - name: Scan dependencies with osv-scan
+          uses: $/.github/actions/osv-scan
+          with:
+            category: /osv-scanner
+
+        - name:  Scan dependencies with trivy
+          uses: $/.github/actions/trivy-fs-scan
+          with:
+            scanners: vuln

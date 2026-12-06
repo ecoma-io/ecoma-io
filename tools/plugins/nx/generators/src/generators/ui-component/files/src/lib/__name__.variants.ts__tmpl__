@@ -1,0 +1,7 @@
+/**
+ * Stub biến thể của primitive: thay bằng class Tailwind thật theo pattern
+ * button.variants.ts / input.variants.ts khi hiện thực hóa: hàm nhận
+ * variant/size, trả chuỗi class, chỉ dùng semantic token của Foundation,
+ * cấm hardcode màu/hex/oklch.
+ */
+export const <%- className %>Variants = (): string => '';

@@ -1,0 +1,44 @@
+name: 'Upload SARIF'
+description: |
+  Uploads a SARIF report to GitHub code scanning after guarding that the file
+  exists and is non-empty. A missing or empty SARIF file is an execution
+  failure and fails the step: a scan that produced no report must never be
+  reported as a clean upload. Used for SARIF produced outside a scanner
+  action (ai-code-review); scanner actions (osv-scan, trivy-fs-scan,
+  gitleaks-scan) publish their own reports, and CodeQL's analyze step uploads
+  directly (it produces one report per language with no combined file to
+  guard).
+
+inputs:
+  sarif-file:
+    description: 'Path to the SARIF file to upload.'
+    required: true
+  category:
+    description: |
+      Stable SARIF category, named /<tool>, immutable per (scanner,
+      analysis-type) pair: /codeql, /ai-code-review, /gitleaks,
+      /osv-scanner, /trivy. Changing a category creates a new alert set.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Guard SARIF output
+      shell: bash
+      env:
+        # Đọc qua `env:` thay vì nội suy thẳng vào `run:`: đường dẫn do caller
+        # truyền vào luôn là dữ liệu vô hại, không bao giờ thành một phần văn
+        # bản script shell.
+        SARIF_FILE: ${{ inputs.sarif-file }}
+      run: |
+        set -euo pipefail
+        if [ ! -s "$SARIF_FILE" ]; then
+          echo "::error::upload-sarif: SARIF file is missing or empty: $SARIF_FILE — the scan did not produce a report."
+          exit 1
+        fi
+
+    - name: Upload SARIF to code scanning
+      uses: github/codeql-action/upload-sarif@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # v4.39.4
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: ${{ inputs.category }}

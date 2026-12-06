@@ -1,0 +1,39 @@
+name: scan-schedule
+
+on:
+  schedule:
+    - cron: '37 12 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scan-schedule
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: scan
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/_scan.yaml
+
+  secrets-history:
+    name: secrets-history
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Project
+        uses: $/.github/actions/setup-project
+
+      - name: Scan full git history for leaked secrets
+        uses: $/.github/actions/gitleaks-scan

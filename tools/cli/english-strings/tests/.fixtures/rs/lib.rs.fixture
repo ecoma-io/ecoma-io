@@ -1,0 +1,10 @@
+pub fn labels() -> &'static str {
+    // Nội dung bình luận tiếng Việt không được trích xuất
+    let normal = "Trạng thái đang chạy";
+    let escaped = "Ti\u{1ebf}ng Vi\u{1ec7}t qua escape";
+    let raw = r#"Raw "Dữ liệu" giữ nguyên"#;
+    let ch = 'ế';
+    let bytes = b"bytes \u{1ebf} du lieu";
+    let _ = (normal, escaped, raw, ch, bytes);
+    "English return value"
+}

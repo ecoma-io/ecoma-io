@@ -1,0 +1,84 @@
+name: 'Trivy filesystem scan'
+description: |
+  Runs trivy in filesystem mode with an explicitly declared scanner set
+  (--scanners from the required `scanners` input, no default) and publishes
+  the SARIF report to GitHub code scanning with category `/trivy`; the calling
+  job needs `security-events: write`. Findings never fail the step — findings
+  are not a merge gate; a nonzero exit (scanner error) or a missing/empty
+  report fails the step: a scanner that cannot run must never look like a
+  clean scan.
+
+inputs:
+  scanners:
+    description: |
+      Comma-separated trivy scanners to run (see `trivy fs --help`): vuln,
+      misconfig, secret, license. Required at every caller — never implicitly
+      defaulted.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Scan filesystem with trivy
+      shell: bash
+      # Input đi qua env var, không nội suy vào script (template-injection).
+      env:
+        SCANNERS: ${{ inputs.scanners }}
+      run: |
+        set -Eeuo pipefail
+
+        # `required: true` không được runner enforce trên mọi phiên bản; chặn
+        # tay để input rỗng không biến thành `--scanners ""` hay default ngầm.
+        [ -n "$SCANNERS" ] || { echo "::error::scanners input is required — declare it explicitly at every caller (e.g. scanners: vuln)."; exit 1; }
+
+        report_dir="${RUNNER_TEMP}/trivy-fs"
+        rm -rf "$report_dir"
+        mkdir -p "$report_dir"
+
+        binary="${GITHUB_WORKSPACE}/.toolchains/trivy"
+        [ -x "$binary" ] || { echo "::error::trivy binary not found at $binary — toolchain-manager install did not run or failed."; exit 1; }
+
+        set +e
+        "$binary" fs --scanners "$SCANNERS" \
+          --format sarif \
+          --output "${report_dir}/results.sarif" \
+          . > "${report_dir}/stdout.txt" 2>&1
+        scan_exit=$?
+        set -e
+
+        if [ ! -s "${report_dir}/results.sarif" ]; then
+          tail -20 "${report_dir}/stdout.txt" >&2 || true
+          echo "::error::trivy did not produce a SARIF report (exit ${scan_exit})."
+          exit 1
+        fi
+
+        if [ "$scan_exit" -ne 0 ]; then
+          tail -20 "${report_dir}/stdout.txt" >&2 || true
+          echo "::error::trivy failed with exit code ${scan_exit}."
+          exit 1
+        fi
+
+        # trivy luôn exit 0 kể cả khi có findings (chỉ đổi exit qua
+        # --exit-code, cố tình không dùng); đếm results trong SARIF mới là
+        # tín hiệu thật.
+        findings=$(python3 - "${report_dir}/results.sarif" <<'PY'
+        import json
+        import sys
+
+        data = json.load(open(sys.argv[1], encoding="utf-8"))
+        print(sum(len(run.get("results", [])) for run in data.get("runs", [])))
+        PY
+        )
+        if [ "$findings" -gt 0 ]; then
+          echo "### Trivy filesystem scan (scanners: ${SCANNERS})" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Result: ${findings} finding(s); see code scanning alerts" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "### Trivy filesystem scan (scanners: ${SCANNERS})" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Result: clean, no findings" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Upload SARIF to code scanning
+      uses: github/codeql-action/upload-sarif@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # v4.39.4
+      with:
+        sarif_file: ${{ runner.temp }}/trivy-fs/results.sarif
+        category: /trivy

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-golang",
+  "sourceRoot": "tools/plugins/nx/golang/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin registering Go module projects and their dependency graph.",
+    "purpose": "Make each Go module a first-class Nx project with inferred targets and import-dependency edges for affected/caching.",
+    "responsibilities": [
+      "Register a project for every go.mod in the workspace.",
+      "Infer Go build targets via the go bridge.",
+      "Create static dependency edges from Go import analysis (createDependencies).",
+      "Classify project type (application/library) from the module layout."
+    ],
+    "nonResponsibilities": [
+      "It does not own the lint target for Go; nx-plugin-lint adds that to registered Go projects.",
+      "Go is not typechecked here; type checking happens in go build/golangci-lint of other targets.",
+      "It does not modify source files of the projects it registers."
+    ]
+  }
+}

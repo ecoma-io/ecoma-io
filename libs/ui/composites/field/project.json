@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-field",
+  "sourceRoot": "libs/ui/composites/field/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Form field composite that associates a label, control, description and error through a generated id.",
+    "purpose": "Make label/control association deterministic: generate a stable id (useId) and provide it via provide() and slot scope.",
+    "responsibilities": [
+      "Provide the field root with a useId-based stable id, describedBy and invalid state via provide() context and slot scope.",
+      "Compose FieldLabel, FieldDescription and FieldError sub-components bound to the same context.",
+      "Support SSR-safe hydration and deterministic label/control association.",
+      "Ship colocated unit tests and Storybook stories."
+    ],
+    "nonResponsibilities": [
+      "It does not render or own the input control itself; the consumer places any control via the slot.",
+      "It does not validate form values; invalid state is a prop the consumer drives.",
+      "It does not own design tokens or theming; those live in ui-foundation."
+    ]
+  }
+}

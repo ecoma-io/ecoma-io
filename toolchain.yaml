@@ -1,0 +1,320 @@
+# Manifest nguồn sự thật duy nhất cho phiên bản các toolchain ngoài của repo.
+# Toolchain Manager (tools/cli/toolchain-manager) đọc file này; thêm tool mới
+# chỉ cần thêm entry mới, không sửa engine cài đặt.
+#
+# Checksum copy từ nguồn chính thức của từng release tại thời điểm pin:
+# - gitleaks: gitleaks_8.30.1_checksums.txt của release v8.30.1.
+# - hadolint: checksums.sha256 của release v2.15.1.
+# - golangci-lint: golangci-lint-2.15.0-checksums.txt của release v2.15.0.
+# - opengrep: release v2.1.0 KHÔNG phát hành file checksums; giá trị lấy từ
+#   trường digest của từng asset qua GitHub API (nguồn chính thức của GitHub).
+# - osv-scanner: osv-scanner_SHA256SUMS của release v2.7.1.
+# - trivy: trivy_0.77.0_checksums.txt của release v0.77.0.
+# - zizmor: release v1.33.1 KHÔNG phát hành file checksums; giá trị lấy từ
+#   trường digest của từng asset qua GitHub API (nguồn chính thức của GitHub).
+# - jactionlint: jactionlint_2.7.0_checksums.txt của release v2.7.0.
+# - dockerfmt: release v1.0.0 KHÔNG phát hành file checksums; giá trị lấy từ
+#   trường digest của từng asset qua GitHub API (giống opengrep, zizmor;
+#   các asset *.md5 là sidecar, bỏ qua).
+# - shellcheck: release v0.12.0 KHÔNG phát hành file checksums; giá trị lấy từ
+#   trường digest của từng asset qua GitHub API (nguồn chính thức của GitHub).
+#   Pin asset tar.gz thay vì tar.xz vì engine chỉ giải nén được tar.gz.
+# - shfmt: dùng upstream mvdan/sh vì fork patrickvane/shfmt là rolling release
+#   không có version pin và không có build arm64; release v3.15.0 KHÔNG phát
+#   hành file checksums; giá trị lấy từ trường digest của từng asset qua GitHub
+#   API (nguồn chính thức của GitHub).
+#
+# Tool `kind: venv` (app PyPI) không có checksum artifact: pip resolve cả cây
+# dependency từ PyPI, integrity do PyPI/pip đảm bảo; ranh giới pin là
+# `package==version`.
+schema_version: 1
+
+tools:
+  gitleaks:
+    version: '8.30.1'
+    repository: https://github.com/gitleaks/gitleaks
+    version_args:
+      - version
+    assets:
+      darwin/arm64:
+        archive: tar.gz
+        executable: gitleaks
+        sha256: b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5
+        url: https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz
+      darwin/x64:
+        archive: tar.gz
+        executable: gitleaks
+        sha256: dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709
+        url: https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_x64.tar.gz
+      linux/arm64:
+        archive: tar.gz
+        executable: gitleaks
+        sha256: e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
+        url: https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_arm64.tar.gz
+      linux/x64:
+        archive: tar.gz
+        executable: gitleaks
+        sha256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        url: https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+
+  hadolint:
+    version: '2.15.1'
+    repository: https://github.com/hadolint/hadolint
+    assets:
+      darwin/arm64:
+        archive: raw
+        sha256: 5c09f3213f8e40406abe048233d985eebef336d4a6a20021be47fadb6cf480a2
+        url: https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-macos-arm64
+      darwin/x64:
+        archive: raw
+        sha256: ffe9bb18b23d5ed1eae50237aecdbb523d016e96da0bd4e7aa432040acfc3fde
+        url: https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-macos-x86_64
+      linux/arm64:
+        archive: raw
+        sha256: f6198ef8090f404dbb771abfee086eb8c48ac177f30da7fd3510aca35b344b5d
+        url: https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-arm64
+      linux/x64:
+        archive: raw
+        sha256: c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507
+        url: https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
+
+  golangci-lint:
+    version: '2.15.0'
+    repository: https://github.com/golangci/golangci-lint
+    version_args:
+      - version
+    assets:
+      darwin/arm64:
+        archive: tar.gz
+        executable: golangci-lint-2.15.0-darwin-arm64/golangci-lint
+        sha256: d1e409481a8ca846c4bc97e781eb5cb1bd5c23353a0b3977a1cbda1b1b6447d5
+        url: https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-darwin-arm64.tar.gz
+      darwin/x64:
+        archive: tar.gz
+        executable: golangci-lint-2.15.0-darwin-amd64/golangci-lint
+        sha256: 767b899a28285e88ded2823d5dcc4bc5ef681173eb2d80f029a7b17ee4ece3b8
+        url: https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-darwin-amd64.tar.gz
+      linux/arm64:
+        archive: tar.gz
+        executable: golangci-lint-2.15.0-linux-arm64/golangci-lint
+        sha256: b4d8f17068b35ee6060cc2f69a16fb48740d706fbba81661c318649c114a6998
+        url: https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-arm64.tar.gz
+      linux/x64:
+        archive: tar.gz
+        executable: golangci-lint-2.15.0-linux-amd64/golangci-lint
+        sha256: 9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea
+        url: https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-linux-amd64.tar.gz
+
+  opengrep:
+    version: '2.1.0'
+    repository: https://github.com/opengrep/opengrep
+    assets:
+      darwin/arm64:
+        archive: raw
+        sha256: 0beb60121c3f1702c0aee34c0a7ca02599902f16676f54e4a95f317838f19bdd
+        url: https://github.com/opengrep/opengrep/releases/download/v2.1.0/opengrep_osx_arm64
+      darwin/x64:
+        archive: raw
+        sha256: 4009b6fa5c45e027835b54837eedf7aa5ea7d778c77a9f98f27cfbc463b2a0da
+        url: https://github.com/opengrep/opengrep/releases/download/v2.1.0/opengrep_osx_x86
+      linux/arm64:
+        archive: raw
+        sha256: 3abfc87d66f208efd143a1b408d489af934cea7d9968ab1f37dca001f9886092
+        url: https://github.com/opengrep/opengrep/releases/download/v2.1.0/opengrep_linux_aarch64
+      linux/x64:
+        archive: raw
+        sha256: d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974
+        url: https://github.com/opengrep/opengrep/releases/download/v2.1.0/opengrep_linux_x86
+
+  osv-scanner:
+    version: '2.7.1'
+    repository: https://github.com/google/osv-scanner
+    assets:
+      darwin/arm64:
+        archive: raw
+        sha256: b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3
+        url: https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_darwin_arm64
+      darwin/x64:
+        archive: raw
+        sha256: b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b
+        url: https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_darwin_amd64
+      linux/arm64:
+        archive: raw
+        sha256: 983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81
+        url: https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_arm64
+      linux/x64:
+        archive: raw
+        sha256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+        url: https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+
+  trivy:
+    version: '0.77.0'
+    repository: https://github.com/aquasecurity/trivy
+    assets:
+      darwin/arm64:
+        archive: tar.gz
+        executable: trivy
+        sha256: 83a0ed9b360e31c07b9bdfed3dadea01136f83fbe3b7f6f57112b2aa033783c5
+        url: https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-ARM64.tar.gz
+      darwin/x64:
+        archive: tar.gz
+        executable: trivy
+        sha256: 80418b41b3371b2013a28d438f6051e0d430ba6619a71efb4bcb423b367fdfd7
+        url: https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-64bit.tar.gz
+      linux/arm64:
+        archive: tar.gz
+        executable: trivy
+        sha256: fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595
+        url: https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-ARM64.tar.gz
+      linux/x64:
+        archive: tar.gz
+        executable: trivy
+        sha256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+        url: https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+
+  zizmor:
+    version: '1.33.1'
+    repository: https://github.com/zizmorcore/zizmor
+    version_args:
+      - --version
+    schemas:
+      - url: 'https://raw.githubusercontent.com/zizmorcore/zizmor/refs/tags/v1.33.1/support/zizmor.schema.json'
+        file: zizmor-config.json
+    assets:
+      darwin/arm64:
+        archive: tar.gz
+        executable: zizmor
+        sha256: 68516d45723aac36e9c87c47d56e8418009fcb919c6ceb44514d85b9d0c1c011
+        url: https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-aarch64-apple-darwin.tar.gz
+      darwin/x64:
+        archive: tar.gz
+        executable: zizmor
+        sha256: 8b609d38243c6dd6ddd29bf93d02d886eb507383fe4735b1cde73e66e4de4f29
+        url: https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-apple-darwin.tar.gz
+      linux/arm64:
+        archive: tar.gz
+        executable: zizmor
+        sha256: aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35
+        url: https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-aarch64-unknown-linux-gnu.tar.gz
+      linux/x64:
+        archive: tar.gz
+        executable: zizmor
+        sha256: 3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43
+        url: https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+
+  jactionlint:
+    version: '2.7.0'
+    repository: https://github.com/jdx/jactionlint
+    version_args:
+      - --version
+    # Schema khóa cùng phiên bản với binary: sync-schemas tải từ tag release
+    # pinned qua template {{version}} rồi lưu `.schemas/<file>`; các file dùng
+    # schema này khai báo relative path trỏ vào .schemas/ (không qua mạng),
+    # ví dụ `.github/jactionlint.yaml` khai báo `../.schemas/jactionlint-config.json`.
+    schemas:
+      - url: 'https://raw.githubusercontent.com/jdx/jactionlint/v{{version}}/schema/jactionlint-config.json'
+        file: jactionlint-config.json
+    assets:
+      darwin/arm64:
+        archive: tar.gz
+        executable: jactionlint
+        sha256: 2d5b5cad53212b5d6eee235596715c24d25acbcdbe73e347fe49785395458814
+        url: https://github.com/jdx/jactionlint/releases/download/v2.7.0/jactionlint_2.7.0_darwin_arm64.tar.gz
+      darwin/x64:
+        archive: tar.gz
+        executable: jactionlint
+        sha256: a383f17a2d5cc1b26bc5a0e531175704a94ac2b08abbb5f6d46027f36fa3a244
+        url: https://github.com/jdx/jactionlint/releases/download/v2.7.0/jactionlint_2.7.0_darwin_amd64.tar.gz
+      linux/arm64:
+        archive: tar.gz
+        executable: jactionlint
+        sha256: a615936cb17f36a9a6472d3a402a0752403b49c5cf18c1820cdbc74012759fa4
+        url: https://github.com/jdx/jactionlint/releases/download/v2.7.0/jactionlint_2.7.0_linux_arm64.tar.gz
+      linux/x64:
+        archive: tar.gz
+        executable: jactionlint
+        sha256: a86405db17b2dd04c0b431d07da7c4cc3ff49f13f5b3c0f72d732d72af4bee7a
+        url: https://github.com/jdx/jactionlint/releases/download/v2.7.0/jactionlint_2.7.0_linux_amd64.tar.gz
+
+  dockerfmt:
+    version: '1.0.0'
+    repository: https://github.com/reteps/dockerfmt
+    version_args:
+      - version
+    assets:
+      darwin/arm64:
+        archive: tar.gz
+        executable: dockerfmt
+        sha256: 69239cf26188c206def08f2b9867da63af53336224f58faf05eb4df3562e5467
+        url: https://github.com/reteps/dockerfmt/releases/download/v1.0.0/dockerfmt-v1.0.0-darwin-arm64.tar.gz
+      darwin/x64:
+        archive: tar.gz
+        executable: dockerfmt
+        sha256: a0d6dc8d1b9bbb65a54b4070a18c33396896b325639e7a4baf11fb90f2a7d972
+        url: https://github.com/reteps/dockerfmt/releases/download/v1.0.0/dockerfmt-v1.0.0-darwin-amd64.tar.gz
+      linux/arm64:
+        archive: tar.gz
+        executable: dockerfmt
+        sha256: fb361d10597b998766c72db47c4a70350832860571bb772a8b8cfc780377b7c9
+        url: https://github.com/reteps/dockerfmt/releases/download/v1.0.0/dockerfmt-v1.0.0-linux-arm64.tar.gz
+      linux/x64:
+        archive: tar.gz
+        executable: dockerfmt
+        sha256: da0cd8bbb3f1b6cdbe0bc16d4e762ffb2351a69eb259d84a7ddc35bcf156e1f7
+        url: https://github.com/reteps/dockerfmt/releases/download/v1.0.0/dockerfmt-v1.0.0-linux-amd64.tar.gz
+
+  shellcheck:
+    version: '0.12.0'
+    repository: https://github.com/koalaman/shellcheck
+    assets:
+      darwin/arm64:
+        archive: tar.gz
+        executable: shellcheck-v0.12.0/shellcheck
+        sha256: c014f7e5f766d68c9ce6f2cd322f8c2b7e531dc7ad7f008b30ec76b6d606a307
+        url: https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.aarch64.tar.gz
+      darwin/x64:
+        archive: tar.gz
+        executable: shellcheck-v0.12.0/shellcheck
+        sha256: 5d7d970bb3b1f4bbc085bb832931732628969873df9e13678cd0204ab540fc65
+        url: https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.x86_64.tar.gz
+      linux/arm64:
+        archive: tar.gz
+        executable: shellcheck-v0.12.0/shellcheck
+        sha256: 67c620344c90f87fe229844d537bc45499c9e6bb93efeb136d0ccf05b6f51aed
+        url: https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.aarch64.tar.gz
+      linux/x64:
+        archive: tar.gz
+        executable: shellcheck-v0.12.0/shellcheck
+        sha256: 11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e
+        url: https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.gz
+
+  sqlfluff:
+    kind: venv
+    package: sqlfluff
+    version: '4.6.0'
+    repository: https://pypi.org/project/sqlfluff
+    version_args:
+      - --version
+
+  shfmt:
+    version: '3.15.0'
+    repository: https://github.com/mvdan/sh
+    version_args:
+      - --version
+    assets:
+      darwin/arm64:
+        archive: raw
+        sha256: f47c095e05b61181986ae2043ff5025b6b7232ac194a75f519ab3f8e364653a9
+        url: https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_darwin_arm64
+      darwin/x64:
+        archive: raw
+        sha256: 443074cbeda9421d3733e33f2600f918f92a0e3386dfd012379a7c933f06e89d
+        url: https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_darwin_amd64
+      linux/arm64:
+        archive: raw
+        sha256: 80d76b688845a088c186a33842ab92678de473535e8c4a52a8777d0c69bd435a
+        url: https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_arm64
+      linux/x64:
+        archive: raw
+        sha256: f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41
+        url: https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64

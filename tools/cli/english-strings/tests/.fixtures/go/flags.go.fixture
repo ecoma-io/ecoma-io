@@ -1,0 +1,16 @@
+package watcher
+
+import "flag"
+
+var lang = flag.String("lang", "vi", "Ngôn ngữ của bản dịch")
+var wait = flag.String("wait", "30s", "Thời gian chờ giữa các lần hỏi CI")
+var note = "Nội dung đang được xây dựng"
+
+func main() {
+	// Nội dung bình luận tiếng Việt không được trích xuất
+	r := 'ế'
+	_ = lang
+	_ = wait
+	_ = note
+	_ = r
+}

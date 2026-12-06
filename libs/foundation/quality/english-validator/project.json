@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "english-validator",
+  "sourceRoot": "libs/foundation/quality/english-validator/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Deterministic, dependency-free English-only validator returning ALLOW/BLOCK/REVIEW verdicts with explainable findings.",
+    "purpose": "Enforce an English-only text policy (e.g. commit messages) by returning an actionable verdict, unaware of commitlint.",
+    "responsibilities": [
+      "Validate text is English-only and return an ALLOW/BLOCK/REVIEW verdict with explainable findings.",
+      "Detect non-English language signals (non-English scripts, diacritics, invisible/bidi characters) and return BLOCK.",
+      "Score tokens against wordlists: BLOCK on STRONG signals, REVIEW on 2+ WEAK words of one language, otherwise ALLOW.",
+      "Provide a pure, deterministic function for pre-commit/commitlint consumption with zero runtime dependencies."
+    ],
+    "nonResponsibilities": [
+      "It does not integrate with commitlint or enforce hooks; the library only returns a verdict and the consumer decides.",
+      "Does not manage charset policy for non-language non-ASCII; punctuation, symbols and emoji are neutral, consumer-owned.",
+      "Does not guarantee English grammar correctness; unknown tokens are neutral in a reject-biased design."
+    ]
+  }
+}

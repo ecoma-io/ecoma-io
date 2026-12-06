@@ -1,0 +1,12 @@
+export const toolchainManager = {
+  description: 'Quản lý và cài đặt toolchain cho workspace',
+};
+
+export const templateGreeting = `Xin chào ${'world'}`;
+
+export const statusReview = 'may nut bam';
+
+export const asciiVietnamese = 'khong co dau';
+
+// Nội dung bình luận tiếng Việt không được trích xuất
+export const clean = 'plain English';

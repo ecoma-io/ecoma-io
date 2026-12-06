@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "id-site",
+  "projectType": "application",
+  "tags": ["kind:app"],
+  "metadata": {
+    "description": "SSO app of Ecoma: passwordless login (OTP, Passkey/WebAuthn) plus profile, session and settings management.",
+    "purpose": "Authenticate users across all Ecoma systems through one SSO entry point and let them manage their identity.",
+    "responsibilities": [
+      "Own the passwordless login UI for the whole Ecoma system: OTP and Passkey/WebAuthn flows.",
+      "Own the global Ecoma Account: one identity shared by every Ecoma app.",
+      "Manage user profile, active sessions and personal settings.",
+      "Follow the workspace Nuxt app setup (config, ESLint, Vitest + Vue Test Utils) shared by all Nuxt apps."
+    ],
+    "nonResponsibilities": [
+      "It does not implement the authentication backend or token issuance; it is the login and identity UI surface only.",
+      "A passwordless system has no registration and no forgot-password pages; it does not provide them.",
+      "It does not develop UI components; those live in the ui/* packages.",
+      "It does not handle English text validation or commitlint enforcement."
+    ]
+  }
+}

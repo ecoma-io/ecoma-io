@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-badge",
+  "sourceRoot": "libs/ui/primitives/badge/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Non-interactive status badge rendered as a styled span.",
+    "purpose": "Display a short status label without becoming a control: no role, no tabindex, no events; wrappers stay consumer-owned.",
+    "responsibilities": [
+      "Wrap the corresponding reka-ui primitive (or native element) with Ecoma styling built on ui-foundation tokens.",
+      "Preserve native attrs/listener fallthrough so consumer ids, aria-* and event handlers reach the root element.",
+      "Expose variant props and shadcn-style composite exports (root plus sub-components of the same primitive).",
+      "Ship colocated unit tests and Storybook stories."
+    ],
+    "nonResponsibilities": [
+      "It does not own design tokens or theming; those live in ui-foundation.",
+      "Adds no behavior beyond the underlying primitive; state, keyboard and a11y semantics come from reka-ui/the element.",
+      "It is not an app-level composition or business component."
+    ]
+  }
+}

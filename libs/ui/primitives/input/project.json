@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-input",
+  "sourceRoot": "libs/ui/primitives/input/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Text input primitive over the native <input> element with size variants and v-model support.",
+    "purpose": "Give apps one consistent text input with foundation tokens; the native input stays the only element (no wrapper div).",
+    "responsibilities": [
+      "Wrap the native <input> with Ecoma styling built on ui-foundation tokens (no wrapper element).",
+      "Support controlled v-model without making it mandatory (uncontrolled stays native).",
+      "Preserve attrs/listener fallthrough so consumer ids, aria-* and handlers reach the input; consumer aria-invalid wins.",
+      "Expose size variants and ship colocated unit tests and Storybook stories."
+    ],
+    "nonResponsibilities": [
+      "It does not own design tokens or theming; those live in ui-foundation.",
+      "Adds no behavior beyond the underlying primitive; state, keyboard and a11y semantics come from reka-ui/the element.",
+      "It is not an app-level composition or business component."
+    ]
+  }
+}

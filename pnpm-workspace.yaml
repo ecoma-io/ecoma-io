@@ -1,0 +1,39 @@
+autoInstallPeers: true
+minimumReleaseAgeStrict: true
+minimumReleaseAge: 0
+
+overrides:
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  esbuild@<=0.24.2: ^0.25.0
+  glob@>=13.0.5 <=14.0.5: ^14.0.6
+  glob@>=9.0.0 <13.0.7: ^14.0.6
+  katex@>=0.11.0 <0.18.2: ^0.18.2
+  minimatch@>=11.0.6 <=11.0.9: ^11.0.10
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
+  sharp@<0.35.5: ^0.35.5
+  tar@<8.0.2: ^8.0.2
+  undici@>=7.0.0 <7.30.1: ^7.30.1
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  zod@<4.6.6: ^4.6.6
+
+allowBuilds:
+  nx: true
+  '@parcel/watcher': true
+  '@scarf/scarf': true
+  '@pulumi/command': true
+  '@pulumi/docker-build': true
+  '@swc/core': true
+  'tree-sitter-bash': true
+  tree-sitter: true
+  tree-sitter-go: true
+  tree-sitter-rust: true
+  esbuild: true
+  lefthook: true
+  multiline-ts: true
+  protobufjs: true
+  unrs-resolver: true
+  workerd: true
+  sharp: true
+  ssh2: true
+  cpu-features: true

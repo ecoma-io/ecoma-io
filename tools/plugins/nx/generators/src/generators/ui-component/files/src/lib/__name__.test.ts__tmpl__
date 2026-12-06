@@ -1,0 +1,22 @@
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
+
+import { <%- className %> } from '../index';
+
+// Stub smoke test: mount không lỗi + attrs fallthrough vào phần tử gốc.
+// Primitive thật (textarea, select, checkbox…) thường là phần tử native tự
+// đóng KHÔNG slot và KHÔNG phải <div>, nên PHẢI thay các assertion này theo
+// contract thật khi hiện thực hóa, không giữ nguyên chỉ để test "đét xanh".
+describe('<%- className %>', () => {
+  it('mounts without error', () => {
+    const wrapper = mount(<%- className %>);
+    expect(wrapper.exists()).toBe(true);
+  });
+
+  it('forwards native attributes to the root element', () => {
+    const wrapper = mount(<%- className %>, {
+      attrs: { 'data-testid': 'root' },
+    });
+    expect(wrapper.attributes('data-testid')).toBe('root');
+  });
+});

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "eslint-plugin-tsconfig",
+  "sourceRoot": "tools/plugins/eslint/tsconfig/src",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "ESLint plugin enforcing tsconfig conventions: paths, files entries and references must point at existing targets.",
+    "purpose": "Catch tsconfig entries that silently no-op once their target is gone; tsc gates miss dead config at edit time.",
+    "responsibilities": [
+      "targets-exist requires non-wildcard paths aliases to resolve to a file or indexed directory relative to the tsconfig.",
+      "targets-exist requires non-glob files entries to exist, skipping wildcards and solution-style empty arrays.",
+      "Have the targets-exist rule require every references[].path to resolve to a tsconfig file or a directory containing one.",
+      "Accept an ignoredReferences option of path substrings so generated outputs absent on a fresh clone (.nuxt) are skipped.",
+      "Report duplicate keys among inspected properties; JSON.parse and TypeScript consume the last occurrence.",
+      "Export tsconfig-setup and tsconfig-rules configs scoped to tsconfig*.json files.",
+      "Never throw exceptions so a half-edited tsconfig cannot kill an ESLint run.",
+      "Use jsonc-eslint-parser to parse tsconfig files as JSON-with-comments."
+    ],
+    "nonResponsibilities": [
+      "Does not verify referenced projects are composite or buildable by tsc; it only verifies reference paths exist on disk.",
+      "Does not check include/exclude; template candidates many projects lack are an intentional no-op.",
+      "Does not resolve TypeScript module semantics of paths targets; it only verifies relative targets exist on disk.",
+      "Does not own project.json conventions; that is eslint-plugin-project-configuration's job.",
+      "Does not run or configure tsc builds; the nx typecheck target owns that."
+    ]
+  }
+}

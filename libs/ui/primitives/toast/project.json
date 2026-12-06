@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-toast",
+  "sourceRoot": "libs/ui/primitives/toast/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Transient feedback notification primitive over reka-ui Toast with a provider, list, and useToast composable.",
+    "purpose": "Show queued success/error toasts app-wide via a provider and composable; reka-ui owns swipe/timeout a11y.",
+    "responsibilities": [
+      "Provide a toast provider, toast list and styled toast parts over reka-ui Toast.",
+      "Expose a useToast composable for queueing toasts from anywhere inside the ToastProvider subtree.",
+      "Style success/error variants with foundation tokens and icons.",
+      "Ship colocated unit tests and Storybook stories."
+    ],
+    "nonResponsibilities": [
+      "It does not own design tokens or theming; those live in ui-foundation.",
+      "It does not manage toast timing/focus semantics; that comes from reka-ui Toast.",
+      "It is not a general notification system (no persistence, routing or backend integration)."
+    ]
+  }
+}

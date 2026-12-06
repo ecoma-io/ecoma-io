@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './theme.css';
+
+/*
+ * Overlay motion presets (consumed via animate-ecoma-* utilities, declared in
+ * theme.css). Only `from`/`to` opacity is animated — the base styles never set
+ * opacity, so removing the animation (prefers-reduced-motion: reduce, via
+ * motion-reduce:animate-none) leaves the element fully visible immediately and
+ * reka-ui's Presence unmounts it right away on close.
+ * The dialog panel scales around its center; Tailwind v4 centering uses the
+ * standalone `translate` property, which composes with (and is not reset by)
+ * the animated `transform`.
+ */
+@keyframes ecoma-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ecoma-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ecoma-overlay-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes ecoma-overlay-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/*
+ * Loader preset: cung quay ~90° trên stroke tròn, xoay liên tục. Chỉ animate
+ * transform trên SVG tự vẽ (compositable, không layout). Thời lượng quay là
+ * tốc độ vật lý của vòng lặp vô hạn — không thuộc thang duration-*
+ * (micro/standard/deliberate dành cho transition UI, không phải vòng spin).
+ * Reduced motion: không quay (motion-safe gate ở nơi dùng) — cung tĩnh vẫn
+ * đọc là glyph loader, trạng thái busy được truyền đạt bằng aria-busy + nhãn.
+ */
+@keyframes ecoma-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ecoma-spring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/*
+ * Hợp đồng phím đàn cho control NHẤN (Button hôm nay; extension sang control
+ * nhấn khác là quyết định theo từng component): nhấn xuống đọc là tức thì
+ * (transform micro/standard — đệm chạm dừng gọn), thả ra cộng hưởng —
+ * transform về chỗ bằng standard/spring, vượt đích một lần rồi ổn định. Màu
+ * phải tách khỏi spring (overshoot trên màu là hỏng màu), nên đây là
+ * transition shorthand tách theo property thay vì utility transition-* đơn —
+ * vì vậy nó là class của Foundation (đối tác transition của keyframe preset)
+ * thay vì utility Tailwind: shorthand một dòng không biểu diễn được bằng các
+ * utility transition-/duration-/ease- rời. Media query ở đây chính là thứ mà
+ * motion-safe: mở rộng thành, áp trực tiếp cho class; dưới reduce cả class
+ * không tồn tại nên motion-reduce:transition-none của consumer tiếp tục tắt
+ * mọi transition ở property level như trước. Selector :active của cùng class
+ * đảm bảo pha nhấn thắng pha thả (specificity 0,2,0 > 0,1,0) mà consumer
+ * không phải ghép hai class.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .press-key {
+    transition:
+      color var(--ecoma-duration-micro) var(--ecoma-ease-standard),
+      background-color var(--ecoma-duration-micro) var(--ecoma-ease-standard),
+      border-color var(--ecoma-duration-micro) var(--ecoma-ease-standard),
+      box-shadow var(--ecoma-duration-micro) var(--ecoma-ease-standard),
+      transform var(--ecoma-duration-standard) var(--ecoma-ease-spring);
+  }
+
+  .press-key:active {
+    transition:
+      color var(--ecoma-duration-micro) var(--ecoma-ease-standard),
+      background-color var(--ecoma-duration-micro) var(--ecoma-ease-standard),
+      border-color var(--ecoma-duration-micro) var(--ecoma-ease-standard),
+      box-shadow var(--ecoma-duration-micro) var(--ecoma-ease-standard),
+      transform var(--ecoma-duration-micro) var(--ecoma-ease-standard);
+  }
+}

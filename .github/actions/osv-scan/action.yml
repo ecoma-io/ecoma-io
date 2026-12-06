@@ -1,0 +1,116 @@
+name: 'OSV scanner'
+description: |
+  Runs osv-scanner over the workspace, normalizes its SARIF to
+  repository-relative paths and publishes it to GitHub code scanning. The
+  `category` input names the code-scanning alert set — declare it explicitly
+  at every caller. Pass `upload: false` to keep the report local (release
+  gate evaluates the exit signal only); uploading requires
+  `security-events: write` on the calling job. Exit-code discipline:
+  findings (exit 1) do not fail the step — vulnerability findings are never
+  a merge gate; anything else (binary missing, scanner error, missing or
+  empty report) fails the step: a scanner that cannot run must never look
+  like a clean scan.
+
+inputs:
+  category:
+    description: |
+      Stable SARIF category for the code-scanning alert set, immutable per
+      (scanner, analysis-type) pair. Required at every caller — never
+      implicitly defaulted.
+    required: true
+  upload:
+    description: 'Upload the SARIF report to GitHub code scanning.'
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Scan dependencies with osv-scanner
+      shell: bash
+      env:
+        UPLOAD: ${{ inputs.upload }}
+      run: |
+        set -Eeuo pipefail
+
+        report_dir="${RUNNER_TEMP}/osv-scanner"
+        rm -rf "$report_dir"
+        mkdir -p "$report_dir"
+
+        binary="${GITHUB_WORKSPACE}/.toolchains/osv-scanner"
+        [ -x "$binary" ] || { echo "::error::osv-scanner binary not found at $binary — toolchain-manager install did not run or failed."; exit 1; }
+
+        set +e
+        "$binary" scan source -r . \
+          --format sarif \
+          --output-file "${report_dir}/results.sarif" \
+          > "${report_dir}/stdout.txt" 2>&1
+        scan_exit=$?
+        set -e
+
+        if [ ! -s "${report_dir}/results.sarif" ]; then
+          tail -20 "${report_dir}/stdout.txt" >&2 || true
+          echo "::error::osv-scanner did not produce a SARIF report (exit ${scan_exit})."
+          exit 1
+        fi
+
+        case "$scan_exit" in
+          0)
+            echo "### Dependency scan (osv-scanner)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Result: clean, no known vulnerabilities" >> "$GITHUB_STEP_SUMMARY"
+            ;;
+          1)
+            tail -5 "${report_dir}/stdout.txt" >> "$GITHUB_STEP_SUMMARY" || true
+            echo "### Dependency scan (osv-scanner)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$UPLOAD" = "true" ]; then
+              echo "- Result: vulnerabilities found; see code scanning alerts and the log above" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- Result: vulnerabilities found; report kept local, not uploaded" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            ;;
+          *)
+            tail -20 "${report_dir}/stdout.txt" >&2 || true
+            echo "::error::osv-scanner failed with exit code ${scan_exit}."
+            exit 1
+            ;;
+        esac
+
+    # osv-scanner xuất artifactLocation URI dạng absolute `file://...`;
+    # code scanning cần URI relative so với repository root.
+    - name: Normalize SARIF paths to repository-relative
+      shell: bash
+      env:
+        SARIF_PATH: ${{ runner.temp }}/osv-scanner/results.sarif
+      run: |
+        set -euo pipefail
+        python3 - "$SARIF_PATH" "$GITHUB_WORKSPACE" <<'PY'
+        import json
+        import sys
+        from pathlib import Path
+
+        sarif_path = Path(sys.argv[1])
+        workspace = sys.argv[2].rstrip("/") + "/"
+        prefix = f"file://{workspace}"
+
+        data = json.loads(sarif_path.read_text(encoding="utf-8"))
+        for run in data.get("runs", []):
+            for artifact in run.get("artifacts", []):
+                location = artifact.get("location", {})
+                uri = location.get("uri", "")
+                if uri.startswith(prefix):
+                    location["uri"] = uri[len(prefix):]
+            for result in run.get("results", []):
+                for location in result.get("locations", []):
+                    artifact = location.get("physicalLocation", {}).get("artifactLocation", {})
+                    uri = artifact.get("uri", "")
+                    if uri.startswith(prefix):
+                        artifact["uri"] = uri[len(prefix):]
+        sarif_path.write_text(json.dumps(data), encoding="utf-8")
+        PY
+
+    - name: Upload SARIF to code scanning
+      if: inputs.upload == 'true'
+      uses: github/codeql-action/upload-sarif@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # v4.39.4
+      with:
+        sarif_file: ${{ runner.temp }}/osv-scanner/results.sarif
+        category: ${{ inputs.category }}

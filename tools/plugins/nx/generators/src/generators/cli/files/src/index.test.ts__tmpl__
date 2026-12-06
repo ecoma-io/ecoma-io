@@ -1,0 +1,20 @@
+// Test khởi đầu cho entry của CLI. Thay bằng test thật cho từng lệnh con.
+import type { CommandContext } from 'citty';
+import { describe, expect, it } from 'vitest';
+
+import app from './index.ts';
+
+describe('app', () => {
+  it('declares the app meta name', async () => {
+    expect((await app.meta)?.name).toBe('<%- name %>');
+  });
+
+  it('throws when the root command runs', () => {
+    // Statement body, không return: `run` trả về `any`.
+    expect(
+      () => {
+        app.run?.({} as CommandContext);
+      },
+    ).toThrow('Not implemented.');
+  });
+});

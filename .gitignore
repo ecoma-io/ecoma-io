@@ -1,0 +1,46 @@
+# Xem https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files để biết thêm về ignore file.
+
+# General
+.cache
+.jactionlint
+.schemas
+.toolchains
+.nuxt
+.nitro
+.env*
+!.env.example
+.wrangler
+.dev.vars*
+.playwright-cli
+dist
+tmp
+out-tsc
+out-tsc-*
+coverage
+test-output
+storybook-static
+target
+node_modules
+*.log
+/.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+venv
+
+# Nx cache
+.nx/cache
+.nx/workspace-data
+.nx/migrate-runs
+
+# Claude Code: config cục bộ
+.claude/worktrees
+.claude/settings.local.json
+.claude/skills/
+.claude/agents/
+.opencode/skills/
+.opencode/agents/

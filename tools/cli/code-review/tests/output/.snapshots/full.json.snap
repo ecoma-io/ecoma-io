@@ -1,0 +1,106 @@
+{
+  "status": "partial-failed",
+  "findings": [
+    {
+      "path": "docs/release notes.md",
+      "start_line": 2,
+      "end_line": 2,
+      "severity": "low",
+      "category": "style",
+      "rule_id": "ecoma-cr/style",
+      "title": "Trailing whitespace",
+      "message": "Line ends with two trailing spaces.",
+      "suggestion": "",
+      "existing_code": "See the release process.  "
+    },
+    {
+      "path": "src/app/query.go",
+      "start_line": 40,
+      "end_line": 48,
+      "severity": "critical",
+      "category": "security",
+      "rule_id": "ecoma-cr/security",
+      "title": "SQL injection in user filter",
+      "message": "The name filter is concatenated into the SQL statement, so a quote in user input breaks the query and opens SQL injection.",
+      "suggestion": "Use parameterized queries:\ndb.Query(\"SELECT * FROM users WHERE name = $1\", name)",
+      "existing_code": "func filterUsers(name string) ([]User, error) {\n\tstmt := \"SELECT * FROM users WHERE name = '\" + name + \"'\"\n\treturn db.Query(stmt)"
+    },
+    {
+      "path": "src/app/query.go",
+      "start_line": 60,
+      "end_line": 62,
+      "severity": "high",
+      "category": "bug",
+      "rule_id": "ecoma-cr/bug",
+      "title": "Unchecked error from db.Query",
+      "message": "The error from db.Query is discarded before rows is used.\nCallers cannot distinguish an empty result from a failed query.",
+      "suggestion": "",
+      "existing_code": "rows, err := db.Query(stmt)\nif err == nil {\n\tdefer rows.Close()\n}"
+    },
+    {
+      "path": "src/app/query.go",
+      "start_line": 60,
+      "end_line": 62,
+      "severity": "high",
+      "category": "bug",
+      "rule_id": "ecoma-cr/bug",
+      "title": "Rows not closed on error path",
+      "message": "rows.Close is only deferred on the success path.",
+      "suggestion": "",
+      "existing_code": "rows, err := db.Query(stmt)\nif err == nil {\n\tdefer rows.Close()\n}"
+    },
+    {
+      "path": "src/app/server.go",
+      "start_line": 100,
+      "end_line": 100,
+      "severity": "low",
+      "category": "maintainability",
+      "rule_id": "ecoma-cr/maintainability",
+      "title": "Handler has too many responsibilities",
+      "message": "",
+      "suggestion": "",
+      "existing_code": "func (s *Server) handleImport(w http.ResponseWriter, r *http.Request) {"
+    },
+    {
+      "path": "src/họ tên/quantre.js",
+      "start_line": 12,
+      "end_line": 14,
+      "severity": "medium",
+      "category": "performance",
+      "rule_id": "ecoma-cr/performance",
+      "title": "Quadratic lookup inside render loop",
+      "message": "The render loop calls indexOf for every item.",
+      "suggestion": "Build a Set once before the loop.",
+      "existing_code": "const items = list.filter(isActive);\nconst seen = new Set();\nconst total = items.length; // đếm các mục 😊"
+    }
+  ],
+  "warnings": [
+    "group 2 exceeded max rounds, stopping early",
+    "finding dropped: quote not found in src/legacy/format.go"
+  ],
+  "usage": {
+    "prompt_tokens": 10240,
+    "completion_tokens": 512
+  },
+  "tool_calls": 18,
+  "groups": [
+    {
+      "files": [
+        "src/app/query.go",
+        "src/app/server.go"
+      ],
+      "rounds": 8,
+      "findings": 5,
+      "failed": false
+    },
+    {
+      "files": [
+        "docs/release notes.md",
+        "src/họ tên/quantre.js"
+      ],
+      "rounds": 20,
+      "findings": 1,
+      "failed": true
+    }
+  ]
+}

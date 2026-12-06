@@ -1,0 +1,15 @@
+// Test khởi đầu: import qua public entry để coverage phủ cả index.ts.
+// Thay bằng test thật cho từng rule khi thêm rule vào plugin.
+import { describe, expect, it } from 'vitest';
+
+import { plugin } from '../index';
+
+describe('plugin', () => {
+  it('exposes the plugin meta name', () => {
+    expect(plugin.meta.name).toBe('eslint-plugin-<%- name %>');
+  });
+
+  it('starts with no rules registered', () => {
+    expect(Object.keys(plugin.rules)).toEqual([]);
+  });
+});

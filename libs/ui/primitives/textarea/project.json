@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "ui-textarea",
+  "sourceRoot": "libs/ui/primitives/textarea/src",
+  "projectType": "library",
+  "tags": ["kind:ui"],
+  "metadata": {
+    "description": "Multi-line text input primitive over the native <textarea> with size variants and v-model support.",
+    "purpose": "Give apps one consistent textarea with foundation tokens, keeping the native textarea the single control element.",
+    "responsibilities": [
+      "Wrap the native <textarea> with Ecoma styling built on ui-foundation tokens (no wrapper element).",
+      "Support controlled v-model without making it mandatory (uncontrolled stays native).",
+      "Preserve attrs/listener fallthrough so ids, rows, aria-* and handlers reach the textarea; consumer aria-invalid wins.",
+      "Expose size variants and ship colocated unit tests and Storybook stories."
+    ],
+    "nonResponsibilities": [
+      "It does not own design tokens or theming; those live in ui-foundation.",
+      "Adds no behavior beyond the underlying primitive; state, keyboard and a11y semantics come from reka-ui/the element.",
+      "It is not an app-level composition or business component."
+    ]
+  }
+}

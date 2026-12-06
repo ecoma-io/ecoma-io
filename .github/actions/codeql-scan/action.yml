@@ -1,0 +1,24 @@
+name: 'CodeQL scan'
+description: |
+  Initializes and analyzes the workspace with CodeQL and uploads the SARIF
+  report with category /codeql; the calling job needs `security-events:
+  write`. The language set is final and hardcoded here — not an input:
+  javascript-typescript, go, rust, actions. Keep `rust` even though no Rust
+  projects exist yet: the workspace must work as soon as the first Rust
+  project lands, without re-setup. Analyze combines the per-language reports
+  and uploads them directly — not through upload-sarif, since per-language
+  files leave no combined file to guard.
+
+runs:
+  using: composite
+  steps:
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # v4.39.4
+      with:
+        analysis-kinds: code-scanning,code-quality
+        languages: javascript-typescript, go, rust, actions
+
+    - name: Analyze with CodeQL
+      uses: github/codeql-action/analyze@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # v4.39.4
+      with:
+        category: /codeql

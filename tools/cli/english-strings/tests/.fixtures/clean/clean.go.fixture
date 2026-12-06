@@ -1,0 +1,7 @@
+package clean
+
+const message = "plain English message"
+
+func main() {
+	_ = message
+}

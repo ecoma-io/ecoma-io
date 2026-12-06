@@ -1,0 +1,10 @@
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
+import App from './app.vue';
+
+describe('app.vue', () => {
+  it('renders the provider heading', () => {
+    const wrapper = mount(App);
+    expect(wrapper.find('h1').text()).toBe('Ecoma — Provider');
+  });
+});

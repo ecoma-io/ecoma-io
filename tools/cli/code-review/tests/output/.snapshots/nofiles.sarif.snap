@@ -1,0 +1,121 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ecoma-code-review",
+          "informationUri": "https://github.com/ecoma-io",
+          "rules": [
+            {
+              "id": "ecoma-cr/bug",
+              "shortDescription": {
+                "text": "Code defect"
+              },
+              "fullDescription": {
+                "text": "A defect in the changed code that produces incorrect behavior, such as a logic error, a nil dereference, or a wrong API call."
+              },
+              "help": {
+                "text": "Fix the defect in the changed lines and verify the fix with a test when the behavior is observable."
+              }
+            },
+            {
+              "id": "ecoma-cr/security",
+              "shortDescription": {
+                "text": "Security issue"
+              },
+              "fullDescription": {
+                "text": "A security weakness in the changed code, such as injection, unsafe deserialization, or a hardcoded secret."
+              },
+              "help": {
+                "text": "Fix the issue by following the secure coding practices of the language and framework involved."
+              }
+            },
+            {
+              "id": "ecoma-cr/performance",
+              "shortDescription": {
+                "text": "Performance issue"
+              },
+              "fullDescription": {
+                "text": "Changed code that is unnecessarily slow or memory hungry for the expected input size."
+              },
+              "help": {
+                "text": "Optimize when the change sits on a hot path or the inefficiency is clear; measure when in doubt."
+              }
+            },
+            {
+              "id": "ecoma-cr/maintainability",
+              "shortDescription": {
+                "text": "Maintainability issue"
+              },
+              "fullDescription": {
+                "text": "Changed code that is hard to read, change, or test, such as duplicated logic or unclear naming."
+              },
+              "help": {
+                "text": "Refactor for clarity and consistency with the surrounding code."
+              }
+            },
+            {
+              "id": "ecoma-cr/style",
+              "shortDescription": {
+                "text": "Style issue"
+              },
+              "fullDescription": {
+                "text": "Changed code that deviates from the language conventions or the repository formatting rules."
+              },
+              "help": {
+                "text": "Align the code with the project's standard formatting and naming conventions."
+              }
+            },
+            {
+              "id": "ecoma-cr/test",
+              "shortDescription": {
+                "text": "Test issue"
+              },
+              "fullDescription": {
+                "text": "A problem in the changed tests, such as a missing assertion, a test that cannot fail, or new behavior left untested."
+              },
+              "help": {
+                "text": "Strengthen the test so it exercises the behavior and fails when the behavior regresses."
+              }
+            },
+            {
+              "id": "ecoma-cr/documentation",
+              "shortDescription": {
+                "text": "Documentation issue"
+              },
+              "fullDescription": {
+                "text": "Changed documentation or comments that is inaccurate, incomplete, or misleading for the code it describes."
+              },
+              "help": {
+                "text": "Update the text to match the behavior and intent of the changed code."
+              }
+            },
+            {
+              "id": "ecoma-cr/other",
+              "shortDescription": {
+                "text": "Other issue"
+              },
+              "fullDescription": {
+                "text": "A real issue in the changed code that does not fit any other category."
+              },
+              "help": {
+                "text": "Explain the issue concretely and point to the convention or requirement the change violates."
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "status": "no-files"
+      },
+      "results": []
+    }
+  ]
+}

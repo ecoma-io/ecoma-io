@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "test-utils-go",
+  "sourceRoot": "libs/engineering/test-utils-go",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Go test fixtures shared by the workspace Go modules: GIT_* env scrubbing and a real temp-dir git repo.",
+    "purpose": "Give every Go test one ScrubGitEnv helper and one NewGitRepo fixture (local identity, signing disabled, commit helpers).",
+    "responsibilities": [
+      "Scrub GIT_* variables from the inherited environment so git commands hit the fixture repo, not the workspace repo.",
+      "Create a real git repo in a temp directory with local identity and signing disabled.",
+      "Expose Git/Write/Commit helpers on the repo fixture."
+    ],
+    "nonResponsibilities": [
+      "It does not manage the workspace repo itself, only throwaway fixtures.",
+      "It does not provide temp directories without git; use the testing package's t.TempDir.",
+      "It does not install or locate git; the binary must be on PATH."
+    ]
+  }
+}

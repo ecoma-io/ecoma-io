@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "home-site",
+  "projectType": "application",
+  "tags": ["kind:app"],
+  "metadata": {
+    "description": "Public marketing site of Ecoma, starting with the homepage; currently a placeholder-page scaffold, more pages planned.",
+    "purpose": "Present Ecoma to prospective customers, starting with the homepage and expanding to more marketing pages over time.",
+    "responsibilities": [
+      "Render the homepage of the Ecoma marketing site (currently a placeholder page).",
+      "Host the future public marketing pages of the Ecoma site.",
+      "Establish the workspace Nuxt app setup (config, ESLint, Vitest + Vue Test Utils) as the pattern for future Nuxt apps."
+    ],
+    "nonResponsibilities": [
+      "It does not own authentication; login flows through id-site (SSO).",
+      "It does not develop UI components; those live in the ui/* packages.",
+      "It does not handle English text validation or commitlint enforcement."
+    ]
+  }
+}

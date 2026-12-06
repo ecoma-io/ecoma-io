@@ -1,0 +1,9 @@
+<template>
+  <button aria-label="Nút ghi âm">Ghi âm</button>
+  <!-- Nội dung bình luận template không bị trích xuất -->
+  <p>{{ placeholder }}</p>
+</template>
+
+<script setup lang="ts">
+const placeholder = 'Trang chủ của Ecoma. Nội dung đang được xây dựng.';
+</script>

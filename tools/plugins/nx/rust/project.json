@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-rust",
+  "sourceRoot": "tools/plugins/nx/rust/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin registering Rust (Cargo) projects and their dependency graph via cargo metadata.",
+    "purpose": "Make each Cargo package a first-class Nx project with inferred targets and cargo-metadata dependency edges.",
+    "responsibilities": [
+      "Register projects for Cargo.toml manifests using cargo metadata.",
+      "Infer Rust build targets.",
+      "Create dependency edges between workspace crates (createDependencies).",
+      "Classify external vs workspace dependencies."
+    ],
+    "nonResponsibilities": [
+      "It does not own the lint target for Rust; nx-plugin-lint adds that to registered Rust projects.",
+      "It does not own the typecheck target; nx-plugin-typecheck adds cargo check.",
+      "It does not run cargo commands at configuration time beyond metadata extraction."
+    ]
+  }
+}

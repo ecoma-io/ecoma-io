@@ -1,0 +1,169 @@
+import {
+  createNodesFromFiles,
+  DependencyType,
+  normalizePath,
+  workspaceRoot,
+  type CreateDependencies,
+  type CreateNodesContext,
+  type CreateNodes,
+  type ProjectConfiguration,
+  type ProjectGraphExternalNode,
+  type RawProjectGraphDependency,
+} from '@nx/devkit';
+import { dirname, relative } from 'node:path';
+
+import { isInsideExistingProject } from '@workspace/nx-plugin-shared';
+
+import type { Package } from './models/cargo-metadata';
+import { cargoMetadata, isExternal } from './utils/cargo';
+
+// `**/Cargo.toml` thay vì `*/**/Cargo.toml` của upstream để bắt cả manifest ở
+// workspace root; workspace ảo (virtual workspace) tự loại vì không package
+// nào trong metadata trỏ về root
+const cargoGlob = '**/Cargo.toml';
+
+export const createNodes: CreateNodes = [
+  cargoGlob,
+  async (configFilePaths, options, context) => {
+    const result = processCargoMetadata(context);
+
+    return await createNodesFromFiles(
+      (configFile) => {
+        const projects = projectForConfig(result.projects, configFile);
+        if (!projects) {
+          return { projects: {}, externalNodes: {} };
+        }
+
+        return { projects, externalNodes: result.externalNodes };
+      },
+      configFilePaths,
+      options,
+      context,
+    );
+  },
+];
+
+function processCargoMetadata(ctx: CreateNodesContext): {
+  projects: Record<string, ProjectConfiguration>;
+  externalNodes: Record<string, ProjectGraphExternalNode>;
+} {
+  const metadata = cargoMetadata();
+  if (!metadata) {
+    return { projects: {}, externalNodes: {} };
+  }
+
+  const { packages: cargoPackages } = metadata;
+
+  const externalNodes: Record<string, ProjectGraphExternalNode> = {};
+  const projects: Record<string, ProjectConfiguration> = {};
+
+  const cargoPackageMap = cargoPackages.reduce((acc, p) => {
+    if (!acc.has(p.name)) {
+      acc.set(p.name, p);
+    }
+    return acc;
+  }, new Map<string, Package>());
+
+  for (const pkg of cargoPackages) {
+    if (!isExternal(pkg, ctx.workspaceRoot)) {
+      const root = normalizePath(
+        dirname(relative(ctx.workspaceRoot, pkg.manifest_path)),
+      );
+      // Manifest vendored bên trong một project đã có project.json (ví dụ
+      // helper crate trong tools/cli/archify/src/code-analysis) không sinh
+      // project riêng, project cha sở hữu subtree.
+      if (isInsideExistingProject(ctx.workspaceRoot, root)) {
+        continue;
+      }
+
+      projects[root] = {
+        root,
+        name: pkg.name,
+      };
+    }
+    for (const dep of pkg.dependencies) {
+      if (isExternal(dep, ctx.workspaceRoot)) {
+        const externalDepName = `cargo:${dep.name}`;
+        if (!externalNodes[externalDepName]) {
+          externalNodes[externalDepName] = {
+            type: 'cargo',
+            name: externalDepName,
+            data: {
+              packageName: dep.name,
+              version: cargoPackageMap.get(dep.name)?.version ?? '0.0.0',
+            },
+          };
+        }
+      }
+    }
+  }
+
+  return {
+    projects,
+    externalNodes,
+  };
+}
+
+function projectForConfig(
+  projects: Record<string, ProjectConfiguration>,
+  configFile: string,
+): Record<string, ProjectConfiguration> | null {
+  const configDir = normalizePath(dirname(configFile));
+
+  if (projects[configDir]) {
+    return { [configDir]: projects[configDir] };
+  }
+
+  return null;
+}
+
+export const createDependencies: CreateDependencies = (
+  _,
+  { projects, externalNodes },
+) => {
+  const metadata = cargoMetadata();
+  if (!metadata) {
+    return [];
+  }
+
+  const { packages: cargoPackages } = metadata;
+
+  const dependencies: RawProjectGraphDependency[] = [];
+
+  for (const pkg of cargoPackages) {
+    if (projects[pkg.name]) {
+      for (const deps of pkg.dependencies) {
+        // if the dependency is listed in nx projects, it's not an external dependency
+        if (projects[deps.name]) {
+          dependencies.push(
+            createDependency(pkg, deps.name, DependencyType.static),
+          );
+        } else {
+          const externalDepName = `cargo:${deps.name}`;
+          if (externalDepName in (externalNodes ?? {})) {
+            dependencies.push(
+              createDependency(pkg, externalDepName, DependencyType.static),
+            );
+          }
+        }
+      }
+    }
+  }
+
+  return dependencies;
+};
+
+function createDependency(
+  pkg: Package,
+  depName: string,
+  type: DependencyType,
+): RawProjectGraphDependency {
+  const target = pkg.manifest_path.replace(/\\/g, '/');
+  const workspaceRootClean = workspaceRoot.replace(/\\/g, '/');
+  return {
+    type,
+    source: pkg.name,
+    target: depName,
+    sourceFile: target.replace(`${workspaceRootClean}/`, ''),
+  };
+}

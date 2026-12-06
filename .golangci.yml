@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://golangci-lint.run/jsonschema/golangci.jsonschema.json
+
+version: '2'
+
+# Nx owns task-level parallelism; don't let concurrent golangci-lint processes
+# block on golangci-lint's global file lock (/tmp/golangci-lint.lock).
+run:
+  allow-parallel-runners: true
+  concurrency: 0
+
+linters:
+  # standard = errcheck, govet, ineffassign, staticcheck, unused (v2 default,
+  # kept explicit as documentation)
+  default: standard
+  # Considered and rejected (measured on this codebase, 2026-12-03):
+  # - contextcheck: overlaps noctx + constructor-context FPs.
+  # - godoclint: revive package-comments covers the same ground.
+  # - cyclop/funlen: gocognit covers complexity; goconst/mnd/varnamelen/lll/
+  #   ireturn/testpackage/err113/exhaustruct/wsl_v5: style or noisy.
+  enable:
+    # Correctness / safety
+    - errorlint # %w wrapping + errors.As instead of type assertions
+    - noctx # exec.Command/HTTP without context
+    - gocheckcompilerdirectives
+    - bodyclose
+    - fatcontext
+    - nilnesserr
+    - wastedassign
+    - copyloopvar
+    - modernize
+    - wrapcheck
+    - revive
+    - gocritic # default checks only; hugeParam/rangeValCopy intentionally off
+    - gocognit # default min-complexity 30
+    - exhaustive
+    - unparam
+    - unconvert
+    - perfsprint
+    - predeclared
+    - interfacebloat
+    - nakedret
+    - misspell
+    - usestdlibvars
+    - whitespace
+    - nolintlint
+    - errname
+    - tparallel
+    - thelper
+    - testableexamples
+    - gosec
+
+formatters:
+  enable:
+    - gofmt

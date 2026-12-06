@@ -1,0 +1,23 @@
+rules:
+  - id: ecoma.golang.shell-command-interpolation
+    message: >-
+      Passing a dynamic string to a shell (`sh -c`/`bash -c`) enables command
+      injection. Invoke the binary directly and pass arguments separately.
+    severity: ERROR
+    languages: [go]
+    patterns:
+      - pattern-either:
+          - pattern: exec.Command($SHELL, $FLAG, $CMD)
+          - pattern: exec.Command($SHELL, $FLAG, $CMD, ...)
+          - pattern: exec.CommandContext($CTX, $SHELL, $FLAG, $CMD)
+          - pattern: exec.CommandContext($CTX, $SHELL, $FLAG, $CMD, ...)
+      - metavariable-regex:
+          metavariable: $SHELL
+          regex: ^"(/(usr/)?bin/)?(sh|bash|dash|zsh|ksh|ash)"$
+      - metavariable-regex:
+          metavariable: $FLAG
+          regex: ^"-[a-zA-Z]*c"$
+      - pattern-not: exec.Command($SHELL, $FLAG, "...")
+      - pattern-not: exec.Command($SHELL, $FLAG, "...", ...)
+      - pattern-not: exec.CommandContext($CTX, $SHELL, $FLAG, "...")
+      - pattern-not: exec.CommandContext($CTX, $SHELL, $FLAG, "...", ...)

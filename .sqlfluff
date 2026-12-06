@@ -1,0 +1,5 @@
+[sqlfluff]
+templater = raw
+# Nhóm layout mặc định phục vụ `sqlfluff format`; `lint` giữ nguyên nhóm này để
+# làm cổng drift-check cho format SQL. Dialect không đặt ở đây: nó khai báo
+# theo suffix tên file `name.<dialect>.sql` ở từng invocation.

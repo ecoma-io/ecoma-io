@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "provider-site",
+  "projectType": "application",
+  "tags": ["kind:app"],
+  "metadata": {
+    "description": "Provider app of Ecoma: where providers manage the services they offer on Ecoma; currently a placeholder scaffold.",
+    "purpose": "Let providers manage the services they provide on Ecoma.",
+    "responsibilities": [
+      "Render the provider-facing pages for offering and managing services on Ecoma (currently a placeholder page).",
+      "Follow the workspace Nuxt app setup (config, ESLint, Vitest + Vue Test Utils) shared by all Nuxt apps."
+    ],
+    "nonResponsibilities": [
+      "It does not serve consumers; consumer-facing service usage lives in console-site.",
+      "It does not implement service backends; it is a provider UI surface.",
+      "It does not own authentication; login flows through id-site (SSO).",
+      "It does not develop UI components; those live in the ui/* packages.",
+      "It does not handle English text validation or commitlint enforcement."
+    ]
+  }
+}

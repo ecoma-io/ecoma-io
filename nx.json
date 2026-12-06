@@ -1,0 +1,77 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "analytics": false,
+  "neverConnectToCloud": true,
+  "tui": {
+    "enabled": false
+  },
+  "namedInputs": {
+    "sharedGlobals": ["{workspaceRoot}/tsconfig.base.json"],
+    "default": [
+      "{projectRoot}/**/*",
+      "!{projectRoot}/node_modules",
+      "!{projectRoot}/.output",
+      "!{projectRoot}/.output-*",
+      "!{projectRoot}/.nuxt",
+      "!{projectRoot}/.nuxt-*",
+      "!{projectRoot}/dist",
+      "!{projectRoot}/dist-*",
+      "sharedGlobals"
+    ]
+  },
+  "conformance": {
+    "rules": [
+      {
+        "rule": "@nx/conformance/enforce-project-boundaries",
+        "options": {},
+        "projects": ["*"]
+      }
+    ]
+  },
+  "release": {
+    "projects": ["deployable"],
+    "projectsRelationship": "independent",
+    "version": {
+      "conventionalCommits": true,
+      "fallbackCurrentVersionResolver": "disk"
+    },
+    "versionPlans": true,
+    "git": {
+      "commit": false,
+      "commitMessage": "chore(release): release {projectName} {version}",
+      "tag": false,
+      "push": false
+    },
+    "changelog": {
+      "projectChangelogs": {
+        "file": "{projectRoot}/CHANGELOG.md"
+      }
+    },
+    "releaseTag": {
+      "pattern": "{projectName}@{version}"
+    }
+  },
+  "plugins": [
+    {
+      "plugin": "@workspace/nx-plugin-lint"
+    },
+    {
+      "plugin": "@workspace/nx-plugin-test"
+    },
+    {
+      "plugin": "@workspace/nx-plugin-golang"
+    },
+    {
+      "plugin": "@workspace/nx-plugin-rust"
+    },
+    {
+      "plugin": "@workspace/nx-plugin-serve"
+    },
+    {
+      "plugin": "@workspace/nx-plugin-typecheck"
+    },
+    {
+      "plugin": "@workspace/nx-plugin-prepare"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+name: CI validation
+
+on:
+  workflow_call:
+    inputs:
+      affected:
+        description: |
+          Scope Nx targets to the affected set ('true') or run them on every
+          project in the workspace ('false'). Scheduled and forced runs pass
+          'false'.
+        type: boolean
+        required: false
+        default: true
+      debug:
+        description: 'Run Nx targets with --verbose for easier diagnosis.'
+        type: boolean
+        required: false
+        default: false
+    secrets:
+      ECOMA_NX_CACHE_SERVER:
+        description: 'Nx self-hosted remote cache server URL.'
+        required: false
+      ECOMA_NX_CACHE_ACCESS_TOKEN:
+        description: 'Nx self-hosted remote cache access token.'
+        required: false
+
+# Composite actions đọc cache credentials qua `env:` context của workflow file
+# này, nên truyền secrets vào env ở cấp workflow thay vì tham chiếu trực tiếp
+# trong step.
+env:
+  ECOMA_NX_CACHE_SERVER: ${{ secrets.ECOMA_NX_CACHE_SERVER }}
+  ECOMA_NX_CACHE_ACCESS_TOKEN: ${{ secrets.ECOMA_NX_CACHE_ACCESS_TOKEN }}
+
+jobs:
+  conformance:
+    name: conformance
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Reject fork pull requests
+        id: reject-forks
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork
+        background: true
+        env:
+          FORK: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          echo "::error::Fork PRs are not accepted (repository policy). Got PR from ${FORK}."
+          exit 1
+
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Project
+        id: setup-project
+        uses: $/.github/actions/setup-project
+        with:
+          go: true
+          node: true
+          node-deps: true
+
+      - name: Derive appropriate SHAs for base and head
+        id: nx-shas
+        if: ${{ inputs.affected }}
+        background: true
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+
+      - name: Setup Playwright
+        id: setup-playwright
+        background: true
+        uses: $/.github/actions/setup-playwright
+
+      - name: Check title & commit message Of PR
+        id: commitlint
+        if: github.event_name == 'pull_request'
+        background: true
+        uses: $/.github/actions/commitlint
+        with:
+          title: ${{ github.event.pull_request.title }}
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check workspace conformance
+        id: conformance-check
+        background: true
+        run: pnpm exec nx conformance:check
+
+      - name: Check codebase formatting
+        id: format-check
+        background: true
+        run: go run ./tools/cli/devtools format --check --all
+
+      - name: Scan git history for leaked secrets
+        id: gitleaks-scan
+        background: true
+        uses: $/.github/actions/gitleaks-scan
+
+      - name: Scan git history for leaked secrets
+        id: trivy-secret-scan
+        background: true
+        uses: $/.github/actions/trivy-fs-scan
+        with:
+          scanners: secret
+
+      - name: Wait for SHA derivation
+        id: wait-shas
+        wait: [nx-shas]
+
+      - name: Lint, typecheck
+        id: lint-typecheck
+        background: true
+        uses: $/.github/actions/run-nx-target
+        with:
+          targets: lint,typecheck
+          affected: ${{ inputs.affected }}
+          base: ${{ steps.nx-shas.outputs.base }}
+          head: ${{ steps.nx-shas.outputs.head }}
+          debug: ${{ inputs.debug }}
+
+      - name: Wait for Playwright
+        id: wait-playwright
+        wait: [setup-playwright]
+
+      - name: Test
+        id: test
+        background: true
+        uses: $/.github/actions/run-nx-target
+        with:
+          targets: test
+          affected: ${{ inputs.affected }}
+          base: ${{ steps.nx-shas.outputs.base }}
+          head: ${{ steps.nx-shas.outputs.head }}
+          debug: ${{ inputs.debug }}

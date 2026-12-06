@@ -1,0 +1,321 @@
+import { execFileSync } from 'node:child_process';
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  mkdirSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
+const CLI_ENTRY = join(WORKSPACE_ROOT, 'tools/cli/english-strings/index.ts');
+const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
+const FIXTURES = join(import.meta.dirname, './.fixtures');
+
+// Fixture files are stored with a `.fixture` storage extension (a code-text
+// fixture under tools/** would otherwise enter the typed-lint scope); the map
+// restores their real names inside the scratch workspace.
+const COPY_MAP: Readonly<Record<string, string>> = {
+  'ts/descriptions.ts.fixture': 'src/descriptions.ts',
+  'go/flags.go.fixture': 'src/flags.go',
+  'vue/app.vue.fixture': 'src/app.vue',
+  'rs/lib.rs.fixture': 'src/lib.rs',
+  'clean/clean.ts.fixture': 'clean/clean.ts',
+  'clean/clean.go.fixture': 'clean/clean.go',
+  'exempt/skipped.test.ts.fixture': 'src/skipped.test.ts',
+  'exempt/words/custom.ts.fixture':
+    'libs/foundation/quality/english-validator/src/words/custom.ts',
+  'exempt/locales/app.vue.fixture': 'locales/app.vue',
+  'exempt/snap/inner.go.fixture': '.snapshots/inner.go',
+  'unknown/data.json': 'data.json',
+  'unknown/notes.md': 'notes.md',
+};
+
+let workspace: string;
+
+function copied(relPath: string): { path: string; lines: string[] } {
+  const path = join(workspace, relPath);
+  return { path: relPath, lines: readFileSync(path, 'utf-8').split('\n') };
+}
+
+function lineOf(entry: { lines: string[] }, marker: string): number {
+  const index = entry.lines.findIndex((line) => line.includes(marker));
+  expect(
+    index,
+    `marker ${JSON.stringify(marker)} not found`,
+  ).toBeGreaterThanOrEqual(0);
+  return index + 1;
+}
+
+function lineText(
+  entry: { path: string; lines: string[] },
+  line: number,
+): string {
+  const text = entry.lines[line - 1];
+  if (text === undefined) {
+    throw new Error(`line ${line} missing in ${entry.path}`);
+  }
+  return text;
+}
+
+interface RunResult {
+  status: number;
+  stdout: string;
+  stderr: string;
+}
+
+function runCli(args: string[], cwd: string = workspace): RunResult {
+  try {
+    const stdout = execFileSync(TSX, [CLI_ENTRY, ...args], {
+      cwd,
+      encoding: 'utf-8',
+    });
+    return { status: 0, stdout, stderr: '' };
+  } catch (error) {
+    const failure = error as {
+      status?: number;
+      stdout?: string;
+      stderr?: string;
+    };
+    return {
+      status: failure.status ?? -1,
+      stdout: failure.stdout ?? '',
+      stderr: failure.stderr ?? '',
+    };
+  }
+}
+
+function findingsFor(stdout: string, relPath: string): string[] {
+  return stdout.split('\n').filter((line) => line.startsWith(`${relPath}:`));
+}
+
+beforeAll(() => {
+  workspace = mkdtempSync(join(tmpdir(), 'english-strings-cli-'));
+  // listTrackedFiles resolves --root via git ls-files, so the scratch
+  // workspace must be a git repository.
+  execFileSync('git', ['init', '-q'], { cwd: workspace });
+  for (const [from, to] of Object.entries(COPY_MAP)) {
+    const target = join(workspace, to);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, readFileSync(join(FIXTURES, from), 'utf-8'));
+  }
+});
+
+afterAll(() => {
+  rmSync(workspace, { recursive: true, force: true });
+});
+
+describe('english-strings CLI end to end', () => {
+  it('fails a Go file with findings at the exact positions of literal, escaped and raw strings', () => {
+    const entry = copied('src/flags.go');
+    const result = runCli(['src/flags.go']);
+    expect(result.status).toBe(1);
+    const findings = findingsFor(result.stdout, 'src/flags.go');
+    for (const marker of [
+      'Ngôn ngữ của bản dịch',
+      'Thời gian chờ giữa các lần hỏi CI',
+      'Nội dung đang được xây dựng',
+    ]) {
+      const line = lineOf(entry, marker);
+      const column = lineText(entry, line).indexOf(marker) + 1;
+      expect(
+        findings.some((f) =>
+          f.startsWith(`src/flags.go:${line}:${column}: BLOCK`),
+        ),
+      ).toBe(true);
+    }
+    // The VN comment line and the rune literal line must never appear.
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/flags.go:${lineOf(entry, '// Nội dung bình luận')}:`),
+      ),
+    ).toBe(false);
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/flags.go:${lineOf(entry, "r := 'ế'")}:`),
+      ),
+    ).toBe(false);
+    expect(
+      result.stdout
+        .trimEnd()
+        .endsWith(
+          'Note: ASCII Vietnamese outside the wordlist and genuinely ambiguous phrasing are not detectable. See the english-validator wordlist policy.',
+        ),
+    ).toBe(true);
+  });
+
+  it('fails a TS file on literal, template and ASCII-only Vietnamese but stays silent on REVIEW', () => {
+    const entry = copied('src/descriptions.ts');
+    const result = runCli(['src/descriptions.ts']);
+    expect(result.status).toBe(1);
+    const findings = findingsFor(result.stdout, 'src/descriptions.ts');
+    expect(
+      findings.some((f) =>
+        f.startsWith(
+          `src/descriptions.ts:${lineOf(entry, 'Quản lý và cài đặt')}:`,
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/descriptions.ts:${lineOf(entry, 'Xin chào')}:`),
+      ),
+    ).toBe(true);
+    // ASCII Vietnamese outside the wordlist catch: the word-layer BLOCK.
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/descriptions.ts:${lineOf(entry, 'khong co dau')}:`),
+      ),
+    ).toBe(true);
+    // REVIEW verdict ("may nut bam") is tolerated with no output line.
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/descriptions.ts:${lineOf(entry, 'may nut bam')}:`),
+      ),
+    ).toBe(false);
+    expect(
+      findings.some((f) =>
+        f.startsWith(
+          `src/descriptions.ts:${lineOf(entry, '// Nội dung bình luận')}:`,
+        ),
+      ),
+    ).toBe(false);
+  });
+
+  it('reports Vue template text, static attributes and script strings at real file positions', () => {
+    const entry = copied('src/app.vue');
+    const result = runCli(['src/app.vue']);
+    expect(result.status).toBe(1);
+    const findings = findingsFor(result.stdout, 'src/app.vue');
+    const templateLine = lineOf(entry, 'aria-label');
+    const templateText = lineText(entry, templateLine);
+    const attrColumn = templateText.indexOf('"Nút ghi âm"') + 2;
+    expect(findings).toContainEqual(
+      `src/app.vue:${templateLine}:${attrColumn}: BLOCK "ú" — Accented Latin character 'ú' (U+00FA). Text must be written in English.`,
+    );
+    // Template text node findings sit at the text start, not the char offset.
+    const textColumn = templateText.indexOf('Ghi âm') + 1;
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/app.vue:${templateLine}:${textColumn}:`),
+      ),
+    ).toBe(true);
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/app.vue:${lineOf(entry, 'Trang chủ của Ecoma')}:`),
+      ),
+    ).toBe(true);
+    expect(
+      findings.some((f) =>
+        f.startsWith(
+          `src/app.vue:${lineOf(entry, '<!-- Nội dung bình luận')}:`,
+        ),
+      ),
+    ).toBe(false);
+  });
+
+  it('decodes Rust unicode escapes and keeps raw and byte string content as-is', () => {
+    const entry = copied('src/lib.rs');
+    const result = runCli(['src/lib.rs']);
+    expect(result.status).toBe(1);
+    const findings = findingsFor(result.stdout, 'src/lib.rs');
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/lib.rs:${lineOf(entry, 'Trạng thái đang chạy')}:`),
+      ),
+    ).toBe(true);
+    // The \u{1ebf} escape decodes to ế before validation.
+    expect(
+      findings.some(
+        (f) =>
+          f.startsWith(`src/lib.rs:${lineOf(entry, '\\u{1ebf}')}:`) &&
+          f.includes('ế'),
+      ),
+    ).toBe(true);
+    expect(
+      findings.some((f) => f.startsWith(`src/lib.rs:${lineOf(entry, 'r#"')}:`)),
+    ).toBe(true);
+    // Char literal, byte string and comment lines never produce findings.
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/lib.rs:${lineOf(entry, "let ch = 'ế'")}:`),
+      ),
+    ).toBe(false);
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/lib.rs:${lineOf(entry, 'b"bytes')}:`),
+      ),
+    ).toBe(false);
+    expect(
+      findings.some((f) =>
+        f.startsWith(`src/lib.rs:${lineOf(entry, '// Nội dung bình luận')}:`),
+      ),
+    ).toBe(false);
+  });
+
+  it('exits 0 with no output for exempted paths, unknown extensions and clean files', () => {
+    const result = runCli([
+      'src/skipped.test.ts',
+      'libs/foundation/quality/english-validator/src/words/custom.ts',
+      'locales/app.vue',
+      '.snapshots/inner.go',
+      'data.json',
+      'notes.md',
+      'clean/clean.ts',
+      'clean/clean.go',
+    ]);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
+  });
+
+  it('exits 0 when the batch contains no known-extension file at all', () => {
+    const result = runCli(['data.json', 'notes.md']);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
+  });
+
+  it('walks a directory respecting the exemption list when given --root', () => {
+    const result = runCli(['--root', workspace], WORKSPACE_ROOT);
+    expect(result.status).toBe(1);
+    const findings = result.stdout
+      .split('\n')
+      .filter((line) => line.includes(': BLOCK'));
+    expect(findings.length).toBeGreaterThan(0);
+    expect(findings.some((f) => f.startsWith('src/flags.go:'))).toBe(true);
+    expect(findings.some((f) => f.startsWith('src/descriptions.ts:'))).toBe(
+      true,
+    );
+    expect(findings.some((f) => f.startsWith('src/app.vue:'))).toBe(true);
+    expect(findings.some((f) => f.startsWith('src/lib.rs:'))).toBe(true);
+    // Exempt shapes inside the same tree stay silent.
+    expect(findings.some((f) => f.includes('skipped.test.ts'))).toBe(false);
+    expect(
+      findings.some((f) =>
+        f.startsWith('libs/foundation/quality/english-validator/src/words/'),
+      ),
+    ).toBe(false);
+    expect(findings.some((f) => f.startsWith('locales/'))).toBe(false);
+    expect(findings.some((f) => f.startsWith('.snapshots/'))).toBe(false);
+    expect(
+      findings.some(
+        (f) => f.startsWith('data.json') || f.startsWith('notes.md'),
+      ),
+    ).toBe(false);
+  });
+
+  it('exits 2 with a stderr message for an unreadable file', () => {
+    const result = runCli(['src/does-not-exist.go']);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('cannot read');
+    expect(result.stdout).toBe('');
+  });
+
+  it('exits 2 with usage guidance when called with neither files nor --root', () => {
+    const result = runCli([]);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('no input files and no --root directory');
+  });
+});

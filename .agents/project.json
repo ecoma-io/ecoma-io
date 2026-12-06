@@ -1,0 +1,19 @@
+{
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "name": "agents-configs",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Agent configuration source of truth: skills/ definitions, synced by prepare-repo to agent-specific directories.",
+    "purpose": "Keep agent and skill definitions in one project so their markdown gets inferred lint targets like every other project.",
+    "responsibilities": [
+      "Own skill definitions under skills/<name>/SKILL.md.",
+      "Get lint coverage through the inferred ESLint lint target from nx-plugin-lint."
+    ],
+    "nonResponsibilities": [
+      "It does not contain executable code; apps, kernels, ui and tools are separate projects.",
+      "It does not sync to .claude/ or .opencode/; that is prepare-repo's job, and those directories are generated output.",
+      "It does not define Nx targets; lint is inferred by nx-plugin-lint from the workspace ESLint config."
+    ]
+  }
+}

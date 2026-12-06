@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "commit-signing-cli",
+  "sourceRoot": "tools/cli/commit-signing/src",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "implicitDependencies": ["process", "test-utils"],
+  "metadata": {
+    "description": "CLI that verifies signatures of unpushed commits.",
+    "purpose": "Detect unsigned commits before push via raw commit headers (offline, keyring-independent) across commit and push gates.",
+    "responsibilities": [
+      "Detect a signature via the raw commit header (gpgsig/gpgsig-sha256 line), not git verify-commit or %G?.",
+      "Pre-push gate: list unpushed commits (git rev-list HEAD --not --remotes) and verify each is signed.",
+      "Post-commit gate: check the HEAD commit just created is signed.",
+      "Pre-commit config gate: verify commit.gpgsign=true, valid gpg.format, and user.signingkey file exists for ssh format.",
+      "Fail closed on git errors and distinguish no-commits-to-check from actual failures.",
+      "Parse git cat-file --batch byte-exactly to avoid false positives from messages containing gpgsig-like lines."
+    ],
+    "nonResponsibilities": [
+      "Does not verify signature validity or map signatures to accounts (GitHub's verification.verified owns that).",
+      "Does not watch GitHub CI checks (handled by ci-watch-cli).",
+      "Does not lint or format files (handled by lint-hook).",
+      "Does not install or pin toolchain binaries (handled by toolchain-manager-cli).",
+      "Does not sync agent configs or install git hooks (handled by prepare-repo-cli)."
+    ]
+  }
+}

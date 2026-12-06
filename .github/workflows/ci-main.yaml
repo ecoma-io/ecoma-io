@@ -1,0 +1,44 @@
+name: ci-main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Run every project instead of the affected set'
+        type: boolean
+        required: false
+        default: false
+      debug:
+        description: 'Run Nx targets with --verbose for easier diagnosis'
+        type: boolean
+        required: false
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ci-main-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: check
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/_ci-validation.yaml
+    with:
+      affected: ${{ inputs.force != true }}
+      debug: ${{ inputs.debug == true }}
+    secrets:
+      ECOMA_NX_CACHE_SERVER: ${{ secrets.ECOMA_NX_CACHE_SERVER }}
+      ECOMA_NX_CACHE_ACCESS_TOKEN: ${{ secrets.ECOMA_NX_CACHE_ACCESS_TOKEN }}
+
+  scan:
+    name: scan
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/_scan.yaml

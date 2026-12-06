@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-test",
+  "sourceRoot": "tools/plugins/nx/test/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin inferring `test` targets from Vitest configs, named `e2e-test` for projects under `e2e/`.",
+    "purpose": "Give every Vitest project a consistent `test` target (E2E suites get `e2e-test`) with correct cache inputs.",
+    "responsibilities": [
+      "Infer `test` targets from Vitest config files using the detected package manager.",
+      "Name the target `e2e-test` when the Vitest project is rooted under `e2e/`.",
+      "Compute cache hashes from vitest config, lockfile and root tsconfig.",
+      "Collect setup files into target inputs so their changes invalidate the cache.",
+      "Walk tsconfig extends chains and cache results via PluginCache."
+    ],
+    "nonResponsibilities": [
+      "It does not support runners other than Vitest.",
+      "It does not write or enforce test conventions in source files.",
+      "It does not run the tests itself; Nx executes the inferred targets."
+    ]
+  }
+}

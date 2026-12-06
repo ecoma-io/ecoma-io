@@ -1,0 +1,21 @@
+#:schema https://www.schemastore.org/gitleaks.json
+
+[extend]
+useDefault = true
+
+[allowlist]
+paths = [
+  '''^.env''',
+  '''^tmp/''',
+  '''^.nx/''',
+  '''.cache/''',
+  '''^*/.cache/''',
+  '''^*/node_modules/''',
+  '''^*/dist/''',
+  '''^*/dist-*/''',
+  '''^*/.output/''',
+  '''^*/.output-*/''',
+  '''^*/.out-tsc/''',
+  '''^*/.out-tsc-*/''',
+  '''^*/.nuxt/''',
+]

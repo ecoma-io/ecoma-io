@@ -1,0 +1,13 @@
+go 1.27
+
+use ./libs/engineering/test-utils-go
+
+use ./tools/cli/code-review
+
+use ./tools/cli/devtools
+
+use ./tools/agent-hooks/git-guard
+
+use ./tools/agent-hooks/lint
+
+use ./tools/agent-hooks/projects-map

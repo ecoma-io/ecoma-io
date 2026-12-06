@@ -1,0 +1,91 @@
+name: ci-pr
+
+on:
+  pull_request:
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: ci-pr-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: check
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/_ci-validation.yaml
+    with:
+      affected: true
+    secrets:
+      ECOMA_NX_CACHE_SERVER: ${{ secrets.ECOMA_NX_CACHE_SERVER }}
+      ECOMA_NX_CACHE_ACCESS_TOKEN: ${{ secrets.ECOMA_NX_CACHE_ACCESS_TOKEN }}
+
+  scan:
+    name: scan
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/_scan.yaml
+
+  code-review:
+    name: code-review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Project
+        uses: $/.github/actions/setup-project
+        with:
+          go: true
+          node: false
+          node-deps: false
+
+      - name: Run code review
+        id: review
+        env:
+          CODE_REVIEW_BASE_URL: ${{ secrets.ECOMA_LLM_BASE_URL }}
+          CODE_REVIEW_API_KEY: ${{ secrets.ECOMA_LLM_API_KEY }}
+          CODE_REVIEW_MODEL: dronie-flash
+          CODE_REVIEW_EFFORT: high
+          CODE_REVIEW_FROM: ${{ github.event.pull_request.base.sha }}
+          CODE_REVIEW_TO: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          go run ./tools/cli/code-review \
+            --format sarif \
+            --output results.sarif
+
+      - name: Upload SARIF to code scanning
+        if: always()
+        uses: $/.github/actions/upload-sarif
+        with:
+          sarif-file: results.sarif
+          category: /ai-code-review
+
+  gate:
+    name: gate
+    if: always()
+    needs: [check, scan, code-review]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Evaluate gate
+        uses: $/.github/actions/aggregate-gate
+        with:         
+          results: ${{ github.event_name == 'merge_group' && needs.check.result || join(needs.*.result, ' ') }}
+          gate-name: ci-pr-gate

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "git-guard-hook",
+  "sourceRoot": "tools/agent-hooks/git-guard",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Hook that blocks agent git commands that bypass or weaken commit verification.",
+    "purpose": "Evaluate PreToolUse Bash payloads on stdin, failing closed (exit 2) when a command would mutate history or weaken hooks.",
+    "responsibilities": [
+      "Parse bash commands with mvdan/sh and classify them into verified argv, unparseable, or unverifiable (opaque) outcomes.",
+      "Block history-mutating and verification-bypassing git subcommands (commit/push, commit-tree, update-ref, replace).",
+      "Block --no-verify, writes to protected config keys (hooksPath, gpgsign, gpg.format) and repo-redirecting global flags.",
+      "Evaluate inert wrappers (env, command, exec, nohup, setsid, time) and dynamic shells so indirection hides nothing.",
+      "Fail closed: opaque or unparseable commands block; parser crashes fall back to a conservative regex pre-filter.",
+      "Report the block reason on stderr and exit 2 so the harness rejects the tool call."
+    ],
+    "nonResponsibilities": [
+      "Does not format or lint files (handled by lint-hook).",
+      "Does not map workspace projects for agent context (handled by projects-map-hook).",
+      "Does not install or sync agent hook configuration (handled by prepare-repo-cli).",
+      "Does not verify signatures of unpushed commits (handled by commit-signing-cli).",
+      "Does not run on non-Bash tool calls or outside agent harness hooks."
+    ]
+  }
+}

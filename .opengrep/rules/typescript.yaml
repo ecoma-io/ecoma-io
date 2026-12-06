@@ -1,0 +1,39 @@
+rules:
+  - id: ecoma.typescript.dynamic-code-execution
+    message: >-
+      Dynamic code execution (`eval` or `new Function`) evaluates attacker-influenced
+      strings as code and defeats static analysis. Parse data instead of executing it.
+    severity: ERROR
+    languages: [typescript, javascript]
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: window.eval(...)
+          - pattern: globalThis.eval(...)
+          - pattern: self.eval(...)
+          - pattern: (0, eval)(...)
+          - pattern: Function(...)
+          - pattern: new Function(...)
+      - pattern-not: new Function()
+      - pattern-not: eval("...")
+      - pattern-not: Function("...")
+
+  - id: ecoma.typescript.raw-html-write
+    message: >-
+      Writing raw HTML (`innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+      `document.write`) injects markup without escaping. Use textContent, or a
+      component that escapes its input.
+    severity: ERROR
+    languages: [typescript, javascript]
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $VALUE
+          - pattern: $EL["innerHTML"] = $VALUE
+          - pattern: $EL.outerHTML = $VALUE
+          - pattern: $EL.insertAdjacentHTML($POS, $VALUE)
+          - pattern: document.write($VALUE)
+      - pattern-not: $EL.innerHTML = "..."
+      - pattern-not: $EL["innerHTML"] = "..."
+      - pattern-not: $EL.outerHTML = "..."
+      - pattern-not: $EL.insertAdjacentHTML($POS, "...")
+      - pattern-not: document.write("...")
