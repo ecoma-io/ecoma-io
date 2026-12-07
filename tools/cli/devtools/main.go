@@ -253,10 +253,11 @@ func writeUsage(w *os.File) {
 `)
 }
 
-// runSignCheck chạy một gate commit signing: config (pre-commit — cấu hình ký
-// đủ), head (post-commit — HEAD có chữ ký), push (pre-push — mọi commit chưa
-// lên remote có chữ ký). Gate fail exit 1; lỗi git cũng là gate fail vì gate
-// phải fail closed.
+// signCheckGates liệt kê gate commit signing của runSignCheck: config
+// (pre-commit — cấu hình ký đủ), head (post-commit — HEAD có chữ ký), push
+// (pre-push — mọi commit chưa lên remote có chữ ký), pr (CI — mọi commit của
+// pull request có chữ ký). Gate fail exit 1; lỗi git cũng là gate fail vì
+// gate phải fail closed.
 var signCheckGates = []string{"config", "head", "push", "pr"}
 
 // splitGate tách gate khỏi args bất kể vị trí: `pr --base X` và `--base X pr`
@@ -274,14 +275,18 @@ func splitGate(args []string) (string, []string, bool) {
 func runSignCheck(args []string) int {
 	gate, flagArgs, found := splitGate(args)
 	if !found {
+		if slices.Contains(args, "-h") || slices.Contains(args, "--help") {
+			writeUsage(os.Stdout)
+			return 0
+		}
 		return usageError("exactly one gate is required: config, head, push or pr")
 	}
 	fs := flag.NewFlagSet("sign-check", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
 	base := fs.String("base", "origin/main", "pr gate: base ref (exclusive)")
 	head := fs.String("head", "HEAD", "pr gate: head ref (inclusive)")
-	if err := fs.Parse(flagArgs); err != nil {
-		return usageError(err.Error())
+	if code, done := parseFlags(fs, flagArgs); done {
+		return code
 	}
 	if len(fs.Args()) > 0 {
 		return usageError(fmt.Sprintf("unexpected argument %q (only one gate is accepted)", fs.Args()[0]))

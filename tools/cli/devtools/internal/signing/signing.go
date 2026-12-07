@@ -1,7 +1,7 @@
-// Package signing kiểm chính sách commit signing qua ba gate: `config`
+// Package signing kiểm chính sách commit signing qua bốn gate: `config`
 // (pre-commit — cấu hình ký đủ trước khi commit tồn tại), `head` (post-commit
 // — commit vừa tạo có chữ ký), `push` (pre-push — mọi commit chưa lên remote
-// đều có chữ ký).
+// đều có chữ ký), `pr` (CI — mọi commit của pull request có chữ ký).
 //
 // Gate đọc raw commit object thay vì `git log --format=%G?` hay
 // `git verify-commit`: GitHub ký merge commit bằng PGP key không nằm trong
@@ -115,8 +115,8 @@ func ReadHeadFromGit(ctx context.Context, cwd string) (string, bool, error) {
 }
 
 // ListUnpushedCommits trả các commit chưa có trên remote nào (`git rev-list
-// HEAD --not --remotes`). `--not --remotes` không cần tên remote vì gate không đọc stdin của
-// nuốt stdin của pre-push; repo không có remote nào thì mọi commit đều được
+// HEAD --not --remotes`). `--not --remotes` không cần tên remote vì gate
+// không đọc stdin của pre-push; repo không có remote nào thì mọi commit đều được
 // liệt kê, an toàn hơn là bỏ qua.
 func ListUnpushedCommits(ctx context.Context, cwd string) ([]string, error) {
 	return listCommits(ctx, cwd, "HEAD", "--not", "--remotes")
