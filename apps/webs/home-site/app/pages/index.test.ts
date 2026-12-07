@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { nextTick, toValue } from 'vue';
+import { computed, nextTick, toValue } from 'vue';
 import { createI18n } from 'vue-i18n';
 import { describe, expect, it } from 'vitest';
 import Index from './index.vue';
@@ -20,6 +20,7 @@ function mountPage(initialLocale: AppLocale) {
     messages: { en, vi: viMessages },
   });
   const headOptions: HeadOptions[] = [];
+  (globalThis as Record<string, unknown>).computed = computed;
   (globalThis as Record<string, unknown>).useI18n = () => ({
     t: i18n.global.t,
   });

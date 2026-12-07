@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-
 const { t } = useI18n();
 
 useHead({ title: computed(() => t('title')) });
