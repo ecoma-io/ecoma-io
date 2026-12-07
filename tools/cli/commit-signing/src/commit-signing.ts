@@ -46,12 +46,13 @@ const GIT_OUTPUT_BUFFER_BYTES = 64 * 1024 * 1024,
 
 const SIGNING_FORMATS = ['openpgp', 'x509', 'ssh'] as const,
   /**
-   * SHA-1 đầy đủ của một commit object.
+   * Id commit object đầy đủ: hex SHA-1 (40 ký tự) hoặc SHA-256 (64 ký tự)
+   * tùy object format của repository.
    *
-   * `git cat-file --batch` nhận đúng SHA này; chặn ở đây thay vì để git báo lỗi mơ
+   * `git cat-file --batch` nhận đúng id này; chặn ở đây thay vì để git báo lỗi mơ
    * hồ, và để không nối một chuỗi do output của git cung cấp vào command khác.
    */
-  COMMIT_ID = /^[0-9a-f]{40}$/u;
+  COMMIT_ID = /^[0-9a-f]{40}$|^[0-9a-f]{64}$/u;
 
 /**
  * Header của commit object có dòng chữ ký không.
@@ -318,7 +319,7 @@ export function parseCatFileBatch(
     // `git rev-list` chỉ trả SHA của commit, nên type phải là `commit`; nếu
     // không phải thì output đã lệch với danh sách và không còn tin được.
     const descriptor = output.toString('utf8', cursor, newline),
-      match = /^([0-9a-f]{40}) commit (\d+)$/u.exec(descriptor);
+      match = /^([0-9a-f]{40}|[0-9a-f]{64}) commit (\d+)$/u.exec(descriptor);
     if (match?.[1] !== commit) {
       return {
         ok: false,
