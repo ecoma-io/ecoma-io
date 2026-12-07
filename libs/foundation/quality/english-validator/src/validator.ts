@@ -1,6 +1,8 @@
 import {
   classifyNonAscii,
+  formatEmojiFinding,
   formatFinding,
+  isEmojiCharacter,
   isLanguageCharacter,
   isInvisible,
   isNonAscii,
@@ -18,8 +20,10 @@ import type { Finding, Result, Verdict } from './types';
 // Pipeline chính của english-validator.
 // Tầng 1: ký tự non-ASCII MANG NGÔN NGỮ (chữ/dấu của văn tự khác, chữ Latin
 //         có dấu) -> BLOCK, cùng ký tự vô hình/bidi (ngoại lệ bảo mật).
-//         Dấu câu/ký hiệu/emoji là neutral vì charset policy là việc của
-//         consumer (commitlint plugin), không phải của thư viện.
+//         Dấu câu/ký hiệu là neutral vì charset policy là việc của consumer
+//         (commitlint plugin), không phải của thư viện. Emoji (kể cả VS16,
+//         ZWJ, keycap từng bị tầng \p{M}/\p{Cf} false-BLOCK) neutral mặc
+//         định, BLOCK khi consumer bật blockEmoji.
 // Tầng 2: tokenize + tra wordlist; token không nằm trong wordlist là neutral.
 // Tầng 3: scoring, một từ STRONG là đủ BLOCK; chỉ từ WEAK thì gom theo
 //         ngôn ngữ, >=2 từ cùng ngôn ngữ -> REVIEW, còn lại ALLOW.
@@ -55,7 +59,16 @@ function strongFinding(hit: StrongHit): Finding {
   };
 }
 
-export function validateEnglishOnly(text: string): Result {
+export interface ValidateEnglishOnlyOptions {
+  /** BLOCK mọi ký tự emoji khi true; mặc định emoji là neutral. */
+  blockEmoji?: boolean;
+}
+
+export function validateEnglishOnly(
+  text: string,
+  options: ValidateEnglishOnlyOptions = {},
+): Result {
+  const { blockEmoji = false } = options;
   if (isNonAscii(text)) {
     const seen = new Set<string>();
     const findings: Finding[] = [];
@@ -66,9 +79,15 @@ export function validateEnglishOnly(text: string): Result {
       }
       // Tầng 1: ký tự mang ngôn ngữ. Gom tất cả ký tự vi phạm (để trùng lặp)
       // thay vì dừng ở ký tự đầu, giúp người viết thấy toàn bộ chỗ cần sửa.
-      // Chỉ chữ/mark (tín hiệu ngôn ngữ) và ký tự vô hình (bảo mật) tạo
-      // finding; dấu câu/ký hiệu/emoji được bỏ qua hoàn toàn.
-      if (isInvisible(char)) {
+      // Chữ/mark (tín hiệu ngôn ngữ), ký tự vô hình (bảo mật) và emoji (khi
+      // blockEmoji) tạo finding; dấu câu/ký hiệu/emoji (mặc định) bỏ qua.
+      // Nhánh emoji đứng trước \p{Cf} để ZWJ không bị tính là vô hình.
+      if (isEmojiCharacter(char)) {
+        seen.add(char);
+        if (blockEmoji) {
+          findings.push(formatEmojiFinding(char));
+        }
+      } else if (isInvisible(char)) {
         seen.add(char);
         findings.push(formatFinding(char));
       } else if (isLanguageCharacter(char)) {

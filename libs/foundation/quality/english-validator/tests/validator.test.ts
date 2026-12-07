@@ -83,10 +83,25 @@ describe('validateEnglishOnly non-ASCII findings', () => {
     expect(result.findings).toEqual([]);
   });
 
-  it('allows emoji (library is language-only, consumer owns charset policy)', () => {
-    const result = validateEnglishOnly('feat: add login 🎉');
-    expect(result.verdict).toBe('ALLOW');
-    expect(result.findings).toEqual([]);
+  it('allows emoji sequences by default (pictograph, VS16, ZWJ, keycap)', () => {
+    expect(validateEnglishOnly('feat: add login 🎉').findings).toEqual([]);
+    expect(validateEnglishOnly('nice work ❤️').findings).toEqual([]);
+    expect(validateEnglishOnly('family 👨‍👩‍👧').findings).toEqual([]);
+    expect(validateEnglishOnly('press 1️⃣ to continue').findings).toEqual([]);
+  });
+
+  it('blocks every emoji character when blockEmoji is set', () => {
+    const bare = validateEnglishOnly('feat: add login 🎉', {
+      blockEmoji: true,
+    });
+    expect(bare.verdict).toBe('BLOCK');
+    expect(bare.findings[0]?.layer).toBe('emoji');
+    expect(
+      validateEnglishOnly('nice work ❤️', { blockEmoji: true }).verdict,
+    ).toBe('BLOCK');
+    expect(validateEnglishOnly('family 👨‍👩‍👧', { blockEmoji: true }).verdict).toBe(
+      'BLOCK',
+    );
   });
 
   it('falls back to a letter label for scripts outside the known list', () => {

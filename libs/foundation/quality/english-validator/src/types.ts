@@ -1,11 +1,12 @@
 export type Verdict = 'ALLOW' | 'BLOCK' | 'REVIEW';
 
-export type FindingLayer = 'script' | 'diacritic' | 'format' | 'word';
+export type FindingLayer = 'script' | 'diacritic' | 'format' | 'emoji' | 'word';
 
 export interface Finding {
   /**
    * Tầng phát hiện: script (văn tự bị cấm), diacritic (dấu), format (ký tự
-   * vô hình/bidi - ngoại lệ bảo mật), word (từ vựng).
+   * vô hình/bidi - ngoại lệ bảo mật), emoji (ký tự emoji - chỉ khi blockEmoji),
+   * word (từ vựng).
    */
   layer: FindingLayer;
   /** Ký tự hoặc từ vi phạm (nếu có). */
