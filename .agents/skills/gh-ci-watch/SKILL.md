@@ -27,7 +27,7 @@ From the repository root (if the command is not found, `cd` to
 `"$(git rev-parse --show-toplevel)"` first):
 
 ```bash
-bun tools/cli/ci-watch/index.ts watch  [--once] < PR > --repo [owner/name]
+pnpm exec tsx tools/cli/ci-watch/index.ts watch  [--once] < PR > --repo [owner/name]
 ```
 
 - Default: polls until a terminal verdict (or `--timeout`, default 1800s).

@@ -4,8 +4,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "preinstall": "pnpm install -g bun",
-    "prepare": "pnpm exec bun run tools/cli/prepare-repo"
+    "prepare": "pnpm exec tsx tools/cli/prepare-repo"
   },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {},

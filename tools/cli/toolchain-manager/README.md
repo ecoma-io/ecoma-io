@@ -10,14 +10,14 @@ opengrep 2.1.0.
 ## CLI commands
 
 ```sh
-bun run tools/cli/toolchain-manager install # cài mọi tool trong manifest
-bun run tools/cli/toolchain-manager install --tool gitleaks --tool hadolint
-bun run tools/cli/toolchain-manager check # verify mọi tool đã cài (exit 1 nếu lệch)
-bun run tools/cli/toolchain-manager check --tool gitleaks
-bun run tools/cli/toolchain-manager list           # phiên bản + trạng thái cài đặt
-bun run tools/cli/toolchain-manager list --json    # JSON ổn định cho máy đọc
-bun run tools/cli/toolchain-manager which gitleaks # đường dẫn binary trong cache
-bun run tools/cli/toolchain-manager validate       # validate manifest, báo lỗi chi tiết
+pnpm exec tsx tools/cli/toolchain-manager install # cài mọi tool trong manifest
+pnpm exec tsx tools/cli/toolchain-manager install --tool gitleaks --tool hadolint
+pnpm exec tsx tools/cli/toolchain-manager check # verify mọi tool đã cài (exit 1 nếu lệch)
+pnpm exec tsx tools/cli/toolchain-manager check --tool gitleaks
+pnpm exec tsx tools/cli/toolchain-manager list           # phiên bản + trạng thái cài đặt
+pnpm exec tsx tools/cli/toolchain-manager list --json    # JSON ổn định cho máy đọc
+pnpm exec tsx tools/cli/toolchain-manager which gitleaks # đường dẫn binary trong cache
+pnpm exec tsx tools/cli/toolchain-manager validate       # validate manifest, báo lỗi chi tiết
 ```
 
 Exit codes: `0` thành công; `1` lỗi (tool không hỗ trợ host, checksum lệch,
@@ -48,7 +48,7 @@ Không cần sửa engine — chỉ thêm entry trong `toolchain.yaml`:
    nguồn trong comment đầu file manifest.
 3. Thêm entry mới với đủ asset cho các platform được hỗ trợ; tool chỉ chạy được
    trên host có asset tương ứng — host khác nhận lỗi rõ ràng, không fallback.
-4. `bun run tools/cli/toolchain-manager validate` rồi `install --tool <name>`.
+4. `pnpm exec tsx tools/cli/toolchain-manager validate` rồi `install --tool <name>`.
 
 ## Cache and install lifecycle
 
@@ -98,9 +98,8 @@ chấp nhận key `windows/*` cho tool tương lai.)
 
 ## Dev and CI
 
-- Dev: `pnpm prepare` (prepare-repo) chưa gọi toolchain-manager trong task này —
-  chạy thủ công `bun run tools/cli/toolchain-manager install` khi cần. Tích hợp
-  vào `prepare-repo`/CI là việc tiếp theo có chủ đích, không thuộc scope ở đây.
+- Dev: `pnpm prepare` (prepare-repo) đã chạy `toolchain-manager install` và
+  `sync-schemas` ở cả dev lẫn CI — `pnpm install` là đủ, không cần bước thủ công.
 - CI: binary trong cache nằm ngoài workspace nên mỗi runner cần một lần
   `install` (có cache action nếu muốn); `check` là bước verify rẻ sau đó.
 - Không phụ thuộc mạng trong unit test — download được mock qua `fetchFn`.
