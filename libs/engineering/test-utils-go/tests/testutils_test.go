@@ -25,3 +25,16 @@ func TestNewGitRepoCommitsAndWrites(t *testing.T) {
 		t.Fatalf("repo not clean after commit: %q", out)
 	}
 }
+
+func TestNewGitRepoSupportsSha256ObjectFormat(t *testing.T) {
+	testutils.ScrubGitEnv()
+	repo := testutils.NewGitRepo(t, "sha256")
+	if format := repo.Git("config", "extensions.objectformat"); format != "sha256\n" {
+		t.Fatalf("extensions.objectformat = %q, want sha256", format)
+	}
+	repo.Write("file.txt", "hello\n")
+	head := repo.Commit("init")
+	if len(head) != 64 {
+		t.Fatalf("HEAD sha = %q, want a full sha-256 id", head)
+	}
+}

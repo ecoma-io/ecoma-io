@@ -31,10 +31,16 @@ type GitRepo struct {
 }
 
 // NewGitRepo init repo với branch main, identity local và signing tắt.
-func NewGitRepo(t *testing.T) *GitRepo {
+// objectFormat không rỗng thì được truyền cho `git init --object-format`
+// ("sha1" hoặc "sha256").
+func NewGitRepo(t *testing.T, objectFormat ...string) *GitRepo {
 	t.Helper()
 	g := &GitRepo{t: t, Dir: t.TempDir()}
-	g.Git("init", "-q", "-b", "main", ".")
+	args := []string{"init", "-q", "-b", "main"}
+	if len(objectFormat) > 0 {
+		args = append(args, "--object-format", objectFormat[0])
+	}
+	g.Git(append(args, ".")...)
 	g.Git("config", "user.email", "test@example.com")
 	g.Git("config", "user.name", "Test")
 	g.Git("config", "commit.gpgsign", "false")
