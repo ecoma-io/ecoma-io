@@ -25,6 +25,7 @@ function mountApp(initialLocale: AppLocale) {
     messages: { en, vi: viMessages },
   });
   const headOptions: HeadOptions[] = [];
+  (globalThis as Record<string, unknown>).computed = computed;
   (globalThis as Record<string, unknown>).useI18n = () => ({
     t: i18n.global.t,
     locale: i18n.global.locale,
