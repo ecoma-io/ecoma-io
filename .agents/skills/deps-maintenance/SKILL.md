@@ -143,7 +143,8 @@ need no gate; report them in the summary.
 ## Procedure
 
 1. **Preconditions**: clean git tree, branch off `main`, toolchain
-   binaries installed (`go run ./tools/cli/devtools check`).
+   binaries installed (`go run ./tools/cli/devtools check` from the
+   repo root).
 2. **Inventory** across active lanes; merge into ONE union table
    (package, installed version, advisories, exploitation signals,
    available fix, direct/transitive, lane). JS + Go (+ Rust when
