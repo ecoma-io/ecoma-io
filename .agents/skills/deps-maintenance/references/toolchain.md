@@ -14,7 +14,7 @@ third-party code that every other lane then trusts.
   why the venv kind has no checksum boundary). Read the header before
   editing; follow its per-tool sourcing pattern exactly.
 - The toolchain-manager is the only writer/verifier:
-  `bun tools/cli/toolchain-manager <command>` from the repo root —
+  `pnpm exec tsx tools/cli/toolchain-manager <command>` from the repo root —
   `validate` (manifest), `install` (checksum-verified download),
   `check` (installed vs manifest), `list` (versions + status),
   `sync-schemas` (JSON schemas pinned to tool versions), `which`.

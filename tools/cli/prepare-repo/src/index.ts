@@ -18,14 +18,14 @@ export default defineCommand({
     type Task = () => void | Promise<void>;
     const tasks: Record<string, Task> = {
       'install pinned toolchain binaries': () => {
-        runCommand('bun run tools/cli/toolchain-manager install', {
+        runCommand('pnpm exec tsx tools/cli/toolchain-manager install', {
           stdio: 'inherit',
         });
       },
       // `.schemas/` bị gitignore (sinh từ cache chung) nên cần sync ở cả CI;
       // lỗi mạng → exit 1, đúng ý thiết kế của sync-schemas.
       'sync pinned JSON schemas': () => {
-        runCommand('bun run tools/cli/toolchain-manager sync-schemas', {
+        runCommand('pnpm exec tsx tools/cli/toolchain-manager sync-schemas', {
           stdio: 'inherit',
         });
       },
