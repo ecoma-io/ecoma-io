@@ -27,13 +27,13 @@ pre-commit:
 post-commit:
   jobs:
     - name: commit-signing-check
-      run: pnpm exec tsx tools/cli/commit-signing head
+      run: go run ./tools/cli/devtools sign-check head
 
 pre-push:
   parallel: true
   jobs:
     - name: commit-signing-check
-      run: pnpm exec tsx tools/cli/commit-signing push
+      run: go run ./tools/cli/devtools sign-check push
     - name: secret-leaks-check
       run: ./.toolchains/gitleaks dir --no-banner --redact --verbose --exit-code 1
     - name: secret-leaks-check

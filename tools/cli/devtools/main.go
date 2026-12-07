@@ -24,6 +24,7 @@ import (
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 	"ecoma.io/tools/cli/devtools/internal/ownership"
 	"ecoma.io/tools/cli/devtools/internal/schemas"
+	"ecoma.io/tools/cli/devtools/internal/signing"
 	"ecoma.io/tools/cli/devtools/internal/toolchain"
 )
 
@@ -42,6 +43,8 @@ func run(args []string) int {
 		return runLint(args[1:])
 	case "install":
 		return runInstall(args[1:])
+	case "sign-check":
+		return runSignCheck(args[1:])
 	case "check":
 		return runCheck(args[1:])
 	case "list":
@@ -229,10 +232,63 @@ func writeUsage(w *os.File) {
   devtools format --write|--check [--all] [--root DIR] [--result text|json] [files...]
   devtools lint --fix|--check [--project PROJECT] [--root DIR] [--result text|json] [files...]
   devtools install [tools...] [--root DIR]
+  devtools sign-check <config|head|push> [--root DIR]
   devtools check [tools...] [--root DIR]
   devtools list [--json] [--root DIR]
   devtools which <tool> [--root DIR]
 `)
+}
+
+// runSignCheck chạy một gate commit signing: config (pre-commit — cấu hình ký
+// đủ), head (post-commit — HEAD có chữ ký), push (pre-push — mọi commit chưa
+// lên remote có chữ ký). Gate fail exit 1; lỗi git cũng là gate fail vì gate
+// phải fail closed.
+func runSignCheck(args []string) int {
+	fs := flag.NewFlagSet("sign-check", flag.ContinueOnError)
+	root := fs.String("root", ".", "workspace root")
+	if err := fs.Parse(args); err != nil {
+		return usageError(err.Error())
+	}
+	if len(fs.Args()) != 1 {
+		return usageError("exactly one gate is required: config, head or push")
+	}
+	workspaceRoot, err := filepath.Abs(*root)
+	if err != nil {
+		return usageError(err.Error())
+	}
+	var (
+		checked  int
+		problems []string
+	)
+	switch gate := fs.Args()[0]; gate {
+	case "config":
+		problems = signing.CheckSigningConfig(signing.DefaultConfigReader(workspaceRoot))
+		if len(problems) == 0 {
+			logf("Commit signing check passed: signing config is complete.")
+			return 0
+		}
+	case "head":
+		checked, problems = signing.CheckHeadCommitSignature(context.Background(), workspaceRoot)
+	case "push":
+		checked, problems = signing.CheckPushedCommitSignatures(context.Background(), workspaceRoot)
+	default:
+		return usageError(fmt.Sprintf("unknown gate %q (config, head, push)", gate))
+	}
+	if len(problems) > 0 {
+		_, _ = fmt.Fprintln(os.Stderr, "Commit signing check failed:")
+		for _, problem := range problems {
+			_, _ = fmt.Fprintln(os.Stderr, problem)
+		}
+		return 1
+	}
+	// "0" là thông tin có giá trị: phân biệt "không có gì để kiểm" với "đã
+	// kiểm và không thấy vấn đề".
+	if checked == 0 {
+		logf("Commit signing check passed: nothing to check.")
+	} else {
+		logf("Commit signing check passed: %d unpushed commit(s) are signed.", checked)
+	}
+	return 0
 }
 
 // installOutcome là kết cục một nhánh install: detail để in trong dòng tóm
