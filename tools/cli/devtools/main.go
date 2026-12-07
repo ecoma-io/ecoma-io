@@ -235,12 +235,12 @@ func writeUsage(w *os.File) {
 	_, _ = fmt.Fprint(w, `usage:
   devtools format --write|--check [--all] [--root DIR] [--result text|json] [files...]
   devtools lint --fix|--check [--project PROJECT] [--root DIR] [--result text|json] [files...]
-  devtools install [tools...] [--root DIR]
+  devtools install [--root DIR] [tools...]
   devtools sign-check <config|head|push|pr> [--base REF] [--head REF] [--root DIR]
-  devtools githook <hook> [args...] [--root DIR]
-  devtools check [tools...] [--root DIR]
+  devtools githook <hook> [--root DIR]
+  devtools check [--root DIR] [tools...]
   devtools list [--json] [--root DIR]
-  devtools which <tool> [--root DIR]
+  devtools which [--root DIR] <tool>
 `)
 }
 
@@ -383,7 +383,7 @@ func runInstall(args []string) int {
 		return usageError(err.Error())
 	}
 	dirs := toolchain.ResolveDirs(workspaceRoot)
-	ci := os.Getenv("CI") != ""
+	ci := ciEnabled()
 	names := fs.Args()
 
 	steps := []installStep{
@@ -455,6 +455,18 @@ func runInstall(args []string) int {
 	}
 	logf("[devtools] install completed in %.1fs", time.Since(start).Seconds())
 	return 0
+}
+
+// ciEnabled nhận diện môi trường CI: các CI provider lớn đặt "true"; chữ
+// "false"/"0" là opt-out tường minh của developer cục bộ, chỉ env rỗng mới
+// tính là không-CI.
+func ciEnabled() bool {
+	switch ci := os.Getenv("CI"); ci {
+	case "", "false", "0":
+		return false
+	default:
+		return true
+	}
 }
 
 // syncSchemasStep chạy nhánh schema sync; entry stale (mạng lỗi và không có

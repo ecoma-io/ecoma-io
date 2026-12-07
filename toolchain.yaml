@@ -575,7 +575,9 @@ classes:
 # staged (loại file đã xoá), `{1}`..`{9}` là tham số vị trí git truyền cho
 # hook. `parallel` chạy mọi job bất chấp job fail; tuần tự thì dừng ở fail
 # đầu tiên. `stage_fixed` re-stage file staged sau khi job pass (formatter
-# sửa tại chỗ phải vào commit).
+# sửa tại chỗ phải vào commit); file được staged một phần (git add -p) sẽ bị
+# quét cả hunk unstaged vào commit — githook in cảnh báo từng file bị mất
+# ranh giới.
 githooks:
   commit-msg:
     jobs:
@@ -586,7 +588,7 @@ githooks:
     parallel: true
     jobs:
       - name: format
-        run: go run ./tools/cli/devtools format --write {staged_files}
+        run: go run ./tools/cli/devtools format --write -- {staged_files}
         stage_fixed: true
       - name: verify
         run: pnpm exec nx affected --target=lint,test,typecheck --base=origin/main
@@ -605,7 +607,7 @@ githooks:
         run: go run ./tools/cli/devtools sign-check push
       - name: secret-leaks-check
         run: ./.toolchains/gitleaks dir --no-banner --redact --verbose --exit-code 1
-      - name: secret-leaks-check
+      - name: secret-fs-scan
         run: ./.toolchains/trivy filesystem . --scanners secret --format table
       - name: format-check
         run: go run ./tools/cli/devtools format --check --all

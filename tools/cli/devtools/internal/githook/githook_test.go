@@ -61,3 +61,21 @@ func TestExpandRunRejectsUnknownPlaceholder(t *testing.T) {
 		t.Fatal("unknown placeholder must fail instead of reaching argv")
 	}
 }
+
+func TestExpandRunRejectsPlaceholderBoundaries(t *testing.T) {
+	for _, run := range []string{"x {0}", "x {10}", "x {}", "x {1}{2}", "--out={staged_files}", "--rev={1}", "sed s/a{1}/b/"} {
+		if _, err := ExpandRun(run, []string{"f.txt"}, nil); err == nil {
+			t.Fatalf("run %q must fail closed, got argv", run)
+		}
+	}
+}
+
+func TestExpandRunKeepsBraceFreeLiterals(t *testing.T) {
+	argv, err := ExpandRun("git diff --cached --name-only", nil, nil)
+	if err != nil {
+		t.Fatalf("ExpandRun: %v", err)
+	}
+	if len(argv) != 4 {
+		t.Fatalf("argv = %v, want the four literal words", argv)
+	}
+}

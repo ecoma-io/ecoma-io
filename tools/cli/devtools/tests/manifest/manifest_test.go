@@ -496,3 +496,26 @@ func TestLoadRejectsUnknownGithookField(t *testing.T) {
 	broken := strings.Replace(validManifest+validGithooks, "        stage_fixed: true", "        stage_fixed: true\n        shell: bash", 1)
 	loadErr(t, broken)
 }
+
+func TestLoadRejectsDuplicateGithookJobName(t *testing.T) {
+	broken := validManifest + `
+githooks:
+  pre-push:
+    jobs:
+      - name: secret-leaks-check
+        run: ./.toolchains/gitleaks dir
+      - name: secret-leaks-check
+        run: ./.toolchains/trivy filesystem . --scanners secret
+`
+	loadErr(t, broken, "duplicate job name")
+}
+
+func TestLoadRejectsWhitespaceOnlyGithookRun(t *testing.T) {
+	broken := strings.Replace(validManifest+validGithooks, "        run: go run ./tools/cli/devtools format --write {staged_files}", "        run: \" \"", 1)
+	loadErr(t, broken, "run is required")
+}
+
+func TestLoadRejectsEmbeddedPlaceholder(t *testing.T) {
+	broken := strings.Replace(validManifest+validGithooks, "run: pnpm exec nx conformance:check", "run: pnpm exec foo --out={staged_files}", 1)
+	loadErr(t, broken, "unknown placeholder")
+}

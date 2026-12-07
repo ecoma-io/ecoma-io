@@ -760,7 +760,10 @@ func writeFileAtomic(path string, contents []byte) error {
 }
 
 func runGit(ctx context.Context, dir string, args ...string) (string, error) {
-	// #nosec G204 -- args cố định tại call site, dir là workspace root
+	// #nosec G204 -- Why: args là lệnh git cố định tại call site, dir là
+	// workspace root; không thể resolve tĩnh cho argv git plumbing. Safety:
+	// exec trực tiếp không qua shell, không có input người dùng trong args.
+	// Scope: một helper runGit duy nhất của package.
 	cmd := exec.CommandContext(ctx, "git", args...)
 	cmd.Dir = dir
 	var buf strings.Builder

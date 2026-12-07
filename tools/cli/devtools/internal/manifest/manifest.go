@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -316,7 +317,6 @@ var gitHookNames = []string{
 	"p4-prepare-changelist",
 	"p4-pre-submit",
 	"post-applypatch",
-	"post-auto-gc",
 	"post-checkout",
 	"post-commit",
 	"post-index-change",
@@ -347,13 +347,54 @@ func (m *Manifest) validateGithooks() error {
 		if len(hook.Jobs) == 0 {
 			return fmt.Errorf("githook %q: needs at least one job", name)
 		}
+		seen := make(map[string]int, len(hook.Jobs))
 		for i, job := range hook.Jobs {
 			if job.Name == "" {
 				return fmt.Errorf("githook %q: jobs[%d] has no name", name, i)
 			}
-			if job.Run == "" {
+			if strings.TrimSpace(job.Run) == "" {
 				return fmt.Errorf("githook %q job %q: run is required", name, job.Name)
 			}
+			if err := ValidateRunGrammar(job.Run); err != nil {
+				return fmt.Errorf("githook %q job %q: %w", name, job.Name, err)
+			}
+			if prev, dup := seen[job.Name]; dup {
+				return fmt.Errorf("githook %q: duplicate job name %q (jobs %d and %d)", name, job.Name, prev, i)
+			}
+			seen[job.Name] = i
+		}
+	}
+	return nil
+}
+
+// StagedFilesArg là placeholder của dòng run nở thành một argv element mỗi
+// file staged.
+const StagedFilesArg = "{staged_files}"
+
+// hookArgRe nhận placeholder tham số vị trí {1}..{9} của git hook.
+var hookArgRe = regexp.MustCompile(`^\{([1-9])\}$`)
+
+// HookArgIndex trả tham số vị trí mà placeholder `field` tham chiếu; ok=false
+// khi field không phải placeholder {N}.
+func HookArgIndex(field string) (int, bool) {
+	match := hookArgRe.FindStringSubmatch(field)
+	if match == nil {
+		return 0, false
+	}
+	n, _ := strconv.Atoi(match[1])
+	return n, true
+}
+
+// ValidateRunGrammar kiểm placeholder của một dòng run: chỉ chấp nhận
+// `{staged_files}` và `{1}`..`{9}` nguyên một field; mọi field khác chứa dấu
+// ngoặc là lỗi cấu hình. Luật này là nguồn duy nhất, executor nở đúng theo nó
+// nên config hỏng bị chặn lúc load thay vì lúc hook chạy.
+func ValidateRunGrammar(run string) error {
+	for field := range strings.FieldsSeq(run) {
+		switch {
+		case field == StagedFilesArg, hookArgRe.MatchString(field):
+		case strings.ContainsAny(field, "{}"):
+			return fmt.Errorf("unknown placeholder %q (only %s and {1}..{9} are supported)", field, StagedFilesArg)
 		}
 	}
 	return nil

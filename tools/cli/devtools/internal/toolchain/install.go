@@ -428,8 +428,10 @@ func runStep(ctx context.Context, argv []string, budget time.Duration) (string, 
 	}
 	sctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
-	// #nosec G204 -- argv đến từ toolchain.yaml sở hữu workspace, không phải
-	// input người dùng
+	// #nosec G204 -- Why: argv đến từ toolchain.yaml sở hữu workspace, không
+	// phải input người dùng; không có cách resolve tĩnh cho argv cấu hình.
+	// Safety: exec trực tiếp không qua shell, ngân sách thời gian giới hạn
+	// process treo. Scope: một helper chạy step cài đặt duy nhất của package.
 	cmd := exec.CommandContext(sctx, argv[0], argv[1:]...)
 	cmd.Env = os.Environ()
 	var buf strings.Builder

@@ -2,10 +2,12 @@ package githook_test
 
 import (
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"ecoma.io/libs/engineering/test-utils-go"
 	"ecoma.io/tools/cli/devtools/internal/githook"
@@ -33,6 +35,27 @@ func mustNotExist(t *testing.T, path string) {
 	t.Helper()
 	if _, err := os.Stat(path); err == nil {
 		t.Fatalf("%s exists but must not", path)
+	}
+}
+
+// captureStderr hoán đổi os.Stderr trong test; trả hàm đọc toàn bộ output đã
+// ghi và khôi phục stream gốc qua t.Cleanup.
+func captureStderr(t *testing.T) func() string {
+	t.Helper()
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	orig := os.Stderr
+	os.Stderr = w
+	t.Cleanup(func() {
+		os.Stderr = orig
+		_ = r.Close()
+	})
+	return func() string {
+		_ = w.Close()
+		out, _ := io.ReadAll(r)
+		return string(out)
 	}
 }
 
@@ -181,14 +204,101 @@ func TestRunExpandsStagedFilesIntoArguments(t *testing.T) {
 
 func TestRunExcludesDeletedFilesFromStagedList(t *testing.T) {
 	repo := setup(t)
+	repo.Write("kept.txt", "kept\n")
+	repo.Git("add", "kept.txt")
+	repo.Git("commit", "-q", "-m", "chore: base")
 	repo.Write("gone.txt", "gone\n")
 	repo.Git("add", "gone.txt")
-	repo.Git("commit", "-q", "-m", "chore: base")
+	repo.Git("commit", "-q", "-m", "chore: two")
 	repo.Git("rm", "-q", "gone.txt")
+	repo.Write("new.txt", "new\n")
+	repo.Git("add", "new.txt")
 
-	def := hookDef(manifest.HookJob{Name: "many", Run: "true {staged_files}"})
+	// cp thay vì true: nếu file đã xoá rò vào argv, cp nhận 2 nguồn + 1 đích
+	// và fail; exit 0 cùng nội dung copy chứng tỏ argv chỉ còn file tồn tại.
+	def := hookDef(manifest.HookJob{Name: "copy", Run: "cp {staged_files} copied.txt"})
 	if code := run(t, def, repo.Dir); code != 0 {
-		t.Fatalf("exit = %d, want 0 (deleted file must not reach argv)", code)
+		t.Fatalf("exit = %d, want 0 (a deleted file must not reach argv)", code)
+	}
+	raw, err := os.ReadFile(filepath.Join(repo.Dir, "copied.txt")) // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: đọc-only test data tự dựng. Scope: một dòng test.
+	if err != nil || string(raw) != "new\n" {
+		t.Fatalf("copied.txt = %q, err = %v, want the kept staged file", raw, err)
+	}
+}
+
+func TestRunReportsJobFailureToStderr(t *testing.T) {
+	repo := setup(t)
+	read := captureStderr(t)
+	def := hookDef(manifest.HookJob{Name: "failing", Run: "false"})
+	if code := run(t, def, repo.Dir); code != 1 {
+		t.Fatalf("exit = %d, want 1", code)
+	}
+	stderr := read()
+	want := "[devtools] githook pre-commit: job failing failed"
+	if !strings.Contains(stderr, want) {
+		t.Fatalf("stderr = %q, want a line containing %q", stderr, want)
+	}
+}
+
+func TestRunFailsFastOnCancelledContext(t *testing.T) {
+	repo := setup(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	def := hookDef(manifest.HookJob{Name: "slow", Run: "sleep 5"})
+	start := time.Now()
+	if code := githook.Run(ctx, def, repo.Dir, "pre-commit", nil); code != 1 {
+		t.Fatalf("exit = %d, want 1", code)
+	}
+	if elapsed := time.Since(start); elapsed > 3*time.Second {
+		t.Fatalf("a cancelled context must fail before the job finishes, took %s", elapsed)
+	}
+}
+
+func TestRunParallelRestagesAfterAllJobsFinish(t *testing.T) {
+	repo := setup(t)
+	repo.Write("f.txt", "fixed\n")
+	repo.Git("add", "f.txt")
+	repo.Git("commit", "-q", "--allow-empty", "-m", "chore: base")
+	repo.Write("f.txt", "fixed2\n")
+	repo.Git("add", "f.txt")
+
+	def := manifest.GitHook{
+		Parallel: true,
+		Jobs: []manifest.HookJob{
+			{Name: "fix", Run: "sed -i s/fixed2/staged/ f.txt", StageFixed: true},
+			{Name: "failing-sibling", Run: "false"},
+		},
+	}
+	if code := run(t, def, repo.Dir); code != 1 {
+		t.Fatalf("exit = %d, want 1", code)
+	}
+	cached := repo.Git("diff", "--cached")
+	if !strings.Contains(cached, "+staged") {
+		t.Fatalf("a sibling failure must not skip the passed job's re-stage, got:\n%s", cached)
+	}
+}
+
+func TestRunWarnsWhenStageFixedSweepsUnstagedChanges(t *testing.T) {
+	repo := setup(t)
+	repo.Write("f.txt", "line1\n")
+	repo.Git("add", "f.txt")
+	repo.Git("commit", "-q", "-m", "chore: base")
+	repo.Write("f.txt", "line1\nline2\n")
+	repo.Git("add", "f.txt")
+	// line3 chỉ nằm ở worktree: mô phỏng git add -p với hunk chưa staged.
+	repo.Write("f.txt", "line1\nline2\nline3\n")
+
+	read := captureStderr(t)
+	def := hookDef(manifest.HookJob{Name: "fix", Run: "sed -i s/line2/edited/ f.txt", StageFixed: true})
+	if code := run(t, def, repo.Dir); code != 0 {
+		t.Fatalf("exit = %d, want 0", code)
+	}
+	if stderr := read(); !strings.Contains(stderr, "stage_fixed also staged unstaged changes for: f.txt") {
+		t.Fatalf("stderr = %q, want the swept-boundary warning", stderr)
+	}
+	cached := repo.Git("diff", "--cached")
+	if !strings.Contains(cached, "+line3") {
+		t.Fatalf("staged diff must document the sweep, got:\n%s", cached)
 	}
 }
 
@@ -246,10 +356,97 @@ func TestInstallReExecutesAnExistingNonExecutableHook(t *testing.T) {
 
 func TestInstallFailsClosedOutsideGitRepository(t *testing.T) {
 	testutils.ScrubGitEnv()
-	if _, err := githook.Install(context.Background(), &manifest.Manifest{GitHooks: map[string]manifest.GitHook{
+	_, err := githook.Install(context.Background(), &manifest.Manifest{GitHooks: map[string]manifest.GitHook{
 		"pre-commit": hookDef(manifest.HookJob{Name: "x", Run: "true"}),
-	}}, t.TempDir()); err == nil {
+	}}, t.TempDir())
+	if err == nil {
 		t.Fatal("Install must fail closed outside a repository")
+	}
+	if !strings.Contains(err.Error(), "hooks directory") {
+		t.Fatalf("err = %v, want the hooks-directory locator failure", err)
+	}
+}
+
+func TestInstallWithEmptyManifestCreatesNoShim(t *testing.T) {
+	repo := setup(t)
+	installed, err := githook.Install(context.Background(), &manifest.Manifest{}, repo.Dir)
+	if err != nil {
+		t.Fatalf("Install: %v", err)
+	}
+	if installed != 0 {
+		t.Fatalf("installed = %d, want 0", installed)
+	}
+}
+
+func TestInstallFailsWhenHooksDirIsBlocked(t *testing.T) {
+	repo := setup(t)
+	hooksDir := filepath.Join(repo.Dir, ".git", "hooks")
+	if err := os.RemoveAll(hooksDir); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(hooksDir, []byte("not a dir\n"), 0o600); err != nil { // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: ghi test data tự dựng. Scope: một dòng test.
+		t.Fatal(err)
+	}
+	_, err := githook.Install(context.Background(), &manifest.Manifest{GitHooks: map[string]manifest.GitHook{
+		"pre-commit": hookDef(manifest.HookJob{Name: "x", Run: "true"}),
+	}}, repo.Dir)
+	if err == nil || !strings.Contains(err.Error(), "create hooks dir") {
+		t.Fatalf("err = %v, want the hooks-dir creation failure", err)
+	}
+}
+
+func TestInstallReplacesSymlinkInsteadOfFollowingIt(t *testing.T) {
+	repo := setup(t)
+	hooksDir := filepath.Join(repo.Dir, ".git", "hooks")
+	if err := os.MkdirAll(hooksDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(repo.Dir, "dotfiles-hook")
+	if err := os.WriteFile(target, []byte("#!/bin/sh\necho user hook\n"), 0o600); err != nil { // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: ghi test data tự dựng. Scope: một dòng test.
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, filepath.Join(hooksDir, "pre-commit")); err != nil {
+		t.Fatal(err)
+	}
+	m := &manifest.Manifest{GitHooks: map[string]manifest.GitHook{
+		"pre-commit": hookDef(manifest.HookJob{Name: "x", Run: "true"}),
+	}}
+	if _, err := githook.Install(context.Background(), m, repo.Dir); err != nil {
+		t.Fatalf("Install: %v", err)
+	}
+	raw, err := os.ReadFile(target) // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: đọc-only test data tự dựng. Scope: một dòng test.
+	if err != nil || string(raw) != "#!/bin/sh\necho user hook\n" {
+		t.Fatalf("target = %q, err = %v, want the user file untouched", raw, err)
+	}
+	info, err := os.Lstat(filepath.Join(hooksDir, "pre-commit"))
+	if err != nil || info.Mode()&os.ModeSymlink != 0 {
+		t.Fatalf("hook = %v, err = %v, want the symlink replaced by a regular shim", info, err)
+	}
+}
+
+func TestInstallPrunesStaleDevtoolsShims(t *testing.T) {
+	repo := setup(t)
+	hooksDir := filepath.Join(repo.Dir, ".git", "hooks")
+	m := &manifest.Manifest{GitHooks: map[string]manifest.GitHook{
+		"pre-commit": hookDef(manifest.HookJob{Name: "x", Run: "true"}),
+		"commit-msg": hookDef(manifest.HookJob{Name: "x", Run: "true"}),
+	}}
+	if _, err := githook.Install(context.Background(), m, repo.Dir); err != nil {
+		t.Fatalf("Install: %v", err)
+	}
+	foreign := filepath.Join(hooksDir, "pre-push")
+	if err := os.WriteFile(foreign, []byte("#!/bin/sh\necho mine\n"), 0o600); err != nil { // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: ghi test data tự dựng. Scope: một dòng test.
+		t.Fatal(err)
+	}
+	m = &manifest.Manifest{GitHooks: map[string]manifest.GitHook{
+		"pre-commit": hookDef(manifest.HookJob{Name: "x", Run: "true"}),
+	}}
+	if _, err := githook.Install(context.Background(), m, repo.Dir); err != nil {
+		t.Fatalf("reinstall: %v", err)
+	}
+	mustNotExist(t, filepath.Join(hooksDir, "commit-msg"))
+	if _, err := os.Stat(foreign); err != nil {
+		t.Fatalf("a foreign hook must survive pruning: %v", err)
 	}
 }
 

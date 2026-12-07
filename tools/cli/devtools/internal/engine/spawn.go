@@ -19,8 +19,9 @@ func DefaultSpawn(argv []string, dir string, env []string) (int, string) {
 	if len(argv) == 0 {
 		return -1, "empty argv"
 	}
-	// #nosec G204 -- argv đến từ toolchain.yaml sở hữu workspace, không
-	// phải input người dùng
+	// #nosec G204 -- Why: argv đến từ toolchain.yaml sở hữu workspace, không
+	// phải input người dùng. Safety: exec trực tiếp không qua shell. Scope:
+	// một helper spawn duy nhất của package.
 	cmd := exec.CommandContext(context.Background(), argv[0], argv[1:]...)
 	cmd.Dir = dir
 	cmd.Env = env
