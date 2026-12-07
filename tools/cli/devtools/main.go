@@ -5,7 +5,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -13,7 +12,6 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -23,6 +21,7 @@ import (
 	"ecoma.io/tools/cli/devtools/internal/agentconfig"
 	"ecoma.io/tools/cli/devtools/internal/engine"
 	"ecoma.io/tools/cli/devtools/internal/githook"
+	"ecoma.io/tools/cli/devtools/internal/gitrun"
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 	"ecoma.io/tools/cli/devtools/internal/ownership"
 	"ecoma.io/tools/cli/devtools/internal/schemas"
@@ -174,14 +173,10 @@ func gitFiles(root string) ([]string, error) {
 // gitLsFiles trả danh sách file từ git ls-files -z (tracked + untracked chưa
 // ignore), chạy trong root; -z để tên file an toàn với mọi ký tự.
 func gitLsFiles(root string) ([]string, error) {
-	cmd := exec.CommandContext(context.Background(), "git", "ls-files", "-z", "--cached", "--others", "--exclude-standard")
-	cmd.Dir = root
-	var buf bytes.Buffer
-	cmd.Stdout = &buf
-	if err := cmd.Run(); err != nil {
-		return nil, fmt.Errorf("git ls-files: %w", err)
+	out, err := gitrun.Run(context.Background(), root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+	if err != nil {
+		return nil, fmt.Errorf("list workspace files: %w", err)
 	}
-	out := buf.String()
 	out = strings.TrimSuffix(out, "\x00")
 	if out == "" {
 		return nil, nil

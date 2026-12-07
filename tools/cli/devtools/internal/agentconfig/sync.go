@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
-	"time"
+
+	"ecoma.io/tools/cli/devtools/internal/gitrun"
 )
 
 // Nguồn là source of truth; đích là output sinh. Nhãn chỉ dùng để in thông
@@ -34,9 +34,6 @@ var targets = []target{
 	{format: "claude", skills: ".claude/skills", agents: ".claude/agents"},
 	{format: "opencode", skills: ".opencode/skills", agents: ".opencode/agents"},
 }
-
-// gitCap là ngân sách một spawn git (rev-parse, check-ignore).
-const gitCap = 30 * time.Second
 
 // logMu nối tiếp các dòng log từ goroutine song song.
 var logMu sync.Mutex
@@ -64,39 +61,6 @@ func Sync(dir string) error {
 	return syncAgents(dir, repoRoot)
 }
 
-// gitEnv scrub GIT_*: git export GIT_DIR/GIT_WORK_TREE... cho hooks và giá trị
-// đó thắng -C, khiến lệnh chạy nhầm repo.
-func gitEnv() []string {
-	env := os.Environ()
-	kept := env[:0]
-	for _, entry := range env {
-		if !strings.HasPrefix(entry, "GIT_") {
-			kept = append(kept, entry)
-		}
-	}
-	return kept
-}
-
-// runGit chạy git với env đã scrub, trả stdout; exit khác 0 hoặc spawn hỏng là
-// lỗi.
-func runGit(ctx context.Context, dir string, args ...string) (string, error) {
-	gctx, cancel := context.WithTimeout(ctx, gitCap)
-	defer cancel()
-	// #nosec G204 -- Why: argv cố định tại call site (rev-parse,
-	// check-ignore), dir là workspace root hoặc repo root resolve từ git.
-	// Safety: không shell, exec trực tiếp binary git với env đã scrub GIT_*.
-	// Scope: helper spawn git duy nhất của package.
-	cmd := exec.CommandContext(gctx, "git", args...)
-	cmd.Dir = dir
-	cmd.Env = gitEnv()
-	var out strings.Builder
-	cmd.Stdout = &out
-	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
-	}
-	return out.String(), nil
-}
-
 // gitRepoRoot trả gốc repository chứa dir; nhớ theo dir.
 var (
 	repoRootsMu sync.Mutex
@@ -110,7 +74,7 @@ func gitRepoRoot(dir string) (string, error) {
 	if ok {
 		return cached, nil
 	}
-	out, err := runGit(context.Background(), dir, "-C", dir, "rev-parse", "--show-toplevel")
+	out, err := gitrun.Run(context.Background(), dir, "-C", dir, "rev-parse", "--show-toplevel")
 	// Git thiếu hay exit khác 0 đều cùng kết cục: root không resolve được.
 	if err != nil {
 		return "", fmt.Errorf("could not resolve the git repository root for %s: %w", dir, err)
@@ -138,11 +102,11 @@ func isIgnored(path, repoRoot string) (bool, error) {
 	if rel == "." {
 		return false, nil
 	}
-	_, runErr := runGit(context.Background(), repoRoot, "check-ignore", "-q", "--", rel)
+	_, code, runErr := gitrun.Exec(context.Background(), repoRoot, "", "check-ignore", "-q", "--", rel)
 	if runErr == nil {
 		return true, nil
 	}
-	if serr, ok := errors.AsType[*exec.ExitError](runErr); ok && serr.ExitCode() == 1 {
+	if code == 1 {
 		return false, nil
 	}
 	return false, fmt.Errorf("git check-ignore failed for %s: %w", rel, runErr)

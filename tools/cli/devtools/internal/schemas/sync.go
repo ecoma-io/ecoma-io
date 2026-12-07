@@ -27,7 +27,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -35,6 +34,7 @@ import (
 	"sync"
 
 	"ecoma.io/tools/cli/devtools/internal/download"
+	"ecoma.io/tools/cli/devtools/internal/gitrun"
 	"ecoma.io/tools/cli/devtools/internal/lock"
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 	"ecoma.io/tools/cli/devtools/internal/toolchain"
@@ -321,9 +321,9 @@ func groupHost(rawURL string) string {
 // Git lỗi phải ném tiếp: im lặng trả rỗng là fail-open khiến sync báo xanh
 // với catalog thiếu schema.
 func DiscoverDeclaredSchemaUrls(ctx context.Context, root string) ([]string, error) {
-	out, err := runGit(ctx, root, "ls-files", "-z", "--", "*.json", "*.jsonc", "*.json5", "*.yml", "*.yaml", "*.toml")
+	out, err := gitrun.Run(ctx, root, "ls-files", "-z", "--", "*.json", "*.jsonc", "*.json5", "*.yml", "*.yaml", "*.toml")
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("list tracked config files: %w", err)
 	}
 	urls := make(map[string]bool)
 	for entry := range strings.SplitSeq(out, "\x00") {
@@ -757,20 +757,4 @@ func writeFileAtomic(path string, contents []byte) error {
 		return fmt.Errorf("rename %s: %w", path, err)
 	}
 	return nil
-}
-
-func runGit(ctx context.Context, dir string, args ...string) (string, error) {
-	// #nosec G204 -- Why: args là lệnh git cố định tại call site, dir là
-	// workspace root; không thể resolve tĩnh cho argv git plumbing. Safety:
-	// exec trực tiếp không qua shell, không có input người dùng trong args.
-	// Scope: một helper runGit duy nhất của package.
-	cmd := exec.CommandContext(ctx, "git", args...)
-	cmd.Dir = dir
-	var buf strings.Builder
-	cmd.Stdout = &buf
-	cmd.Stderr = &buf
-	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("git %s: %s", strings.Join(args, " "), strings.TrimSpace(buf.String()))
-	}
-	return buf.String(), nil
 }

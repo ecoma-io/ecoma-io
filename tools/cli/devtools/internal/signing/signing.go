@@ -18,19 +18,15 @@ package signing
 import (
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
-	"time"
-)
 
-// gitCap là ngân sách một spawn git; gate chạy trong hook nên phải có giới hạn.
-const gitCap = 30 * time.Second
+	"ecoma.io/tools/cli/devtools/internal/gitrun"
+)
 
 // signingFormats là các giá trị gpg.format mà git hỗ trợ.
 var signingFormats = []string{"openpgp", "x509", "ssh"}
@@ -53,50 +49,6 @@ func HeaderHasSignature(commitObject string) bool {
 	return signatureHeaderRe.MatchString(header)
 }
 
-// gitEnv scrub GIT_*: git export GIT_DIR/GIT_WORK_TREE... cho hooks và giá trị
-// đó thắng -C, khiến lệnh chạy nhầm repo.
-func gitEnv() []string {
-	env := os.Environ()
-	kept := env[:0]
-	for _, entry := range env {
-		if !strings.HasPrefix(entry, "GIT_") {
-			kept = append(kept, entry)
-		}
-	}
-	return kept
-}
-
-// runGit chạy git trong cwd với env đã scrub, trả (stdout, exitCode, err).
-// exitCode có nghĩa khi err là *exec.ExitError; err khác nil khi git exit khác 0
-// hoặc spawn hỏng.
-func runGit(ctx context.Context, cwd string, stdin string, args ...string) (string, int, error) {
-	gctx, cancel := context.WithTimeout(ctx, gitCap)
-	defer cancel()
-	// #nosec G204 -- Why: argv cố định tại call site (config, rev-parse,
-	// rev-list, cat-file), cwd là workspace root hoặc fixture test. Safety:
-	// không shell, exec trực tiếp binary git với env đã scrub GIT_*.
-	// Scope: helper spawn git duy nhất của package.
-	cmd := exec.CommandContext(gctx, "git", args...)
-	cmd.Dir = cwd
-	cmd.Env = gitEnv()
-	if stdin != "" {
-		cmd.Stdin = strings.NewReader(stdin)
-	}
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
-			detail := strings.TrimSpace(stderr.String())
-			if detail == "" {
-				detail = err.Error()
-			}
-			return stdout.String(), exitErr.ExitCode(), fmt.Errorf("git %s: %s", strings.Join(args, " "), detail)
-		}
-		return "", 0, fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
-	}
-	return stdout.String(), 0, nil
-}
-
 // DescribeConfig diễn đạt giá trị config cho thông báo vấn đề.
 func DescribeConfig(value string, set bool) string {
 	if !set {
@@ -109,7 +61,7 @@ func DescribeConfig(value string, set bool) string {
 // (git exit 1) là kết quả hợp lệ chứ không phải lỗi.
 func DefaultConfigReader(cwd string) func(ctx context.Context, key string) (string, bool) {
 	return func(ctx context.Context, key string) (string, bool) {
-		out, _, err := runGit(ctx, cwd, "", "config", "--get", key)
+		out, _, err := gitrun.Exec(ctx, cwd, "", "config", "--get", key)
 		if err != nil {
 			return "", false
 		}
@@ -148,7 +100,7 @@ func CheckSigningConfig(readConfig func(ctx context.Context, key string) (string
 // false, nil) khi repository chưa có commit nào, và lỗi khi git không đọc được
 // HEAD — fail closed.
 func ReadHeadFromGit(ctx context.Context, cwd string) (string, bool, error) {
-	out, exit, err := runGit(ctx, cwd, "", "rev-parse", "--verify", "--quiet", "HEAD")
+	out, exit, err := gitrun.Exec(ctx, cwd, "", "rev-parse", "--verify", "--quiet", "HEAD")
 	if err != nil {
 		if exit == 1 {
 			return "", false, nil
@@ -179,7 +131,7 @@ func ListCommitsInRange(ctx context.Context, cwd, base, head string) ([]string, 
 // listCommits chạy `git rev-list` và xác thực từng id trả về; mọi lệch format
 // là lỗi fail closed.
 func listCommits(ctx context.Context, cwd string, args ...string) ([]string, error) {
-	out, _, err := runGit(ctx, cwd, "", append([]string{"rev-list"}, args...)...)
+	out, _, err := gitrun.Exec(ctx, cwd, "", append([]string{"rev-list"}, args...)...)
 	if err != nil {
 		return nil, fmt.Errorf("git could not list the commits to check: %w", err)
 	}
@@ -236,7 +188,7 @@ func ParseCatFileBatch(commits []string, output []byte) ([]string, error) {
 // readCommitObjects trả các commit chưa ký trong danh sách, lỗi fail closed khi
 // git không đọc được object.
 func readCommitObjects(ctx context.Context, cwd string, commits []string) ([]string, error) {
-	out, _, err := runGit(ctx, cwd, strings.Join(commits, "\n")+"\n", "cat-file", "--batch")
+	out, _, err := gitrun.Exec(ctx, cwd, strings.Join(commits, "\n")+"\n", "cat-file", "--batch")
 	if err != nil {
 		return nil, fmt.Errorf("git could not read the commits to check: %w", err)
 	}

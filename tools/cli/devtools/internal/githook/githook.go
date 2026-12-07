@@ -5,7 +5,6 @@
 package githook
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -17,6 +16,7 @@ import (
 	"strings"
 	"sync"
 
+	"ecoma.io/tools/cli/devtools/internal/gitrun"
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 )
 
@@ -238,7 +238,7 @@ func spawn(ctx context.Context, dir string, argv []string) error {
 // listGitFiles chia stdout của một lệnh git diff -z --name-only thành danh
 // sách file; filter ACMR do caller truyền để loại file đã xoá.
 func listGitFiles(ctx context.Context, root string, args ...string) ([]string, error) {
-	out, err := gitCapture(ctx, root, args...)
+	out, err := gitrun.Run(ctx, root, args...)
 	if err != nil {
 		return nil, fmt.Errorf("git could not list the files: %w", err)
 	}
@@ -263,27 +263,10 @@ func stageFiles(ctx context.Context, root string, files []string) error {
 	if len(existing) == 0 {
 		return nil
 	}
-	if _, err := gitCapture(ctx, root, append([]string{"add", "--"}, existing...)...); err != nil {
+	if _, err := gitrun.Run(ctx, root, append([]string{"add", "--"}, existing...)...); err != nil {
 		return fmt.Errorf("git could not stage the fixed files: %w", err)
 	}
 	return nil
-}
-
-// gitCapture chạy git trong root trả stdout.
-func gitCapture(ctx context.Context, root string, args ...string) (string, error) {
-	// #nosec G204 -- Why: argv là lệnh git cố định tại call site (rev-parse,
-	// diff --cached, diff, add) với dir là workspace root hoặc fixture test;
-	// duy nhất `add --` nối thêm danh sách file staged đã được bảo vệ bởi
-	// terminator `--`. Safety: không shell, stderr chỉ dùng cho message lỗi.
-	// Scope: helper spawn git duy nhất của package.
-	cmd := exec.CommandContext(ctx, "git", args...)
-	cmd.Dir = root
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("git %s: %s", strings.Join(args, " "), strings.TrimSpace(stderr.String()))
-	}
-	return stdout.String(), nil
 }
 
 // Install ghi shim cho từng hook trong manifest vào thư mục hooks git báo cáo
@@ -291,7 +274,7 @@ func gitCapture(ctx context.Context, root string, args ...string) (string, error
 // rồi xoá shim devtools còn sót của hook đã bị bỏ khỏi manifest. File sẵn có
 // bị ghi đè: shim là chủ sở hữu duy nhất của hook mà manifest khai báo.
 func Install(ctx context.Context, m *manifest.Manifest, root string) (int, error) {
-	out, err := gitCapture(ctx, root, "rev-parse", "--git-path", "hooks")
+	out, err := gitrun.Run(ctx, root, "rev-parse", "--git-path", "hooks")
 	if err != nil {
 		return 0, fmt.Errorf("git could not locate the hooks directory: %w", err)
 	}
