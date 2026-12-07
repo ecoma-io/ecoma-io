@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/schema",
   "title": "devtools toolchain manifest",
-  "description": "Schema of toolchain.yaml: the pinned-tool installation table and the file-class routing for the devtools format/lint engine. Structural mirror of the Go loader (internal/manifest) — the loader remains the behavioral validator.",
+  "description": "Schema of toolchain.yaml: the pinned-tool installation table, the file-class routing for the devtools format/lint engine and the git hook job table. Structural mirror of the Go loader (internal/manifest) — the loader remains the behavioral validator.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "tools", "classes"],
   "properties": {
-    "schema_version": { "const": 2 },
+    "schema_version": { "const": 3 },
     "tools": {
       "type": "object",
       "minProperties": 1,
@@ -17,9 +17,38 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/class" }
+    },
+    "githooks": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/gitHook" }
     }
   },
   "$defs": {
+    "gitHook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jobs"],
+      "properties": {
+        "parallel": { "type": "boolean" },
+        "jobs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/hookJob" }
+        }
+      }
+    },
+    "hookJob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "run"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "run": { "type": "string", "minLength": 1 },
+        "stage_fixed": { "type": "boolean" }
+      }
+    },
     "tool": {
       "type": "object",
       "additionalProperties": false,

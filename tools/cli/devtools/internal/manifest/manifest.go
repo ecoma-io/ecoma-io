@@ -1,8 +1,8 @@
 // Package manifest nạp và kiểm tra toolchain.yaml — nguồn sự thật duy nhất
-// cho cả cài đặt toolchain (version, assets, schemas) lẫn routing file → tool
-// của format và lint. Nx plugin lint đọc trực tiếp file YAML này cho phần dữ
-// liệu (extension, regex dialect, config glob); binary devtools là bộ diễn giải
-// duy nhất của hành vi.
+// cho cả cài đặt toolchain (version, assets, schemas), routing file → tool
+// của format và lint, lẫn bảng job của git hook. Nx plugin lint đọc trực tiếp
+// file YAML này cho phần dữ liệu (extension, regex dialect, config glob);
+// binary devtools là bộ diễn giải duy nhất của hành vi.
 package manifest
 
 import (
@@ -23,7 +23,7 @@ const FileName = "toolchain.yaml"
 
 // SchemaVersion là phiên bản cấu trúc manifest mà engine này hiểu; file lệch
 // phiên bản bị từ chối thay vì đoán.
-const SchemaVersion = 2
+const SchemaVersion = 3
 
 // Tool mô tả cách resolve và gọi một binary, cộng thông tin cài đặt khi tool
 // do devtools quản lý (có Version).
@@ -169,11 +169,32 @@ func (c *Class) Dialect(base string) string {
 	return m[1]
 }
 
-// Manifest là toàn bộ cấu hình devtools: bảng tool (cài + dùng) và routing.
+// HookJob là một lệnh của git hook: `run` là argv không qua shell, với
+// placeholder `{staged_files}` (file staged, loại file xoá) và `{1}`..`{9}`
+// (tham số vị trí git truyền cho hook).
+type HookJob struct {
+	Name string `yaml:"name"`
+	Run  string `yaml:"run"`
+	// StageFixed: sau khi job pass, re-stage các file staged đã truyền —
+	// formatter sửa tại chỗ phải vào commit.
+	StageFixed bool `yaml:"stage_fixed,omitempty"`
+}
+
+// GitHook là định nghĩa một git hook: danh sách job, chạy song song khi
+// Parallel bật (mọi job đều chạy bất chấp fail); tuần tự thì dừng ở fail đầu
+// tiên.
+type GitHook struct {
+	Parallel bool      `yaml:"parallel,omitempty"`
+	Jobs     []HookJob `yaml:"jobs"`
+}
+
+// Manifest là toàn bộ cấu hình devtools: bảng tool (cài + dùng), routing và
+// bảng git hook.
 type Manifest struct {
-	SchemaVersion int             `yaml:"schema_version"`
-	Tools         map[string]Tool `yaml:"tools"`
-	Classes       []Class         `yaml:"classes"`
+	SchemaVersion int                `yaml:"schema_version"`
+	Tools         map[string]Tool    `yaml:"tools"`
+	Classes       []Class            `yaml:"classes"`
+	GitHooks      map[string]GitHook `yaml:"githooks,omitempty"`
 
 	byName map[string]*Class
 }
@@ -278,6 +299,31 @@ func (m *Manifest) validate() error {
 			return err
 		}
 		m.byName[c.Name] = c
+	}
+	return m.validateGithooks()
+}
+
+// hookNameRe là tên hook hợp lệ của git: lowercase-hyphen, không dấu chấm —
+// git bỏ qua hook file bắt đầu bằng dấu chấm nên tên kiểu `.foo` sẽ im lặng
+// không chạy.
+var hookNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
+func (m *Manifest) validateGithooks() error {
+	for name, hook := range m.GitHooks {
+		if !hookNameRe.MatchString(name) {
+			return fmt.Errorf("githook %q: name must match %s", name, hookNameRe.String())
+		}
+		if len(hook.Jobs) == 0 {
+			return fmt.Errorf("githook %q: needs at least one job", name)
+		}
+		for i, job := range hook.Jobs {
+			if job.Name == "" {
+				return fmt.Errorf("githook %q: jobs[%d] has no name", name, i)
+			}
+			if job.Run == "" {
+				return fmt.Errorf("githook %q job %q: run is required", name, job.Name)
+			}
+		}
 	}
 	return nil
 }

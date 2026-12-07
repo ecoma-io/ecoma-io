@@ -163,7 +163,7 @@ func ReadHeadFromGit(ctx context.Context, cwd string) (string, bool, error) {
 }
 
 // ListUnpushedCommits trả các commit chưa có trên remote nào (`git rev-list
-// HEAD --not --remotes`). `--not --remotes` không cần tên remote vì lefthook
+// HEAD --not --remotes`). `--not --remotes` không cần tên remote vì gate không đọc stdin của
 // nuốt stdin của pre-push; repo không có remote nào thì mọi commit đều được
 // liệt kê, an toàn hơn là bỏ qua.
 func ListUnpushedCommits(ctx context.Context, cwd string) ([]string, error) {

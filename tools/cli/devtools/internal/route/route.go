@@ -1,5 +1,5 @@
 // Package route phân loại file vào class theo manifest. Match case-sensitive
-// (khác lefthook glob của lefthook match không phân biệt hoa/thường, gây nghệ
+// (glob match không phân biệt hoa/thường dễ gây nghệ
 // exclude `dockerfile*.ts`); class dùng FileGlobs xét trước class dùng
 // Extensions, mỗi file thuộc đúng một class.
 package route
@@ -114,7 +114,7 @@ func buildMatchers(m *manifest.Manifest) ([]classMatcher, []classMatcher, error)
 }
 
 // Route gán mỗi file vào đúng một class theo thứ tự precedence của manifest;
-// file không khớp class nào bị bỏ qua im lặng — cùng hành vi lefthook với
+// file không khớp class nào bị bỏ qua im lặng — như với
 // file ngoài mọi glob.
 func Route(m *manifest.Manifest, files []string) ([]Group, error) {
 	globMatchers, extMatchers, err := buildMatchers(m)

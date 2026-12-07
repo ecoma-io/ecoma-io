@@ -27,7 +27,7 @@ describe('loadManifest', () => {
     const dir = createFixture({});
     const first = loadManifest(dir);
     // Ghi đè file sau lần đọc đầu: cache phải trả kết quả của lần đầu.
-    writeManifest(dir, 'schema_version: 2\n');
+    writeManifest(dir, 'schema_version: 3\n');
     expect(loadManifest(dir)).toBe(first);
   });
 
@@ -57,7 +57,7 @@ describe('toolConfigGlobs', () => {
 
   it('returns empty when no tool declares configs', () => {
     const dir = createFixture({
-      [MANIFEST_PATH]: 'schema_version: 2\n',
+      [MANIFEST_PATH]: 'schema_version: 3\n',
     });
 
     expect(toolConfigGlobs(dir)).toEqual([]);
@@ -66,7 +66,7 @@ describe('toolConfigGlobs', () => {
   it('deduplicates globs shared by several tools', () => {
     const dir = createFixture({
       [MANIFEST_PATH]: [
-        'schema_version: 2',
+        'schema_version: 3',
         'tools:',
         '  a:',
         '    configs:',

@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
  * Env scrub `GIT_*` cho git spawn.
  *
  * Git export `GIT_DIR`/`GIT_WORK_TREE`/`GIT_INDEX_FILE`/`GIT_COMMON_DIR` cho
- * hooks (suite chạy dưới lefthook pre-push), và giá trị đó trỏ vào repo của
+ * hooks (suite chạy dưới hook pre-push), và giá trị đó trỏ vào repo của
  * workspace thay vì repo mà `cwd`/`-C` chỉ tới, mà `GIT_DIR` thắng `cwd`. Không
  * scrub thì lệnh git của fixture đè lên repo thật của workspace.
  *

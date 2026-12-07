@@ -2,7 +2,8 @@
 # Manifest nguồn sự thật duy nhất của devtools: mỗi tool khai báo cả thông tin
 # CÀI ĐẶT (version, repository, assets với checksum SHA-256, schemas, kind) và
 # thông tin SỬ DỤNG (path, pathTool, envPathPrepend, configs) cho engine
-# format/lint; `classes` định tuyến file → formatter + linter. Tool có `version`
+# format/lint; `classes` định tuyến file → formatter + linter; `githooks`
+# khai báo job của git hook. Tool có `version`
 # là tool do devtools quản lý: binary cài vào `.toolchains/<name>` (giá trị mặc
 # định của `path`, không cần ghi); tool chỉ có `path` là tool do pnpm hoặc PATH
 # hệ thống sở hữu, devtools không cài.
@@ -28,13 +29,11 @@
 #   không có version pin và không có build arm64; release v3.15.0 KHÔNG phát
 #   hành file checksums; giá trị lấy từ trường digest của từng asset qua GitHub
 #   API (nguồn chính thức của GitHub).
-# - lefthook: lefthook_checksums.txt của release v2.3.1; pin asset binary raw
-#   (không .gz) vì engine chỉ hỗ trợ raw và tar.gz.
 #
 # Tool `kind: venv` (app PyPI) không có checksum artifact: pip resolve cả cây
 # dependency từ PyPI, integrity do PyPI/pip đảm bảo; ranh giới pin là
 # `package==version`.
-schema_version: 2
+schema_version: 3
 
 tools:
   prettier:
@@ -350,29 +349,6 @@ tools:
         sha256: f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41
         url: https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64
 
-  lefthook:
-    version: '2.3.1'
-    repository: https://github.com/evilmartians/lefthook
-    version_args:
-      - version
-    assets:
-      darwin/arm64:
-        archive: raw
-        sha256: 02241e2de60b2053076fc428cefcdaa9abb64351e6ec7c583f336c3f1b72c097
-        url: https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_MacOS_arm64
-      darwin/x64:
-        archive: raw
-        sha256: f7af883f4ac0ff70ad8e2851ce6af8ef4957c467c76dbe4a3f4b620a184eed18
-        url: https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_MacOS_x86_64
-      linux/arm64:
-        archive: raw
-        sha256: c09882b5859bdb9c277a2ef3471c86a32073f2ae0a06bf4537afb7bcb9ab60e0
-        url: https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_aarch64
-      linux/x64:
-        archive: raw
-        sha256: 1e533535a5c66244be354d853c7bea61e2de741c71f72b929b3b1beddd3350ef
-        url: https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_x86_64
-
   gofmt:
     pathTool: true
     path: gofmt
@@ -591,3 +567,49 @@ classes:
         check: ['-qq', '--no-progress']
       - tool: jactionlint
         check: ['--no-hints']
+
+# Git hook do devtools sở hữu trọn vẹn: `install` ghi shim vào thư mục hooks
+# git báo cáo (`git rev-parse --git-path hooks`), shim chỉ gọi lại
+# `go run ./tools/cli/devtools githook <name> "$@"` — bảng hook → job nằm ở
+# đây. `run` là argv không qua shell; `{staged_files}` nở thành tham số file
+# staged (loại file đã xoá), `{1}`..`{9}` là tham số vị trí git truyền cho
+# hook. `parallel` chạy mọi job bất chấp job fail; tuần tự thì dừng ở fail
+# đầu tiên. `stage_fixed` re-stage file staged sau khi job pass (formatter
+# sửa tại chỗ phải vào commit).
+githooks:
+  commit-msg:
+    jobs:
+      - name: lint-commit-message
+        run: pnpm exec commitlint --edit {1}
+
+  pre-commit:
+    parallel: true
+    jobs:
+      - name: format
+        run: go run ./tools/cli/devtools format --write {staged_files}
+        stage_fixed: true
+      - name: verify
+        run: pnpm exec nx affected --target=lint,test,typecheck --base=origin/main
+      - name: nx-conformance
+        run: pnpm exec nx conformance:check
+
+  post-commit:
+    jobs:
+      - name: commit-signing-check
+        run: go run ./tools/cli/devtools sign-check head
+
+  pre-push:
+    parallel: true
+    jobs:
+      - name: commit-signing-check
+        run: go run ./tools/cli/devtools sign-check push
+      - name: secret-leaks-check
+        run: ./.toolchains/gitleaks dir --no-banner --redact --verbose --exit-code 1
+      - name: secret-leaks-check
+        run: ./.toolchains/trivy filesystem . --scanners secret --format table
+      - name: format-check
+        run: go run ./tools/cli/devtools format --check --all
+      - name: nx-conformance
+        run: pnpm exec nx conformance:check
+      - name: verify
+        run: pnpm exec nx affected --target=lint,test,typecheck --base=origin/main

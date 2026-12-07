@@ -16,7 +16,7 @@ third-party code that every other lane then trusts.
 - The devtools CLI is the only writer/verifier:
   `go run ./tools/cli/devtools <command>` from the repo root —
   `install` (checksum-verified parallel download; also syncs schemas,
-  agent config and lefthook), `check` (installed vs manifest),
+  agent config and git hooks), `check` (installed vs manifest),
   `list` (versions + status), `which`.
 - Scanner pins define the coverage of the whole pipeline: bumping
   osv-scanner or trivy changes what the next scan can see.

@@ -43,7 +43,7 @@ export function createTempFixture(options: {
  * (máy dev có thể bật `commit.gpgsign` toàn cục mà fixture không có key).
  *
  * Mọi lệnh qua `git()` đều chạy với env đã scrub `GIT_*`: git export
- * `GIT_DIR`/`GIT_WORK_TREE` cho hooks (suite chạy dưới lefthook pre-push) và
+ * `GIT_DIR`/`GIT_WORK_TREE` cho hooks (suite chạy dưới hook pre-push) và
  * giá trị đó thắng `cwd`, không scrub thì fixture ghim vào repo thật của
  * workspace thay vì repo tạm. Hook local cũng bị tắt qua `core.hooksPath`
  * trống: repo fixture không được kích hoạt hook nào của máy dev.

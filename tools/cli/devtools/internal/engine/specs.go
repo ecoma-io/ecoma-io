@@ -83,7 +83,7 @@ func formatSpecsFor(m *manifest.Manifest, mode Mode, root string, class *manifes
 
 	if class.DialectSuffixRegex != "" {
 		// Mỗi dialect một run; file thiếu dialect bị bỏ qua ở phase format —
-		// cùng hành vi lefthook (job sqlfluff chỉ match file có suffix).
+		// job sqlfluff của hook cũng chỉ match file có suffix.
 		dialects := sortedKeys(g.ByDialect)
 		out := make([]spec, 0, len(dialects))
 		for _, dialect := range dialects {

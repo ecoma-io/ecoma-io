@@ -28,7 +28,7 @@ writeFileSync(
   join(fixtureDir, 'nested', 'child.md'),
   '# Child\n\n## Child Heading\n',
 );
-// Link '/'-root resolve từ cwd của process (nx/lefthook đều chạy ở workspace
+// Link '/'-root resolve từ cwd của process (nx và hook git đều chạy ở workspace
 // root); fixture đặt ngay tại cwd. Tên duy nhất theo run để các run song song
 // trên cùng repo không đụng tên fixture, và crash của run trước không đè lên
 // fixture của run này.

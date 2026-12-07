@@ -14,7 +14,7 @@
     ],
     "nonResponsibilities": [
       "It does not install or pin the OpenGrep binary; that is toolchain.yaml and the devtools install command's job.",
-      "Does not execute scans; devtools lint (nx lint target) and the lefthook pre-push gate do that.",
+      "Does not execute scans; devtools lint (nx lint target) and the pre-push git hook do that.",
       "It does not own generic linting or formatting; devtools and toolchain.yaml own that.",
       "It does not duplicate CodeQL, Gitleaks, zizmor, hadolint or ESLint coverage."
     ]

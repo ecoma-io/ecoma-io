@@ -1,6 +1,7 @@
 // Command devtools: định tuyến file vào class theo toolchain.yaml và chạy
 // pipeline format/lint tương ứng, cài pinned toolchain binary, sync JSON
-// Schema, đồng bộ cấu hình agent và cài git hooks qua lefthook đã pin.
+// Schema, đồng bộ cấu hình agent, cài shim git hook và chạy job hook qua
+// subcommand githook.
 package main
 
 import (
@@ -21,6 +22,7 @@ import (
 
 	"ecoma.io/tools/cli/devtools/internal/agentconfig"
 	"ecoma.io/tools/cli/devtools/internal/engine"
+	"ecoma.io/tools/cli/devtools/internal/githook"
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 	"ecoma.io/tools/cli/devtools/internal/ownership"
 	"ecoma.io/tools/cli/devtools/internal/schemas"
@@ -45,6 +47,8 @@ func run(args []string) int {
 		return runInstall(args[1:])
 	case "sign-check":
 		return runSignCheck(args[1:])
+	case "githook":
+		return runGithook(args[1:])
 	case "check":
 		return runCheck(args[1:])
 	case "list":
@@ -140,7 +144,7 @@ func collectFiles(root string, all bool, positional []string) ([]string, int) {
 		return files, 0
 	}
 	if len(positional) == 0 {
-		// Lefthook vẫn chạy job khi {staged_files} rỗng: đầu vào trống là
+		// Job format của hook vẫn chạy khi {staged_files} rỗng: đầu vào trống là
 		// no-op thoát 0, không phải lỗi.
 		return nil, 0
 	}
@@ -233,6 +237,7 @@ func writeUsage(w *os.File) {
   devtools lint --fix|--check [--project PROJECT] [--root DIR] [--result text|json] [files...]
   devtools install [tools...] [--root DIR]
   devtools sign-check <config|head|push|pr> [--base REF] [--head REF] [--root DIR]
+  devtools githook <hook> [args...] [--root DIR]
   devtools check [tools...] [--root DIR]
   devtools list [--json] [--root DIR]
   devtools which <tool> [--root DIR]
@@ -316,6 +321,34 @@ func runSignCheck(args []string) int {
 	return 0
 }
 
+// runGithook chạy job của một git hook khai báo trong manifest; shim trong
+// thư mục hooks gọi lại lệnh này với đúng tham số git truyền thêm (commit-msg
+// nhận đường dẫn file message làm tham số vị trí đầu).
+func runGithook(args []string) int {
+	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
+		return usageError("a hook name defined in toolchain.yaml githooks is required")
+	}
+	hook := args[0]
+	fs := flag.NewFlagSet("githook", flag.ContinueOnError)
+	root := fs.String("root", ".", "workspace root")
+	if err := fs.Parse(args[1:]); err != nil {
+		return usageError(err.Error())
+	}
+	workspaceRoot, err := filepath.Abs(*root)
+	if err != nil {
+		return usageError(err.Error())
+	}
+	m, err := manifest.Load(workspaceRoot)
+	if err != nil {
+		return usageError(err.Error())
+	}
+	def, ok := m.GitHooks[hook]
+	if !ok {
+		return usageError(fmt.Sprintf("unknown hook %q (defined: %s)", hook, strings.Join(slices.Sorted(maps.Keys(m.GitHooks)), ", ")))
+	}
+	return githook.Run(context.Background(), def, workspaceRoot, hook, fs.Args())
+}
+
 // installOutcome là kết cục một nhánh install: detail để in trong dòng tóm
 // tắt, err để tổng hợp exit code.
 type installOutcome struct {
@@ -329,12 +362,12 @@ type installStep struct {
 	fn    func() installOutcome
 }
 
-// runInstall chuẩn bị repository: ba nhánh chạy song song — cài toolchain
+// runInstall chuẩn bị repository: bốn nhánh chạy song song — cài toolchain
 // (download song song per-tool, multiparts + retry), sync schema, sync agent
-// config; `lefthook install` chạy trong nhánh toolchain ngay sau khi mọi tool
-// xong vì nó cần binary vừa cài. Agent config và lefthook chỉ có ý nghĩa ở
-// môi trường dev nên bị bỏ qua khi CI env bật; schema sync vẫn chạy ở CI vì
-// `.schemas/` bị gitignore (lỗi mạng → exit 1, đúng ý thiết kế).
+// config, cài shim git hook theo bảng githooks của manifest. Agent config và
+// git hook chỉ có ý nghĩa ở môi trường dev nên bị bỏ qua khi CI env bật;
+// schema sync vẫn chạy ở CI vì `.schemas/` bị gitignore (lỗi mạng → exit 1,
+// đúng ý thiết kế).
 func runInstall(args []string) int {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
@@ -367,13 +400,7 @@ func runInstall(args []string) int {
 				if len(downloadErrs) > 0 {
 					return installOutcome{err: errors.Join(downloadErrs...)}
 				}
-				if ci {
-					return installOutcome{detail: fmt.Sprintf("%d tools (lefthook skipped in CI)", len(installed))}
-				}
-				if err := runLefthookInstall(dirs, workspaceRoot); err != nil {
-					return installOutcome{err: err}
-				}
-				return installOutcome{detail: fmt.Sprintf("%d tools, lefthook hooks installed", len(installed))}
+				return installOutcome{detail: fmt.Sprintf("%d tools", len(installed))}
 			},
 		},
 		{
@@ -392,6 +419,19 @@ func runInstall(args []string) int {
 					return installOutcome{err: err}
 				}
 				return installOutcome{detail: "skills + agents synced"}
+			},
+		},
+		{
+			label: "git hooks",
+			fn: func() installOutcome {
+				if ci {
+					return installOutcome{detail: "skipped (CI)"}
+				}
+				installed, err := githook.Install(context.Background(), m, workspaceRoot)
+				if err != nil {
+					return installOutcome{err: err}
+				}
+				return installOutcome{detail: fmt.Sprintf("%d hooks installed", installed)}
 			},
 		},
 	}
@@ -459,23 +499,6 @@ func runParallelSteps(steps []installStep) []installOutcome {
 	}
 	wg.Wait()
 	return outcomes
-}
-
-// runLefthookInstall chạy `lefthook install` bằng binary vừa cài để ghi git
-// hooks theo lefthook.yml; cần chạy sau khi nhánh toolchain xong.
-func runLefthookInstall(dirs toolchain.Dirs, workspaceRoot string) error {
-	// #nosec G204 -- Why: argv cố định ("install"); đường dẫn binary đến từ
-	// bin dir do workspace/env DEVTOOLS_BIN_DIR sở hữu, không phải input người
-	// dùng. Safety: binary đã qua checksum manifest + version probe khi cài.
-	// Scope: một call site, không thể hẹp hơn.
-	cmd := exec.CommandContext(context.Background(), filepath.Join(dirs.BinDir, "lefthook"), "install")
-	cmd.Dir = workspaceRoot
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("lefthook install: %w", err)
-	}
-	return nil
 }
 
 // runCheck verify trạng thái cài của tool installable; exit 1 khi có tool

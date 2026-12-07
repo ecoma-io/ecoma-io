@@ -9,7 +9,7 @@ import (
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 )
 
-const validManifest = `schema_version: 2
+const validManifest = `schema_version: 3
 tools:
   prettier:
     path: node_modules/.bin/prettier
@@ -57,7 +57,7 @@ func managedToolYaml(kind, assetsBody, extraToolFields string) string {
 	if assetsBody != "" {
 		assetsSection = "    assets:\n" + assetsBody
 	}
-	return `schema_version: 2
+	return `schema_version: 3
 tools:
   mytool:
     version: 1.0.0
@@ -155,7 +155,7 @@ func TestESLintLintableExtensionsDerivesFromLintLists(t *testing.T) {
 }
 
 func TestLoadRejectsUnknownTool(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   prettier:
     path: node_modules/.bin/prettier
@@ -169,7 +169,7 @@ classes:
 }
 
 func TestLoadRejectsDuplicateClass(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -187,7 +187,7 @@ classes:
 }
 
 func TestLoadRejectsDialectRegexWithoutCaptureGroup(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -202,12 +202,12 @@ classes:
 }
 
 func TestLoadRejectsBadVersion(t *testing.T) {
-	broken := strings.Replace(validManifest, "schema_version: 2", "schema_version: 99", 1)
+	broken := strings.Replace(validManifest, "schema_version: 3", "schema_version: 99", 1)
 	loadErr(t, broken, "schema_version")
 }
 
 func TestLoadRejectsProjectScopeWithoutMarker(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -223,7 +223,7 @@ classes:
 }
 
 func TestLoadRejectsWorkspaceScopeWithMarker(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -240,7 +240,7 @@ classes:
 }
 
 func TestLoadRejectsCapabilityScopeWithUnknownMode(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -256,7 +256,7 @@ classes:
 }
 
 func TestLoadParsesCapabilityWorkspaceScope(t *testing.T) {
-	valid := `schema_version: 2
+	valid := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -275,7 +275,7 @@ classes:
 }
 
 func TestLoadRejectsFileScopeWithMarker(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -292,7 +292,7 @@ classes:
 }
 
 func TestLoadParsesCapabilityFileScope(t *testing.T) {
-	valid := `schema_version: 2
+	valid := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -311,7 +311,7 @@ classes:
 }
 
 func TestLoadRejectsFileScopeOnDialectClass(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   eslint:
     path: eslint
@@ -341,7 +341,7 @@ func TestLoadRejectsVenvWithoutPackage(t *testing.T) {
 }
 
 func TestLoadRejectsVenvWithAssets(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   mytool:
     version: 1.0.0
@@ -395,7 +395,7 @@ func TestLoadRejectsBadAssetKey(t *testing.T) {
 }
 
 func TestLoadRejectsUnsafeSchemaFileName(t *testing.T) {
-	broken := `schema_version: 2
+	broken := `schema_version: 3
 tools:
   mytool:
     version: 1.0.0
@@ -430,4 +430,66 @@ func TestProbeArgsDefaultsAndOverride(t *testing.T) {
 	if len(got) != 2 || got[0] != "version" || got[1] != "--brief" {
 		t.Fatalf("ProbeArgs = %v, want [version --brief]", got)
 	}
+}
+
+const validGithooks = `
+githooks:
+  pre-commit:
+    parallel: true
+    jobs:
+      - name: format
+        run: go run ./tools/cli/devtools format --write {staged_files}
+        stage_fixed: true
+      - name: conformance
+        run: pnpm exec nx conformance:check
+`
+
+func TestLoadGithooks(t *testing.T) {
+	m := loadOK(t, validManifest+validGithooks)
+	hook, ok := m.GitHooks["pre-commit"]
+	if !ok || !hook.Parallel || len(hook.Jobs) != 2 {
+		t.Fatalf("githooks = %+v", m.GitHooks)
+	}
+	format := hook.Jobs[0]
+	if format.Name != "format" || format.Run == "" || !format.StageFixed {
+		t.Fatalf("format job = %+v", format)
+	}
+	if hook.Jobs[1].StageFixed {
+		t.Fatalf("stage_fixed leaked to a job that did not set it: %+v", hook.Jobs[1])
+	}
+}
+
+func TestLoadWithoutGithooks(t *testing.T) {
+	if m := loadOK(t, validManifest); len(m.GitHooks) != 0 {
+		t.Fatalf("GitHooks = %+v, want empty", m.GitHooks)
+	}
+}
+
+func TestLoadRejectsBadGithookName(t *testing.T) {
+	broken := strings.Replace(validManifest+validGithooks, "  pre-commit:", "  Pre_Commit:", 1)
+	loadErr(t, broken, "name must match")
+}
+
+func TestLoadRejectsGithookWithoutJobs(t *testing.T) {
+	broken := validManifest + `
+githooks:
+  pre-push:
+    parallel: true
+`
+	loadErr(t, broken, "needs at least one job")
+}
+
+func TestLoadRejectsGithookJobWithoutRun(t *testing.T) {
+	broken := validManifest + `
+githooks:
+  pre-push:
+    jobs:
+      - name: commit-signing-check
+`
+	loadErr(t, broken, "run is required")
+}
+
+func TestLoadRejectsUnknownGithookField(t *testing.T) {
+	broken := strings.Replace(validManifest+validGithooks, "        stage_fixed: true", "        stage_fixed: true\n        shell: bash", 1)
+	loadErr(t, broken)
 }

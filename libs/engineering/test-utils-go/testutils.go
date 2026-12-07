@@ -14,7 +14,7 @@ import (
 )
 
 // ScrubGitEnv xoá mọi biến GIT_* khỏi env của tiến trình hiện hành: git hook
-// export GIT_* vào env kế thừa (lefthook → nx → go test), khiến lệnh git
+// export GIT_* vào env kế thừa (hook git → nx → go test), khiến lệnh git
 // chạy trong fixture repo tạm bị trỏ về repo workspace thật thay vì fixture.
 func ScrubGitEnv() {
 	for _, kv := range os.Environ() {

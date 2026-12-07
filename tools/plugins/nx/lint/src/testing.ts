@@ -11,7 +11,7 @@ import { createTempFixture } from '@workspace/test-utils';
  * thì ghi đè key trong `files`.
  */
 const FIXTURE_MANIFEST = [
-  'schema_version: 2',
+  'schema_version: 3',
   'tools:',
   '  eslint:',
   '    path: node_modules/.bin/eslint',

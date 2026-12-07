@@ -14,7 +14,7 @@ import (
 // (dockerfile, actions) trước, class extension sau.
 func fixture(t *testing.T) *manifest.Manifest {
 	t.Helper()
-	const config = `schema_version: 2
+	const config = `schema_version: 3
 tools:
   prettier:
     path: node_modules/.bin/prettier
@@ -103,7 +103,7 @@ func TestGlobClassBeatsExtensionClass(t *testing.T) {
 	}
 	code := groupOf(t, groups, "code-text")
 	// `dockerfile.ts` lowercase không khớp `Dockerfile.*` case-sensitive nên
-	// về code-text — loại nghệ exclude `dockerfile*.ts` của lefthook.
+	// về code-text thay vì bị nghệ exclude `dockerfile*.ts`.
 	if len(code.Files) != 1 || code.Files[0] != "lib/dockerfile.ts" {
 		t.Fatalf("code-text group = %v, want [lib/dockerfile.ts]", code.Files)
 	}

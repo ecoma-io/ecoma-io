@@ -27,7 +27,7 @@ type spawnCall struct {
 }
 
 // fixtureManifest mô phỏng đầy đủ các class cần cho test hành vi.
-const fixtureManifest = `schema_version: 2
+const fixtureManifest = `schema_version: 3
 tools:
   prettier:
     path: node_modules/.bin/prettier

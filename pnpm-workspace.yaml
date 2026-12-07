@@ -29,7 +29,6 @@ allowBuilds:
   tree-sitter-go: true
   tree-sitter-rust: true
   esbuild: true
-  lefthook: true
   multiline-ts: true
   protobufjs: true
   unrs-resolver: true
