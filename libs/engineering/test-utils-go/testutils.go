@@ -31,13 +31,18 @@ type GitRepo struct {
 }
 
 // NewGitRepo init repo với branch main, identity local và signing tắt.
-// objectFormat không rỗng thì được truyền cho `git init --object-format`
-// ("sha1" hoặc "sha256").
+// objectFormat nếu truyền thì nhận đúng một giá trị "sha1" hoặc "sha256".
 func NewGitRepo(t *testing.T, objectFormat ...string) *GitRepo {
 	t.Helper()
+	if len(objectFormat) > 1 {
+		t.Fatalf("NewGitRepo: at most one objectFormat value, got %d", len(objectFormat))
+	}
+	if len(objectFormat) == 1 && objectFormat[0] != "sha1" && objectFormat[0] != "sha256" {
+		t.Fatalf("NewGitRepo: objectFormat must be \"sha1\" or \"sha256\", got %q", objectFormat[0])
+	}
 	g := &GitRepo{t: t, Dir: t.TempDir()}
 	args := []string{"init", "-q", "-b", "main"}
-	if len(objectFormat) > 0 {
+	if len(objectFormat) == 1 {
 		args = append(args, "--object-format", objectFormat[0])
 	}
 	g.Git(append(args, ".")...)
