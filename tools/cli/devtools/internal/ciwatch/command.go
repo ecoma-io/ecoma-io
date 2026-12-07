@@ -81,18 +81,28 @@ func ParseWatchCommand(args []string) (WatchArgs, *CommandError) {
                     [--interval S] [--timeout S] [--no-checks-grace S]
 `)
 	}
-	if err := fs.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return WatchArgs{}, &CommandError{ExitCode: 0}
+	positionals := make([]string, 0, 1)
+	rest := args
+	for {
+		if err := fs.Parse(rest); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return WatchArgs{}, &CommandError{ExitCode: 0}
+			}
+			return WatchArgs{}, &CommandError{Message: err.Error(), ExitCode: 4}
 		}
-		return WatchArgs{}, &CommandError{Message: err.Error(), ExitCode: 4}
+		remaining := fs.Args()
+		if len(remaining) == 0 {
+			break
+		}
+		positionals = append(positionals, remaining[0])
+		rest = remaining[1:]
 	}
-	if len(fs.Args()) != 1 {
+	if len(positionals) != 1 {
 		return WatchArgs{}, &CommandError{Message: "exactly one target (pull request number or workflow run id) is required", ExitCode: 4}
 	}
-	target, err := strconv.Atoi(fs.Args()[0])
+	target, err := strconv.Atoi(positionals[0])
 	if err != nil || target <= 0 {
-		return WatchArgs{}, &CommandError{Message: fmt.Sprintf("target must be a positive integer (PR number or run id), got %q", fs.Args()[0]), ExitCode: 4}
+		return WatchArgs{}, &CommandError{Message: fmt.Sprintf("target must be a positive integer (PR number or run id), got %q", positionals[0]), ExitCode: 4}
 	}
 	if *repo != "" && !repoSlugPattern.MatchString(*repo) {
 		return WatchArgs{}, &CommandError{Message: fmt.Sprintf("--repo must be \"owner/name\", got %q", *repo), ExitCode: 4}

@@ -123,6 +123,16 @@ func TestParseWatchCommandHelpIsASuccessfulEmptyExit(t *testing.T) {
 	}
 }
 
+func TestParseWatchCommandAcceptsFlagsPlacedAfterTheTarget(t *testing.T) {
+	watchArgs := mustParse(t, "8", "--repo", "ecoma-io/ecoma-io", "--timeout", "1500")
+	if watchArgs.PR != 8 || watchArgs.Repo != "ecoma-io/ecoma-io" || watchArgs.TimeoutSeconds != 1500 {
+		t.Fatalf("interspersed flags must still parse: %+v", watchArgs)
+	}
+	if watchArgs := mustParse(t, "--once", "8", "--interval", "30"); !watchArgs.Once || watchArgs.IntervalSeconds != 30 {
+		t.Fatalf("mixed placement must parse: %+v", watchArgs)
+	}
+}
+
 func TestRunWatchCommandReturnsValidationExitWithoutReachingGh(t *testing.T) {
 	if exit := ciwatch.RunWatchCommand([]string{"not-a-number"}); exit != 4 {
 		t.Fatalf("expected exit 4, got %d", exit)
