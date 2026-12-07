@@ -286,8 +286,9 @@ func Install(ctx context.Context, m *manifest.Manifest, root string) (int, error
 
 // shimShebang là tiền tố nhận dạng shim do devtools ghi — shebang kèm dòng
 // guard đặc trưng để prune không nhầm script /bin/sh khác của developer; hook
-// tự viết không bao giờ bị xoá.
-const shimShebang = "#!/bin/sh\nif [ ! -f go.mod ] || [ ! -d tools/cli/devtools ]; then\n"
+// tự viết không bao giờ bị xoá. Guard chỉ kiểm thư mục source devtools: Go
+// module nằm per-project, workspace root không có go.mod.
+const shimShebang = "#!/bin/sh\nif [ ! -d tools/cli/devtools ]; then\n"
 
 // shim dựng nội dung hook: guard chặn sớm worktree thiếu source devtools
 // (sparse checkout, hooksPath dùng chung giữa worktree) — `go run` vẫn

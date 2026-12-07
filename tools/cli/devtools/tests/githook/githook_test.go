@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -371,7 +372,7 @@ func TestInstallWritesExecutableShims(t *testing.T) {
 		t.Fatalf("read shim: %v", err)
 	}
 	want := "#!/bin/sh\n" +
-		"if [ ! -f go.mod ] || [ ! -d tools/cli/devtools ]; then\n" +
+		"if [ ! -d tools/cli/devtools ]; then\n" +
 		"\techo \"devtools: this worktree has no devtools source; run 'go run ./tools/cli/devtools install' at the root of the worktree that owns this hook\" >&2\n" +
 		"\texit 1\n" +
 		"fi\n" +
@@ -383,6 +384,47 @@ func TestInstallWritesExecutableShims(t *testing.T) {
 	if err != nil || info.Mode()&0o100 == 0 {
 		t.Fatalf("pre-push info = %v, err = %v, want owner-executable", info, err)
 	}
+}
+
+func TestShimGuardOnlyFiresWithoutTheDevtoolsSourceDir(t *testing.T) {
+	guard := "if [ ! -d tools/cli/devtools ]; then\n" +
+		"\techo \"devtools: this worktree has no devtools source; run 'go run ./tools/cli/devtools install' at the root of the worktree that owns this hook\" >&2\n" +
+		"\texit 1\n" +
+		"fi\n"
+	writeShim := func(t *testing.T, dir string) string {
+		t.Helper()
+		script := filepath.Join(dir, "shim")
+		if err := os.WriteFile(script, []byte(guard+"echo delegated\n"), 0o600); err != nil { // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: ghi test data tự dựng. Scope: một dòng test.
+			t.Fatal(err)
+		}
+		return script
+	}
+
+	t.Run("fails closed without the devtools source dir", func(t *testing.T) {
+		dir := t.TempDir()
+		cmd := exec.CommandContext(t.Context(), "sh", writeShim(t, dir)) // #nosec G204 -- Why: script do test tự dựng trong t.TempDir; sh mô phỏng đúng cách git thực thi shim. Safety: nội dung cố định, không dữ liệu ngoài. Scope: một lượt chạy shim per case.
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
+		if err == nil {
+			t.Fatalf("the shim must fail outside a devtools worktree, output:\n%s", out)
+		}
+		if !strings.Contains(string(out), "no devtools source") {
+			t.Fatalf("output = %q, want the install instruction", out)
+		}
+	})
+
+	t.Run("delegates at the go.mod-less workspace root", func(t *testing.T) {
+		dir := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(dir, "tools", "cli", "devtools"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.CommandContext(t.Context(), "sh", writeShim(t, dir)) // #nosec G204 -- Why: script do test tự dựng trong t.TempDir; sh mô phỏng đúng cách git thực thi shim. Safety: nội dung cố định, không dữ liệu ngoài. Scope: một lượt chạy shim per case.
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
+		if err != nil || !strings.Contains(string(out), "delegated") {
+			t.Fatalf("output = %q, err = %v, want delegation despite no root go.mod", out, err)
+		}
+	})
 }
 
 func TestInstallReExecutesAnExistingNonExecutableHook(t *testing.T) {
