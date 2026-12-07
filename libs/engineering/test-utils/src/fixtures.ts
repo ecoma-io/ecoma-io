@@ -54,6 +54,7 @@ export function createGitRepo(options: {
   files?: Record<string, string>;
   initialCommit?: boolean;
   baseDir?: string;
+  objectFormat?: 'sha1' | 'sha256';
 }): { dir: string; cleanup(): void; git(args: string[]): string } {
   const dir = mkdtempSync(
     join(options.baseDir ?? tmpdir(), options.prefix ?? 'test-utils-git-'),
@@ -65,7 +66,15 @@ export function createGitRepo(options: {
       env: gitEnv(),
     });
 
-  git(['init', '-q', '-b', 'main']);
+  git([
+    'init',
+    '-q',
+    '-b',
+    'main',
+    ...(options.objectFormat === undefined
+      ? []
+      : ['--object-format', options.objectFormat]),
+  ]);
   git(['config', 'user.email', 'test-utils@example.com']);
   git(['config', 'user.name', 'test-utils']);
   git(['config', 'commit.gpgsign', 'false']);

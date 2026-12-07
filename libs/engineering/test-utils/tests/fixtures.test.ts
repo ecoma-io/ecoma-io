@@ -85,6 +85,16 @@ describe('createGitRepo', () => {
     expect(repo.git(['rev-parse', 'HEAD']).trim()).toMatch(/^[0-9a-f]{40}$/);
   });
 
+  it('initializes a sha-256 repository when objectFormat is set', () => {
+    const repo = tracked(createGitRepo({ files: {}, objectFormat: 'sha256' }));
+
+    expect(repo.git(['config', 'extensions.objectformat']).trim()).toBe(
+      'sha256',
+    );
+    repo.git(['commit', '--allow-empty', '-q', '-m', 'chore: sha256']);
+    expect(repo.git(['rev-parse', 'HEAD']).trim()).toMatch(/^[0-9a-f]{64}$/);
+  });
+
   it('leaves an empty repository without a commit by default', () => {
     const repo = tracked(createGitRepo({ files: {} }));
 
