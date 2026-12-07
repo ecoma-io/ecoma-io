@@ -60,6 +60,13 @@ describe('validateViEn character layer', () => {
     expect(validateViEn('Straße update').verdict).toBe('BLOCK');
   });
 
+  it('allows Vietnamese letters precomposed in Latin Extended-A', () => {
+    expect(validateViEn('bác sĩ cũng cập nhật').verdict).toBe('ALLOW');
+    expect(validateViEn('bác sĩ cũng cập nhật'.normalize('NFD')).verdict).toBe(
+      'ALLOW',
+    );
+  });
+
   it('falls back to a letter finding for scripts outside the known list', () => {
     const result = validateViEn('განახლება update');
     expect(result.verdict).toBe('BLOCK');

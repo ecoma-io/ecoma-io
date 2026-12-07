@@ -1,8 +1,8 @@
 import { FORBIDDEN_SCRIPTS } from '../../english-validator/index';
 import type { Finding } from './types';
 
-const VIETNAMESE_LETTERS = /[ăâđêôơư\u{1EA0}-\u{1EF9}]/u;
-export const VIETNAMESE_EXCLUSIVE_LETTERS = /[ăđơư\u{1EA0}-\u{1EF9}]/u;
+const VIETNAMESE_LETTERS = /[ăâđêôơưĩũ\u{1EA0}-\u{1EF9}]/u;
+export const VIETNAMESE_EXCLUSIVE_LETTERS = /[ăđơưĩũ\u{1EA0}-\u{1EF9}]/u;
 const FOREIGN_LATIN1_LETTERS = /[ßæåðøþ]/u;
 const LATIN_EXTENDED_RANGE = /[\u{0100}-\u{024F}]/u;
 const SHARED_ACCENTED_LETTERS = /[à-ý]/u;
