@@ -7,7 +7,7 @@
 
 import type { Finding } from './types';
 
-const FORBIDDEN_SCRIPTS: ReadonlyArray<readonly [string, RegExp]> = [
+export const FORBIDDEN_SCRIPTS: ReadonlyArray<readonly [string, RegExp]> = [
   ['Han', /\p{Script=Han}/u],
   ['Hiragana', /\p{Script=Hiragana}/u],
   ['Katakana', /\p{Script=Katakana}/u],
