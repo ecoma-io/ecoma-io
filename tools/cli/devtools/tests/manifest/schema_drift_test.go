@@ -97,6 +97,15 @@ func TestSchemaHookEnumMatchesManifestAllowlist(t *testing.T) {
 	}
 }
 
+func TestSchemaRootPropertiesMatchManifestStruct(t *testing.T) {
+	doc := loadSchema(t)
+	names := make([]string, 0, len(doc.Properties))
+	for key := range doc.Properties {
+		names = append(names, key)
+	}
+	assertSameNames(t, "root properties", names, yamlKeys(manifest.Manifest{}))
+}
+
 func TestSchemaObjectShapesMatchStructs(t *testing.T) {
 	doc := loadSchema(t)
 	assertSameNames(t, "$defs.tool", defProperties(t, doc, "tool"), yamlKeys(manifest.Tool{}))
