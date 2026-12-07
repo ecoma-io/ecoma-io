@@ -322,7 +322,12 @@ func TestInstallWritesExecutableShims(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read shim: %v", err)
 	}
-	want := "#!/bin/sh\ngo run ./tools/cli/devtools githook pre-commit \"$@\"\n"
+	want := "#!/bin/sh\n" +
+		"if [ ! -f go.mod ] || [ ! -d tools/cli/devtools ]; then\n" +
+		"\techo \"devtools: this worktree has no devtools source; run 'go run ./tools/cli/devtools install' at the root of the worktree that owns this hook\" >&2\n" +
+		"\texit 1\n" +
+		"fi\n" +
+		"go run ./tools/cli/devtools githook pre-commit \"$@\"\n"
 	if string(raw) != want {
 		t.Fatalf("shim = %q, want %q", raw, want)
 	}

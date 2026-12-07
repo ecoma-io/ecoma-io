@@ -300,12 +300,20 @@ func Install(ctx context.Context, m *manifest.Manifest, root string) (int, error
 	return len(names), nil
 }
 
-// shimShebang là tiền tố nhận dạng shim do devtools ghi; prune chỉ xoá file
-// khớp tiền tố này nên hook tự viết của developer không bao giờ bị xoá.
-const shimShebang = "#!/bin/sh\ngo run ./tools/cli/devtools githook "
+// shimShebang là tiền tố nhận dạng shim do devtools ghi — shebang kèm dòng
+// guard đặc trưng để prune không nhầm script /bin/sh khác của developer; hook
+// tự viết không bao giờ bị xoá.
+const shimShebang = "#!/bin/sh\nif [ ! -f go.mod ] || [ ! -d tools/cli/devtools ]; then\n"
 
+// shim dựng nội dung hook: guard chặn sớm worktree thiếu source devtools
+// (sparse checkout, hooksPath dùng chung giữa worktree) — `go run` vẫn
+// fail-closed nhưng với thông báo go module khó đọc.
 func shim(name string) string {
-	return shimShebang + name + " \"$@\"\n"
+	return shimShebang +
+		"\techo \"devtools: this worktree has no devtools source; run 'go run ./tools/cli/devtools install' at the root of the worktree that owns this hook\" >&2\n" +
+		"\texit 1\n" +
+		"fi\n" +
+		"go run ./tools/cli/devtools githook " + name + " \"$@\"\n"
 }
 
 // pruneStaleShims xoá file regular trong hooksDir có nội dung shim devtools
