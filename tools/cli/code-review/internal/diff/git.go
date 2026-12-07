@@ -12,6 +12,11 @@ import (
 // gitStderrLimit là số byte stderr tối đa được ghép vào thông báo lỗi.
 const gitStderrLimit = 2000
 
+// maxRefOutputLimit là số byte stdout tối đa của các lệnh git chỉ trả một
+// dòng id (rev-parse, merge-base) hoặc hai id cách nhau một dấu cách
+// (rev-list --parents): đủ cho id SHA-256 64 hex, không chỉ SHA-1 40 hex.
+const maxRefOutputLimit = 256
+
 // runGit chạy git với các cờ cứng hoá (không khoá index, path không
 // escape) trong thư mục gốc repo và trả về stdout bị chặn dung lượng.
 // Lỗi mang stderr của git (đã trim về tối đa gitStderrLimit) kèm tên
@@ -42,7 +47,7 @@ func (e *engine) runGit(ctx context.Context, maxOut int, args ...string) ([]byte
 // sealRef đổi ref (tên nhánh, tag, HEAD, SHA...) thành SHA commit bất biến
 // để mọi lệnh git sau này không phụ thuộc ref di chuyển được.
 func (e *engine) sealRef(ctx context.Context, ref string) (string, error) {
-	out, err := e.runGit(ctx, 64, "rev-parse", "--verify", "--quiet", "--end-of-options", ref+"^{commit}")
+	out, err := e.runGit(ctx, maxRefOutputLimit, "rev-parse", "--verify", "--quiet", "--end-of-options", ref+"^{commit}")
 	if err != nil {
 		return "", fmt.Errorf("cannot resolve ref %q", ref)
 	}
@@ -56,7 +61,7 @@ func (e *engine) sealRef(ctx context.Context, ref string) (string, error) {
 // firstParentOf trả về cha đầu của commit qua "git rev-list --parents -n
 // 1"; root commit trả chuỗi rỗng.
 func (e *engine) firstParentOf(ctx context.Context, sha string) (string, error) {
-	out, err := e.runGit(ctx, 128, "rev-list", "--parents", "-n", "1", sha)
+	out, err := e.runGit(ctx, maxRefOutputLimit, "rev-list", "--parents", "-n", "1", sha)
 	if err != nil {
 		return "", err
 	}
