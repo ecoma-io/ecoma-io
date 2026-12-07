@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "title": "devtools toolchain manifest",
+  "description": "Schema of toolchain.yaml: the pinned-tool installation table and the file-class routing for the devtools format/lint engine. Structural mirror of the Go loader (internal/manifest) — the loader remains the behavioral validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tools", "classes"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "tools": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9._-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/tool" }
+    },
+    "classes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/class" }
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "pathTool": { "type": "boolean" },
+        "envPathPrepend": { "type": "boolean" },
+        "configs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "version": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["binary", "venv"] },
+        "package": { "type": "string", "minLength": 1 },
+        "repository": { "type": "string", "pattern": "^https?://" },
+        "version_args": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "assets": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^(linux|darwin|windows)/(x64|arm64|x86)$"
+          },
+          "additionalProperties": { "$ref": "#/$defs/asset" }
+        },
+        "schemas": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/schemaPin" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "not": { "required": ["version"] } },
+          "then": {
+            "not": {
+              "anyOf": [
+                { "required": ["kind"] },
+                { "required": ["package"] },
+                { "required": ["repository"] },
+                { "required": ["assets"] },
+                { "required": ["version_args"] },
+                { "required": ["schemas"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": { "required": ["version"] },
+          "then": { "required": ["repository"] }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": { "kind": { "const": "venv" } }
+          },
+          "then": {
+            "required": ["package"],
+            "not": { "required": ["assets"] }
+          },
+          "else": {
+            "if": { "required": ["version"] },
+            "then": { "required": ["assets"] }
+          }
+        }
+      ]
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["archive", "sha256", "url"],
+      "properties": {
+        "archive": { "enum": ["raw", "tar.gz"] },
+        "executable": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "url": { "type": "string", "pattern": "^https?://" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["archive"],
+            "properties": { "archive": { "const": "tar.gz" } }
+          },
+          "then": { "required": ["executable"] }
+        }
+      ]
+    },
+    "schemaPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "url"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9._-]*\\.json$"
+        },
+        "url": { "type": "string", "pattern": "^https?://" }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool"],
+      "properties": {
+        "tool": { "type": "string", "pattern": "^[a-z][a-z0-9._-]*$" },
+        "write": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "check": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "fix": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dialectArg": { "type": "string", "minLength": 1 },
+        "lintScope": { "$ref": "#/$defs/scope" }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["project", "workspace", "file"] },
+        "marker": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["mode"],
+            "properties": { "mode": { "const": "project" } }
+          },
+          "then": { "required": ["marker"] },
+          "else": { "not": { "required": ["marker"] } }
+        }
+      ]
+    },
+    "class": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "extensions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "fileGlobs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "dialectSuffixRegex": { "type": "string", "minLength": 1 },
+        "format": { "$ref": "#/$defs/capability" },
+        "lint": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/capability" }
+        },
+        "lintScope": { "$ref": "#/$defs/scope" }
+      },
+      "allOf": [
+        {
+          "anyOf": [
+            { "required": ["extensions"] },
+            { "required": ["fileGlobs"] }
+          ]
+        },
+        { "anyOf": [{ "required": ["format"] }, { "required": ["lint"] }] },
+        {
+          "if": { "required": ["extensions"] },
+          "then": { "not": { "required": ["fileGlobs"] } }
+        },
+        {
+          "if": { "required": ["fileGlobs"] },
+          "then": { "not": { "required": ["extensions"] } }
+        },
+        {
+          "if": { "required": ["dialectSuffixRegex"] },
+          "then": {
+            "properties": {
+              "lintScope": {
+                "properties": { "mode": { "not": { "const": "file" } } }
+              }
+            },
+            "lint": {
+              "items": {
+                "properties": {
+                  "lintScope": {
+                    "properties": { "mode": { "not": { "const": "file" } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

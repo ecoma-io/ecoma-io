@@ -4,7 +4,7 @@ The project is a polyglot monorepo (Go, Rust, TypeScript) managed with Nx. The e
 
 ## Repository layout
 
-- `.agents`: single source of truth for agent skills. `prepare-repo` syncs it into the generated `.claude/` and `.opencode/` mirrors — never edit the mirrors; edit `.agents/` and run the sync.
+- `.agents`: single source of truth for agent skills. `devtools install` syncs it into the generated `.claude/` and `.opencode/` mirrors — never edit the mirrors; edit `.agents/` and run the sync.
 - `.opengrep`: repository-owned OpenGrep security rules, fixtures, and enforcement policy.
 - `.github`: GitHub repository configuration — entry-point workflows, internal reusable
   workflows, and composite actions (Nx project `github`).

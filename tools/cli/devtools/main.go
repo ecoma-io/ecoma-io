@@ -1,23 +1,30 @@
-// Command devtools định tuyến file vào class theo lint-format.json và chạy
-// pipeline format/lint tương ứng, thay bảng glob khai báo tay trong từng
-// consumer (lefthook, lint-hook, nx-plugin-lint).
+// Command devtools: định tuyến file vào class theo toolchain.yaml và chạy
+// pipeline format/lint tương ứng, cài pinned toolchain binary, sync JSON
+// Schema, đồng bộ cấu hình agent và cài git hooks qua lefthook đã pin.
 package main
 
 import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
+	"time"
 
+	"ecoma.io/tools/cli/devtools/internal/agentconfig"
 	"ecoma.io/tools/cli/devtools/internal/engine"
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 	"ecoma.io/tools/cli/devtools/internal/ownership"
+	"ecoma.io/tools/cli/devtools/internal/schemas"
+	"ecoma.io/tools/cli/devtools/internal/toolchain"
 )
 
 func main() {
@@ -33,6 +40,14 @@ func run(args []string) int {
 		return runFormat(args[1:])
 	case "lint":
 		return runLint(args[1:])
+	case "install":
+		return runInstall(args[1:])
+	case "check":
+		return runCheck(args[1:])
+	case "list":
+		return runList(args[1:])
+	case "which":
+		return runWhich(args[1:])
 	case "--help", "-h":
 		writeUsage(os.Stdout)
 		return 0
@@ -205,9 +220,314 @@ func usageError(message string) int {
 	return 2
 }
 
+func logf(format string, args ...any) {
+	_, _ = fmt.Printf(format+"\n", args...)
+}
+
 func writeUsage(w *os.File) {
 	_, _ = fmt.Fprint(w, `usage:
   devtools format --write|--check [--all] [--root DIR] [--result text|json] [files...]
   devtools lint --fix|--check [--project PROJECT] [--root DIR] [--result text|json] [files...]
+  devtools install [tools...] [--root DIR]
+  devtools check [tools...] [--root DIR]
+  devtools list [--json] [--root DIR]
+  devtools which <tool> [--root DIR]
 `)
+}
+
+// installOutcome là kết cục một nhánh install: detail để in trong dòng tóm
+// tắt, err để tổng hợp exit code.
+type installOutcome struct {
+	detail string
+	err    error
+}
+
+// installStep là một nhánh song song của install.
+type installStep struct {
+	label string
+	fn    func() installOutcome
+}
+
+// runInstall chuẩn bị repository: ba nhánh chạy song song — cài toolchain
+// (download song song per-tool, multiparts + retry), sync schema, sync agent
+// config; `lefthook install` chạy trong nhánh toolchain ngay sau khi mọi tool
+// xong vì nó cần binary vừa cài. Agent config và lefthook chỉ có ý nghĩa ở
+// môi trường dev nên bị bỏ qua khi CI env bật; schema sync vẫn chạy ở CI vì
+// `.schemas/` bị gitignore (lỗi mạng → exit 1, đúng ý thiết kế).
+func runInstall(args []string) int {
+	fs := flag.NewFlagSet("install", flag.ContinueOnError)
+	root := fs.String("root", ".", "workspace root")
+	if err := fs.Parse(args); err != nil {
+		return usageError(err.Error())
+	}
+	workspaceRoot, err := filepath.Abs(*root)
+	if err != nil {
+		return usageError(err.Error())
+	}
+	m, err := manifest.Load(workspaceRoot)
+	if err != nil {
+		return usageError(err.Error())
+	}
+	dirs := toolchain.ResolveDirs(workspaceRoot)
+	ci := os.Getenv("CI") != ""
+	names := fs.Args()
+
+	steps := []installStep{
+		{
+			label: "toolchain",
+			fn: func() installOutcome {
+				installed, downloadErrs := toolchain.InstallAll(context.Background(), m, dirs, names, func(name string, result toolchain.InstallResult, err error) {
+					if err != nil {
+						logf("[devtools] %s: failed: %v", name, err)
+						return
+					}
+					logf("[devtools] %s: %s", name, result)
+				})
+				if len(downloadErrs) > 0 {
+					return installOutcome{err: errors.Join(downloadErrs...)}
+				}
+				if ci {
+					return installOutcome{detail: fmt.Sprintf("%d tools (lefthook skipped in CI)", len(installed))}
+				}
+				if err := runLefthookInstall(dirs, workspaceRoot); err != nil {
+					return installOutcome{err: err}
+				}
+				return installOutcome{detail: fmt.Sprintf("%d tools, lefthook hooks installed", len(installed))}
+			},
+		},
+		{
+			label: "schemas",
+			fn: func() installOutcome {
+				return syncSchemasStep(context.Background(), m, workspaceRoot)
+			},
+		},
+		{
+			label: "agent config",
+			fn: func() installOutcome {
+				if ci {
+					return installOutcome{detail: "skipped (CI)"}
+				}
+				if err := agentconfig.Sync(workspaceRoot); err != nil {
+					return installOutcome{err: err}
+				}
+				return installOutcome{detail: "skills + agents synced"}
+			},
+		},
+	}
+
+	start := time.Now()
+	logf("[devtools] installing (root %s, %d parallel steps)...", workspaceRoot, len(steps))
+	outcomes := runParallelSteps(steps)
+	failed := 0
+	for i, step := range steps {
+		outcome := outcomes[i]
+		if outcome.err != nil {
+			failed++
+			logf("[devtools] ✘ %s: %v", step.label, outcome.err)
+			continue
+		}
+		logf("[devtools] ✔ %s (%s)", step.label, outcome.detail)
+	}
+	if failed > 0 {
+		logf("[devtools] install failed after %.1fs", time.Since(start).Seconds())
+		return 1
+	}
+	logf("[devtools] install completed in %.1fs", time.Since(start).Seconds())
+	return 0
+}
+
+// syncSchemasStep chạy nhánh schema sync; entry stale (mạng lỗi và không có
+// bản cache nào) là lỗi để CI exit khác 0 — file .schemas cũ vẫn được giữ
+// nguyên cho lint offline.
+func syncSchemasStep(ctx context.Context, m *manifest.Manifest, workspaceRoot string) installOutcome {
+	result, err := schemas.Sync(ctx, m, workspaceRoot)
+	if err != nil {
+		return installOutcome{err: err}
+	}
+	var stale []string
+	for _, entry := range result.Entries {
+		if entry.Status == schemas.Stale {
+			stale = append(stale, entry.File)
+		}
+	}
+	if len(stale) > 0 {
+		return installOutcome{err: fmt.Errorf("network failed for %d schema(s): %s", len(stale), strings.Join(stale, ", "))}
+	}
+	detail := fmt.Sprintf("%d schemas", len(result.Entries))
+	if len(result.Pruned) > 0 {
+		detail += fmt.Sprintf(", %d pruned", len(result.Pruned))
+	}
+	if result.PruneSkipped {
+		detail += ", prune skipped for stale entries"
+	}
+	return installOutcome{detail: detail}
+}
+
+// runParallelSteps chạy mọi step song song; trả outcome theo vị trí step.
+func runParallelSteps(steps []installStep) []installOutcome {
+	var (
+		wg       sync.WaitGroup
+		outcomes = make([]installOutcome, len(steps))
+	)
+	for i, step := range steps {
+		wg.Add(1)
+		go func(i int, step installStep) {
+			defer wg.Done()
+			outcomes[i] = step.fn()
+		}(i, step)
+	}
+	wg.Wait()
+	return outcomes
+}
+
+// runLefthookInstall chạy `lefthook install` bằng binary vừa cài để ghi git
+// hooks theo lefthook.yml; cần chạy sau khi nhánh toolchain xong.
+func runLefthookInstall(dirs toolchain.Dirs, workspaceRoot string) error {
+	// #nosec G204 -- Why: argv cố định ("install"); đường dẫn binary đến từ
+	// bin dir do workspace/env DEVTOOLS_BIN_DIR sở hữu, không phải input người
+	// dùng. Safety: binary đã qua checksum manifest + version probe khi cài.
+	// Scope: một call site, không thể hẹp hơn.
+	cmd := exec.CommandContext(context.Background(), filepath.Join(dirs.BinDir, "lefthook"), "install")
+	cmd.Dir = workspaceRoot
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("lefthook install: %w", err)
+	}
+	return nil
+}
+
+// runCheck verify trạng thái cài của tool installable; exit 1 khi có tool
+// chưa healthy — CI và hook dùng lệnh này làm gate.
+func runCheck(args []string) int {
+	fs := flag.NewFlagSet("check", flag.ContinueOnError)
+	root := fs.String("root", ".", "workspace root")
+	if err := fs.Parse(args); err != nil {
+		return usageError(err.Error())
+	}
+	m, dirs, code := loadManifestAndDirs(*root)
+	if code != 0 {
+		return code
+	}
+	statuses, err := toolchain.CheckAll(m, dirs, fs.Args())
+	if err != nil {
+		return usageError(err.Error())
+	}
+	healthy := 0
+	for _, status := range statuses {
+		if status.Installed {
+			healthy++
+			logf("✔ %s %s", status.Name, status.Version)
+			continue
+		}
+		logf("✘ %s %s: %s", status.Name, status.Version, *status.Problem)
+	}
+	if healthy < len(statuses) {
+		logf("%d/%d tools healthy; run `devtools install` to fix", healthy, len(statuses))
+		return 1
+	}
+	return 0
+}
+
+// listEntry là một dòng của list.
+type listEntry struct {
+	Name      string `json:"name"`
+	Version   string `json:"version,omitempty"`
+	Kind      string `json:"kind"`
+	Source    string `json:"source,omitempty"`
+	Installed bool   `json:"installed"`
+	Problem   string `json:"problem,omitempty"`
+}
+
+// runList liệt kê tool trong manifest: installable kèm trạng thái cài, tool
+// còn lại theo nguồn (pnpm, PATH). --json cho consumer.
+func runList(args []string) int {
+	fs := flag.NewFlagSet("list", flag.ContinueOnError)
+	root := fs.String("root", ".", "workspace root")
+	jsonOut := fs.Bool("json", false, "print JSON")
+	if err := fs.Parse(args); err != nil {
+		return usageError(err.Error())
+	}
+	m, dirs, code := loadManifestAndDirs(*root)
+	if code != 0 {
+		return code
+	}
+	names := slices.Sorted(maps.Keys(m.Tools))
+	entries := make([]listEntry, 0, len(names))
+	for _, name := range names {
+		tool := m.Tools[name]
+		entry := listEntry{Name: name, Version: tool.Version, Kind: "managed"}
+		switch {
+		case !tool.Installable():
+			entry.Kind = "path"
+			if tool.PathTool {
+				entry.Kind = "path-tool"
+			}
+			entry.Source = tool.Path
+		case tool.IsVenv():
+			entry.Source = tool.Package
+		default:
+			entry.Source = tool.Repository
+		}
+		if tool.Installable() {
+			status := toolchain.Check(m, dirs, name)
+			entry.Installed = status.Installed
+			if status.Problem != nil {
+				entry.Problem = *status.Problem
+			}
+		} else {
+			entry.Installed = true
+		}
+		entries = append(entries, entry)
+	}
+	if *jsonOut {
+		encoder := json.NewEncoder(os.Stdout)
+		if err := encoder.Encode(entries); err != nil {
+			return usageError(err.Error())
+		}
+		return 0
+	}
+	for _, entry := range entries {
+		line := fmt.Sprintf("%-16s %-10s %-9s %s", entry.Name, entry.Version, entry.Kind, entry.Source)
+		if !entry.Installed {
+			line += fmt.Sprintf(" (not installed: %s)", entry.Problem)
+		}
+		logf("%s", line)
+	}
+	return 0
+}
+
+// runWhich in đường dẫn binary trong cache của một tool installable; không
+// fallback PATH — tool ngoài devtools không phải đối tượng của lệnh này.
+func runWhich(args []string) int {
+	fs := flag.NewFlagSet("which", flag.ContinueOnError)
+	root := fs.String("root", ".", "workspace root")
+	if err := fs.Parse(args); err != nil {
+		return usageError(err.Error())
+	}
+	if len(fs.Args()) != 1 {
+		return usageError("exactly one tool name is required")
+	}
+	m, dirs, code := loadManifestAndDirs(*root)
+	if code != 0 {
+		return code
+	}
+	path, err := toolchain.Which(m, dirs, fs.Args()[0])
+	if err != nil {
+		return usageError(err.Error())
+	}
+	logf("%s", path)
+	return 0
+}
+
+func loadManifestAndDirs(root string) (*manifest.Manifest, toolchain.Dirs, int) {
+	workspaceRoot, err := filepath.Abs(root)
+	if err != nil {
+		return nil, toolchain.Dirs{}, usageError(err.Error())
+	}
+	m, err := manifest.Load(workspaceRoot)
+	if err != nil {
+		return nil, toolchain.Dirs{}, usageError(err.Error())
+	}
+	return m, toolchain.ResolveDirs(workspaceRoot), 0
 }

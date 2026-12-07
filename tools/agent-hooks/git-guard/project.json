@@ -18,7 +18,7 @@
     "nonResponsibilities": [
       "Does not format or lint files (handled by lint-hook).",
       "Does not map workspace projects for agent context (handled by projects-map-hook).",
-      "Does not install or sync agent hook configuration (handled by prepare-repo-cli).",
+      "Does not install or sync agent hook configuration (handled by devtools install).",
       "Does not verify signatures of unpushed commits (handled by commit-signing-cli).",
       "Does not run on non-Bash tool calls or outside agent harness hooks."
     ]

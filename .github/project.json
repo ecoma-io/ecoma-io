@@ -14,7 +14,7 @@
     ],
     "nonResponsibilities": [
       "It does not contain application code; apps, contexts, kernels, ui and tools are separate projects",
-      "It does not install or pin toolchain binaries; that is toolchain.yaml and toolchain-manager's job",
+      "It does not install or pin toolchain binaries; that is toolchain.yaml and the devtools install command's job",
       "It does not define Nx targets; the lint target is inferred by nx-plugin-lint and executed by devtools",
       "Does not configure repository settings; branch rules, merge queue and environments are GitHub settings, not files."
     ]

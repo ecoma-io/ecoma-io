@@ -10,51 +10,60 @@ import (
 	"ecoma.io/tools/cli/devtools/internal/route"
 )
 
-// fixture trả manifest mô phỏng cấu trúc lint-format.json thật: class glob
+// fixture trả manifest mô phỏng cấu trúc toolchain.yaml thật: class glob
 // (dockerfile, actions) trước, class extension sau.
 func fixture(t *testing.T) *manifest.Manifest {
 	t.Helper()
-	const config = `{
-  "version": 1,
-  "tools": {
-    "prettier": { "path": "node_modules/.bin/prettier" },
-    "eslint": { "path": "node_modules/.bin/eslint" },
-    "shfmt": { "path": ".toolchains/shfmt" },
-    "sqlfluff": { "path": ".toolchains/sqlfluff" },
-    "hadolint": { "path": ".toolchains/hadolint" },
-    "zizmor": { "path": ".toolchains/zizmor" }
-  },
-  "classes": [
-    {
-      "name": "dockerfile",
-      "fileGlobs": ["**/Dockerfile", "**/Dockerfile.*", "**/*.dockerfile"],
-      "format": { "tool": "shfmt", "write": ["-w"], "check": ["-l"] },
-      "lint": [{ "tool": "hadolint" }]
-    },
-    {
-      "name": "actions",
-      "fileGlobs": [
-        "**/.github/workflows/**/*.yml",
-        "**/.github/workflows/**/*.yaml",
-        "**/action.yml",
-        "**/action.yaml"
-      ],
-      "lint": [{ "tool": "zizmor" }]
-    },
-    {
-      "name": "code-text",
-      "extensions": ["ts", "yml", "yaml"],
-      "format": { "tool": "prettier", "write": ["--write"], "check": ["--check"] },
-      "lint": [{ "tool": "eslint", "fix": ["--fix"], "check": [] }]
-    },
-    {
-      "name": "sql",
-      "extensions": ["sql"],
-      "dialectSuffixRegex": "\\.([^.]+)\\.sql$",
-      "format": { "tool": "sqlfluff", "write": ["format"], "check": ["format", "--check"], "dialectArg": "--dialect" }
-    }
-  ]
-}`
+	const config = `schema_version: 2
+tools:
+  prettier:
+    path: node_modules/.bin/prettier
+  eslint:
+    path: node_modules/.bin/eslint
+  shfmt:
+    path: .toolchains/shfmt
+  sqlfluff:
+    path: .toolchains/sqlfluff
+  hadolint:
+    path: .toolchains/hadolint
+  zizmor:
+    path: .toolchains/zizmor
+classes:
+  - name: dockerfile
+    fileGlobs: ["**/Dockerfile", "**/Dockerfile.*", "**/*.dockerfile"]
+    format:
+      tool: shfmt
+      write: ["-w"]
+      check: ["-l"]
+    lint:
+      - tool: hadolint
+  - name: actions
+    fileGlobs:
+      - "**/.github/workflows/**/*.yml"
+      - "**/.github/workflows/**/*.yaml"
+      - "**/action.yml"
+      - "**/action.yaml"
+    lint:
+      - tool: zizmor
+  - name: code-text
+    extensions: [ts, yml, yaml]
+    format:
+      tool: prettier
+      write: ["--write"]
+      check: ["--check"]
+    lint:
+      - tool: eslint
+        fix: ["--fix"]
+        check: []
+  - name: sql
+    extensions: [sql]
+    dialectSuffixRegex: \.([^.]+)\.sql$
+    format:
+      tool: sqlfluff
+      write: [format]
+      check: [format, --check]
+      dialectArg: --dialect
+`
 	root := t.TempDir()
 	return writeManifest(t, root, config)
 }

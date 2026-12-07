@@ -208,6 +208,14 @@ const configs: ConfigObject[] = defineConfig(
     files: ['tools/cli/archify/src/code-analysis/extract/**/*.{ts,mts}'],
     extends: [tseslintConfigs.disableTypeChecked],
   }),
+  // schema-resolver được plugin json-schema-validator nạp lúc runtime qua
+  // native type-stripping và là file loose không thuộc tsconfig project nào;
+  // projectService không resolve được nó nên tắt typed linting thay vì lập
+  // cả một project tsconfig cho một file. Non-typed rules vẫn chạy.
+  ...defineConfig({
+    files: ['tools/plugins/eslint/schema-resolver.ts'],
+    extends: [tseslintConfigs.disableTypeChecked],
+  }),
   // Test files (trong typed scope): require-await trong mock implements
   // interface async là pattern cố hữu. Scope bó trong typed glob vì rule typed
   // không chạy được trên file ngoài typed scope.
@@ -290,7 +298,7 @@ const configs: ConfigObject[] = defineConfig(
         http: {
           getModulePath: resolve(
             import.meta.dirname,
-            'tools/cli/toolchain-manager/src/schema-resolver.ts',
+            'tools/plugins/eslint/schema-resolver.ts',
           ),
         },
       },

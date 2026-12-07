@@ -9,13 +9,13 @@
     "responsibilities": [
       "Own OpenGrep rule definitions under rules/ with namespaced ids (ecoma.<language>.<slug>).",
       "Own rule fixtures under tests/ covering positive and negative cases for every rule.",
-      "Declare the enforcement policy: scan argv lives in lint-format.json; devtools runs per-project, pre-push runs full-tree.",
+      "Declare the enforcement policy: scan argv lives in toolchain.yaml; devtools runs per-project, pre-push runs full-tree.",
       "Own rule hygiene via nx test: opengrep test fails on broken rules, failing fixtures and fixtureless rules."
     ],
     "nonResponsibilities": [
-      "It does not install or pin the OpenGrep binary; that is toolchain.yaml and toolchain-manager's job.",
+      "It does not install or pin the OpenGrep binary; that is toolchain.yaml and the devtools install command's job.",
       "Does not execute scans; devtools lint (nx lint target) and the lefthook pre-push gate do that.",
-      "It does not own generic linting or formatting; devtools and lint-format.json own that.",
+      "It does not own generic linting or formatting; devtools and toolchain.yaml own that.",
       "It does not duplicate CodeQL, Gitleaks, zizmor, hadolint or ESLint coverage."
     ]
   }

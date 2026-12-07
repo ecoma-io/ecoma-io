@@ -1,6 +1,11 @@
-# Manifest nguồn sự thật duy nhất cho phiên bản các toolchain ngoài của repo.
-# Toolchain Manager (tools/cli/toolchain-manager) đọc file này; thêm tool mới
-# chỉ cần thêm entry mới, không sửa engine cài đặt.
+# yaml-language-server: $schema=./tools/cli/devtools/toolchain.schema.json
+# Manifest nguồn sự thật duy nhất của devtools: mỗi tool khai báo cả thông tin
+# CÀI ĐẶT (version, repository, assets với checksum SHA-256, schemas, kind) và
+# thông tin SỬ DỤNG (path, pathTool, envPathPrepend, configs) cho engine
+# format/lint; `classes` định tuyến file → formatter + linter. Tool có `version`
+# là tool do devtools quản lý: binary cài vào `.toolchains/<name>` (giá trị mặc
+# định của `path`, không cần ghi); tool chỉ có `path` là tool do pnpm hoặc PATH
+# hệ thống sở hữu, devtools không cài.
 #
 # Checksum copy từ nguồn chính thức của từng release tại thời điểm pin:
 # - gitleaks: gitleaks_8.30.1_checksums.txt của release v8.30.1.
@@ -23,13 +28,31 @@
 #   không có version pin và không có build arm64; release v3.15.0 KHÔNG phát
 #   hành file checksums; giá trị lấy từ trường digest của từng asset qua GitHub
 #   API (nguồn chính thức của GitHub).
+# - lefthook: lefthook_checksums.txt của release v2.3.1; pin asset binary raw
+#   (không .gz) vì engine chỉ hỗ trợ raw và tar.gz.
 #
 # Tool `kind: venv` (app PyPI) không có checksum artifact: pip resolve cả cây
 # dependency từ PyPI, integrity do PyPI/pip đảm bảo; ranh giới pin là
 # `package==version`.
-schema_version: 1
+schema_version: 2
 
 tools:
+  prettier:
+    path: node_modules/.bin/prettier
+    configs: ['prettier.config.*', '.prettierignore']
+
+  eslint:
+    path: node_modules/.bin/eslint
+    configs:
+      - 'eslint.config.*'
+      - 'libs/foundation/quality/english-validator/**'
+      - 'tsconfig*.json'
+      - 'tools/plugins/eslint/**'
+
+  language-policy:
+    path: node_modules/.bin/tsx
+    configs: ['tools/cli/language-policy/**', 'language-policy.json']
+
   gitleaks:
     version: '8.30.1'
     repository: https://github.com/gitleaks/gitleaks
@@ -60,6 +83,7 @@ tools:
   hadolint:
     version: '2.15.1'
     repository: https://github.com/hadolint/hadolint
+    configs: ['.hadolint.yaml']
     assets:
       darwin/arm64:
         archive: raw
@@ -83,6 +107,7 @@ tools:
     repository: https://github.com/golangci/golangci-lint
     version_args:
       - version
+    configs: ['.golangci.y*ml']
     assets:
       darwin/arm64:
         archive: tar.gz
@@ -108,6 +133,7 @@ tools:
   opengrep:
     version: '2.1.0'
     repository: https://github.com/opengrep/opengrep
+    configs: ['.opengrep/rules/**', '.semgrepignore']
     assets:
       darwin/arm64:
         archive: raw
@@ -150,6 +176,7 @@ tools:
   trivy:
     version: '0.77.0'
     repository: https://github.com/aquasecurity/trivy
+    configs: ['trivy.yaml', '.trivyignore']
     assets:
       darwin/arm64:
         archive: tar.gz
@@ -177,6 +204,7 @@ tools:
     repository: https://github.com/zizmorcore/zizmor
     version_args:
       - --version
+    envPathPrepend: true
     schemas:
       - url: 'https://raw.githubusercontent.com/zizmorcore/zizmor/refs/tags/v1.33.1/support/zizmor.schema.json'
         file: zizmor-config.json
@@ -207,10 +235,11 @@ tools:
     repository: https://github.com/jdx/jactionlint
     version_args:
       - --version
-    # Schema khóa cùng phiên bản với binary: sync-schemas tải từ tag release
-    # pinned qua template {{version}} rồi lưu `.schemas/<file>`; các file dùng
-    # schema này khai báo relative path trỏ vào .schemas/ (không qua mạng),
-    # ví dụ `.github/jactionlint.yaml` khai báo `../.schemas/jactionlint-config.json`.
+    envPathPrepend: true
+    # Schema khóa cùng phiên bản với binary: sync tải từ tag release pinned
+    # qua template {{version}} rồi lưu `.schemas/<file>`; các file dùng schema
+    # này khai báo relative path trỏ vào .schemas/ (không qua mạng), ví dụ
+    # `.github/jactionlint.yaml` khai báo `../.schemas/jactionlint-config.json`.
     schemas:
       - url: 'https://raw.githubusercontent.com/jdx/jactionlint/v{{version}}/schema/jactionlint-config.json'
         file: jactionlint-config.json
@@ -293,6 +322,7 @@ tools:
     package: sqlfluff
     version: '4.6.0'
     repository: https://pypi.org/project/sqlfluff
+    configs: ['.sqlfluff', '.sqlfluffignore']
     version_args:
       - --version
 
@@ -301,6 +331,7 @@ tools:
     repository: https://github.com/mvdan/sh
     version_args:
       - --version
+    configs: ['.editorconfig']
     assets:
       darwin/arm64:
         archive: raw
@@ -318,3 +349,245 @@ tools:
         archive: raw
         sha256: f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41
         url: https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64
+
+  lefthook:
+    version: '2.3.1'
+    repository: https://github.com/evilmartians/lefthook
+    version_args:
+      - version
+    assets:
+      darwin/arm64:
+        archive: raw
+        sha256: 02241e2de60b2053076fc428cefcdaa9abb64351e6ec7c583f336c3f1b72c097
+        url: https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_MacOS_arm64
+      darwin/x64:
+        archive: raw
+        sha256: f7af883f4ac0ff70ad8e2851ce6af8ef4957c467c76dbe4a3f4b620a184eed18
+        url: https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_MacOS_x86_64
+      linux/arm64:
+        archive: raw
+        sha256: c09882b5859bdb9c277a2ef3471c86a32073f2ae0a06bf4537afb7bcb9ab60e0
+        url: https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_aarch64
+      linux/x64:
+        archive: raw
+        sha256: 1e533535a5c66244be354d853c7bea61e2de741c71f72b929b3b1beddd3350ef
+        url: https://github.com/evilmartians/lefthook/releases/download/v2.3.1/lefthook_2.3.1_Linux_x86_64
+
+  gofmt:
+    pathTool: true
+    path: gofmt
+
+  rustfmt:
+    pathTool: true
+    path: rustfmt
+
+  cargo-clippy:
+    pathTool: true
+    path: cargo
+    configs: ['rust-toolchain*']
+
+classes:
+  - name: code-text
+    extensions:
+      - ts
+      - tsx
+      - mts
+      - cts
+      - js
+      - jsx
+      - mjs
+      - cjs
+      - vue
+      - json
+      - json5
+      - jsonc
+      - yaml
+      - yml
+      - toml
+      - md
+      - css
+    format:
+      tool: prettier
+      write: ['--ignore-path', '.gitignore', '--write']
+      check: ['--ignore-path', '.gitignore', '--check']
+    lint:
+      - tool: eslint
+        fix: ['--fix', '--max-warnings', '0', '--no-warn-ignored']
+        check: ['--max-warnings', '0', '--no-warn-ignored']
+      - tool: opengrep
+        fix:
+          [
+            scan,
+            '--config',
+            '.opengrep/rules',
+            '--no-rewrite-rule-ids',
+            --error,
+            --strict,
+          ]
+        check:
+          [
+            scan,
+            '--config',
+            '.opengrep/rules',
+            '--no-rewrite-rule-ids',
+            --error,
+            --strict,
+          ]
+      - tool: language-policy
+        fix: ['tools/cli/language-policy/index.ts']
+        check: ['tools/cli/language-policy/index.ts']
+
+  - name: scss
+    extensions: [scss]
+    format:
+      tool: prettier
+      write: [--write]
+      check: [--check]
+
+  - name: shell
+    extensions: [sh, bash]
+    format:
+      tool: shfmt
+      write: [-w]
+      check: [-l]
+    lint:
+      - tool: eslint
+        fix: ['--fix', '--max-warnings', '0', '--no-warn-ignored']
+        check: ['--max-warnings', '0', '--no-warn-ignored']
+
+  - name: sql
+    extensions: [sql]
+    dialectSuffixRegex: '\.([^.]+)\.sql$'
+    format:
+      tool: sqlfluff
+      write: [format]
+      check: [lint]
+      dialectArg: --dialect
+    lint:
+      - tool: sqlfluff
+        fix: [lint]
+        check: [lint]
+        dialectArg: --dialect
+
+  - name: go
+    extensions: [go]
+    format:
+      tool: gofmt
+      write: [-w]
+      check: ['-s', '-l']
+    lint:
+      - tool: golangci-lint
+        fix: [run, --fix]
+        check: [run]
+      - tool: opengrep
+        fix:
+          [
+            scan,
+            '--config',
+            '.opengrep/rules',
+            '--no-rewrite-rule-ids',
+            --error,
+            --strict,
+          ]
+        check:
+          [
+            scan,
+            '--config',
+            '.opengrep/rules',
+            '--no-rewrite-rule-ids',
+            --error,
+            --strict,
+          ]
+        lintScope:
+          mode: workspace
+      - tool: language-policy
+        lintScope:
+          mode: workspace
+        fix: ['tools/cli/language-policy/index.ts']
+        check: ['tools/cli/language-policy/index.ts']
+    lintScope:
+      mode: project
+      marker: go.mod
+
+  - name: rust
+    extensions: [rs]
+    format:
+      tool: rustfmt
+      write: []
+      check: [--check]
+    lint:
+      - tool: cargo-clippy
+        fix: [clippy, --fix, --allow-dirty, --all-targets, --, -Dwarnings]
+        check: [clippy, --all-targets, --, -Dwarnings]
+      - tool: opengrep
+        fix:
+          [
+            scan,
+            '--config',
+            '.opengrep/rules',
+            '--no-rewrite-rule-ids',
+            --error,
+            --strict,
+          ]
+        check:
+          [
+            scan,
+            '--config',
+            '.opengrep/rules',
+            '--no-rewrite-rule-ids',
+            --error,
+            --strict,
+          ]
+        lintScope:
+          mode: workspace
+      - tool: language-policy
+        lintScope:
+          mode: workspace
+        fix: ['tools/cli/language-policy/index.ts']
+        check: ['tools/cli/language-policy/index.ts']
+    lintScope:
+      mode: project
+      marker: Cargo.toml
+
+  - name: dockerfile
+    fileGlobs:
+      - '**/Dockerfile'
+      - '**/Dockerfile.*'
+      - '**/*.dockerfile'
+    format:
+      tool: dockerfmt
+      write: [--write, --indent, '2']
+      check: [--check, --indent, '2']
+    lint:
+      - tool: hadolint
+        fix: []
+        check: []
+      - tool: trivy
+        lintScope:
+          mode: file
+        fix: [fs, --scanners, misconfig, --exit-code, '1']
+        check: [fs, --scanners, misconfig, --exit-code, '1']
+      - tool: language-policy
+        fix: ['tools/cli/language-policy/index.ts']
+        check: ['tools/cli/language-policy/index.ts']
+
+  - name: dotenv
+    fileGlobs:
+      - '**/.env'
+      - '**/.env.*'
+    lint:
+      - tool: language-policy
+        fix: ['tools/cli/language-policy/index.ts']
+        check: ['tools/cli/language-policy/index.ts']
+
+  - name: actions
+    fileGlobs:
+      - '**/.github/workflows/**/*.yml'
+      - '**/.github/workflows/**/*.yaml'
+      - '**/action.yml'
+      - '**/action.yaml'
+    lint:
+      - tool: zizmor
+        check: ['-qq', '--no-progress']
+      - tool: jactionlint
+        check: ['--no-hints']

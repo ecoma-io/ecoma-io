@@ -18,8 +18,8 @@
     "nonResponsibilities": [
       "Does not watch GitHub CI checks (handled by ci-watch-cli).",
       "Does not verify commit signatures (handled by commit-signing-cli).",
-      "Does not install or pin toolchain binaries (handled by toolchain-manager-cli).",
-      "Does not sync agent configs or install git hooks (handled by prepare-repo-cli).",
+      "Does not install or pin toolchain binaries (handled by devtools).",
+      "Does not sync agent configs or install git hooks (handled by devtools install).",
       "Does not run agent hooks/lint on file changes (handled by lint-hook)."
     ]
   }

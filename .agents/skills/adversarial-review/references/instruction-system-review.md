@@ -10,7 +10,7 @@ Before judging content, establish the effective system for the affected task:
 
 - Identify the agent runtimes and versions in scope. Verify how each runtime discovers `AGENTS.md`, nested instructions, skills, references, and scripts. Do not assume that two runtimes load or prioritize the same files.
 - Enumerate the root-to-target instruction path for representative files and tasks. Include every parent and nested instruction that the runtime actually loads.
-- Identify the canonical source for each instruction, generated copies, loaders, sync tools, hooks, CI jobs, and tests. In Ecoma, `.agents/skills/` is the authored skill source; `prepare-repo` mirrors it to `.claude/skills/` and `.opencode/skills/`. Treat those destinations as generated projections, not independent sources to edit. Verify this contract in `tools/cli/prepare-repo/src/sync-agent-config.ts` and its tests whenever it is relevant.
+- Identify the canonical source for each instruction, generated copies, loaders, sync tools, hooks, CI jobs, and tests. In Ecoma, `.agents/skills/` is the authored skill source; `devtools install` mirrors it to `.claude/skills/` and `.opencode/skills/`. Treat those destinations as generated projections, not independent sources to edit. Verify this contract in `tools/cli/devtools/internal/agentconfig` and its tests whenever it is relevant.
 - Inspect the complete relevant surface, not only the changed Markdown: enforcement implementation and scope, runtime configuration, sync/render code, scripts, tests, and the files or projects affected by the rule.
 - Record unavailable runtime behavior or evidence as `Not verified`. A file existing in the repository does not prove that an agent loads it.
 
@@ -124,7 +124,7 @@ Then attack the map:
 - Does the change alter the effective instructions for unrelated projects or tasks?
 - Are examples, commands, and paths still valid after the change?
 
-For Ecoma's agent configuration, inspect the `.agents/` source, `prepare-repo` synchronization/rendering code, relevant tests, and the Claude Code/OpenCode configuration when they are in scope. Do not edit generated `.claude/` or `.opencode/` copies as the source of truth. Verify that sync is deterministic and that both runtimes receive equivalent intended behavior even when their configuration formats differ.
+For Ecoma's agent configuration, inspect the `.agents/` source, devtools agent-config synchronization/rendering code, relevant tests, and the Claude Code/OpenCode configuration when they are in scope. Do not edit generated `.claude/` or `.opencode/` copies as the source of truth. Verify that sync is deterministic and that both runtimes receive equivalent intended behavior even when their configuration formats differ.
 
 ## 7. Finding quality and false-positive controls
 

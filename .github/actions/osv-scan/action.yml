@@ -38,7 +38,7 @@ runs:
         mkdir -p "$report_dir"
 
         binary="${GITHUB_WORKSPACE}/.toolchains/osv-scanner"
-        [ -x "$binary" ] || { echo "::error::osv-scanner binary not found at $binary — toolchain-manager install did not run or failed."; exit 1; }
+        [ -x "$binary" ] || { echo "::error::osv-scanner binary not found at $binary — devtools install did not run or failed."; exit 1; }
 
         set +e
         "$binary" scan source -r . \

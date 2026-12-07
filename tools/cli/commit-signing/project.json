@@ -20,8 +20,8 @@
       "Does not verify signature validity or map signatures to accounts (GitHub's verification.verified owns that).",
       "Does not watch GitHub CI checks (handled by ci-watch-cli).",
       "Does not lint or format files (handled by lint-hook).",
-      "Does not install or pin toolchain binaries (handled by toolchain-manager-cli).",
-      "Does not sync agent configs or install git hooks (handled by prepare-repo-cli)."
+      "Does not install or pin toolchain binaries (handled by devtools).",
+      "Does not sync agent configs or install git hooks (handled by devtools install)."
     ]
   }
 }

@@ -19,7 +19,7 @@ func DefaultSpawn(argv []string, dir string, env []string) (int, string) {
 	if len(argv) == 0 {
 		return -1, "empty argv"
 	}
-	// #nosec G204 -- argv đến từ lint-format.json sở hữu workspace, không
+	// #nosec G204 -- argv đến từ toolchain.yaml sở hữu workspace, không
 	// phải input người dùng
 	cmd := exec.CommandContext(context.Background(), argv[0], argv[1:]...)
 	cmd.Dir = dir

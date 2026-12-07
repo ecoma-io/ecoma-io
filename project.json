@@ -12,7 +12,7 @@
     "nonResponsibilities": [
       "Does not own application, library or infrastructure code; each lives in its own project directory.",
       "Does not define build or test targets for workspace projects; projects declare their own through the nx plugins.",
-      "Does not install or pin toolchain binaries directly; it delegates to the toolchain-manager CLI."
+      "Does not install or pin toolchain binaries directly; it delegates to the devtools install command."
     ]
   }
 }
