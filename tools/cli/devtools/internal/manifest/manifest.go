@@ -339,6 +339,12 @@ var gitHookNames = []string{
 	"update",
 }
 
+// HookNames trả tên git hook mà khóa githooks của manifest chấp nhận;
+// toolchain.schema.json ghim cùng danh sách qua enum propertyNames.
+func HookNames() []string {
+	return slices.Clone(gitHookNames)
+}
+
 func (m *Manifest) validateGithooks() error {
 	for name, hook := range m.GitHooks {
 		if !slices.Contains(gitHookNames, name) {
