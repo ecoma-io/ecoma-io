@@ -1,7 +1,7 @@
 import type { TargetConfiguration } from '@nx/devkit';
 import { join } from 'node:path';
 
-import { LINT_FORMAT_MANIFEST_PATH } from './lint-format';
+import { MANIFEST_PATH } from './manifest';
 
 /**
  * Quote một chuỗi cho POSIX shell; `'` nội bộ escape theo kiểu `'\''`.
@@ -30,7 +30,6 @@ const shQuote = (value: string): string =>
  */
 const BEHAVIOR_INPUTS = [
   '{workspaceRoot}/pnpm-lock.yaml',
-  '{workspaceRoot}/toolchain.yaml',
   '{workspaceRoot}/go.work',
   '{workspaceRoot}/go.work.sum',
   '{workspaceRoot}/tools/cli/devtools/**',
@@ -47,7 +46,7 @@ export function buildLintTarget(
     options: { cwd: projectRoot },
     inputs: [
       'default',
-      `{workspaceRoot}/${LINT_FORMAT_MANIFEST_PATH}`,
+      `{workspaceRoot}/${MANIFEST_PATH}`,
       ...BEHAVIOR_INPUTS,
       ...configGlobs.map((glob) => `{workspaceRoot}/${glob}`),
     ],

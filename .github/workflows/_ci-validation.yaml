@@ -76,6 +76,15 @@ jobs:
         background: true
         uses: $/.github/actions/setup-playwright
 
+      - name: Check commit signatures of PR
+        id: commit-signing-check
+        if: github.event_name == 'pull_request'
+        background: true
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: go run ./tools/cli/devtools sign-check pr --base "$PR_BASE" --head "$PR_HEAD"
+
       - name: Check title & commit message Of PR
         id: commitlint
         if: github.event_name == 'pull_request'
@@ -85,6 +94,37 @@ jobs:
           title: ${{ github.event.pull_request.title }}
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
+
+      # Đọc qua `env:` thay vì nội suy thẳng vào `run:`: body chỉ là dữ liệu
+      # vô hại, không bao giờ thành một phần văn bản script của shell. REVIEW
+      # cũng fail — gate chính sách phải fail closed, sửa body là chuyện nhỏ.
+      # Body rỗng cũng fail: chính sách quy định body viết bằng tiếng Việt,
+      # body không có gì thì không thỏa.
+      - name: Check pull request body language
+        id: pr-body-language
+        if: github.event_name == 'pull_request'
+        background: true
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pnpm exec tsx --eval '
+            import { validateViEn } from "./libs/foundation/quality/vi-en-validator/index";
+            const body = process.env.PR_BODY ?? "";
+            if (!body.trim()) {
+              console.error("[pr-body] the pull request body is empty; the repository policy requires a Vietnamese body.");
+              process.exit(1);
+            }
+            const result = validateViEn(body);
+            for (const finding of result.findings) {
+              const token = finding.token === undefined ? "" : " " + JSON.stringify(finding.token);
+              const language = finding.language === undefined ? "" : " (" + finding.language + ")";
+              console.error("[pr-body] " + finding.layer + language + token + ": " + finding.detail);
+            }
+            if (result.verdict !== "ALLOW") {
+              console.error("[pr-body] verdict " + result.verdict + ": the pull request body must contain Vietnamese or English only.");
+              process.exit(1);
+            }
+          '
 
       - name: Check workspace conformance
         id: conformance-check

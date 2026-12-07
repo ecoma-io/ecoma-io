@@ -3,7 +3,7 @@ description: |
   Scans git history for leaked secrets with the gitleaks binary pinned in
   toolchain.yaml and publishes the SARIF report as an artifact when findings
   are detected. Requires full history (fetch-depth: 0) and the pinned
-  toolchain binaries installed via setup-project (toolchain-manager).
+  toolchain binaries installed via setup-project (devtools install).
 
 runs:
   using: composite
@@ -136,9 +136,9 @@ runs:
         set -Eeuo pipefail
 
         # Binary được pin từ toolchain.yaml; cài và verify SHA-256 bởi
-        # toolchain-manager qua bước setup-project.
+        # devtools install qua bước setup-project.
         GITLEAKS="${GITHUB_WORKSPACE}/.toolchains/gitleaks"
-        [ -x "$GITLEAKS" ] || { echo "::error::gitleaks binary not found at $GITLEAKS — toolchain-manager install did not run or failed."; exit 1; }
+        [ -x "$GITLEAKS" ] || { echo "::error::gitleaks binary not found at $GITLEAKS — devtools install did not run or failed."; exit 1; }
 
         # Report dir ghi vào RUNNER_TEMP theo path deterministic, dọn sạch trước
         # để lần chạy cũ không sót file. Policy dir là runner-created (mktemp),

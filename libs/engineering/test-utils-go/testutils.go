@@ -14,7 +14,7 @@ import (
 )
 
 // ScrubGitEnv xoá mọi biến GIT_* khỏi env của tiến trình hiện hành: git hook
-// export GIT_* vào env kế thừa (lefthook → nx → go test), khiến lệnh git
+// export GIT_* vào env kế thừa (hook git → nx → go test), khiến lệnh git
 // chạy trong fixture repo tạm bị trỏ về repo workspace thật thay vì fixture.
 func ScrubGitEnv() {
 	for _, kv := range os.Environ() {
@@ -30,10 +30,13 @@ type GitRepo struct {
 	Dir string
 }
 
-// NewGitRepo init repo với branch main, identity local và signing tắt.
-// objectFormat nếu truyền thì nhận đúng một giá trị "sha1" hoặc "sha256".
+// NewGitRepo init repo với branch main, identity local và signing tắt; env
+// GIT_* của tiến trình bị scrub trước — giá trị stale từ hook cha sẽ trỏ git
+// về repo workspace thay vì fixture. objectFormat nếu truyền thì nhận đúng
+// một giá trị "sha1" hoặc "sha256".
 func NewGitRepo(t *testing.T, objectFormat ...string) *GitRepo {
 	t.Helper()
+	ScrubGitEnv()
 	if len(objectFormat) > 1 {
 		t.Fatalf("NewGitRepo: at most one objectFormat value, got %d", len(objectFormat))
 	}

@@ -6,7 +6,7 @@
   "implicitDependencies": ["english-validator", "vi-en-validator"],
   "metadata": {
     "description": "Language-policy checker: English-only runtime strings plus Vietnamese comments and markdown prose.",
-    "purpose": "Extract strings and comments with real parsers and fail on BLOCK so content lint cannot see cannot ship.",
+    "purpose": "Extract strings and comments with real parsers and fail on BLOCK so a language-policy violation cannot ship.",
     "responsibilities": [
       "Extract literals per language: TS/JS cooked strings and quasis, escape-decoded interpreted and raw strings for Go/Rust.",
       "Extract Vue SFC script blocks and template TEXT nodes plus static attrs, mapping positions back to the real file.",
@@ -23,7 +23,7 @@
     "nonResponsibilities": [
       "Does not validate markdown headings or test titles (handled by eslint-plugin-language-policy).",
       "Does not own the wordlists or the verdict logic (handled by english-validator and vi-en-validator).",
-      "Does not route or batch files (handled by the devtools engine and lint-format.json)."
+      "Does not route or batch files (handled by the devtools engine and the toolchain.yaml manifest)."
     ]
   }
 }

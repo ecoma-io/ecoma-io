@@ -5,21 +5,29 @@
   "projectType": "application",
   "tags": ["kind:tooling"],
   "metadata": {
-    "description": "Unified format/lint dispatcher: routes files to owning tools via lint-format.json and runs format or lint pipelines.",
-    "purpose": "Give lefthook and hooks one command classifying files by manifest class and spawning the owning tool per group.",
+    "description": "Unified format/lint dispatcher and repository installer driven by the merged toolchain.yaml manifest.",
+    "purpose": "One command classifies files by manifest class and spawns the owning tool, and one command prepares the repository.",
     "responsibilities": [
-      "Parse and validate lint-format.json (classes, tool resolution, dialect rule, scope markers).",
-      "Route input files to classes by case-sensitive glob/extension precedence and group SQL files by declared dialect suffix.",
+      "Parse and validate toolchain.yaml (schema version, install semantics, classes, tool resolution, dialect, scope).",
+      "Route input files to classes by case-sensitive glob/extension precedence and group SQL files by dialect suffix.",
       "Run format pipelines (prettier, shfmt, sqlfluff, gofmt, rustfmt, dockerfmt) in write or check mode.",
       "Run lint pipelines (eslint, golangci-lint, clippy, sqlfluff, hadolint, zizmor, jactionlint) in fix or check mode.",
-      "Classify every run as ok, files-failed, tool-error or formatter-failed and emit machine-readable result JSON."
+      "Classify every run as ok, files-failed, tool-error or formatter-failed and emit machine-readable result JSON.",
+      "Install pinned toolchain binaries: checksum-verified download, version probe, shared cache, .toolchains symlinks.",
+      "Sync pinned JSON Schemas into .schemas/ with a two-tier HTTP cache; generate catalog.json for ESLint.",
+      "Synchronize .agents/ skills and subagent definitions into the .claude/ and .opencode/ generated mirrors.",
+      "Install git hook shims into the repository hooks directory as a parallel install branch.",
+      "Run git hook jobs declared in toolchain.yaml via the githook subcommand (argv expansion, parallel).",
+      "Run commit-signing gates (sign-check): config completeness, signature presence on HEAD, unpushed and PR commits."
     ],
     "nonResponsibilities": [
       "Does not own tool-internal configuration (eslint.config.ts, .golangci.yml, prettier.config.ts, .sqlfluff).",
       "Does not decide consumer exit-code policy; it reports classified results (lint-hook maps them to 0/2).",
-      "Does not install or pin toolchain binaries (handled by toolchain-manager-cli).",
-      "Does not run git hooks or parse hook payloads (handled by lefthook and the tools/agent-hooks hooks).",
-      "Does not run project-level nx targets such as verify or conformance checks."
+      "Does not run `nx run-many -t prepare` for Nuxt projects; the root package.json prepare script chains it after install.",
+      "Does not run the agent hooks of tools/agent-hooks; they own their own payloads and triggers.",
+      "Does not run project-level nx targets such as verify or conformance checks.",
+      "Does not own what hook jobs do (nx targets, commitlint, scanners own their own behavior).",
+      "Does not verify signature validity (cryptographic verify); GitHub verification.verified owns that after push."
     ]
   }
 }

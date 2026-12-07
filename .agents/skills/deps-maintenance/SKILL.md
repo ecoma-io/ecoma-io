@@ -107,7 +107,7 @@ the pipe's exit status is `tail`'s, and it will lie to you.
   detail.
 - **Trust pins**: GitHub Actions pinned to full commit SHAs
   (zizmor-enforced); toolchain binaries checksum-verified via
-  toolchain-manager; base images pinned by versioned tags. Trust
+  devtools install; base images pinned by versioned tags. Trust
   downgrades (tag refs, unsigned sources, mutable pins) are gated.
 
 ## Gates — stop and ask the user before
@@ -138,12 +138,13 @@ need no gate; report them in the summary.
 | Rust/Cargo         | `references/rust.md`           | activates on the first `Cargo.toml`            |
 | GitHub Actions     | `references/infrastructure.md` | `nx lint github` (zizmor, jactionlint)         |
 | Container images   | `references/infrastructure.md` | owning project's `lint` target                 |
-| Toolchain binaries | `references/toolchain.md`      | `toolchain-manager`                            |
+| Toolchain binaries | `references/toolchain.md`      | `go run ./tools/cli/devtools`                  |
 
 ## Procedure
 
 1. **Preconditions**: clean git tree, branch off `main`, toolchain
-   binaries installed (`toolchain-manager check`).
+   binaries installed (`go run ./tools/cli/devtools check` from the
+   repo root).
 2. **Inventory** across active lanes; merge into ONE union table
    (package, installed version, advisories, exploitation signals,
    available fix, direct/transitive, lane). JS + Go (+ Rust when

@@ -32,12 +32,12 @@ func TestAttributeUnclaimedFilesGoToRootProject(t *testing.T) {
 		"project.json",
 		"apps/a/project.json",
 		"README.md",
-		"lefthook.yml",
+		"toolchain.yaml",
 	})
 
 	got := res.FilesByRoot["."]
 	// project.json ở root cũng thuộc root project — dir của nó là ".".
-	if !reflect.DeepEqual(got, []string{"README.md", "lefthook.yml", "project.json"}) {
+	if !reflect.DeepEqual(got, []string{"README.md", "project.json", "toolchain.yaml"}) {
 		t.Fatalf("root files = %v, want unclaimed files + its own project.json", got)
 	}
 	if files := res.FilesByRoot["apps/a"]; !reflect.DeepEqual(files, []string{"apps/a/project.json"}) {

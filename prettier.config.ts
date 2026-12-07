@@ -2,7 +2,7 @@ import { type Config } from 'prettier';
 
 // Prettier chỉ format các loại file nó có parser gốc (hoặc qua plugin ở
 // danh sách `plugins`). Shell, SQL và Dockerfile thuộc về công cụ chuyên
-// dụng: shfmt, sqlfluff, dockerfmt — xem lefthook.yml và toolchain.yaml.
+// dụng: shfmt, sqlfluff, dockerfmt — xem toolchain.yaml.
 const config: Config = {
   plugins: [
     'prettier-plugin-toml',

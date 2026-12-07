@@ -2,8 +2,8 @@
 
 Scope: external binaries pinned in `toolchain.yaml` (scanners, linters,
 formatters, CI helpers) and installed under `./.toolchains/` by the
-toolchain-manager. These pins are supply-chain boundaries on their own:
-every version in that file is a checksum-verified execution of
+devtools install command. These pins are supply-chain boundaries on their
+own: every version in that file is a checksum-verified execution of
 third-party code that every other lane then trusts.
 
 ## Facts
@@ -13,11 +13,11 @@ third-party code that every other lane then trusts.
   files vs GitHub-API asset digests for releases without checksums, and
   why the venv kind has no checksum boundary). Read the header before
   editing; follow its per-tool sourcing pattern exactly.
-- The toolchain-manager is the only writer/verifier:
-  `pnpm exec tsx tools/cli/toolchain-manager <command>` from the repo root —
-  `validate` (manifest), `install` (checksum-verified download),
-  `check` (installed vs manifest), `list` (versions + status),
-  `sync-schemas` (JSON schemas pinned to tool versions), `which`.
+- The devtools CLI is the only writer/verifier:
+  `go run ./tools/cli/devtools <command>` from the repo root —
+  `install` (checksum-verified parallel download; also syncs schemas,
+  agent config and git hooks), `check` (installed vs manifest),
+  `list` (versions + status), `which`.
 - Scanner pins define the coverage of the whole pipeline: bumping
   osv-scanner or trivy changes what the next scan can see.
 
@@ -30,8 +30,8 @@ third-party code that every other lane then trusts.
    (sourced per the header rules), and the version-comment in the
    header that documents where each checksum came from. For tools with
    `schemas`, check whether the schema URL needs the new tag.
-3. `toolchain-manager validate`, then `install`, then `check` — all must
-   pass clean.
+3. `go run ./tools/cli/devtools install <tool>`, then
+   `go run ./tools/cli/devtools check` — both must pass clean.
 4. Re-run what the tool gates on:
    - A scanner bump (osv-scanner, trivy) → full re-scan of the
      workspace (SKILL.md inventory commands). Expect a finding DELTA

@@ -27,79 +27,123 @@ type spawnCall struct {
 }
 
 // fixtureManifest mô phỏng đầy đủ các class cần cho test hành vi.
-const fixtureManifest = `{
-  "version": 1,
-  "tools": {
-    "prettier": { "path": "node_modules/.bin/prettier" },
-    "eslint": { "path": "node_modules/.bin/eslint" },
-    "shfmt": { "path": ".toolchains/shfmt" },
-    "sqlfluff": { "path": ".toolchains/sqlfluff" },
-    "dockerfmt": { "path": ".toolchains/dockerfmt" },
-    "hadolint": { "path": ".toolchains/hadolint" },
-    "trivy": { "path": ".toolchains/trivy" },
-    "golangci-lint": { "path": ".toolchains/golangci-lint" },
-    "opengrep": { "path": ".toolchains/opengrep" },
-    "zizmor": { "path": ".toolchains/zizmor", "envPathPrepend": true },
-    "jactionlint": { "path": ".toolchains/jactionlint", "envPathPrepend": true },
-    "gofmt": { "path": "gofmt", "pathTool": true },
-    "rustfmt": { "path": "rustfmt", "pathTool": true },
-    "cargo-clippy": { "path": "cargo", "pathTool": true }
-  },
-  "classes": [
-    {
-      "name": "code-text",
-      "extensions": ["ts", "json", "md"],
-      "format": { "tool": "prettier", "write": ["--write"], "check": ["--check"] },
-      "lint": [{ "tool": "eslint", "fix": ["--fix"], "check": [] }]
-    },
-    {
-      "name": "sql",
-      "extensions": ["sql"],
-      "dialectSuffixRegex": "\\.([^.]+)\\.sql$",
-      "format": { "tool": "sqlfluff", "write": ["format"], "check": ["format", "--check"], "dialectArg": "--dialect" },
-      "lint": [{ "tool": "sqlfluff", "fix": ["lint"], "check": ["lint"], "dialectArg": "--dialect" }]
-    },
-    {
-      "name": "go",
-      "extensions": ["go"],
-      "format": { "tool": "gofmt", "write": ["-w"], "check": ["-s", "-l"] },
-      "lint": [
-        { "tool": "golangci-lint", "fix": ["run", "--fix"], "check": ["run"] },
-        { "tool": "opengrep", "fix": ["scan", "--config", ".opengrep/rules", "--error", "--strict"], "check": ["scan", "--config", ".opengrep/rules", "--error", "--strict"], "lintScope": { "mode": "workspace" } }
-      ],
-      "lintScope": { "mode": "project", "marker": "go.mod" }
-    },
-    {
-      "name": "rust",
-      "extensions": ["rs"],
-      "format": { "tool": "rustfmt", "write": [], "check": ["--check"] },
-      "lint": [{ "tool": "cargo-clippy", "fix": ["clippy", "--fix", "--allow-dirty", "--all-targets", "--", "-Dwarnings"], "check": ["clippy", "--all-targets", "--", "-Dwarnings"] }],
-      "lintScope": { "mode": "project", "marker": "Cargo.toml" }
-    },
-    {
-      "name": "dockerfile",
-      "fileGlobs": ["**/Dockerfile", "**/Dockerfile.*", "**/*.dockerfile"],
-      "format": { "tool": "dockerfmt", "write": ["--write", "--indent", "2"], "check": ["--check", "--indent", "2"] },
-      "lint": [
-        { "tool": "hadolint", "fix": [], "check": [] },
-        { "tool": "trivy", "fix": ["fs", "--scanners", "misconfig", "--exit-code", "1"], "check": ["fs", "--scanners", "misconfig", "--exit-code", "1"], "lintScope": { "mode": "file" } }
-      ]
-    },
-    {
-      "name": "actions",
-      "fileGlobs": [
-        "**/.github/workflows/**/*.yml",
-        "**/.github/workflows/**/*.yaml",
-        "**/action.yml",
-        "**/action.yaml"
-      ],
-      "lint": [
-        { "tool": "zizmor", "check": ["-qq", "--no-progress"] },
-        { "tool": "jactionlint", "check": ["--no-hints"] }
-      ]
-    }
-  ]
-}`
+const fixtureManifest = `schema_version: 3
+tools:
+  prettier:
+    path: node_modules/.bin/prettier
+  eslint:
+    path: node_modules/.bin/eslint
+  shfmt:
+    path: .toolchains/shfmt
+  sqlfluff:
+    path: .toolchains/sqlfluff
+  dockerfmt:
+    path: .toolchains/dockerfmt
+  hadolint:
+    path: .toolchains/hadolint
+  trivy:
+    path: .toolchains/trivy
+  golangci-lint:
+    path: .toolchains/golangci-lint
+  opengrep:
+    path: .toolchains/opengrep
+  zizmor:
+    path: .toolchains/zizmor
+    envPathPrepend: true
+  jactionlint:
+    path: .toolchains/jactionlint
+    envPathPrepend: true
+  gofmt:
+    path: gofmt
+    pathTool: true
+  rustfmt:
+    path: rustfmt
+    pathTool: true
+  cargo-clippy:
+    path: cargo
+    pathTool: true
+classes:
+  - name: code-text
+    extensions: [ts, json, md]
+    format:
+      tool: prettier
+      write: ["--write"]
+      check: ["--check"]
+    lint:
+      - tool: eslint
+        fix: ["--fix"]
+        check: []
+  - name: sql
+    extensions: [sql]
+    dialectSuffixRegex: \.([^.]+)\.sql$
+    format:
+      tool: sqlfluff
+      write: [format]
+      check: [format, "--check"]
+      dialectArg: --dialect
+    lint:
+      - tool: sqlfluff
+        fix: [lint]
+        check: [lint]
+        dialectArg: --dialect
+  - name: go
+    extensions: [go]
+    format:
+      tool: gofmt
+      write: ["-w"]
+      check: ["-s", "-l"]
+    lint:
+      - tool: golangci-lint
+        fix: [run, --fix]
+        check: [run]
+      - tool: opengrep
+        fix: [scan, --config, .opengrep/rules, --error, --strict]
+        check: [scan, --config, .opengrep/rules, --error, --strict]
+        lintScope:
+          mode: workspace
+    lintScope:
+      mode: project
+      marker: go.mod
+  - name: rust
+    extensions: [rs]
+    format:
+      tool: rustfmt
+      write: []
+      check: ["--check"]
+    lint:
+      - tool: cargo-clippy
+        fix: [clippy, --fix, --allow-dirty, --all-targets, --, -Dwarnings]
+        check: [clippy, --all-targets, --, -Dwarnings]
+    lintScope:
+      mode: project
+      marker: Cargo.toml
+  - name: dockerfile
+    fileGlobs: ["**/Dockerfile", "**/Dockerfile.*", "**/*.dockerfile"]
+    format:
+      tool: dockerfmt
+      write: ["--write", --indent, "2"]
+      check: ["--check", --indent, "2"]
+    lint:
+      - tool: hadolint
+        fix: []
+        check: []
+      - tool: trivy
+        fix: [fs, --scanners, misconfig, --exit-code, "1"]
+        check: [fs, --scanners, misconfig, --exit-code, "1"]
+        lintScope:
+          mode: file
+  - name: actions
+    fileGlobs:
+      - "**/.github/workflows/**/*.yml"
+      - "**/.github/workflows/**/*.yaml"
+      - "**/action.yml"
+      - "**/action.yaml"
+    lint:
+      - tool: zizmor
+        check: [-qq, --no-progress]
+      - tool: jactionlint
+        check: [--no-hints]
+`
 
 func newHarness(t *testing.T) *harness {
 	t.Helper()

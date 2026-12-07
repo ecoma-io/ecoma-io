@@ -4,55 +4,47 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-  LINT_FORMAT_MANIFEST_PATH,
-  loadLintFormatManifest,
-  toolConfigGlobs,
-} from '../src/lint-format';
+import { MANIFEST_PATH, loadManifest, toolConfigGlobs } from '../src/manifest';
 import { cleanupTempDirs, createFixture } from '../src/testing';
 
 // Path tới manifest thật của workspace, pin ở parity test cuối file.
 const REAL_MANIFEST = join(
   dirname(fileURLToPath(import.meta.url)),
   '../../../../..',
-  LINT_FORMAT_MANIFEST_PATH,
+  MANIFEST_PATH,
 );
 
 function writeManifest(root: string, content: string): void {
-  const fullPath = join(root, LINT_FORMAT_MANIFEST_PATH);
+  const fullPath = join(root, MANIFEST_PATH);
   mkdirSync(dirname(fullPath), { recursive: true });
   writeFileSync(fullPath, content);
 }
 
 afterEach(cleanupTempDirs);
 
-describe('loadLintFormatManifest', () => {
+describe('loadManifest', () => {
   it('reads and caches the manifest per workspace root', () => {
     const dir = createFixture({});
-    const first = loadLintFormatManifest(dir);
+    const first = loadManifest(dir);
     // Ghi đè file sau lần đọc đầu: cache phải trả kết quả của lần đầu.
-    writeManifest(dir, JSON.stringify({ version: 1 }));
-    expect(loadLintFormatManifest(dir)).toBe(first);
+    writeManifest(dir, 'schema_version: 3\n');
+    expect(loadManifest(dir)).toBe(first);
   });
 
-  it('throws a descriptive error when the manifest is unreadable', () => {
+  it('throws a descriptive error when the manifest is unreadable YAML', () => {
     const dir = createFixture({
-      [LINT_FORMAT_MANIFEST_PATH]: 'not-json',
+      [MANIFEST_PATH]: 'tools: [unclosed',
     });
 
-    expect(() => loadLintFormatManifest(dir)).toThrow(
-      /Cannot read lint-format manifest/,
-    );
+    expect(() => loadManifest(dir)).toThrow(/Cannot read toolchain manifest/);
   });
 
-  it('throws when the manifest is not a JSON object', () => {
+  it('throws when the manifest is not a YAML mapping', () => {
     const dir = createFixture({
-      [LINT_FORMAT_MANIFEST_PATH]: '[1, 2]',
+      [MANIFEST_PATH]: '[1, 2]',
     });
 
-    expect(() => loadLintFormatManifest(dir)).toThrow(
-      /Malformed lint-format manifest/,
-    );
+    expect(() => loadManifest(dir)).toThrow(/Malformed toolchain manifest/);
   });
 });
 
@@ -65,7 +57,7 @@ describe('toolConfigGlobs', () => {
 
   it('returns empty when no tool declares configs', () => {
     const dir = createFixture({
-      [LINT_FORMAT_MANIFEST_PATH]: JSON.stringify({ version: 1 }),
+      [MANIFEST_PATH]: 'schema_version: 3\n',
     });
 
     expect(toolConfigGlobs(dir)).toEqual([]);
@@ -73,13 +65,17 @@ describe('toolConfigGlobs', () => {
 
   it('deduplicates globs shared by several tools', () => {
     const dir = createFixture({
-      [LINT_FORMAT_MANIFEST_PATH]: JSON.stringify({
-        version: 1,
-        tools: {
-          a: { configs: ['shared.config.*'] },
-          b: { configs: ['shared.config.*'] },
-        },
-      }),
+      [MANIFEST_PATH]: [
+        'schema_version: 3',
+        'tools:',
+        '  a:',
+        '    configs:',
+        '      - shared.config.*',
+        '  b:',
+        '    configs:',
+        '      - shared.config.*',
+        '',
+      ].join('\n'),
     });
 
     expect(toolConfigGlobs(dir)).toEqual(['shared.config.*']);

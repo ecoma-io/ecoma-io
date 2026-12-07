@@ -19,7 +19,7 @@ const IGNORED_DIRS = new Set([
  * root theo cwd lúc load; walk filesystem không có ràng buộc đó và canary test
  * xác minh kết quả khớp 1:1 với `nx show projects`.
  * @param cwd - Workspace root; mặc định process.cwd() vì rule function của
- * commitlint không nhận ctx cwd, còn mọi runner của repo (lefthook, CI,
+ * commitlint không nhận ctx cwd, còn mọi runner của repo (hook git, CI,
  * editor extension) đều chạy tại workspace root.
  * @returns Tên project đã sort tăng dần.
  */

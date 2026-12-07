@@ -36,7 +36,7 @@ runs:
         mkdir -p "$report_dir"
 
         binary="${GITHUB_WORKSPACE}/.toolchains/trivy"
-        [ -x "$binary" ] || { echo "::error::trivy binary not found at $binary — toolchain-manager install did not run or failed."; exit 1; }
+        [ -x "$binary" ] || { echo "::error::trivy binary not found at $binary — devtools install did not run or failed."; exit 1; }
 
         set +e
         "$binary" fs --scanners "$SCANNERS" \

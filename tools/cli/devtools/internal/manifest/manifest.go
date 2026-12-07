@@ -1,55 +1,125 @@
-// Package manifest nạp và kiểm tra lint-format.json — nguồn sự thật duy nhất
-// cho routing file → tool của format và lint. Nx plugin lint đọc trực tiếp
-// file JSON này cho phần dữ liệu (extension, regex dialect); binary devtools
-// là bộ diễn giải duy nhất của hành vi.
+// Package manifest nạp và kiểm tra toolchain.yaml — nguồn sự thật duy nhất
+// cho cả cài đặt toolchain (version, assets, schemas), routing file → tool
+// của format và lint, lẫn bảng job của git hook. Nx plugin lint đọc trực tiếp
+// file YAML này cho phần dữ liệu (extension, regex dialect, config glob);
+// binary devtools là bộ diễn giải duy nhất của hành vi.
 package manifest
 
 import (
-	"encoding/json"
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"gopkg.in/yaml.v3"
 )
 
 // FileName là tên file manifest tại workspace root; mọi consumer (Go và TS)
 // cùng trỏ vào đây.
-const FileName = "lint-format.json"
+const FileName = "toolchain.yaml"
 
-// Tool mô tả cách resolve và gọi một binary.
+// SchemaVersion là phiên bản cấu trúc manifest mà engine này hiểu; file lệch
+// phiên bản bị từ chối thay vì đoán.
+const SchemaVersion = 3
+
+// Tool mô tả cách resolve và gọi một binary, cộng thông tin cài đặt khi tool
+// do devtools quản lý (có Version).
 type Tool struct {
 	// Path là đường dẫn tương đối workspace root, hoặc tên binary trên PATH
-	// khi PathTool bật.
-	Path string `json:"path"`
+	// khi PathTool bật. Rỗng hợp lệ chỉ khi tool installable: lúc load được
+	// suy ra `.toolchains/<name>`.
+	Path string `yaml:"path"`
 	// PathTool: binary toàn cục trên PATH, không resolve qua root.
-	PathTool bool `json:"pathTool,omitempty"`
+	PathTool bool `yaml:"pathTool,omitempty"`
 	// EnvPathPrepend: prepend thư mục chứa binary vào PATH của process con —
 	// cần cho jactionlint, lặng lẽ bỏ qua shellcheck khi không tìm thấy trên
 	// PATH.
-	EnvPathPrepend bool `json:"envPathPrepend,omitempty"`
+	EnvPathPrepend bool `yaml:"envPathPrepend,omitempty"`
 	// Configs là các config glob mức workspace mà tool đọc lúc chạy; consumer
 	// TS dùng làm hash inputs của target lint để đổi config phải vô hiệu cache.
 	// Engine không đọc trường này (tool tự tìm config của nó).
-	Configs []string `json:"configs,omitempty"`
+	Configs []string `yaml:"configs,omitempty"`
+
+	// --- Phần cài đặt; rỗng với tool do pnpm/PATH sở hữu ---
+
+	// Version pin phiên bản; rỗng nghĩa là devtools không cài tool này.
+	Version string `yaml:"version,omitempty"`
+	// Kind: "binary" (mặc định) là release binary GitHub với checksum là ranh
+	// giới tin cậy; "venv" là app PyPI cài bằng python3 -m venv + pip, không
+	// có checksum artifact (integrity do PyPI/pip đảm bảo).
+	Kind string `yaml:"kind,omitempty"`
+	// Package tên package PyPI; bắt buộc và chỉ có nghĩa khi Kind là venv.
+	Package string `yaml:"package,omitempty"`
+	// Repository URL nguồn của tool; bắt buộc với tool installable.
+	Repository string `yaml:"repository,omitempty"`
+	// VersionArgs là argv probe phiên bản (mặc định ["--version"]).
+	VersionArgs []string `yaml:"version_args,omitempty"`
+	// Assets map `<os>/<arch>` → artifact; bắt buộc với kind binary.
+	Assets map[string]Asset `yaml:"assets,omitempty"`
+	// Schemas pin JSON Schema theo phiên bản tool; sync về `.schemas/`.
+	Schemas []SchemaPin `yaml:"schemas,omitempty"`
+}
+
+// Asset mô tả artifact của một nền tảng.
+type Asset struct {
+	// Archive: "raw" là binary trần; "tar.gz" là archive chứa binary theo
+	// Executable.
+	Archive string `yaml:"archive"`
+	// Executable là đường dẫn binary bên trong archive (bắt buộc với tar.gz).
+	Executable string `yaml:"executable,omitempty"`
+	// SHA256 hex của artifact, ranh giới tin cậy trước khi byte nào được ghi.
+	SHA256 string `yaml:"sha256"`
+	// URL tải artifact; http(s) bắt buộc.
+	URL string `yaml:"url"`
+}
+
+// SchemaPin gắn một URL JSON Schema vào tên file trong `.schemas/`; template
+// {{version}} trong URL được thay bằng Version của tool lúc sync.
+type SchemaPin struct {
+	File string `yaml:"file"`
+	URL  string `yaml:"url"`
+}
+
+// Installable trả true khi devtools quản lý việc cài tool (có Version).
+func (t Tool) Installable() bool {
+	return t.Version != ""
+}
+
+// IsVenv trả true khi tool là app PyPI kind venv.
+func (t Tool) IsVenv() bool {
+	return t.Kind == "venv"
+}
+
+// ProbeArgs trả argv probe phiên bản với mặc định ["--version"].
+func (t Tool) ProbeArgs() []string {
+	if len(t.VersionArgs) > 0 {
+		return t.VersionArgs
+	}
+	return []string{"--version"}
 }
 
 // Capability là một cách chạy của tool trong một lớp file: argv theo mode.
 // File list được engine nối vào cuối argv.
 type Capability struct {
-	Tool string `json:"tool"`
+	Tool string `yaml:"tool"`
 	// Write/Check/Fix là argv cho mode tương ứng; Check/Fix rỗng hợp lệ
 	// (tool không có mode đó — ví dụ hadolint không tự sửa).
-	Write []string `json:"write,omitempty"`
-	Check []string `json:"check,omitempty"`
-	Fix   []string `json:"fix,omitempty"`
+	Write []string `yaml:"write,omitempty"`
+	Check []string `yaml:"check,omitempty"`
+	Fix   []string `yaml:"fix,omitempty"`
 	// DialectArg: flag nhận tên dialect (sqlfluff); engine truyền
 	// DialectArg <dialect> trước file list, mỗi dialect một run.
-	DialectArg string `json:"dialectArg,omitempty"`
+	DialectArg string `yaml:"dialectArg,omitempty"`
 	// LintScope ghi đè LintScope của class cho riêng capability này — cần
 	// khi class scope theo project (golangci/cargo) nhưng một tool khác
 	// trong class muốn chạy batched tại workspace root (opengrep đọc config
 	// tương đối workspace root).
-	LintScope *Scope `json:"lintScope,omitempty"`
+	LintScope *Scope `yaml:"lintScope,omitempty"`
 }
 
 // Scope mô tả phạm vi chạy của một tool lint. Mode "project": chỉ chạy khi
@@ -58,33 +128,33 @@ type Capability struct {
 // (tool đọc config tương đối workspace root, ví dụ opengrep). Mode "file":
 // một run riêng cho mỗi file — cho tool chỉ nhận đúng một target (trivy fs).
 type Scope struct {
-	Mode   string `json:"mode"`
-	Marker string `json:"marker,omitempty"`
+	Mode   string `yaml:"mode"`
+	Marker string `yaml:"marker,omitempty"`
 }
 
 // Class là một nhóm file cùng sở hữu: glob/extension match, formatter và
 // danh sách linter. Thứ tự trong mảng là thứ tự precedence khi routing.
 type Class struct {
-	Name string `json:"name"`
+	Name string `yaml:"name"`
 	// Extensions: match theo đuôi file, case-sensitive. Rỗng khi class match
 	// bằng FileGlobs.
-	Extensions []string `json:"extensions,omitempty"`
+	Extensions []string `yaml:"extensions,omitempty"`
 	// FileGlobs: match theo đường dẫn, pattern kiểu gitignore với `**`.
 	// Class dùng FileGlobs được xét trước class dùng Extensions.
-	FileGlobs []string `json:"fileGlobs,omitempty"`
+	FileGlobs []string `yaml:"fileGlobs,omitempty"`
 	// DialectSuffixRegex: regex trên basename bắt dialect vào group 1
 	// (quy ước `name.<dialect>.sql`). File khớp class nhưng không bắt được
 	// dialect bị chặn ở mode lint thay vì fallback dialect mặc định.
-	DialectSuffixRegex string `json:"dialectSuffixRegex,omitempty"`
+	DialectSuffixRegex string `yaml:"dialectSuffixRegex,omitempty"`
 	// Format: formatter sở hữu class; nil khi class không có formatter
 	// (actions).
-	Format *Capability `json:"format,omitempty"`
+	Format *Capability `yaml:"format,omitempty"`
 	// Lint: danh sách linter; một file có thể bị nhiều tool lint cùng lúc
 	// (workflow yml: zizmor + jactionlint).
-	Lint []Capability `json:"lint,omitempty"`
+	Lint []Capability `yaml:"lint,omitempty"`
 	// LintScope áp cho mọi capability trong Lint, trừ capability nào khai
 	// báo LintScope riêng thì ghi đè.
-	LintScope *Scope `json:"lintScope,omitempty"`
+	LintScope *Scope `yaml:"lintScope,omitempty"`
 
 	dialectRe *regexp.Regexp
 }
@@ -101,11 +171,32 @@ func (c *Class) Dialect(base string) string {
 	return m[1]
 }
 
-// Manifest là toàn bộ routing table.
+// HookJob là một lệnh của git hook: `run` là argv không qua shell, với
+// placeholder `{staged_files}` (file staged, loại file xoá) và `{1}`..`{9}`
+// (tham số vị trí git truyền cho hook).
+type HookJob struct {
+	Name string `yaml:"name"`
+	Run  string `yaml:"run"`
+	// StageFixed: sau khi job pass, re-stage các file staged đã truyền —
+	// formatter sửa tại chỗ phải vào commit.
+	StageFixed bool `yaml:"stage_fixed,omitempty"`
+}
+
+// GitHook là định nghĩa một git hook: danh sách job, chạy song song khi
+// Parallel bật (mọi job đều chạy bất chấp fail); tuần tự thì dừng ở fail đầu
+// tiên.
+type GitHook struct {
+	Parallel bool      `yaml:"parallel,omitempty"`
+	Jobs     []HookJob `yaml:"jobs"`
+}
+
+// Manifest là toàn bộ cấu hình devtools: bảng tool (cài + dùng), routing và
+// bảng git hook.
 type Manifest struct {
-	Version int             `json:"version"`
-	Tools   map[string]Tool `json:"tools"`
-	Classes []Class         `json:"classes"`
+	SchemaVersion int                `yaml:"schema_version"`
+	Tools         map[string]Tool    `yaml:"tools"`
+	Classes       []Class            `yaml:"classes"`
+	GitHooks      map[string]GitHook `yaml:"githooks,omitempty"`
 
 	byName map[string]*Class
 }
@@ -153,7 +244,7 @@ func lintsWithEslint(c *Class) bool {
 	return false
 }
 
-// Load đọc, parse và kiểm tra manifest tại <root>/lint-format.json.
+// Load đọc, parse và kiểm tra manifest tại <root>/toolchain.yaml.
 func Load(root string) (*Manifest, error) {
 	dir, err := os.OpenRoot(root)
 	if err != nil {
@@ -164,8 +255,12 @@ func Load(root string) (*Manifest, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read %s: %w", FileName, err)
 	}
+	// KnownFields: key lạ trong YAML là lỗi cấu hình, không phải trường bị bỏ
+	// quên im lặng — tương đương additionalProperties: false của schema cũ.
+	decoder := yaml.NewDecoder(bytes.NewReader(data))
+	decoder.KnownFields(true)
 	var m Manifest
-	if err := json.Unmarshal(data, &m); err != nil {
+	if err := decoder.Decode(&m); err != nil {
 		return nil, fmt.Errorf("parse %s: %w", FileName, err)
 	}
 	if err := m.validate(); err != nil {
@@ -175,8 +270,26 @@ func Load(root string) (*Manifest, error) {
 }
 
 func (m *Manifest) validate() error {
-	if m.Version != 1 {
-		return fmt.Errorf("unsupported version %d", m.Version)
+	if m.SchemaVersion != SchemaVersion {
+		return fmt.Errorf("unsupported schema_version %d (want %d)", m.SchemaVersion, SchemaVersion)
+	}
+	if len(m.Tools) == 0 {
+		return errors.New("no tools defined")
+	}
+	for name, tool := range m.Tools {
+		if err := validateInstall(name, tool); err != nil {
+			return err
+		}
+		if !tool.Installable() && tool.Path == "" && !tool.PathTool {
+			return fmt.Errorf("tool %q: non-installable tool needs a path", name)
+		}
+		// Tool installable không khai path: binary luôn nằm tại
+		// `.toolchains/<name>` sau khi install — suy ra một lần lúc load để
+		// engine không nhánh logic.
+		if tool.Installable() && tool.Path == "" && !tool.PathTool {
+			tool.Path = filepath.ToSlash(filepath.Join(".toolchains", name))
+			m.Tools[name] = tool
+		}
 	}
 	if len(m.Classes) == 0 {
 		return errors.New("no classes defined")
@@ -188,6 +301,237 @@ func (m *Manifest) validate() error {
 			return err
 		}
 		m.byName[c.Name] = c
+	}
+	return m.validateGithooks()
+}
+
+// gitHookNames là tên hook thật của git (git help hooks): khai tên lạ thì
+// shim vẫn được ghi nhưng git không bao giờ gọi nó — chặn lúc load thay vì
+// để shim chết im lặng.
+var gitHookNames = []string{
+	"applypatch-msg",
+	"commit-msg",
+	"fsmonitor-watchman",
+	"p4-changelist",
+	"p4-post-changelist",
+	"p4-prepare-changelist",
+	"p4-pre-submit",
+	"post-applypatch",
+	"post-checkout",
+	"post-commit",
+	"post-index-change",
+	"post-merge",
+	"post-receive",
+	"post-rewrite",
+	"post-update",
+	"pre-applypatch",
+	"pre-auto-gc",
+	"pre-merge-commit",
+	"pre-push",
+	"pre-commit",
+	"pre-rebase",
+	"pre-receive",
+	"prepare-commit-msg",
+	"proc-receive",
+	"push-to-checkout",
+	"reference-transaction",
+	"sendemail-validate",
+	"update",
+}
+
+// HookNames trả tên git hook mà khóa githooks của manifest chấp nhận;
+// toolchain.schema.json ghim cùng danh sách qua enum propertyNames.
+func HookNames() []string {
+	return slices.Clone(gitHookNames)
+}
+
+func (m *Manifest) validateGithooks() error {
+	for name, hook := range m.GitHooks {
+		if !slices.Contains(gitHookNames, name) {
+			return fmt.Errorf("githook %q: unknown git hook name (see git help hooks)", name)
+		}
+		if len(hook.Jobs) == 0 {
+			return fmt.Errorf("githook %q: needs at least one job", name)
+		}
+		seen := make(map[string]int, len(hook.Jobs))
+		for i, job := range hook.Jobs {
+			if job.Name == "" {
+				return fmt.Errorf("githook %q: jobs[%d] has no name", name, i)
+			}
+			if strings.TrimSpace(job.Run) == "" {
+				return fmt.Errorf("githook %q job %q: run is required", name, job.Name)
+			}
+			if err := ValidateRunGrammar(job.Run); err != nil {
+				return fmt.Errorf("githook %q job %q: %w", name, job.Name, err)
+			}
+			if prev, dup := seen[job.Name]; dup {
+				return fmt.Errorf("githook %q: duplicate job name %q (jobs %d and %d)", name, job.Name, prev, i)
+			}
+			seen[job.Name] = i
+		}
+	}
+	return nil
+}
+
+// StagedFilesArg là placeholder của dòng run nở thành một argv element mỗi
+// file staged.
+const StagedFilesArg = "{staged_files}"
+
+// hookArgRe nhận placeholder tham số vị trí {1}..{9} của git hook.
+var hookArgRe = regexp.MustCompile(`^\{([1-9])\}$`)
+
+// HookArgIndex trả tham số vị trí mà placeholder `field` tham chiếu; ok=false
+// khi field không phải placeholder {N}.
+func HookArgIndex(field string) (int, bool) {
+	match := hookArgRe.FindStringSubmatch(field)
+	if match == nil {
+		return 0, false
+	}
+	n, _ := strconv.Atoi(match[1])
+	return n, true
+}
+
+// ValidateRunGrammar kiểm placeholder của một dòng run: chỉ chấp nhận
+// `{staged_files}` và `{1}`..`{9}` nguyên một field; mọi field khác chứa dấu
+// ngoặc là lỗi cấu hình. Luật này là nguồn duy nhất, executor nở đúng theo nó
+// nên config hỏng bị chặn lúc load thay vì lúc hook chạy.
+func ValidateRunGrammar(run string) error {
+	for field := range strings.FieldsSeq(run) {
+		switch {
+		case field == StagedFilesArg, hookArgRe.MatchString(field):
+		case strings.ContainsAny(field, "{}"):
+			return fmt.Errorf("unknown placeholder %q (only %s and {1}..{9} are supported)", field, StagedFilesArg)
+		}
+	}
+	return nil
+}
+
+// ExpandRun biến một dòng `run` của manifest thành argv: tách theo khoảng
+// trắng, `{staged_files}` nở thành một argv element mỗi file staged (rỗng thì
+// biến mất), `{N}` lấy tham số vị trí của hook; mọi field khác chứa dấu
+// ngoặc là lỗi cấu hình — fail closed thay vì truyền nguyên văn. Cùng luật
+// grammar với ValidateRunGrammar trong một package nên hai bên không thể
+// lệch nhau.
+func ExpandRun(run string, staged, hookArgs []string) ([]string, error) {
+	var argv []string
+	for field := range strings.FieldsSeq(run) {
+		if field == StagedFilesArg {
+			argv = append(argv, staged...)
+			continue
+		}
+		if n, ok := HookArgIndex(field); ok {
+			if n > len(hookArgs) {
+				return nil, fmt.Errorf("placeholder {%d} has no argument (the hook received %d)", n, len(hookArgs))
+			}
+			argv = append(argv, hookArgs[n-1])
+			continue
+		}
+		if strings.ContainsAny(field, "{}") {
+			return nil, fmt.Errorf("unknown placeholder %q (only %s and {1}..{9} are supported)", field, StagedFilesArg)
+		}
+		argv = append(argv, field)
+	}
+	return argv, nil
+}
+
+var (
+	assetKeyRe   = regexp.MustCompile(`^(linux|darwin|windows)/(x64|arm64|x86)$`)
+	sha256Re     = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	schemaFileRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*\.json$`)
+	toolNameRe   = regexp.MustCompile(`^[a-z][a-z0-9._-]*$`)
+	httpPrefixRe = regexp.MustCompile(`^https?://`)
+)
+
+// validateInstall kiểm tra phần cài đặt của một tool entry: semantics mà
+// struct tags không diễn đạt được (kind venv cần package và cấm assets, kind
+// binary cần assets, checksum hex 64, URL http(s), tar.gz cần executable).
+func validateInstall(name string, tool Tool) error {
+	if !toolNameRe.MatchString(name) {
+		return fmt.Errorf("tool %q: name must match %s", name, toolNameRe.String())
+	}
+	if !tool.Installable() {
+		return validateNoInstallFields(name, tool)
+	}
+	switch tool.Kind {
+	case "", "binary", "venv":
+	default:
+		return fmt.Errorf("tool %q: kind must be \"binary\" or \"venv\"", name)
+	}
+	if !httpPrefixRe.MatchString(tool.Repository) {
+		return fmt.Errorf("tool %q: repository must be an http(s) URL", name)
+	}
+	if err := validateKindShape(name, tool); err != nil {
+		return err
+	}
+	for key, asset := range tool.Assets {
+		if err := validateAsset(name, key, asset); err != nil {
+			return err
+		}
+	}
+	for i, pin := range tool.Schemas {
+		if err := validateSchemaPin(name, i, pin); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// validateNoInstallFields từ chối tool không version nhưng vẫn set một trong
+// các field cài đặt.
+func validateNoInstallFields(name string, tool Tool) error {
+	if tool.Kind != "" || tool.Package != "" || tool.Repository != "" || len(tool.Assets) > 0 || len(tool.VersionArgs) > 0 || len(tool.Schemas) > 0 {
+		return fmt.Errorf("tool %q: install fields set without version", name)
+	}
+	return nil
+}
+
+// validateKindShape kiểm ràng buộc theo kind: venv cần package và cấm assets,
+// binary cần assets.
+func validateKindShape(name string, tool Tool) error {
+	if tool.IsVenv() {
+		if tool.Package == "" {
+			return fmt.Errorf("tool %q: kind 'venv' requires 'package'", name)
+		}
+		if len(tool.Assets) > 0 {
+			return fmt.Errorf("tool %q: kind 'venv' takes no 'assets'", name)
+		}
+		return nil
+	}
+	if len(tool.Assets) == 0 {
+		return fmt.Errorf("tool %q: missing 'assets'", name)
+	}
+	return nil
+}
+
+// validateAsset kiểm một entry assets: key os/arch, checksum hex 64, URL
+// http(s), tar.gz cần executable.
+func validateAsset(name, key string, asset Asset) error {
+	if !assetKeyRe.MatchString(key) {
+		return fmt.Errorf("tool %q: asset key %q must match <os>/<arch> (linux|darwin|windows)/(x64|arm64|x86)", name, key)
+	}
+	if !sha256Re.MatchString(asset.SHA256) {
+		return fmt.Errorf("tool %q asset %s: sha256 must be 64 hex chars", name, key)
+	}
+	if !httpPrefixRe.MatchString(asset.URL) {
+		return fmt.Errorf("tool %q asset %s: url must be an http(s) URL", name, key)
+	}
+	if asset.Archive == "tar.gz" && asset.Executable == "" {
+		return fmt.Errorf("tool %q asset %s: tar.gz asset requires 'executable' path inside archive", name, key)
+	}
+	if asset.Archive != "raw" && asset.Archive != "tar.gz" {
+		return fmt.Errorf("tool %q asset %s: archive must be \"raw\" or \"tar.gz\"", name, key)
+	}
+	return nil
+}
+
+// validateSchemaPin kiểm một schema pin: file là tên .json an toàn, URL
+// http(s).
+func validateSchemaPin(name string, index int, pin SchemaPin) error {
+	if !schemaFileRe.MatchString(pin.File) || strings.Contains(pin.File, "..") {
+		return fmt.Errorf("tool %q schemas[%d]: file must be a safe .json name", name, index)
+	}
+	if !httpPrefixRe.MatchString(pin.URL) {
+		return fmt.Errorf("tool %q schemas[%d]: url must be an http(s) URL", name, index)
 	}
 	return nil
 }

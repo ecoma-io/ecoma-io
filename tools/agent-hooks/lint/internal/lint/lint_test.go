@@ -176,7 +176,7 @@ func TestRunLintReportsAndFailsOpenWhenDevtoolsOutputIsNotJSON(t *testing.T) {
 	fake := &fakeRunner{response: lint.RunResult{
 		Exit:    2,
 		Spawned: true,
-		Stderr:  "devtools: open lint-format.json: no such file\n",
+		Stderr:  "devtools: read toolchain.yaml: openat toolchain.yaml: no such file or directory\n",
 	}}
 	var reports []string
 

@@ -33,5 +33,5 @@ tiếp `index.ts` của plugin (extension `.ts` khai báo tường minh) và chu
 import kéo theo — `src/*` của plugin cùng `english-validator` — được
 transpile theo cùng cơ chế. Không có bundle đã commit và không có build
 step: sửa source của plugin hoặc của english-validator có hiệu lực ngay ở
-lần chạy `pnpm exec commitlint` tiếp theo (hook `commit-msg` của lefthook
+lần chạy `pnpm exec commitlint` tiếp theo (hook `commit-msg` của devtools
 gọi đúng lệnh này).

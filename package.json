@@ -4,7 +4,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "prepare": "pnpm exec tsx tools/cli/prepare-repo"
+    "prepare": "go run ./tools/cli/devtools install && pnpm exec nx run-many -t prepare"
   },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {},
@@ -78,10 +78,8 @@
     "h3": "^2.0.8",
     "happy-dom": "^21.0.4",
     "hono": "^4.13.23",
-    "is-ci": "^4.1.0",
     "jsdom": "^31.0.1",
     "jsonc-eslint-parser": "^3.3.2",
-    "lefthook": "^2.3.1",
     "nuxt": "^4.7.1",
     "nx": "24.1.0",
     "playwright": "1.65.1",

@@ -67,9 +67,8 @@ describe('createNodes dispatch', () => {
 
     expect(lint?.inputs).toEqual([
       'default',
-      '{workspaceRoot}/lint-format.json',
-      '{workspaceRoot}/pnpm-lock.yaml',
       '{workspaceRoot}/toolchain.yaml',
+      '{workspaceRoot}/pnpm-lock.yaml',
       '{workspaceRoot}/go.work',
       '{workspaceRoot}/go.work.sum',
       '{workspaceRoot}/tools/cli/devtools/**',

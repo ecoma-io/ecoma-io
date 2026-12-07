@@ -22,7 +22,7 @@ const (
 // Mode là pipeline được yêu cầu.
 type Mode string
 
-// Các mode: format-write là ghi tại chỗ của lefthook pre-commit; format-check chỉ kiểm cho pre-push; lint-fix là format-write rồi lint --fix cho lint-hook; lint-check là lint thuần không ghi, cacheable cho target `lint` của Nx.
+// Các mode: format-write là ghi tại chỗ của hook pre-commit; format-check chỉ kiểm cho pre-push; lint-fix là format-write rồi lint --fix cho lint-hook; lint-check là lint thuần không ghi, cacheable cho target `lint` của Nx.
 const (
 	ModeFormatWrite Mode = "format-write"
 	ModeFormatCheck Mode = "format-check"

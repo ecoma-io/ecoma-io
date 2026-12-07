@@ -19,7 +19,7 @@
       "Does not format or lint files (handled by lint-hook).",
       "Does not block git commands (handled by git-guard-hook).",
       "Does not resolve project targets — Nx plugin inference owns that.",
-      "Does not install or sync agent hook configuration (handled by prepare-repo-cli)."
+      "Does not install or sync agent hook configuration (handled by devtools install)."
     ]
   }
 }

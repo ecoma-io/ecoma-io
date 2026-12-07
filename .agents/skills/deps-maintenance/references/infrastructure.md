@@ -49,7 +49,7 @@ version comment suggests a trivial change.
   not a fix.
 - Verification: the owning project's `lint` target runs the Dockerfile
   tooling (hadolint, dockerfmt, and trivy's Dockerfile scanner via the
-  devtools dockerfile class in `lint-format.json` — trivy runs per
+  devtools dockerfile class in `toolchain.yaml` — trivy runs per
   file, not per repo). A full image scan (trivy image mode) applies
   only once an image build target exists for the project; until then,
   filesystem-level scanning is the available surface.

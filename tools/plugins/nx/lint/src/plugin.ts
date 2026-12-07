@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { dirname } from 'node:path/posix';
 
-import { LINT_FORMAT_MANIFEST_PATH, toolConfigGlobs } from './lint-format';
+import { MANIFEST_PATH, toolConfigGlobs } from './manifest';
 import { LINT_TARGET_NAME, PROJECT_CONFIG_FILENAMES } from './shared';
 import { buildLintTarget } from './target';
 
@@ -18,7 +18,7 @@ import { buildLintTarget } from './target';
 // chạy lại khi workspace thêm file.
 const PROJECT_TRIGGER_GLOB = combineGlobPatterns([
   ...PROJECT_CONFIG_FILENAMES.map((filename) => `**/${filename}`),
-  LINT_FORMAT_MANIFEST_PATH,
+  MANIFEST_PATH,
 ]);
 
 export const createNodes: CreateNodes<object> = [

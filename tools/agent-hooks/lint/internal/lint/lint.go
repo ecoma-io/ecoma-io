@@ -1,6 +1,6 @@
 // Package lint ủy thác toàn bộ định tuyến + thực thi cho devtools CLI
 // (`go run ./tools/cli/devtools lint --fix`), nguồn sự thật duy nhất về ranh
-// giới format/lint nằm trong lint-format.json ở workspace root — hook này
+// giới format/lint nằm trong toolchain.yaml ở workspace root — hook này
 // không giữ bảng glob riêng.
 //
 // Nguyên tắc xử lý lỗi (chính sách của hook):

@@ -223,11 +223,33 @@ export function collectProseFindings(
   return collectViEnFindings(path, extractMarkdownProse(content), language);
 }
 
+const GIT_ENV_KEEP = new Set([
+  'GIT_CONFIG_GLOBAL',
+  'GIT_CONFIG_SYSTEM',
+  'GIT_CONFIG_NOSYSTEM',
+]);
+
+export function gitEnvironment(): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(process.env)) {
+    if (value === undefined) continue;
+    if (!name.startsWith('GIT_') || GIT_ENV_KEEP.has(name)) {
+      env[name] = value;
+    }
+  }
+  return env;
+}
+
 export async function listTrackedFiles(root: string): Promise<string[]> {
   const { stdout } = await promisify(execFile)(
     'git',
     ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
-    { cwd: root, maxBuffer: 1 << 28, encoding: 'utf-8' },
+    {
+      cwd: root,
+      maxBuffer: 1 << 28,
+      encoding: 'utf-8',
+      env: gitEnvironment(),
+    },
   );
   return stdout.split('\0').filter((entry) => entry !== '');
 }

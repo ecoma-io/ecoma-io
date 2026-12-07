@@ -5,14 +5,14 @@
     "description": "Ecoma monorepo include all projects ecoma.io systems",
     "purpose": "Anchor the Nx workspace root: repository-wide developer workflow config and the prepare pipeline for fresh checkouts.",
     "responsibilities": [
-      "Own root developer workflow config: lefthook hooks, toolchain.yaml, Nx conformance checks and root package.json scripts.",
+      "Own root developer workflow config: git hooks, toolchain.yaml, Nx conformance checks and package.json scripts.",
       "Run the repository prepare pipeline (pnpm prepare) that installs pinned toolchains, git hooks and agent definitions.",
       "Keep the pnpm lockfile consistently formatted via the postinstall hook."
     ],
     "nonResponsibilities": [
       "Does not own application, library or infrastructure code; each lives in its own project directory.",
       "Does not define build or test targets for workspace projects; projects declare their own through the nx plugins.",
-      "Does not install or pin toolchain binaries directly; it delegates to the toolchain-manager CLI."
+      "Does not install or pin toolchain binaries directly; it delegates to the devtools install command."
     ]
   }
 }

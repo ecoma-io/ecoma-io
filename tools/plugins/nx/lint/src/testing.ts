@@ -5,24 +5,30 @@ import { createTempFixture } from '@workspace/test-utils';
 // Dùng chung cho các unit test đặt cạnh module; chỉ được import từ *.test.ts.
 
 /**
- * Manifest tối thiểu cho fixture: plugin đọc lint-format.json như một bất
+ * Manifest tối thiểu cho fixture: plugin đọc toolchain.yaml như một bất
  * biến của workspace (config glob của tool cho inputs) nên mọi fixture qua
  * machinery của plugin đều cần file này. Test muốn hành vi manifest-thiếu
  * thì ghi đè key trong `files`.
  */
-const FIXTURE_MANIFEST = JSON.stringify({
-  version: 1,
-  tools: {
-    eslint: { path: 'node_modules/.bin/eslint', configs: ['eslint.config.*'] },
-    sqlfluff: { path: '.toolchains/sqlfluff', configs: ['.sqlfluff'] },
-  },
-});
+const FIXTURE_MANIFEST = [
+  'schema_version: 3',
+  'tools:',
+  '  eslint:',
+  '    path: node_modules/.bin/eslint',
+  '    configs:',
+  '      - eslint.config.*',
+  '  sqlfluff:',
+  '    path: .toolchains/sqlfluff',
+  '    configs:',
+  '      - .sqlfluff',
+  '',
+].join('\n');
 
 const fixtures: { cleanup(): void }[] = [];
 
 export function createFixture(files: Record<string, string>): string {
   const fixture = createTempFixture({
-    files: { 'lint-format.json': FIXTURE_MANIFEST, ...files },
+    files: { 'toolchain.yaml': FIXTURE_MANIFEST, ...files },
     prefix: 'nx-plugin-lint-',
   });
   fixtures.push(fixture);

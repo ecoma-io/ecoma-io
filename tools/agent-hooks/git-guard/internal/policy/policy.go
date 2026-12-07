@@ -17,7 +17,7 @@ import (
 // hookBypassingSubcommands là các subcommand thay đổi repo mà không chạy hook
 // xác thực nào: `commit-tree` tạo commit object, `update-ref`/`replace` đổi
 // ref trực tiếp. Agent phải commit qua `git commit` để pre-commit và
-// commit-signing chạy, nên các subcommand này bị chặn ở mọi dạng policy quan
+// devtools sign-check chạy, nên các subcommand này bị chặn ở mọi dạng policy quan
 // sát được (flat, wrapper, dynamic exec). Đây không phải danh sách đóng các
 // cách đổi ref không hook: alias định nghĩa sẵn trong config người dùng
 // (`git rt` trỏ tới update-ref) và các subcommand khác có flag tương đương
