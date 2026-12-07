@@ -1,7 +1,7 @@
 import * as ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { extractTsStrings, scriptKindFor } from './ts';
+import { extractTsComments, extractTsStrings, scriptKindFor } from './ts';
 
 describe('scriptKindFor', () => {
   it('maps tsx and jsx to their parser dialects and everything else to TS', () => {
@@ -72,5 +72,24 @@ describe('extractTsStrings', () => {
       'const s = "unterminated\nconst ok = "hoàn chỉnh";',
     );
     expect(strings.map((entry) => entry.text)).toContain('hoàn chỉnh');
+  });
+});
+
+describe('extractTsComments', () => {
+  it('extracts line and block comments with markers stripped and positions kept', () => {
+    const content =
+      '// mở đầu\nconst a = 1; // cuối dòng\n/* khối\nđa dòng */\nconst b = "/* không phải comment */";';
+    const comments = extractTsComments(content);
+    expect(comments.map((c) => c.text)).toEqual([
+      ' mở đầu',
+      ' cuối dòng',
+      ' khối\nđa dòng ',
+    ]);
+    expect(comments.map((c) => c.line)).toEqual([1, 2, 3]);
+  });
+
+  it('does not duplicate comments shared by nested nodes', () => {
+    const comments = extractTsComments('// một dòng duy nhất\nif (x) { y(); }');
+    expect(comments.filter((c) => c.text.includes('một dòng'))).toHaveLength(1);
   });
 });

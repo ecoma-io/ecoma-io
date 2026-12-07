@@ -1,0 +1,9 @@
+# Deploy Guide
+
+Tài liệu này mô tả pipeline triển khai của service, bao gồm staging và rollback.
+
+This document describes the deployment pipeline for the service in depth.
+
+## Rollback
+
+Chạy rollback bằng lệnh bên dưới khi canary gặp lỗi trong staging.

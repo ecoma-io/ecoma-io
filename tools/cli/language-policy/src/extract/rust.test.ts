@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeRustEscapes, extractRustStrings } from './rust';
+import {
+  decodeRustEscapes,
+  extractRustComments,
+  extractRustStrings,
+} from './rust';
 
 describe('decodeRustEscapes', () => {
   it('decodes the single-character escapes', () => {
@@ -77,5 +81,19 @@ describe('extractRustStrings', () => {
     const strings = extractRustStrings(source);
     expect(strings).toHaveLength(1);
     expect(strings[0]?.text).toBe('English text');
+  });
+});
+
+describe('extractRustComments', () => {
+  it('extracts line, doc and block comments with markers stripped', () => {
+    const content =
+      '/// doc ngoài\nmod a {\n    //! nội bộ\n    // thường\n}\n/* khối */';
+    const comments = extractRustComments(content);
+    expect(comments.map((c) => c.text)).toEqual([
+      '/ doc ngoài',
+      '! nội bộ',
+      ' thường',
+      ' khối ',
+    ]);
   });
 });

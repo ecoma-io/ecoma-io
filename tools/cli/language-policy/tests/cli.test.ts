@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
-const CLI_ENTRY = join(WORKSPACE_ROOT, 'tools/cli/english-strings/index.ts');
+const CLI_ENTRY = join(WORKSPACE_ROOT, 'tools/cli/language-policy/index.ts');
 const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
 const FIXTURES = join(import.meta.dirname, './.fixtures');
 
@@ -31,7 +31,11 @@ const COPY_MAP: Readonly<Record<string, string>> = {
   'exempt/locales/app.vue.fixture': 'locales/app.vue',
   'exempt/snap/inner.go.fixture': '.snapshots/inner.go',
   'unknown/data.json': 'data.json',
-  'unknown/notes.md': 'notes.md',
+  'unknown/notes.md.fixture': 'notes.md',
+  'config/ci.yaml.fixture': 'deploy/ci.yaml',
+  'docs/guide.md.fixture': 'docs/guide.md',
+  'env/local.env.fixture': 'apps/api/.env.local',
+  'docker/docker.fixture': 'Dockerfile',
 };
 
 let workspace: string;
@@ -93,7 +97,7 @@ function findingsFor(stdout: string, relPath: string): string[] {
 }
 
 beforeAll(() => {
-  workspace = mkdtempSync(join(tmpdir(), 'english-strings-cli-'));
+  workspace = mkdtempSync(join(tmpdir(), 'language-policy-cli-'));
   // listTrackedFiles resolves --root via git ls-files, so the scratch
   // workspace must be a git repository.
   execFileSync('git', ['init', '-q'], { cwd: workspace });
@@ -108,7 +112,7 @@ afterAll(() => {
   rmSync(workspace, { recursive: true, force: true });
 });
 
-describe('english-strings CLI end to end', () => {
+describe('language-policy CLI end to end', () => {
   it('fails a Go file with findings at the exact positions of literal, escaped and raw strings', () => {
     const entry = copied('src/flags.go');
     const result = runCli(['src/flags.go']);
@@ -142,7 +146,7 @@ describe('english-strings CLI end to end', () => {
       result.stdout
         .trimEnd()
         .endsWith(
-          'Note: ASCII Vietnamese outside the wordlist and genuinely ambiguous phrasing are not detectable. See the english-validator wordlist policy.',
+          'Note: ASCII Vietnamese outside the wordlist and genuinely ambiguous phrasing are not detectable. See the english-validator and vi-en-validator wordlist policies.',
         ),
     ).toBe(true);
   });
@@ -272,9 +276,36 @@ describe('english-strings CLI end to end', () => {
   });
 
   it('exits 0 when the batch contains no known-extension file at all', () => {
-    const result = runCli(['data.json', 'notes.md']);
+    const result = runCli(['data.json']);
     expect(result.status).toBe(0);
     expect(result.stdout).toBe('');
+  });
+
+  it('honors ignore globs from language-policy.json in the workspace root', () => {
+    const configPath = join(workspace, 'language-policy.json');
+    writeFileSync(
+      configPath,
+      JSON.stringify({ ignore: ['src/flags.go', 'deploy/**'] }),
+    );
+    try {
+      const result = runCli(['src/flags.go', 'deploy/ci.yaml']);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe('');
+    } finally {
+      rmSync(configPath);
+    }
+  });
+
+  it('exits 2 with the config path when language-policy.json is invalid', () => {
+    const configPath = join(workspace, 'language-policy.json');
+    writeFileSync(configPath, '{ not json');
+    try {
+      const result = runCli(['src/flags.go']);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain('language-policy.json');
+    } finally {
+      rmSync(configPath);
+    }
   });
 
   it('walks a directory respecting the exemption list when given --root', () => {
@@ -301,7 +332,7 @@ describe('english-strings CLI end to end', () => {
     expect(findings.some((f) => f.startsWith('.snapshots/'))).toBe(false);
     expect(
       findings.some(
-        (f) => f.startsWith('data.json') || f.startsWith('notes.md'),
+        (f) => f.startsWith('data.json') || f.startsWith('styles.css'),
       ),
     ).toBe(false);
   });
@@ -317,5 +348,24 @@ describe('english-strings CLI end to end', () => {
     const result = runCli([]);
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('no input files and no --root directory');
+  });
+});
+
+describe('language-policy comment and prose checks end to end', () => {
+  it('accepts English yaml, env, Dockerfile comments and markdown prose while the ratio starts at 0', () => {
+    const result = runCli([
+      'deploy/ci.yaml',
+      'apps/api/.env.local',
+      'Dockerfile',
+      'docs/guide.md',
+    ]);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
+  });
+
+  it('exits 0 for a clean Vietnamese markdown batch', () => {
+    const result = runCli(['notes.md']);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
   });
 });

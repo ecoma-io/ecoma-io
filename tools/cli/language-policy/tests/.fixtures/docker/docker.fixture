@@ -1,0 +1,6 @@
+FROM node:24-alpine
+
+# Image runtime của service, dựng image bằng pnpm khi chạy build.
+
+# Install pnpm globally and fetch dependencies with the frozen lockfile
+RUN corepack enable pnpm

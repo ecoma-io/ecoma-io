@@ -4,12 +4,22 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { defineCommand } from 'citty';
 
-import { extractGoStrings } from './extract/go';
-import { extractRustStrings } from './extract/rust';
-import { extractTsStrings, scriptKindFor } from './extract/ts';
+import { extractHashComments, extractJsoncComments } from './extract/comments';
 import type { ExtractedString } from './extract/shared';
-import { extractVueStrings } from './extract/vue';
-import { isExempt } from './exemptions';
+import { extractGoComments, extractGoStrings } from './extract/go';
+import { extractMarkdownProse } from './extract/markdown';
+import { extractRustComments, extractRustStrings } from './extract/rust';
+import {
+  extractTsComments,
+  extractTsStrings,
+  scriptKindFor,
+} from './extract/ts';
+import { extractVueComments, extractVueStrings } from './extract/vue';
+import {
+  CONFIG_FILENAME,
+  createExemptionMatcher,
+  loadIgnorePatterns,
+} from './exemptions';
 import {
   formatCaveat,
   formatReportedFinding,
@@ -17,10 +27,16 @@ import {
   type SourceLanguage,
 } from './report';
 import { validateEnglishOnly } from '../../../../libs/foundation/quality/english-validator/index';
+import { validateViEn } from '../../../../libs/foundation/quality/vi-en-validator/index';
 
-// The devtools manifest routes whole file classes here (code-text also passes
-// json/yaml/md), so the extension filter is part of the contract: unknown
-// extensions are skipped silently, never an error.
+// Khởi động ở 0 để các session đang chạy không bị gãy loạt; tăng dần khi
+// repo đã dịch xong.
+const MIN_VIETNAMESE_PERCENT = 0;
+
+// The devtools manifest routes whole file classes here (code-text cũng đẩy
+// json/yaml/md, các class dockerfile và dotenv đẩy glob riêng), nên bộ lọc
+// extension là một phần contract: extension lạ bị bỏ qua lặng lẽ, không bao
+// giờ là lỗi.
 const LANGUAGE_BY_EXTENSION: Record<string, SourceLanguage> = {
   ts: 'ts',
   tsx: 'ts',
@@ -33,6 +49,13 @@ const LANGUAGE_BY_EXTENSION: Record<string, SourceLanguage> = {
   vue: 'vue',
   go: 'go',
   rs: 'rust',
+  yaml: 'yaml',
+  yml: 'yaml',
+  toml: 'toml',
+  jsonc: 'jsonc',
+  json5: 'jsonc',
+  md: 'markdown',
+  markdown: 'markdown',
 };
 
 export function extensionOf(path: string): string {
@@ -42,7 +65,24 @@ export function extensionOf(path: string): string {
 }
 
 export function languageFor(path: string): SourceLanguage | undefined {
+  const base = path.split('/').pop() ?? '';
+  if (
+    base === 'Dockerfile' ||
+    base.startsWith('Dockerfile.') ||
+    base.endsWith('.dockerfile')
+  ) {
+    return 'dockerfile';
+  }
+  if (base === '.env' || base.startsWith('.env.')) return 'env';
   return LANGUAGE_BY_EXTENSION[extensionOf(path)];
+}
+
+// URL và email không mang tín hiệu ngôn ngữ của comment; bỏ chúng để một
+// comment chỉ toàn link không đội số từ của tỷ lệ tiếng Việt.
+const URL_LIKE = /https?:\/\/\S+|\b[\w.-]+@[\w.-]+\.\w+\b/g;
+
+function stripUrls(text: string): string {
+  return text.replace(URL_LIKE, ' ');
 }
 
 export function extractFile(path: string, content: string): ExtractedString[] {
@@ -55,10 +95,91 @@ export function extractFile(path: string, content: string): ExtractedString[] {
       return extractGoStrings(content);
     case 'rust':
       return extractRustStrings(content);
+    case 'yaml':
+    case 'toml':
+    case 'jsonc':
+    case 'env':
+    case 'dockerfile':
+    case 'markdown':
     case undefined:
+      return [];
     default:
       return [];
   }
+}
+
+export function extractComments(
+  path: string,
+  content: string,
+): ExtractedString[] {
+  switch (languageFor(path)) {
+    case 'ts':
+      return extractTsComments(content, scriptKindFor(extensionOf(path)));
+    case 'vue':
+      return extractVueComments(content);
+    case 'go':
+      return extractGoComments(content);
+    case 'rust':
+      return extractRustComments(content);
+    case 'yaml':
+    case 'toml':
+    case 'env':
+    case 'dockerfile':
+      return extractHashComments(content);
+    case 'jsonc':
+      return extractJsoncComments(content);
+    case 'markdown':
+    case undefined:
+      return [];
+    default:
+      return [];
+  }
+}
+
+export function extractProse(path: string, content: string): ExtractedString[] {
+  return languageFor(path) === 'markdown' ? extractMarkdownProse(content) : [];
+}
+
+// Nhóm span liền kề dòng (comment nhiều dòng) thành một văn bản duy nhất để
+// tỷ lệ tiếng Việt được đo trên cả khối comment, không phải từng dòng rời.
+function groupAdjacentSpans(spans: ExtractedString[]): ExtractedString[] {
+  const groups: ExtractedString[] = [];
+  for (const span of spans) {
+    const last = groups[groups.length - 1];
+    const lastEnd =
+      last === undefined ? 0 : last.line + last.text.split('\n').length - 1;
+    if (last !== undefined && span.line === lastEnd + 1) {
+      last.text = `${last.text}\n${span.text}`;
+      continue;
+    }
+    groups.push({ ...span });
+  }
+  return groups;
+}
+
+function collectViEnFindings(
+  path: string,
+  spans: ExtractedString[],
+  language: SourceLanguage,
+): ReportedFinding[] {
+  const reported: ReportedFinding[] = [];
+  for (const span of groupAdjacentSpans(spans)) {
+    const result = validateViEn(stripUrls(span.text), {
+      minVietnamesePercent: MIN_VIETNAMESE_PERCENT,
+    });
+    if (result.verdict !== 'BLOCK') continue;
+    for (const finding of result.findings) {
+      reported.push({
+        path,
+        line: span.line,
+        column: span.column,
+        language,
+        verdict: 'BLOCK',
+        finding,
+      });
+    }
+  }
+  return reported;
 }
 
 export function collectFindings(
@@ -76,11 +197,30 @@ export function collectFindings(
         line: extracted.line,
         column: extracted.column,
         language,
+        verdict: 'BLOCK',
         finding,
       });
     }
   }
   return reported;
+}
+
+export function collectCommentFindings(
+  path: string,
+  content: string,
+  language: SourceLanguage,
+): ReportedFinding[] {
+  if (language === 'markdown') return [];
+  return collectViEnFindings(path, extractComments(path, content), language);
+}
+
+export function collectProseFindings(
+  path: string,
+  content: string,
+  language: SourceLanguage,
+): ReportedFinding[] {
+  if (language !== 'markdown') return [];
+  return collectViEnFindings(path, extractMarkdownProse(content), language);
 }
 
 export async function listTrackedFiles(root: string): Promise<string[]> {
@@ -96,12 +236,13 @@ const HELP_EXEMPTIONS = [
   '**/english-validator/src/words/** (wordlist data)',
   '**/*.{test,spec}.*, **/*_test.go, **/*_test.rs, **/*.stories.*',
   '**/*.d.ts, **/.snapshots/**, **/.fixtures/**, **/{locales,i18n}/**',
+  `plus the "ignore" globs from ${CONFIG_FILENAME} at the workspace root (English-mandated surfaces such as AGENTS.md, .agents, .github, LLM review-rule docs)`,
 ].join('; ');
 
 const app = defineCommand({
   meta: {
-    name: 'english-strings',
-    description: `Validate that runtime string literals in ts/tsx/js/jsx/vue/go/rs sources pass the english-validator policy (verdict BLOCK fails, REVIEW is tolerated silently).\nExempt paths: ${HELP_EXEMPTIONS}.`,
+    name: 'language-policy',
+    description: `Enforce the workspace language policy: English-only runtime strings in ts/tsx/js/jsx/vue/go/rs (english-validator BLOCK fails), Vietnamese comments with English technical terms in code and config files, and Vietnamese markdown prose (vi-en-validator BLOCK fails below the configured minimum, starting at 0%).\nExempt paths: ${HELP_EXEMPTIONS}.`,
     version: '0.1.0',
   },
   args: {
@@ -114,11 +255,23 @@ const app = defineCommand({
   run: async (ctx) => {
     const files = ctx.args._.map(String);
     const root = ctx.args.root;
+    let isExempt: (relPath: string) => boolean;
+    try {
+      // Config đọc theo root walk khi có --root, còn lại theo cwd của tiến
+      // trình — nơi devtools và hook lint luôn chạy từ workspace root.
+      isExempt = createExemptionMatcher(
+        loadIgnorePatterns(root ?? process.cwd()),
+      );
+    } catch (error) {
+      console.error(`language-policy: ${String(error)}`);
+      process.exitCode = 2;
+      return;
+    }
     let paths = files;
     if (files.length === 0) {
       if (!root) {
         console.error(
-          'english-strings: no input files and no --root directory',
+          'language-policy: no input files and no --root directory',
         );
         process.exitCode = 2;
         return;
@@ -127,7 +280,7 @@ const app = defineCommand({
         paths = await listTrackedFiles(root);
       } catch (error) {
         console.error(
-          `english-strings: cannot list files under ${root}: ${String(error)}`,
+          `language-policy: cannot list files under ${root}: ${String(error)}`,
         );
         process.exitCode = 2;
         return;
@@ -135,7 +288,7 @@ const app = defineCommand({
     }
     const findings: ReportedFinding[] = [];
     const unreadable: string[] = [];
-    // Paths from the --root walk are relative to root, not to process cwd.
+    // Đường dẫn từ bước --root walk tính theo root, không theo cwd của tiến trình.
     const base = files.length === 0 ? root : undefined;
     for (const path of paths) {
       if (isExempt(path)) continue;
@@ -149,13 +302,15 @@ const app = defineCommand({
       const language = languageFor(path);
       if (!language) continue;
       findings.push(...collectFindings(path, content, language));
+      findings.push(...collectCommentFindings(path, content, language));
+      findings.push(...collectProseFindings(path, content, language));
     }
     for (const finding of findings) {
       console.log(formatReportedFinding(finding));
     }
     if (findings.length > 0) console.log(formatCaveat());
     if (unreadable.length > 0) {
-      console.error(`english-strings: cannot read: ${unreadable.join(', ')}`);
+      console.error(`language-policy: cannot read: ${unreadable.join(', ')}`);
       process.exitCode = 2;
       return;
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractVueStrings } from './vue';
+import { extractVueComments, extractVueStrings } from './vue';
 
 const SFC = [
   '<template>',
@@ -58,5 +58,37 @@ describe('extractVueStrings', () => {
 
   it('returns an empty result without throwing on unparseable input', () => {
     expect(extractVueStrings('<template><div></template')).toEqual([]);
+  });
+});
+
+describe('extractVueComments', () => {
+  it('extracts script comments and template HTML comments at real file positions', () => {
+    const sfc = [
+      '<template>',
+      '  <p>x</p>',
+      '  <!-- bình luận template -->',
+      '</template>',
+      '<script setup lang="ts">',
+      '// bình luận script',
+      'const a = 1;',
+      '</script>',
+    ].join('\n');
+    const comments = extractVueComments(sfc);
+    expect(comments.map((c) => c.text.trim())).toEqual([
+      'bình luận script',
+      'bình luận template',
+    ]);
+    expect(comments[0]).toMatchObject({ line: 6 });
+    expect(comments[1]).toMatchObject({ line: 3 });
+  });
+
+  it('closes a template HTML comment on the bang form too', () => {
+    const sfc = [
+      '<template>',
+      '  <p>x</p>',
+      '  <!-- bang end --!>',
+      '</template>',
+    ].join('\n');
+    expect(extractVueComments(sfc)).toEqual([]);
   });
 });

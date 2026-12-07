@@ -15,18 +15,18 @@ const SINGLE_ESCAPES = new Map<string, string>([
 const HEX_DIGITS = /^[0-9a-fA-F]$/;
 
 function codePointToString(value: number): string | null {
-  // Rust chars exclude surrogate halves and values beyond U+10FFFF.
+  // Rust char loại bỏ nửa surrogate và giá trị vượt U+10FFFF.
   if (value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff)) return null;
   return String.fromCodePoint(value);
 }
 
 /**
- * Decode the inner text of a Rust string literal: `single-char` escapes,
- * `\xHH` (ASCII only), `\u{...}` with up to six hex digits and `_` separators,
- * and the line-continuation backslash.
- * @param inner - Text between the quotes, escapes as written.
- * @returns Decoded text, or null when any escape is invalid so the caller can
- * fall back to the raw text.
+ * Giải mã văn bản bên trong một string literal của Rust: escape `single-char`,
+ * `\xHH` (chỉ ASCII), `\u{...}` với tối đa sáu chữ số hex và dấu `_` phân
+ * cách, cùng backslash xuống dòng.
+ * @param inner - Văn bản giữa hai dấu ngoặc kép, escape giữ nguyên như viết.
+ * @returns Văn bản đã giải mã, hoặc null khi có escape không hợp lệ để caller
+ * dùng lại văn bản thô.
  */
 export function decodeRustEscapes(inner: string): string | null {
   let out = '';
@@ -84,8 +84,8 @@ export function decodeRustEscapes(inner: string): string | null {
       i = j + 1;
       continue;
     }
-    // Line continuation: skip the backslash, the newline and leading
-    // whitespace of the next line.
+    // Line continuation: bỏ qua backslash, ký tự xuống dòng và khoảng trắng
+    // đầu dòng của dòng kế tiếp.
     if (next === '\n' || next === '\r') {
       let j = i + 1;
       while (j < inner.length) {
@@ -116,9 +116,9 @@ function positionOf(node: SyntaxNode): {
   };
 }
 
-// Raw strings (`r"..."`, `r#"..."#`) keep their content verbatim, and byte
-// strings (`b"..."`) are byte data whose escapes carry no language signal,
-// so only regular string literals decode.
+// Raw string (`r"..."`, `r#"..."#`) giữ nguyên nội dung, còn byte string
+// (`b"..."`) là dữ liệu byte mà escape không mang tín hiệu ngôn ngữ, nên chỉ
+// string literal thường được giải mã.
 function collectStrings(root: SyntaxNode): ExtractedString[] {
   const out: ExtractedString[] = [];
   const visit = (node: SyntaxNode): void => {
@@ -155,12 +155,11 @@ const parser = new Parser();
 parser.setLanguage(Rust);
 
 /**
- * Extract Rust string and raw string literals. Char literals and comments are
- * skipped entirely; byte strings surface through `string_literal` with a
- * content child and are validated as-is; an invalid escape leaves a regular
- * literal's text raw.
- * @param content - Rust source text.
- * @returns Literal contents with 1-based positions inside `content`.
+ * Trích xuất string và raw string literal của Rust. Char literal và comment
+ * bị bỏ qua hoàn toàn; byte string đi qua `string_literal` kèm node nội dung
+ * và được kiểm định nguyên văn; escape không hợp lệ giữ văn bản thô.
+ * @param content - Văn bản nguồn Rust.
+ * @returns Nội dung literal với vị trí 1-based bên trong `content`.
  */
 export function extractRustStrings(content: string): ExtractedString[] {
   let tree;
@@ -170,4 +169,36 @@ export function extractRustStrings(content: string): ExtractedString[] {
     return [];
   }
   return collectStrings(tree.rootNode);
+}
+
+/**
+ * Trích xuất line và block comment của Rust (bao gồm doc comment) qua node
+ * comment của tree-sitter, nên marker comment bên trong string vẫn giữ nguyên
+ * là literal.
+ * @param content - Văn bản nguồn Rust.
+ * @returns Văn bản comment (đã bỏ marker) với vị trí bên trong `content`.
+ */
+export function extractRustComments(content: string): ExtractedString[] {
+  let tree;
+  try {
+    tree = parser.parse(content);
+  } catch {
+    return [];
+  }
+  const out: ExtractedString[] = [];
+  const visit = (node: SyntaxNode): void => {
+    if (node.type === 'line_comment' || node.type === 'block_comment') {
+      const raw = node.text.replace(/\r?\n$/, '');
+      const inner = raw.startsWith('//') ? raw.slice(2) : raw.slice(2, -2);
+      out.push({
+        text: inner,
+        line: node.startPosition.row + 1,
+        column: node.startPosition.column + 3,
+        offset: node.startIndex + 2,
+      });
+    }
+    for (const child of node.children) visit(child);
+  };
+  visit(tree.rootNode);
+  return out;
 }

@@ -1,20 +1,32 @@
-import type { Finding } from '../../../../libs/foundation/quality/english-validator/index';
+import type { Finding as EnglishFinding } from '../../../../libs/foundation/quality/english-validator/index';
+import type { Finding as ViEnFinding } from '../../../../libs/foundation/quality/vi-en-validator/index';
 
-/** Identifier of the source language a finding was extracted from. */
-export type SourceLanguage = 'ts' | 'vue' | 'go' | 'rust';
+/** Nhãn ngôn ngữ nguồn mà finding được trích xuất từ đó. */
+export type SourceLanguage =
+  | 'ts'
+  | 'vue'
+  | 'go'
+  | 'rust'
+  | 'yaml'
+  | 'toml'
+  | 'jsonc'
+  | 'env'
+  | 'dockerfile'
+  | 'markdown';
 
-/** One reportable BLOCK verdict, positioned in the original file. */
+/** Một finding đã qua lọc verdict, định vị trong file gốc. */
 export interface ReportedFinding {
   path: string;
   line: number;
   column: number;
   language: SourceLanguage;
-  finding: Finding;
+  verdict: 'BLOCK';
+  finding: EnglishFinding | ViEnFinding;
 }
 
-// Wording mirrors the english-headings ESLint rule: verdict, quoted offending
-// token with suspected language, then the validator's own advice. The
-// ASCII-Vietnamese caveat is printed once after the finding list.
+// Định dạng dòng bám theo rule english-headings của ESLint: verdict, token
+// vi phạm trong ngoặc kép kèm ngôn ngữ nghi vấn, rồi phần khuyên của
+// validator. Lời cảnh báo ASCII-Vietnamese in một lần sau danh sách finding.
 export function formatReportedFinding(f: ReportedFinding): string {
   const finding = f.finding;
   const token =
@@ -23,9 +35,9 @@ export function formatReportedFinding(f: ReportedFinding): string {
       : finding.language === undefined
         ? ` "${finding.token}"`
         : ` "${finding.token}" (${finding.language})`;
-  return `${f.path}:${f.line}:${f.column}: BLOCK${token} — ${finding.detail}`;
+  return `${f.path}:${f.line}:${f.column}: ${f.verdict}${token} — ${finding.detail}`;
 }
 
 export function formatCaveat(): string {
-  return 'Note: ASCII Vietnamese outside the wordlist and genuinely ambiguous phrasing are not detectable. See the english-validator wordlist policy.';
+  return 'Note: ASCII Vietnamese outside the wordlist and genuinely ambiguous phrasing are not detectable. See the english-validator and vi-en-validator wordlist policies.';
 }

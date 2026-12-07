@@ -1,0 +1,9 @@
+# Cấu hình pipeline CI của service, giữ thuật ngữ kỹ thuật bằng tiếng Anh.
+stages:
+  build:
+    script:
+      - pnpm nx run-many -t build
+  # Deploy to staging with the canary rollout strategy and the rollback hook
+  deploy:
+    script:
+      - pnpm nx deploy

@@ -1,6 +1,12 @@
-const EXEMPTION_PATTERNS = [
-  // Wordlist data of english-validator: Vietnamese/Latin vocabulary is the
-  // validation input itself, every entry is a false positive here.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const CONFIG_FILENAME = 'language-policy.json';
+
+// Mặc định dành cho các false positive phổ quát trên mọi workspace: dữ liệu
+// wordlist là đầu vào kiểm định, test/story/declaration không phải runtime
+// string, snapshot/fixture là dữ liệu kiểm thử, locale là nội dung sản phẩm.
+const DEFAULT_IGNORE_PATTERNS = [
   '**/english-validator/src/words/**',
   '**/*.{test,spec}.*',
   '**/*_test.go',
@@ -10,7 +16,37 @@ const EXEMPTION_PATTERNS = [
   '**/.snapshots/**',
   '**/.fixtures/**',
   '**/{locales,i18n}/**',
+  '**/{test,tests}/**',
 ];
+
+export function loadIgnorePatterns(rootDir: string): string[] {
+  let raw: string;
+  try {
+    raw = readFileSync(join(rootDir, CONFIG_FILENAME), 'utf-8');
+  } catch {
+    return [];
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw) as unknown;
+  } catch (error) {
+    throw new Error(
+      `${CONFIG_FILENAME} at ${rootDir} is not valid JSON: ${String(error)}`,
+      { cause: error },
+    );
+  }
+  const ignore = (parsed as { ignore?: unknown }).ignore;
+  if (ignore === undefined) return [];
+  if (
+    !Array.isArray(ignore) ||
+    ignore.some((entry) => typeof entry !== 'string')
+  ) {
+    throw new Error(
+      `${CONFIG_FILENAME} field "ignore" must be an array of glob strings`,
+    );
+  }
+  return ignore.filter((entry): entry is string => typeof entry === 'string');
+}
 
 function expandBraces(pattern: string): string[] {
   const match = /\{([^{}]+)\}/.exec(pattern);
@@ -27,8 +63,8 @@ function expandBraces(pattern: string): string[] {
     );
 }
 
-// Minimatch-style `**` semantics mirrored from the Go router (route.globRegex):
-// leading/middle `**/` matches zero or more directories, `*` stays within one
+// Ngữ nghĩa `**` kiểu Minimatch, phản chiếu từ Go router (route.globRegex):
+// `**/` ở đầu hoặc giữa khớp không hoặc nhiều thư mục, `*` chỉ nằm trong một
 // segment.
 function globToRegExp(pattern: string): RegExp {
   const segments = pattern.split('/');
@@ -54,16 +90,13 @@ function globToRegExp(pattern: string): RegExp {
   return new RegExp(source + '$');
 }
 
-const EXEMPTION_REGEXPS: RegExp[] = [
-  ...new Set(EXEMPTION_PATTERNS.flatMap(expandBraces)),
-].map(globToRegExp);
-
-/**
- * Whether a workspace-relative path (posix separators) is exempt from the
- * English-only runtime-strings policy.
- * @param relPath - File path relative to the workspace root, `/` separators.
- * @returns True when the file falls under an exemption pattern.
- */
-export function isExempt(relPath: string): boolean {
-  return EXEMPTION_REGEXPS.some((re) => re.test(relPath));
+export function createExemptionMatcher(
+  ignorePatterns: string[],
+): (relPath: string) => boolean {
+  const regexps = [
+    ...new Set(
+      [...DEFAULT_IGNORE_PATTERNS, ...ignorePatterns].flatMap(expandBraces),
+    ),
+  ].map(globToRegExp);
+  return (relPath: string) => regexps.some((re) => re.test(relPath));
 }
