@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/agent-hooks/run.sh\" git-guard",
+            "command": "go run -C \"$CLAUDE_PROJECT_DIR\" ./tools/agent-hooks/git-guard || exit 2",
             "timeout": 60
           }
         ]
@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/agent-hooks/run.sh\" lint",
+            "command": "go run -C \"$CLAUDE_PROJECT_DIR\" ./tools/agent-hooks/lint || exit 2",
             "timeout": 120
           }
         ]
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/agent-hooks/run.sh\" projects-map",
+            "command": "go run -C \"$CLAUDE_PROJECT_DIR\" ./tools/agent-hooks/projects-map",
             "timeout": 60
           }
         ]
