@@ -98,6 +98,8 @@ jobs:
       # Đọc qua `env:` thay vì nội suy thẳng vào `run:`: body chỉ là dữ liệu
       # vô hại, không bao giờ thành một phần văn bản script của shell. REVIEW
       # cũng fail — gate chính sách phải fail closed, sửa body là chuyện nhỏ.
+      # Body rỗng cũng fail: chính sách quy định body viết bằng tiếng Việt,
+      # body không có gì thì không thỏa.
       - name: Check pull request body language
         id: pr-body-language
         if: github.event_name == 'pull_request'
@@ -107,7 +109,12 @@ jobs:
         run: |
           pnpm exec tsx --eval '
             import { validateViEn } from "./libs/foundation/quality/vi-en-validator/index";
-            const result = validateViEn(process.env.PR_BODY ?? "");
+            const body = process.env.PR_BODY ?? "";
+            if (!body.trim()) {
+              console.error("[pr-body] the pull request body is empty; the repository policy requires a Vietnamese body.");
+              process.exit(1);
+            }
+            const result = validateViEn(body);
             for (const finding of result.findings) {
               const token = finding.token === undefined ? "" : " " + JSON.stringify(finding.token);
               const language = finding.language === undefined ? "" : " (" + finding.language + ")";
