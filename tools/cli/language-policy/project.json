@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "language-policy-cli",
+  "sourceRoot": "tools/cli/language-policy/src",
+  "tags": ["kind:tooling"],
+  "implicitDependencies": ["english-validator", "vi-en-validator"],
+  "metadata": {
+    "description": "Language-policy checker: English-only runtime strings plus Vietnamese comments and markdown prose.",
+    "purpose": "Extract strings and comments with real parsers and fail on BLOCK so content lint cannot see cannot ship.",
+    "responsibilities": [
+      "Extract literals per language: TS/JS cooked strings and quasis, escape-decoded interpreted and raw strings for Go/Rust.",
+      "Extract Vue SFC script blocks and template TEXT nodes plus static attrs, mapping positions back to the real file.",
+      "Extract comments: TS/JS AST ranges, Go/Rust tree-sitter comment nodes, Vue script blocks and template HTML comments.",
+      "Extract hash comments from yaml/toml/dotenv/Dockerfile and JSONC comments with string-state tracking; skip shebang.",
+      "Extract markdown prose blocks: drop frontmatter, fences, headings, HTML; strip inline code for vi-en-validator.",
+      "Group adjacent comment lines so the Vietnamese ratio is measured per comment block, not per line.",
+      "Validate English-only strings against english-validator; comments and prose against vi-en-validator.",
+      "Skip unknown extensions and exempted paths (wordlists, tests, stories, .d.ts, snapshots, fixtures, locales, .github).",
+      "Report one BLOCK line per finding with path:line:col, token, suspected language and advice, plus caveat once.",
+      "Expose an exit contract: 0 clean, 1 findings, 2 usage/IO error.",
+      "Walk a directory with git ls-files for manual full-tree runs via --root."
+    ],
+    "nonResponsibilities": [
+      "Does not validate markdown headings or test titles (handled by eslint-plugin-language-policy).",
+      "Does not own the wordlists or the verdict logic (handled by english-validator and vi-en-validator).",
+      "Does not route or batch files (handled by the devtools engine and lint-format.json)."
+    ]
+  }
+}

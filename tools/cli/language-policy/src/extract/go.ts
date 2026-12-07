@@ -46,17 +46,17 @@ function readOctal(
 }
 
 function codePointToString(value: number): string | null {
-  // Go rejects surrogate halves and values beyond U+10FFFF.
+  // Go từ chối nửa surrogate và giá trị vượt U+10FFFF.
   if (value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff)) return null;
   return String.fromCodePoint(value);
 }
 
 /**
- * Decode the inner text of a Go interpreted string literal: the spec escapes
- * `single-char`, `\xhh`, `\ooo`, `\uhhhh` and `\Uhhhhhhhh`.
- * @param inner - Text between the quotes, escapes as written.
- * @returns Decoded text, or null when any escape is invalid so the caller can
- * fall back to the raw text.
+ * Giải mã văn bản bên trong một string literal dạng interpreted của Go: các
+ * escape theo spec `single-char`, `\xhh`, `\ooo`, `\uhhhh` và `\Uhhhhhhhh`.
+ * @param inner - Văn bản giữa hai dấu ngoặc, giữ nguyên escape như đã viết.
+ * @returns Văn bản đã giải mã, hoặc null khi có escape không hợp lệ để caller
+ * quay lại dùng văn bản thô.
  */
 export function decodeGoEscapes(inner: string): string | null {
   let out = '';
@@ -160,11 +160,11 @@ const parser = new Parser();
 parser.setLanguage(Go);
 
 /**
- * Extract Go interpreted and raw string literals. Rune literals and comments
- * are not string content and are skipped entirely; an invalid escape leaves an
- * interpreted literal's text raw (escapes as written).
- * @param content - Go source text.
- * @returns Literal contents with 1-based positions inside `content`.
+ * Trích các string literal interpreted và raw của Go. Rune literal và comment
+ * không phải nội dung chuỗi nên bị bỏ hoàn toàn; escape không hợp lệ khiến văn
+ * bản của literal interpreted giữ nguyên thô (escape như đã viết).
+ * @param content - Mã nguồn Go.
+ * @returns Nội dung các literal kèm vị trí 1-based bên trong `content`.
  */
 export function extractGoStrings(content: string): ExtractedString[] {
   let tree;
@@ -174,4 +174,36 @@ export function extractGoStrings(content: string): ExtractedString[] {
     return [];
   }
   return collectStrings(tree.rootNode);
+}
+
+/**
+ * Trích comment dòng và khối của Go qua các node comment của tree-sitter, để
+ * dấu mở comment bên trong string literal vẫn giữ nguyên literal.
+ * @param content - Mã nguồn Go.
+ * @returns Nội dung comment (đã bỏ marker) kèm vị trí bên trong `content`.
+ */
+export function extractGoComments(content: string): ExtractedString[] {
+  let tree;
+  try {
+    tree = parser.parse(content);
+  } catch {
+    return [];
+  }
+  const out: ExtractedString[] = [];
+  const visit = (node: SyntaxNode): void => {
+    if (node.type === 'comment') {
+      const inner = node.text.startsWith('//')
+        ? node.text.slice(2)
+        : node.text.slice(2, -2);
+      out.push({
+        text: inner,
+        line: node.startPosition.row + 1,
+        column: node.startPosition.column + 3,
+        offset: node.startIndex + 2,
+      });
+    }
+    for (const child of node.children) visit(child);
+  };
+  visit(tree.rootNode);
+  return out;
 }

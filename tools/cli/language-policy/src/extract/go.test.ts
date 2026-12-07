@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeGoEscapes, extractGoStrings } from './go';
+import { decodeGoEscapes, extractGoComments, extractGoStrings } from './go';
 
 describe('decodeGoEscapes', () => {
   it('decodes the single-character escapes', () => {
@@ -67,5 +67,18 @@ describe('extractGoStrings', () => {
     const strings = extractGoStrings(source);
     expect(strings).toHaveLength(1);
     expect(strings[0]?.text).toBe('English text');
+  });
+});
+
+describe('extractGoComments', () => {
+  it('extracts line and block comments with markers stripped', () => {
+    const content =
+      'package a\n\n// dòng comment\nvar x = 1\n\n/* khối\ncomment */\nvar y = "// string";';
+    const comments = extractGoComments(content);
+    expect(comments.map((c) => c.text)).toEqual([
+      ' dòng comment',
+      ' khối\ncomment ',
+    ]);
+    expect(comments[0]).toMatchObject({ line: 3, column: 3 });
   });
 });

@@ -12,6 +12,7 @@ function findingWith(overrides: Partial<ReportedFinding>): ReportedFinding {
     line: 3,
     column: 15,
     language: 'vue',
+    verdict: 'BLOCK',
     finding: {
       layer: 'diacritic',
       token: 'ế',
@@ -61,7 +62,7 @@ describe('formatReportedFinding', () => {
 describe('formatCaveat', () => {
   it('mirrors the english-headings note about undetectable ASCII Vietnamese', () => {
     expect(formatCaveat()).toBe(
-      'Note: ASCII Vietnamese outside the wordlist and genuinely ambiguous phrasing are not detectable. See the english-validator wordlist policy.',
+      'Note: ASCII Vietnamese outside the wordlist and genuinely ambiguous phrasing are not detectable. See the english-validator and vi-en-validator wordlist policies.',
     );
   });
 });

@@ -1,0 +1,9 @@
+{
+  "ignore": [
+    "**/AGENTS.md",
+    "**/.agents/**",
+    "**/.github/**",
+    "**/.code-review/rules/**",
+    "**/code-review/internal/rules/docs/**"
+  ]
+}

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
-  cacheDir: '../../../.cache/vite/tools/cli/english-strings',
+  cacheDir: '../../../.cache/vite/tools/cli/language-policy',
   root: import.meta.dirname,
   // No tsconfigPaths here: this project imports no @workspace/* via paths,
   // and the `tree-sitter` remap in tsconfig is types-only — runtime must hit
@@ -25,7 +25,7 @@ export default defineConfig(() => ({
     include: [
       '{src,tests,utils}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
     ],
-    name: '@workspace/english-strings',
+    name: '@workspace/language-policy',
     reporters: ['default'],
     testTimeout: 120_000,
     watch: false,

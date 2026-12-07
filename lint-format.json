@@ -14,9 +14,9 @@
         "tools/plugins/eslint/**"
       ]
     },
-    "english-strings": {
+    "language-policy": {
       "path": "node_modules/.bin/tsx",
-      "configs": ["tools/cli/english-strings/**"]
+      "configs": ["tools/cli/language-policy/**", "language-policy.json"]
     },
     "shfmt": {
       "path": ".toolchains/shfmt",
@@ -120,9 +120,9 @@
           ]
         },
         {
-          "tool": "english-strings",
-          "fix": ["tools/cli/english-strings/index.ts"],
-          "check": ["tools/cli/english-strings/index.ts"]
+          "tool": "language-policy",
+          "fix": ["tools/cli/language-policy/index.ts"],
+          "check": ["tools/cli/language-policy/index.ts"]
         }
       ]
     },
@@ -207,12 +207,12 @@
           }
         },
         {
-          "tool": "english-strings",
+          "tool": "language-policy",
           "lintScope": {
             "mode": "workspace"
           },
-          "fix": ["tools/cli/english-strings/index.ts"],
-          "check": ["tools/cli/english-strings/index.ts"]
+          "fix": ["tools/cli/language-policy/index.ts"],
+          "check": ["tools/cli/language-policy/index.ts"]
         }
       ],
       "lintScope": {
@@ -264,12 +264,12 @@
           }
         },
         {
-          "tool": "english-strings",
+          "tool": "language-policy",
           "lintScope": {
             "mode": "workspace"
           },
-          "fix": ["tools/cli/english-strings/index.ts"],
-          "check": ["tools/cli/english-strings/index.ts"]
+          "fix": ["tools/cli/language-policy/index.ts"],
+          "check": ["tools/cli/language-policy/index.ts"]
         }
       ],
       "lintScope": {
@@ -298,6 +298,22 @@
           },
           "fix": ["fs", "--scanners", "misconfig", "--exit-code", "1"],
           "check": ["fs", "--scanners", "misconfig", "--exit-code", "1"]
+        },
+        {
+          "tool": "language-policy",
+          "fix": ["tools/cli/language-policy/index.ts"],
+          "check": ["tools/cli/language-policy/index.ts"]
+        }
+      ]
+    },
+    {
+      "name": "dotenv",
+      "fileGlobs": ["**/.env", "**/.env.*"],
+      "lint": [
+        {
+          "tool": "language-policy",
+          "fix": ["tools/cli/language-policy/index.ts"],
+          "check": ["tools/cli/language-policy/index.ts"]
         }
       ]
     },

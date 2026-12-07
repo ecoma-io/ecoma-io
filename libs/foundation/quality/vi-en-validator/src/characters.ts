@@ -1,7 +1,8 @@
 import { FORBIDDEN_SCRIPTS } from '../../english-validator/index';
 import type { Finding } from './types';
 
-const VIETNAMESE_LETTERS = /[ăâđêôơư\u{1EA0}-\u{1EF9}]/u;
+const VIETNAMESE_LETTERS = /[ăâđêôơưĩũ\u{1EA0}-\u{1EF9}]/u;
+export const VIETNAMESE_EXCLUSIVE_LETTERS = /[ăđơưĩũ\u{1EA0}-\u{1EF9}]/u;
 const FOREIGN_LATIN1_LETTERS = /[ßæåðøþ]/u;
 const LATIN_EXTENDED_RANGE = /[\u{0100}-\u{024F}]/u;
 const SHARED_ACCENTED_LETTERS = /[à-ý]/u;
@@ -9,6 +10,8 @@ const COMBINING_MARK = /^\p{M}$/u;
 const INVISIBLE = /^\p{Cf}$/u;
 const LETTER = /\p{L}/u;
 const ZWJ = '\u{200D}';
+const EMOJI_CHARACTERS =
+  /\p{Extended_Pictographic}|\u{200D}|\u{FE0E}|\u{FE0F}|\u{20E3}|[\u{1F1E6}-\u{1F1FF}]|[\u{1F3FB}-\u{1F3FF}]/u;
 
 function toCodePointLabel(char: string): string {
   return `U+${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`;
@@ -38,7 +41,14 @@ function formatFinding(char: string): Finding {
   };
 }
 
-function classifyCharacter(char: string): Finding | null {
+function classifyCharacter(char: string, blockEmoji: boolean): Finding | null {
+  if (blockEmoji && EMOJI_CHARACTERS.test(char)) {
+    return {
+      layer: 'emoji',
+      token: char,
+      detail: `Emoji character '${char}' (${toCodePointLabel(char)}). Remove it - emoji is not allowed in this text.`,
+    };
+  }
   if (COMBINING_MARK.test(char)) return null;
   if (INVISIBLE.test(char)) {
     if (char === ZWJ) return null;
@@ -57,7 +67,10 @@ function classifyCharacter(char: string): Finding | null {
   return null;
 }
 
-export function classifyCharacters(text: string): Finding[] {
+export function classifyCharacters(
+  text: string,
+  blockEmoji = false,
+): Finding[] {
   if (!/[^\p{ASCII}]/u.test(text)) return [];
   const seen = new Set<string>();
   const findings: Finding[] = [];
@@ -67,7 +80,7 @@ export function classifyCharacters(text: string): Finding[] {
       continue;
     }
     seen.add(char);
-    const finding = classifyCharacter(char);
+    const finding = classifyCharacter(char, blockEmoji);
     if (finding) findings.push(finding);
   }
   return findings;
