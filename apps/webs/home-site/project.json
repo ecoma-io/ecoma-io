@@ -9,7 +9,8 @@
     "responsibilities": [
       "Render the homepage of the Ecoma marketing site (currently a placeholder page).",
       "Host the future public marketing pages of the Ecoma site.",
-      "Establish the workspace Nuxt app setup (config, ESLint, Vitest + Vue Test Utils) as the pattern for future Nuxt apps."
+      "Establish the workspace Nuxt app setup (config, ESLint, Vitest + Vue Test Utils) as the pattern for future Nuxt apps.",
+      "Serve public, search-engine-critical pages pre-rendered server-side (SSR/SSG/ISR) without a login wall."
     ],
     "nonResponsibilities": [
       "It does not own authentication; login flows through id-site (SSO).",

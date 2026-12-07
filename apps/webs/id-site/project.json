@@ -16,7 +16,8 @@
       "It does not implement the authentication backend or token issuance; it is the login and identity UI surface only.",
       "A passwordless system has no registration and no forgot-password pages; it does not provide them.",
       "It does not develop UI components; those live in the ui/* packages.",
-      "It does not handle English text validation or commitlint enforcement."
+      "It does not handle English text validation or commitlint enforcement.",
+      "It is a client-only SPA (`ssr: false`); it does not target search-engine-visible content."
     ]
   }
 }

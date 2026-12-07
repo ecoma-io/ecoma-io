@@ -27,8 +27,8 @@ const fixtures: { dir: string; cleanup(): void }[] = [];
  * không scrub thì fixture ghim vào repo thật của workspace).
  * @returns Repo đã init; dọn dẹp qua `fixtures` ở afterAll.
  */
-function initRepo(): GitRepo {
-  const repo = createGitRepo({ prefix: 'dx-signing-repo-' });
+function initRepo(objectFormat?: 'sha1' | 'sha256'): GitRepo {
+  const repo = createGitRepo({ prefix: 'dx-signing-repo-', objectFormat });
   fixtures.push(repo);
   // Format signing tường minh: machine global có thể để `ssh` mà không có key.
   repo.git(['config', 'gpg.format', 'openpgp']);
@@ -160,6 +160,21 @@ describe('parseCatFileBatch', () => {
     expect(parseCatFileBatch([sha1, sha2], output)).toStrictEqual({
       ok: true,
       unsigned: [sha2],
+    });
+  });
+
+  it('splits a batch of sha-256 commits', () => {
+    expect.hasAssertions();
+    const signedId = 'a'.repeat(64),
+      unsignedId = 'b'.repeat(64),
+      output = Buffer.concat([
+        batchEntry(signedId, signedObject),
+        batchEntry(unsignedId, unsignedObject),
+      ]);
+
+    expect(parseCatFileBatch([signedId, unsignedId], output)).toStrictEqual({
+      ok: true,
+      unsigned: [unsignedId],
     });
   });
 
@@ -413,6 +428,20 @@ describe('listUnpushedCommits', () => {
     expect(first).not.toStrictEqual(second);
   });
 
+  it('lists commits of a sha-256 repository', async () => {
+    expect.hasAssertions();
+    const repo = initRepo('sha256'),
+      pushed = commit(repo, 'chore: pushed already');
+    markAsPushed(repo);
+    const unpushed = commit(repo, 'chore: unpushed');
+
+    expect(pushed).toMatch(/^[0-9a-f]{64}$/);
+    expect(await listUnpushedCommits(repo.dir)).toStrictEqual({
+      commits: [unpushed],
+      ok: true,
+    });
+  });
+
   it('treats a repository with no remote as having everything unpushed', async () => {
     expect.hasAssertions();
     const repo = initRepo();
@@ -616,6 +645,17 @@ describe('checkHeadCommitSignature', () => {
     expect(await readHeadFromGit(initRepo().dir)).toStrictEqual({
       ok: true,
       sha: undefined,
+    });
+  });
+
+  it('reads HEAD as the full sha-256 commit id', async () => {
+    expect.hasAssertions();
+    const repo = initRepo('sha256'),
+      sha = commit(repo, 'chore: sha-256 head');
+
+    expect(await readHeadFromGit(repo.dir)).toStrictEqual({
+      ok: true,
+      sha,
     });
   });
 

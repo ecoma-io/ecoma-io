@@ -14,7 +14,8 @@
       "It is internal-only: no consumer- or provider-facing features.",
       "It does not own authentication; login flows through id-site (SSO).",
       "It does not develop UI components; those live in the ui/* packages.",
-      "It does not handle English text validation or commitlint enforcement."
+      "It does not handle English text validation or commitlint enforcement.",
+      "It is a client-only SPA (`ssr: false`); it does not target search-engine-visible content."
     ]
   }
 }

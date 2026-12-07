@@ -249,7 +249,7 @@ func (e *engine) loadRange(ctx context.Context) ([]FileDiff, error) {
 // mergeBase trả về merge-base của hai SHA đã seal; hai nhánh không có
 // tổ tiên chung là lỗi cứng.
 func (e *engine) mergeBase(ctx context.Context, from, to string) (string, error) {
-	out, err := e.runGit(ctx, 64, "merge-base", "--end-of-options", from, to)
+	out, err := e.runGit(ctx, maxRefOutputLimit, "merge-base", "--end-of-options", from, to)
 	if err != nil {
 		// exit 1 với stdout rỗng là "không có merge-base", không phải lỗi git.
 		if gitExitCode(err) == 1 && len(bytes.TrimSpace(out)) == 0 {
