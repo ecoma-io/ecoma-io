@@ -5,8 +5,8 @@
   "projectType": "application",
   "tags": ["kind:tooling"],
   "metadata": {
-    "description": "Unified format/lint dispatcher and repository installer driven by the merged toolchain.yaml manifest.",
-    "purpose": "One command classifies files by manifest class and spawns the owning tool, and one command prepares the repository.",
+    "description": "Unified repo CLI: format/lint dispatch, repo install, git hooks, signing gates and GitHub CI watching.",
+    "purpose": "One command classifies files and spawns the owning tool, one prepares the repo, one watches GitHub CI with verdicts.",
     "responsibilities": [
       "Parse and validate toolchain.yaml (schema version, install semantics, classes, tool resolution, dialect, scope).",
       "Route input files to classes by case-sensitive glob/extension precedence and group SQL files by dialect suffix.",
@@ -18,7 +18,8 @@
       "Synchronize .agents/ skills and subagent definitions into the .claude/ and .opencode/ generated mirrors.",
       "Install git hook shims into the repository hooks directory as a parallel install branch.",
       "Run git hook jobs declared in toolchain.yaml via the githook subcommand (argv expansion, parallel).",
-      "Run commit-signing gates (sign-check): config completeness, signature presence on HEAD, unpushed and PR commits."
+      "Run commit-signing gates (sign-check): config completeness, signature presence on HEAD, unpushed and PR commits.",
+      "Watch GitHub CI for a PR (GraphQL statusCheckRollup, mergedAt-keyed) or a run (REST jobs) via gh, with exit codes 0-4."
     ],
     "nonResponsibilities": [
       "Does not own tool-internal configuration (eslint.config.ts, .golangci.yml, prettier.config.ts, .sqlfluff).",
@@ -27,7 +28,9 @@
       "Does not run the agent hooks of tools/agent-hooks; they own their own payloads and triggers.",
       "Does not run project-level nx targets such as verify or conformance checks.",
       "Does not own what hook jobs do (nx targets, commitlint, scanners own their own behavior).",
-      "Does not verify signature validity (cryptographic verify); GitHub verification.verified owns that after push."
+      "Does not verify signature validity (cryptographic verify); GitHub verification.verified owns that after push.",
+      "Does not decide whether to rerun failed checks; its output teaches triage and leaves the action to the caller.",
+      "Does not own gh authentication or token handling; repo selection is a flag and auth comes from the gh CLI context."
     ]
   }
 }
