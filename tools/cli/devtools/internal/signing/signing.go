@@ -167,9 +167,21 @@ func ReadHeadFromGit(ctx context.Context, cwd string) (string, bool, error) {
 // nuốt stdin của pre-push; repo không có remote nào thì mọi commit đều được
 // liệt kê, an toàn hơn là bỏ qua.
 func ListUnpushedCommits(ctx context.Context, cwd string) ([]string, error) {
-	out, _, err := runGit(ctx, cwd, "", "rev-list", "HEAD", "--not", "--remotes")
+	return listCommits(ctx, cwd, "HEAD", "--not", "--remotes")
+}
+
+// ListCommitsInRange trả các commit trong khoảng `base..head`: reachable từ
+// head nhưng không reachable từ base — đúng tập commit một PR đóng góp.
+func ListCommitsInRange(ctx context.Context, cwd, base, head string) ([]string, error) {
+	return listCommits(ctx, cwd, base+".."+head)
+}
+
+// listCommits chạy `git rev-list` và xác thực từng id trả về; mọi lệch format
+// là lỗi fail closed.
+func listCommits(ctx context.Context, cwd string, args ...string) ([]string, error) {
+	out, _, err := runGit(ctx, cwd, "", append([]string{"rev-list"}, args...)...)
 	if err != nil {
-		return nil, fmt.Errorf("git could not list the unpushed commits: %w", err)
+		return nil, fmt.Errorf("git could not list the commits to check: %w", err)
 	}
 	var commits []string
 	for line := range strings.SplitSeq(strings.TrimSpace(out), "\n") {
@@ -178,7 +190,7 @@ func ListUnpushedCommits(ctx context.Context, cwd string) ([]string, error) {
 			continue
 		}
 		if !commitIDRe.MatchString(commit) {
-			return nil, fmt.Errorf("git could not list the unpushed commits: git rev-list returned something that is not a commit id: %q", commit)
+			return nil, fmt.Errorf("git could not list the commits to check: git rev-list returned something that is not a commit id: %q", commit)
 		}
 		commits = append(commits, commit)
 	}
@@ -232,14 +244,23 @@ func readCommitObjects(ctx context.Context, cwd string, commits []string) ([]str
 }
 
 // deps cho phép test tiêm reader thay vì git thật; nil nghĩa là dùng git.
+// noun/fix là từ ngữ của thông báo theo gate (unpushed/pull request).
 type deps struct {
 	cwd         string
+	noun        string
+	fix         string
 	listCommits func(context.Context) ([]string, error)
 	readObjects func(context.Context, []string) ([]string, error)
 	head        func(context.Context) (string, bool, error)
 }
 
 func (d deps) withDefaults() deps {
+	if d.noun == "" {
+		d.noun = "unpushed"
+	}
+	if d.fix == "" {
+		d.fix = `Sign them with ` + "`git rebase --exec \"git commit --amend --no-edit -S\"`" + `, or push with --no-verify.`
+	}
 	if d.listCommits == nil {
 		d.listCommits = func(ctx context.Context) ([]string, error) {
 			return ListUnpushedCommits(ctx, d.cwd)
@@ -279,15 +300,30 @@ func checkPushed(ctx context.Context, d deps) (int, []string) {
 	}
 	if len(unsigned) > 0 {
 		lines := []string{
-			fmt.Sprintf("%d of %d unpushed commit(s) are not signed:", len(unsigned), len(commits)),
+			fmt.Sprintf("%d of %d %s commit(s) are not signed:", len(unsigned), len(commits), d.noun),
 		}
 		for _, commit := range unsigned {
 			lines = append(lines, "- "+commit)
 		}
-		lines = append(lines, `Sign them with `+"`git rebase --exec \"git commit --amend --no-edit -S\"`"+`, or push with --no-verify.`)
+		lines = append(lines, d.fix)
 		return len(commits), lines
 	}
 	return len(commits), nil
+}
+
+// CheckPullRequestCommitSignatures là gate PR trong CI: mọi commit thuộc PR
+// (`base..head`) phải có chữ ký. Khác gate push: commit đã nằm trên remote
+// nên gợi ý sửa là rebase vào base rồi force-push có kiểm soát, không phải
+// `--no-verify`.
+func CheckPullRequestCommitSignatures(ctx context.Context, cwd, base, head string) (int, []string) {
+	return checkPushed(ctx, deps{
+		cwd:  cwd,
+		noun: "pull request",
+		fix:  `Sign them with ` + "`git rebase --exec \"git commit --amend --no-edit -S\" " + base + "`.",
+		listCommits: func(ctx context.Context) ([]string, error) {
+			return ListCommitsInRange(ctx, cwd, base, head)
+		},
+	}.withDefaults())
 }
 
 // CheckHeadCommitSignature là gate post-commit: commit vừa tạo phải có chữ ký.

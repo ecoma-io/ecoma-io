@@ -76,6 +76,15 @@ jobs:
         background: true
         uses: $/.github/actions/setup-playwright
 
+      - name: Check commit signatures of PR
+        id: commit-signing-check
+        if: github.event_name == 'pull_request'
+        background: true
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: go run ./tools/cli/devtools sign-check pr --base "$PR_BASE" --head "$PR_HEAD"
+
       - name: Check title & commit message Of PR
         id: commitlint
         if: github.event_name == 'pull_request'

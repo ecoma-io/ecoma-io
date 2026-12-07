@@ -261,3 +261,22 @@ func TestCheckHeadCommitSignatureFailClosedAndCounts(t *testing.T) {
 		t.Fatalf("checked = %d, problems = %v, want one signed commit", checked, problems)
 	}
 }
+
+func TestPrGateWordingNamesThePullRequestAndItsOwnFix(t *testing.T) {
+	sha := strings.Repeat("a", 40)
+	checked, problems := checkPushed(context.Background(), deps{
+		noun:        "pull request",
+		fix:         "FIX",
+		listCommits: func(context.Context) ([]string, error) { return []string{sha}, nil },
+		readObjects: func(context.Context, []string) ([]string, error) { return []string{sha}, nil },
+	}.withDefaults())
+	if checked != 1 || len(problems) != 3 {
+		t.Fatalf("checked = %d, problems = %v", checked, problems)
+	}
+	if problems[0] != "1 of 1 pull request commit(s) are not signed:" {
+		t.Fatalf("problems[0] = %q", problems[0])
+	}
+	if problems[len(problems)-1] != "FIX" {
+		t.Fatalf("problems[2] = %q", problems[len(problems)-1])
+	}
+}

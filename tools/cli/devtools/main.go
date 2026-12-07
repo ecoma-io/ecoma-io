@@ -232,7 +232,7 @@ func writeUsage(w *os.File) {
   devtools format --write|--check [--all] [--root DIR] [--result text|json] [files...]
   devtools lint --fix|--check [--project PROJECT] [--root DIR] [--result text|json] [files...]
   devtools install [tools...] [--root DIR]
-  devtools sign-check <config|head|push> [--root DIR]
+  devtools sign-check <config|head|push|pr> [--base REF] [--head REF] [--root DIR]
   devtools check [tools...] [--root DIR]
   devtools list [--json] [--root DIR]
   devtools which <tool> [--root DIR]
@@ -243,14 +243,34 @@ func writeUsage(w *os.File) {
 // đủ), head (post-commit — HEAD có chữ ký), push (pre-push — mọi commit chưa
 // lên remote có chữ ký). Gate fail exit 1; lỗi git cũng là gate fail vì gate
 // phải fail closed.
+var signCheckGates = []string{"config", "head", "push", "pr"}
+
+// splitGate tách gate khỏi args bất kể vị trí: `pr --base X` và `--base X pr`
+// đều hợp lệ — flag.Parse dừng ở positional đầu nên cờ viết sau gate cần gate
+// được rút ra trước.
+func splitGate(args []string) (string, []string, bool) {
+	for i, arg := range args {
+		if slices.Contains(signCheckGates, arg) {
+			return arg, slices.Delete(slices.Clone(args), i, i+1), true
+		}
+	}
+	return "", args, false
+}
+
 func runSignCheck(args []string) int {
+	gate, flagArgs, found := splitGate(args)
+	if !found {
+		return usageError("exactly one gate is required: config, head, push or pr")
+	}
 	fs := flag.NewFlagSet("sign-check", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
-	if err := fs.Parse(args); err != nil {
+	base := fs.String("base", "origin/main", "pr gate: base ref (exclusive)")
+	head := fs.String("head", "HEAD", "pr gate: head ref (inclusive)")
+	if err := fs.Parse(flagArgs); err != nil {
 		return usageError(err.Error())
 	}
-	if len(fs.Args()) != 1 {
-		return usageError("exactly one gate is required: config, head or push")
+	if len(fs.Args()) > 0 {
+		return usageError(fmt.Sprintf("unexpected argument %q (only one gate is accepted)", fs.Args()[0]))
 	}
 	workspaceRoot, err := filepath.Abs(*root)
 	if err != nil {
@@ -260,7 +280,7 @@ func runSignCheck(args []string) int {
 		checked  int
 		problems []string
 	)
-	switch gate := fs.Args()[0]; gate {
+	switch gate {
 	case "config":
 		problems = signing.CheckSigningConfig(signing.DefaultConfigReader(workspaceRoot))
 		if len(problems) == 0 {
@@ -271,8 +291,10 @@ func runSignCheck(args []string) int {
 		checked, problems = signing.CheckHeadCommitSignature(context.Background(), workspaceRoot)
 	case "push":
 		checked, problems = signing.CheckPushedCommitSignatures(context.Background(), workspaceRoot)
+	case "pr":
+		checked, problems = signing.CheckPullRequestCommitSignatures(context.Background(), workspaceRoot, *base, *head)
 	default:
-		return usageError(fmt.Sprintf("unknown gate %q (config, head, push)", gate))
+		return usageError(fmt.Sprintf("unknown gate %q (config, head, push, pr)", gate))
 	}
 	if len(problems) > 0 {
 		_, _ = fmt.Fprintln(os.Stderr, "Commit signing check failed:")
@@ -283,9 +305,12 @@ func runSignCheck(args []string) int {
 	}
 	// "0" là thông tin có giá trị: phân biệt "không có gì để kiểm" với "đã
 	// kiểm và không thấy vấn đề".
-	if checked == 0 {
+	switch {
+	case checked == 0:
 		logf("Commit signing check passed: nothing to check.")
-	} else {
+	case gate == "pr":
+		logf("Commit signing check passed: %d pull request commit(s) are signed.", checked)
+	default:
 		logf("Commit signing check passed: %d unpushed commit(s) are signed.", checked)
 	}
 	return 0

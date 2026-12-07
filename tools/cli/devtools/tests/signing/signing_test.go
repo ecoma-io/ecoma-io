@@ -213,6 +213,48 @@ func TestReadHeadFromGit(t *testing.T) {
 	})
 }
 
+func TestCheckPullRequestCommitSignaturesOnRealRepo(t *testing.T) {
+	t.Run("rejects pull request commits and names the base-scoped fix", func(t *testing.T) {
+		repo := setup(t)
+		commitEmpty(repo, "chore: on base")
+		repo.Git("branch", "base")
+		unsigned := commitEmpty(repo, "chore: in pr")
+
+		checked, problems := signing.CheckPullRequestCommitSignatures(context.Background(), repo.Dir, "base", "HEAD")
+		if checked != 1 || len(problems) != 3 {
+			t.Fatalf("checked = %d, problems = %v", checked, problems)
+		}
+		joined := strings.Join(problems, "\n")
+		if problems[0] != "1 of 1 pull request commit(s) are not signed:" || !strings.Contains(joined, unsigned) {
+			t.Fatalf("problems = %v", problems)
+		}
+		if !strings.Contains(joined, "-S\" base") {
+			t.Fatalf("fix hint must name the base ref: %s", joined)
+		}
+	})
+
+	t.Run("ignores commits already on the base", func(t *testing.T) {
+		repo := setup(t)
+		commitEmpty(repo, "chore: on base")
+		repo.Git("branch", "base")
+
+		checked, problems := signing.CheckPullRequestCommitSignatures(context.Background(), repo.Dir, "base", "HEAD")
+		if checked != 0 || len(problems) != 0 {
+			t.Fatalf("checked = %d, problems = %v", checked, problems)
+		}
+	})
+
+	t.Run("fails closed when the base ref does not exist", func(t *testing.T) {
+		repo := setup(t)
+		commitEmpty(repo, "chore: only commit")
+
+		_, problems := signing.CheckPullRequestCommitSignatures(context.Background(), repo.Dir, "no-such-ref", "HEAD")
+		if len(problems) != 1 || !strings.Contains(problems[0], "could not list the commits to check") {
+			t.Fatalf("problems = %v", problems)
+		}
+	})
+}
+
 func TestCheckHeadCommitSignatureOnRealRepo(t *testing.T) {
 	t.Run("reports an unsigned HEAD with the command that fixes it", func(t *testing.T) {
 		repo := setup(t)

@@ -17,7 +17,7 @@
       "Sync pinned JSON Schemas into .schemas/ with a two-tier HTTP cache; generate catalog.json for ESLint.",
       "Synchronize .agents/ skills and subagent definitions into the .claude/ and .opencode/ generated mirrors.",
       "Install git hooks via the pinned lefthook binary after the toolchain branch completes.",
-      "Run commit-signing gates (sign-check): config completeness, signature presence on HEAD and unpushed commits."
+      "Run commit-signing gates (sign-check): config completeness, signature presence on HEAD, unpushed and PR commits."
     ],
     "nonResponsibilities": [
       "Does not own tool-internal configuration (eslint.config.ts, .golangci.yml, prettier.config.ts, .sqlfluff).",
