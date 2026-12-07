@@ -10,6 +10,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { gitEnvironment } from '../src/index';
+
 const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
 const CLI_ENTRY = join(WORKSPACE_ROOT, 'tools/cli/language-policy/index.ts');
 const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
@@ -71,11 +73,16 @@ interface RunResult {
   stderr: string;
 }
 
-function runCli(args: string[], cwd: string = workspace): RunResult {
+function runCli(
+  args: string[],
+  cwd: string = workspace,
+  env?: NodeJS.ProcessEnv,
+): RunResult {
   try {
     const stdout = execFileSync(TSX, [CLI_ENTRY, ...args], {
       cwd,
       encoding: 'utf-8',
+      env: env === undefined ? undefined : { ...process.env, ...env },
     });
     return { status: 0, stdout, stderr: '' };
   } catch (error) {
@@ -100,7 +107,10 @@ beforeAll(() => {
   workspace = mkdtempSync(join(tmpdir(), 'language-policy-cli-'));
   // listTrackedFiles resolves --root via git ls-files, so the scratch
   // workspace must be a git repository.
-  execFileSync('git', ['init', '-q'], { cwd: workspace });
+  execFileSync('git', ['init', '-q'], {
+    cwd: workspace,
+    env: gitEnvironment(),
+  });
   for (const [from, to] of Object.entries(COPY_MAP)) {
     const target = join(workspace, to);
     mkdirSync(dirname(target), { recursive: true });
@@ -335,6 +345,20 @@ describe('language-policy CLI end to end', () => {
         (f) => f.startsWith('data.json') || f.startsWith('styles.css'),
       ),
     ).toBe(false);
+  });
+
+  it('walks the --root repository even under hostile git environment variables', () => {
+    const result = runCli(['--root', workspace], WORKSPACE_ROOT, {
+      GIT_DIR: join(WORKSPACE_ROOT, '.git'),
+      GIT_WORK_TREE: WORKSPACE_ROOT,
+      GIT_INDEX_FILE: join(workspace, 'hostile-index'),
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toBe('');
+    expect(findingsFor(result.stdout, 'src/flags.go').length).toBeGreaterThan(
+      0,
+    );
+    expect(findingsFor(result.stdout, 'src/app.vue').length).toBeGreaterThan(0);
   });
 
   it('exits 2 with a stderr message for an unreadable file', () => {
