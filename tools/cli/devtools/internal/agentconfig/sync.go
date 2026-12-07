@@ -74,7 +74,7 @@ func gitRepoRoot(dir string) (string, error) {
 	if ok {
 		return cached, nil
 	}
-	out, err := gitrun.Run(context.Background(), dir, "-C", dir, "rev-parse", "--show-toplevel")
+	out, err := gitrun.Run(context.Background(), dir, "rev-parse", "--show-toplevel")
 	// Git thiếu hay exit khác 0 đều cùng kết cục: root không resolve được.
 	if err != nil {
 		return "", fmt.Errorf("could not resolve the git repository root for %s: %w", dir, err)

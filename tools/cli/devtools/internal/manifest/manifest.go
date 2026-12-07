@@ -406,6 +406,34 @@ func ValidateRunGrammar(run string) error {
 	return nil
 }
 
+// ExpandRun biến một dòng `run` của manifest thành argv: tách theo khoảng
+// trắng, `{staged_files}` nở thành một argv element mỗi file staged (rỗng thì
+// biến mất), `{N}` lấy tham số vị trí của hook; mọi field khác chứa dấu
+// ngoặc là lỗi cấu hình — fail closed thay vì truyền nguyên văn. Cùng luật
+// grammar với ValidateRunGrammar trong một package nên hai bên không thể
+// lệch nhau.
+func ExpandRun(run string, staged, hookArgs []string) ([]string, error) {
+	var argv []string
+	for field := range strings.FieldsSeq(run) {
+		if field == StagedFilesArg {
+			argv = append(argv, staged...)
+			continue
+		}
+		if n, ok := HookArgIndex(field); ok {
+			if n > len(hookArgs) {
+				return nil, fmt.Errorf("placeholder {%d} has no argument (the hook received %d)", n, len(hookArgs))
+			}
+			argv = append(argv, hookArgs[n-1])
+			continue
+		}
+		if strings.ContainsAny(field, "{}") {
+			return nil, fmt.Errorf("unknown placeholder %q (only %s and {1}..{9} are supported)", field, StagedFilesArg)
+		}
+		argv = append(argv, field)
+	}
+	return argv, nil
+}
+
 var (
 	assetKeyRe   = regexp.MustCompile(`^(linux|darwin|windows)/(x64|arm64|x86)$`)
 	sha256Re     = regexp.MustCompile(`^[0-9a-f]{64}$`)

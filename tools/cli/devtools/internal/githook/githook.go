@@ -13,39 +13,13 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
 	"ecoma.io/tools/cli/devtools/internal/gitrun"
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 )
-
-// ExpandRun biến một dòng `run` của manifest thành argv: tách theo khoảng
-// trắng, `{staged_files}` nở thành một argv element mỗi file staged (rỗng thì
-// biến mất), `{N}` lấy tham số vị trí của hook; mọi field khác chứa dấu
-// ngoặc là lỗi cấu hình — fail closed thay vì truyền nguyên văn. Luật grammar
-// do manifest.ValidateRunGrammar sở hữu, hàm này chỉ áp dụng.
-func ExpandRun(run string, staged, hookArgs []string) ([]string, error) {
-	var argv []string
-	for field := range strings.FieldsSeq(run) {
-		if field == manifest.StagedFilesArg {
-			argv = append(argv, staged...)
-			continue
-		}
-		if n, ok := manifest.HookArgIndex(field); ok {
-			if n > len(hookArgs) {
-				return nil, fmt.Errorf("placeholder {%d} has no argument (the hook received %d)", n, len(hookArgs))
-			}
-			argv = append(argv, hookArgs[n-1])
-			continue
-		}
-		if strings.ContainsAny(field, "{}") {
-			return nil, fmt.Errorf("unknown placeholder %q (only %s and {1}..{9} are supported)", field, manifest.StagedFilesArg)
-		}
-		argv = append(argv, field)
-	}
-	return argv, nil
-}
 
 // listOnce cache một listing git trong vòng đời một hook run để mọi job chia
 // sẻ đúng một lần gọi git.
@@ -97,11 +71,13 @@ func Run(ctx context.Context, def manifest.GitHook, root, name string, hookArgs 
 func (r *hookRunner) runSequential(def manifest.GitHook, hookArgs []string) int {
 	for _, job := range def.Jobs {
 		res := r.runJob(job, hookArgs)
+		if res.err == nil {
+			r.restage(&res)
+		}
 		if res.err != nil {
 			report(r.name, job.Name, res.err)
 			return 1
 		}
-		r.restage(&res)
 	}
 	return 0
 }
@@ -164,7 +140,7 @@ func (r *hookRunner) runJob(job manifest.HookJob, hookArgs []string) jobResult {
 			swept = intersect(staged, unstaged)
 		}
 	}
-	argv, err := ExpandRun(job.Run, staged, hookArgs)
+	argv, err := manifest.ExpandRun(job.Run, staged, hookArgs)
 	if err != nil {
 		return jobResult{err: err}
 	}
@@ -196,7 +172,11 @@ func warnSwept(hook string, swept []string) {
 	if len(swept) == 0 {
 		return
 	}
-	_, _ = fmt.Fprintf(os.Stderr, "[devtools] githook %s: stage_fixed also staged unstaged changes for: %s\n", hook, strings.Join(swept, ", "))
+	quoted := make([]string, len(swept))
+	for i, f := range swept {
+		quoted[i] = strconv.Quote(f)
+	}
+	_, _ = fmt.Fprintf(os.Stderr, "[devtools] githook %s: stage_fixed also staged unstaged changes for: %s\n", hook, strings.Join(quoted, ", "))
 }
 
 // intersect trả file của a cũng có trong b, giữ thứ tự của a.
@@ -238,7 +218,7 @@ func spawn(ctx context.Context, dir string, argv []string) error {
 // listGitFiles chia stdout của một lệnh git diff -z --name-only thành danh
 // sách file; filter ACMR do caller truyền để loại file đã xoá.
 func listGitFiles(ctx context.Context, root string, args ...string) ([]string, error) {
-	out, err := gitrun.Run(ctx, root, args...)
+	out, err := gitrun.RunInherited(ctx, root, args...)
 	if err != nil {
 		return nil, fmt.Errorf("git could not list the files: %w", err)
 	}
@@ -263,7 +243,11 @@ func stageFiles(ctx context.Context, root string, files []string) error {
 	if len(existing) == 0 {
 		return nil
 	}
-	if _, err := gitrun.Run(ctx, root, append([]string{"add", "--"}, existing...)...); err != nil {
+	paths := make([]string, len(existing))
+	for i, f := range existing {
+		paths[i] = ":(literal)" + f
+	}
+	if _, err := gitrun.RunInherited(ctx, root, append([]string{"add", "--"}, paths...)...); err != nil {
 		return fmt.Errorf("git could not stage the fixed files: %w", err)
 	}
 	return nil

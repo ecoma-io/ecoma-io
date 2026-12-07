@@ -18,11 +18,10 @@ func hookDef(jobs ...manifest.HookJob) manifest.GitHook {
 	return manifest.GitHook{Jobs: jobs}
 }
 
-// setup scrub GIT_* (suite chạy dưới hook git của chính workspace) rồi dựng
-// repo fixture; không scrub thì lệnh git trong fixture ghim vào repo thật.
+// setup dựng repo fixture; NewGitRepo tự scrub GIT_* (suite chạy dưới hook
+// git của chính workspace, env stale sẽ trỏ git về repo thật).
 func setup(t *testing.T) *testutils.GitRepo {
 	t.Helper()
-	testutils.ScrubGitEnv()
 	return testutils.NewGitRepo(t)
 }
 
@@ -80,16 +79,15 @@ func TestRunParallelExecutesEveryJobAndFails(t *testing.T) {
 	def := manifest.GitHook{
 		Parallel: true,
 		Jobs: []manifest.HookJob{
+			{Name: "failing", Run: "false"},
 			{Name: "ok", Run: "touch ok.marker"},
-			{Name: "failing-one", Run: "false"},
-			{Name: "failing-two", Run: "false"},
 		},
 	}
 	if code := run(t, def, repo.Dir); code != 1 {
 		t.Fatalf("exit = %d, want 1", code)
 	}
 	if _, err := os.Stat(filepath.Join(repo.Dir, "ok.marker")); err != nil {
-		t.Fatalf("a sibling failure must not cancel a running job: %v", err)
+		t.Fatalf("a job after a failure must still run in parallel mode: %v", err)
 	}
 }
 
@@ -145,6 +143,56 @@ func TestRunStagesFixedFiles(t *testing.T) {
 	}
 	if worktree := repo.Git("diff"); worktree != "" {
 		t.Fatalf("stage_fixed must leave no unstaged change, got:\n%s", worktree)
+	}
+}
+
+func TestRunStagesRestagedPathsLiterally(t *testing.T) {
+	repo := setup(t)
+	repo.Write("report[1].txt", "base\n")
+	repo.Git("add", "report[1].txt")
+	repo.Git("commit", "-q", "--allow-empty", "-m", "chore: base")
+	repo.Write("report[1].txt", "fixed\n")
+	repo.Git("add", "report[1].txt")
+	// Tên chứa class ký tự glob: pathspec của `git add --` vẫn diễn giải
+	// report[1].txt thành pattern và quét luôn report1.txt không liên quan.
+	repo.Write("report1.txt", "untracked-sibling\n")
+
+	def := hookDef(manifest.HookJob{Name: "fix", Run: "sed -i s/fixed/restaged/ report[1].txt", StageFixed: true})
+	if code := run(t, def, repo.Dir); code != 0 {
+		t.Fatalf("exit = %d, want 0", code)
+	}
+	cached := repo.Git("diff", "--cached")
+	if !strings.Contains(cached, "+restaged") {
+		t.Fatalf("the bracketed file must be re-staged, got:\n%s", cached)
+	}
+	if strings.Contains(cached, "untracked-sibling") {
+		t.Fatalf("a glob name must not sweep an unrelated sibling into the index, got:\n%s", cached)
+	}
+}
+
+func TestRunRestagesIntoGitExportedIndex(t *testing.T) {
+	repo := setup(t)
+	repo.Write("f.txt", "base\n")
+	repo.Git("add", "f.txt")
+	repo.Git("commit", "-q", "--allow-empty", "-m", "chore: base")
+	repo.Write("f.txt", "staged\n")
+	repo.Git("add", "f.txt")
+
+	// Git export GIT_INDEX_FILE sang next-index cho partial commit lẫn -a;
+	// mô phỏng đúng trình tự git: next-index khởi tạo từ cây HEAD rồi git
+	// stage path được commit vào đó trước khi hook chạy.
+	next := filepath.Join(repo.Dir, ".git", "next-index")
+	t.Setenv("GIT_INDEX_FILE", next)
+	repo.Git("read-tree", "HEAD")
+	repo.Git("add", "f.txt")
+
+	def := hookDef(manifest.HookJob{Name: "fix", Run: "sed -i s/staged/fixed/ f.txt", StageFixed: true})
+	if code := run(t, def, repo.Dir); code != 0 {
+		t.Fatalf("exit = %d, want 0", code)
+	}
+	cached := repo.Git("diff", "--cached")
+	if !strings.Contains(cached, "+fixed") {
+		t.Fatalf("the fix must land in the git-exported index the commit will read, got:\n%s", cached)
 	}
 }
 
@@ -265,8 +313,8 @@ func TestRunParallelRestagesAfterAllJobsFinish(t *testing.T) {
 	def := manifest.GitHook{
 		Parallel: true,
 		Jobs: []manifest.HookJob{
-			{Name: "fix", Run: "sed -i s/fixed2/staged/ f.txt", StageFixed: true},
 			{Name: "failing-sibling", Run: "false"},
+			{Name: "fix", Run: "sed -i s/fixed2/staged/ f.txt", StageFixed: true},
 		},
 	}
 	if code := run(t, def, repo.Dir); code != 1 {
@@ -293,7 +341,7 @@ func TestRunWarnsWhenStageFixedSweepsUnstagedChanges(t *testing.T) {
 	if code := run(t, def, repo.Dir); code != 0 {
 		t.Fatalf("exit = %d, want 0", code)
 	}
-	if stderr := read(); !strings.Contains(stderr, "stage_fixed also staged unstaged changes for: f.txt") {
+	if stderr := read(); !strings.Contains(stderr, `stage_fixed also staged unstaged changes for: "f.txt"`) {
 		t.Fatalf("stderr = %q, want the swept-boundary warning", stderr)
 	}
 	cached := repo.Git("diff", "--cached")

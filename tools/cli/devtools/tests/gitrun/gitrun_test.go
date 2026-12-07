@@ -68,12 +68,34 @@ func TestExecIgnoresHostGitDirEnvironment(t *testing.T) {
 	repo := testutils.NewGitRepo(t)
 	t.Setenv("GIT_DIR", "/nonexistent/devtools-scrub-test")
 	t.Setenv("GIT_WORK_TREE", "/nonexistent/devtools-scrub-worktree")
+	t.Setenv("GIT_INDEX_FILE", "/nonexistent/devtools-scrub-index")
 	out, err := gitrun.Run(context.Background(), repo.Dir, "rev-parse", "--show-toplevel")
 	if err != nil {
 		t.Fatalf("Run with hostile GIT_* env: %v", err)
 	}
 	if got, want := strings.TrimSpace(out), filepath.Clean(repo.Dir); got != want {
 		t.Fatalf("root = %q, want %q (GIT_DIR won over the scrub)", got, want)
+	}
+	if _, err := gitrun.Run(context.Background(), repo.Dir, "diff", "--cached", "--name-only"); err != nil {
+		t.Fatalf("scrubbed Run must ignore the exported GIT_INDEX_FILE: %v", err)
+	}
+}
+
+func TestExecInheritedKeepsGitExportedIndex(t *testing.T) {
+	testutils.ScrubGitEnv()
+	repo := testutils.NewGitRepo(t)
+	repo.Write("f.txt", "content\n")
+	alt := filepath.Join(repo.Dir, ".git", "alt-index")
+	t.Setenv("GIT_INDEX_FILE", alt)
+	if _, err := gitrun.RunInherited(context.Background(), repo.Dir, "update-index", "--add", "f.txt"); err != nil {
+		t.Fatalf("RunInherited update-index: %v", err)
+	}
+	out, err := gitrun.RunInherited(context.Background(), repo.Dir, "ls-files")
+	if err != nil {
+		t.Fatalf("RunInherited ls-files: %v", err)
+	}
+	if got := strings.TrimSpace(out); got != "f.txt" {
+		t.Fatalf("ls-files = %q, want the file registered in the git-exported index", got)
 	}
 }
 
