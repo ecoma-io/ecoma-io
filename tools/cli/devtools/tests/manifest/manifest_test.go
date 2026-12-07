@@ -467,7 +467,10 @@ func TestLoadWithoutGithooks(t *testing.T) {
 
 func TestLoadRejectsBadGithookName(t *testing.T) {
 	broken := strings.Replace(validManifest+validGithooks, "  pre-commit:", "  Pre_Commit:", 1)
-	loadErr(t, broken, "name must match")
+	loadErr(t, broken, "unknown git hook name")
+
+	broken = strings.Replace(validManifest+validGithooks, "  pre-commit:", "  precommit:", 1)
+	loadErr(t, broken, "unknown git hook name")
 }
 
 func TestLoadRejectsGithookWithoutJobs(t *testing.T) {

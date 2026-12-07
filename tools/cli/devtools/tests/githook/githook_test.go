@@ -16,6 +16,14 @@ func hookDef(jobs ...manifest.HookJob) manifest.GitHook {
 	return manifest.GitHook{Jobs: jobs}
 }
 
+// setup scrub GIT_* (suite chạy dưới hook git của chính workspace) rồi dựng
+// repo fixture; không scrub thì lệnh git trong fixture ghim vào repo thật.
+func setup(t *testing.T) *testutils.GitRepo {
+	t.Helper()
+	testutils.ScrubGitEnv()
+	return testutils.NewGitRepo(t)
+}
+
 func run(t *testing.T, def manifest.GitHook, root string, hookArgs ...string) int {
 	t.Helper()
 	return githook.Run(context.Background(), def, root, "pre-commit", hookArgs)
@@ -29,7 +37,7 @@ func mustNotExist(t *testing.T, path string) {
 }
 
 func TestRunStopsAtFirstFailureSequentially(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	def := hookDef(
 		manifest.HookJob{Name: "first", Run: "touch first.marker"},
 		manifest.HookJob{Name: "failing", Run: "false"},
@@ -45,7 +53,7 @@ func TestRunStopsAtFirstFailureSequentially(t *testing.T) {
 }
 
 func TestRunParallelExecutesEveryJobAndFails(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	def := manifest.GitHook{
 		Parallel: true,
 		Jobs: []manifest.HookJob{
@@ -63,7 +71,7 @@ func TestRunParallelExecutesEveryJobAndFails(t *testing.T) {
 }
 
 func TestRunSucceedsWithAllJobsPassing(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	def := hookDef(
 		manifest.HookJob{Name: "one", Run: "true"},
 		manifest.HookJob{Name: "two", Run: "true"},
@@ -74,7 +82,7 @@ func TestRunSucceedsWithAllJobsPassing(t *testing.T) {
 }
 
 func TestRunFailsClosedOnUnknownPlaceholder(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	def := hookDef(manifest.HookJob{Name: "typo", Run: "true {staged}"})
 	if code := run(t, def, repo.Dir); code != 1 {
 		t.Fatalf("exit = %d, want 1", code)
@@ -82,7 +90,7 @@ func TestRunFailsClosedOnUnknownPlaceholder(t *testing.T) {
 }
 
 func TestRunPassesHookArguments(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	repo.Write("COMMIT_EDITMSG", "chore: subject\n")
 	def := hookDef(manifest.HookJob{Name: "copy", Run: "cp {1} copy.txt"})
 	if code := run(t, def, repo.Dir, "COMMIT_EDITMSG"); code != 0 {
@@ -95,7 +103,7 @@ func TestRunPassesHookArguments(t *testing.T) {
 }
 
 func TestRunStagesFixedFiles(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	repo.Write("f.txt", "new\n")
 	repo.Git("add", "f.txt")
 	repo.Git("commit", "-q", "--allow-empty", "-m", "chore: base")
@@ -117,9 +125,35 @@ func TestRunStagesFixedFiles(t *testing.T) {
 	}
 }
 
+func TestRunForwardsHookStdinToJobs(t *testing.T) {
+	repo := setup(t)
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.WriteString("refs/heads/main old new\n"); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	orig := os.Stdin
+	os.Stdin = r
+	t.Cleanup(func() { os.Stdin = orig })
+
+	def := hookDef(manifest.HookJob{Name: "capture", Run: "tee captured.txt"})
+	if code := run(t, def, repo.Dir); code != 0 {
+		t.Fatalf("exit = %d, want 0", code)
+	}
+	raw, err := os.ReadFile(filepath.Join(repo.Dir, "captured.txt")) // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: đọc-only test data tự dựng. Scope: một dòng test.
+	if err != nil || string(raw) != "refs/heads/main old new\n" {
+		t.Fatalf("captured.txt = %q, err = %v, want the hook stdin", raw, err)
+	}
+}
+
 func TestRunExpandsStagedFilesIntoArguments(t *testing.T) {
 	t.Run("passes every staged file as separate arguments", func(t *testing.T) {
-		repo := testutils.NewGitRepo(t)
+		repo := setup(t)
 		repo.Write("a.txt", "a\n")
 		repo.Write("b.txt", "b\n")
 		repo.Git("add", "a.txt", "b.txt")
@@ -131,7 +165,7 @@ func TestRunExpandsStagedFilesIntoArguments(t *testing.T) {
 	})
 
 	t.Run("passes a single staged file", func(t *testing.T) {
-		repo := testutils.NewGitRepo(t)
+		repo := setup(t)
 		repo.Write("a.txt", "a\n")
 		repo.Git("add", "a.txt")
 
@@ -146,7 +180,7 @@ func TestRunExpandsStagedFilesIntoArguments(t *testing.T) {
 }
 
 func TestRunExcludesDeletedFilesFromStagedList(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	repo.Write("gone.txt", "gone\n")
 	repo.Git("add", "gone.txt")
 	repo.Git("commit", "-q", "-m", "chore: base")
@@ -159,7 +193,7 @@ func TestRunExcludesDeletedFilesFromStagedList(t *testing.T) {
 }
 
 func TestInstallWritesExecutableShims(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	m := &manifest.Manifest{GitHooks: map[string]manifest.GitHook{
 		"pre-commit":  hookDef(manifest.HookJob{Name: "x", Run: "true"}),
 		"commit-msg":  hookDef(manifest.HookJob{Name: "x", Run: "true"}),
@@ -189,7 +223,7 @@ func TestInstallWritesExecutableShims(t *testing.T) {
 }
 
 func TestInstallReExecutesAnExistingNonExecutableHook(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	hooksDir := filepath.Join(repo.Dir, ".git", "hooks")
 	if err := os.MkdirAll(hooksDir, 0o700); err != nil {
 		t.Fatal(err)
@@ -211,6 +245,7 @@ func TestInstallReExecutesAnExistingNonExecutableHook(t *testing.T) {
 }
 
 func TestInstallFailsClosedOutsideGitRepository(t *testing.T) {
+	testutils.ScrubGitEnv()
 	if _, err := githook.Install(context.Background(), &manifest.Manifest{GitHooks: map[string]manifest.GitHook{
 		"pre-commit": hookDef(manifest.HookJob{Name: "x", Run: "true"}),
 	}}, t.TempDir()); err == nil {
@@ -219,7 +254,7 @@ func TestInstallFailsClosedOutsideGitRepository(t *testing.T) {
 }
 
 func TestInstallFollowsAnAbsoluteHooksPath(t *testing.T) {
-	repo := testutils.NewGitRepo(t)
+	repo := setup(t)
 	// core.hooksPath absolute khiến `git rev-parse --git-path hooks` trả về
 	// đường dẫn tuyệt đối; ghép thêm root sẽ ghi shim vào thư mục rác.
 	hooksDir := filepath.Join(repo.Dir, "real-hooks")

@@ -138,6 +138,9 @@ func spawn(ctx context.Context, dir string, argv []string) error {
 	cmd.Dir = dir
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
+	// Git truyền dữ liệu cho hook qua stdin (pre-push: dòng ref update);
+	// job cần thì nhận đúng dữ liệu đó, không cần thì EOF là hành vi vô hại.
+	cmd.Stdin = os.Stdin
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("%s: %w", strings.Join(argv, " "), err)
 	}

@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -303,15 +304,45 @@ func (m *Manifest) validate() error {
 	return m.validateGithooks()
 }
 
-// hookNameRe là tên hook hợp lệ của git: lowercase-hyphen, không dấu chấm —
-// git bỏ qua hook file bắt đầu bằng dấu chấm nên tên kiểu `.foo` sẽ im lặng
-// không chạy.
-var hookNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+// gitHookNames là tên hook thật của git (git help hooks): khai tên lạ thì
+// shim vẫn được ghi nhưng git không bao giờ gọi nó — chặn lúc load thay vì
+// để shim chết im lặng.
+var gitHookNames = []string{
+	"applypatch-msg",
+	"commit-msg",
+	"fsmonitor-watchman",
+	"p4-changelist",
+	"p4-post-changelist",
+	"p4-prepare-changelist",
+	"p4-pre-submit",
+	"post-applypatch",
+	"post-auto-gc",
+	"post-checkout",
+	"post-commit",
+	"post-index-change",
+	"post-merge",
+	"post-receive",
+	"post-rewrite",
+	"post-update",
+	"pre-applypatch",
+	"pre-auto-gc",
+	"pre-merge-commit",
+	"pre-push",
+	"pre-commit",
+	"pre-rebase",
+	"pre-receive",
+	"prepare-commit-msg",
+	"proc-receive",
+	"push-to-checkout",
+	"reference-transaction",
+	"sendemail-validate",
+	"update",
+}
 
 func (m *Manifest) validateGithooks() error {
 	for name, hook := range m.GitHooks {
-		if !hookNameRe.MatchString(name) {
-			return fmt.Errorf("githook %q: name must match %s", name, hookNameRe.String())
+		if !slices.Contains(gitHookNames, name) {
+			return fmt.Errorf("githook %q: unknown git hook name (see git help hooks)", name)
 		}
 		if len(hook.Jobs) == 0 {
 			return fmt.Errorf("githook %q: needs at least one job", name)
