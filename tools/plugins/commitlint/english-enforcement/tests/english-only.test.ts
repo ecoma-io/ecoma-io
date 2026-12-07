@@ -72,13 +72,17 @@ describe('english-only rule', () => {
     expect(valid).toBe(false);
   });
 
-  it('allows an emoji in the body (library is language-only; title charset is ascii-only-header)', () => {
-    const [valid] = englishOnlyRule({
+  it('blocks an emoji in the body (blockEmoji is enforced on commit messages)', () => {
+    const [valid, message] = englishOnlyRule({
       header: 'feat: add login',
       body: 'ship it 🎉',
     });
 
-    expect(valid).toBe(true);
+    expect(valid).toBe(false);
+    expect(message).toContain('Emoji');
+    expect(englishOnlyRule({ header: 'fix: x', body: 'pair 👩‍💻' })[0]).toBe(
+      false,
+    );
   });
 
   it('accepts a fully English commit message', () => {

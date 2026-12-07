@@ -1,8 +1,9 @@
 // Phân loại ký tự non-ASCII theo tín hiệu NGÔN NGỮ. Thư viện chỉ là english
 // validator: chỉ chữ cái/dấu mang ngôn ngữ (\p{L}, \p{M}) và ký tự vô hình
-// (\p{Cf} - bảo mật Trojan Source) tạo finding. Dấu câu, ký hiệu, emoji là
-// neutral - chính sách charset (cho phép/chặn ở đâu) là việc của consumer
-// (commitlint plugin), không phải của thư viện.
+// (\p{Cf} - bảo mật Trojan Source) tạo finding. Dấu câu/ký hiệu là neutral -
+// chính sách charset của chúng là việc của consumer, không phải của thư viện.
+// Emoji (pictograph, VS16, ZWJ, keycap, skin tone, regional indicator) có
+// option riêng ở tầng validator: neutral mặc định, BLOCK khi blockEmoji.
 
 import type { Finding } from './types';
 
@@ -52,6 +53,21 @@ export function formatFinding(char: string): Finding {
     layer: 'format',
     token: char,
     detail: `Invisible or bidirectional control character ${toCodePointLabel(char)}. Remove it - it can hide or reorder text (Trojan Source).`,
+  };
+}
+
+const EMOJI_CHARACTERS =
+  /\p{Extended_Pictographic}|\u{200D}|\u{FE0E}|\u{FE0F}|\u{20E3}|[\u{1F1E6}-\u{1F1FF}]|[\u{1F3FB}-\u{1F3FF}]/u;
+
+export function isEmojiCharacter(char: string): boolean {
+  return EMOJI_CHARACTERS.test(char);
+}
+
+export function formatEmojiFinding(char: string): Finding {
+  return {
+    layer: 'emoji',
+    token: char,
+    detail: `Emoji character '${char}' (${toCodePointLabel(char)}). Remove it - emoji is not allowed in this text.`,
   };
 }
 
