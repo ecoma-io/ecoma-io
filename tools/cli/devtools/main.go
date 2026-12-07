@@ -69,8 +69,8 @@ func runFormat(args []string) int {
 	all := fs.Bool("all", false, "operate on all workspace files from git")
 	root := fs.String("root", ".", "workspace root")
 	resultFmt := fs.String("result", "text", "output format: text|json")
-	if err := fs.Parse(args); err != nil {
-		return usageError(err.Error())
+	if code, done := parseFlags(fs, args); done {
+		return code
 	}
 	if *write == *check {
 		return usageError("exactly one of --write or --check is required")
@@ -93,8 +93,8 @@ func runLint(args []string) int {
 	project := fs.String("project", "", "lint every file owned by this Nx project root instead of positional files")
 	root := fs.String("root", ".", "workspace root")
 	resultFmt := fs.String("result", "text", "output format: text|json")
-	if err := fs.Parse(args); err != nil {
-		return usageError(err.Error())
+	if code, done := parseFlags(fs, args); done {
+		return code
 	}
 	if *fix == *check {
 		return usageError("exactly one of --fix or --check is required")
@@ -216,6 +216,20 @@ func writeText(fs *os.File, result *engine.Result) {
 	}
 }
 
+// parseFlags parse cờ của một subcommand; help tường minh (-h/--help) thoát 0
+// theo quy ước CLI, lỗi parse còn lại là usage error exit 2.
+func parseFlags(fs *flag.FlagSet, args []string) (int, bool) {
+	err := fs.Parse(args)
+	switch {
+	case err == nil:
+		return 0, false
+	case errors.Is(err, flag.ErrHelp):
+		return 0, true
+	default:
+		return usageError(err.Error()), true
+	}
+}
+
 func usageError(message string) int {
 	_, _ = fmt.Fprintf(os.Stderr, "devtools: %s\n", message)
 	writeUsage(os.Stderr)
@@ -320,14 +334,18 @@ func runSignCheck(args []string) int {
 // thư mục hooks gọi lại lệnh này với đúng tham số git truyền thêm (commit-msg
 // nhận đường dẫn file message làm tham số vị trí đầu).
 func runGithook(args []string) int {
+	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
+		writeUsage(os.Stdout)
+		return 0
+	}
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return usageError("a hook name defined in toolchain.yaml githooks is required")
 	}
 	hook := args[0]
 	fs := flag.NewFlagSet("githook", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
-	if err := fs.Parse(args[1:]); err != nil {
-		return usageError(err.Error())
+	if code, done := parseFlags(fs, args[1:]); done {
+		return code
 	}
 	workspaceRoot, err := filepath.Abs(*root)
 	if err != nil {
@@ -366,8 +384,8 @@ type installStep struct {
 func runInstall(args []string) int {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
-	if err := fs.Parse(args); err != nil {
-		return usageError(err.Error())
+	if code, done := parseFlags(fs, args); done {
+		return code
 	}
 	workspaceRoot, err := filepath.Abs(*root)
 	if err != nil {
@@ -513,8 +531,8 @@ func runParallelSteps(steps []installStep) []installOutcome {
 func runCheck(args []string) int {
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
-	if err := fs.Parse(args); err != nil {
-		return usageError(err.Error())
+	if code, done := parseFlags(fs, args); done {
+		return code
 	}
 	m, dirs, code := loadManifestAndDirs(*root)
 	if code != 0 {
@@ -556,8 +574,8 @@ func runList(args []string) int {
 	fs := flag.NewFlagSet("list", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
 	jsonOut := fs.Bool("json", false, "print JSON")
-	if err := fs.Parse(args); err != nil {
-		return usageError(err.Error())
+	if code, done := parseFlags(fs, args); done {
+		return code
 	}
 	m, dirs, code := loadManifestAndDirs(*root)
 	if code != 0 {
@@ -613,8 +631,8 @@ func runList(args []string) int {
 func runWhich(args []string) int {
 	fs := flag.NewFlagSet("which", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
-	if err := fs.Parse(args); err != nil {
-		return usageError(err.Error())
+	if code, done := parseFlags(fs, args); done {
+		return code
 	}
 	if len(fs.Args()) != 1 {
 		return usageError("exactly one tool name is required")
