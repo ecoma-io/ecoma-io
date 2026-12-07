@@ -1,9 +1,35 @@
+import tailwindcss from '@tailwindcss/vite';
 import { defineNuxtConfig } from 'nuxt/config';
+import { resolveTextDirection } from '../../../libs/ui/foundation/src/localization/locale';
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-05',
   devtools: { enabled: true, telemetry: false, timeline: { enabled: true } },
-  modules: ['@nuxt/eslint'],
+  modules: ['@nuxt/eslint', '@nuxtjs/i18n'],
+  css: ['~/assets/css/main.css'],
+  i18n: {
+    defaultLocale: 'en',
+    strategy: 'prefix',
+    locales: [
+      {
+        code: 'en',
+        language: 'en',
+        file: 'en.json',
+        dir: resolveTextDirection('en'),
+      },
+      {
+        code: 'vi',
+        language: 'vi',
+        file: 'vi.json',
+        dir: resolveTextDirection('vi'),
+      },
+    ],
+    detectBrowserLanguage: {
+      useCookie: true,
+      redirectOn: 'root',
+      fallbackLocale: 'en',
+    },
+  },
   typescript: {
     typeCheck: true,
     tsConfig: {
@@ -11,6 +37,7 @@ export default defineNuxtConfig({
     },
   },
   vite: {
+    plugins: [tailwindcss()],
     server: {
       // Cho phép truy cập dev server qua LAN/Tailscale vì hostname truy cập
       // không nằm trong allowlist mặc định của Vite.
