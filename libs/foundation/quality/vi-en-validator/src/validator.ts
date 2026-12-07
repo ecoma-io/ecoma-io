@@ -12,6 +12,17 @@ import type { Finding, Result } from './types';
 
 const WEAK_REVIEW_THRESHOLD = 2;
 const UNKNOWN_REVIEW_THRESHOLD = 2;
+const RATIO_MIN_TOKENS = 5;
+
+export interface ValidateViEnOptions {
+  /** Chặn emoji ở tầng ký tự; mặc định emoji được chấp nhận. */
+  blockEmoji?: boolean;
+  /**
+   * Tỷ lệ tiếng Việt tối thiểu theo phần trăm số từ, từ 0 đến 100.
+   * Mặc định 0 - không đo tỷ lệ.
+   */
+  minVietnamesePercent?: number;
+}
 
 interface ForeignHit {
   token: string;
@@ -50,8 +61,35 @@ function unknownAccentedFinding(tokens: Set<string>): Finding {
   };
 }
 
-export function validateViEn(text: string): Result {
-  const charFindings = classifyCharacters(text);
+function vietnameseRatioFinding(
+  vietnamese: number,
+  total: number,
+  minimum: number,
+): Finding {
+  const percent = Math.floor((vietnamese * 100) / total);
+  return {
+    layer: 'word',
+    language: 'vi',
+    detail: `Vietnamese content is ${percent}% (${vietnamese}/${total} words), below the required ${minimum}%. Write the text in Vietnamese, keeping English technical terms.`,
+  };
+}
+
+export function validateViEn(
+  text: string,
+  options: ValidateViEnOptions = {},
+): Result {
+  const { blockEmoji = false, minVietnamesePercent = 0 } = options;
+  if (
+    !Number.isInteger(minVietnamesePercent) ||
+    minVietnamesePercent < 0 ||
+    minVietnamesePercent > 100
+  ) {
+    throw new RangeError(
+      `minVietnamesePercent must be an integer from 0 to 100, got ${minVietnamesePercent}`,
+    );
+  }
+
+  const charFindings = classifyCharacters(text, blockEmoji);
   if (charFindings.length > 0) {
     return { verdict: 'BLOCK', findings: charFindings };
   }
@@ -60,10 +98,18 @@ export function validateViEn(text: string): Result {
   const weakByLanguage = new Map<LatinLanguageCode, string[]>();
   const unknownAccented = new Set<string>();
   let hasVietnameseEvidence = false;
+  let scorableTokens = 0;
+  let vietnameseTokens = 0;
 
-  for (const { key, hadMarks } of tokenize(text)) {
-    if (VIETNAMESE_STRONG.has(key) || VIETNAMESE_WEAK.has(key)) {
+  for (const { key, hadMarks, isVietnamese } of tokenize(text)) {
+    scorableTokens++;
+    if (
+      VIETNAMESE_STRONG.has(key) ||
+      VIETNAMESE_WEAK.has(key) ||
+      isVietnamese
+    ) {
       hasVietnameseEvidence = true;
+      vietnameseTokens++;
       continue;
     }
     const strongLanguage = LATIN_STRONG.get(key);
@@ -83,6 +129,23 @@ export function validateViEn(text: string): Result {
 
   if (strongHits.length > 0) {
     return { verdict: 'BLOCK', findings: strongHits.map(strongFinding) };
+  }
+
+  if (
+    minVietnamesePercent > 0 &&
+    scorableTokens >= RATIO_MIN_TOKENS &&
+    vietnameseTokens * 100 < minVietnamesePercent * scorableTokens
+  ) {
+    return {
+      verdict: 'BLOCK',
+      findings: [
+        vietnameseRatioFinding(
+          vietnameseTokens,
+          scorableTokens,
+          minVietnamesePercent,
+        ),
+      ],
+    };
   }
 
   const reviewFindings: Finding[] = [];

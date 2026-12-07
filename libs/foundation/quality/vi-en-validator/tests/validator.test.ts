@@ -99,29 +99,138 @@ describe('validateViEn character layer', () => {
   });
 });
 
+describe('validateViEn blockEmoji option', () => {
+  it('blocks pictographs, ZWJ joiners, variation selectors and keycaps when set', () => {
+    const pictograph = validateViEn('nice work \u{2764}\u{FE0F}', {
+      blockEmoji: true,
+    });
+    expect(pictograph.verdict).toBe('BLOCK');
+    expect(pictograph.findings[0]?.layer).toBe('emoji');
+    expect(pictograph.findings[0]?.token).toBe('\u{2764}');
+
+    const joiner = validateViEn('\u{1F468}\u{200D}\u{1F469}', {
+      blockEmoji: true,
+    });
+    expect(joiner.verdict).toBe('BLOCK');
+    expect(joiner.findings.some((f) => f.token === '\u{200D}')).toBe(true);
+
+    const keycap = validateViEn('press 1\u{FE0F}\u{20E3} first', {
+      blockEmoji: true,
+    });
+    expect(keycap.verdict).toBe('BLOCK');
+    expect(keycap.findings.some((f) => f.layer === 'emoji')).toBe(true);
+  });
+
+  it('keeps emoji allowed by default while still blocking invisible characters', () => {
+    expect(validateViEn('nice work \u{2764}\u{FE0F}').verdict).toBe('ALLOW');
+    expect(validateViEn('hidden\u{200B}zero width').verdict).toBe('BLOCK');
+  });
+
+  it('reports each distinct emoji character once', () => {
+    const findings = classifyCharacters('\u{1F600}\u{1F600} \u{2764}', true);
+    expect(findings).toHaveLength(2);
+    expect(findings.every((f) => f.layer === 'emoji')).toBe(true);
+  });
+});
+
+describe('validateViEn minVietnamesePercent option', () => {
+  it('rejects values outside the 0-100 integer range', () => {
+    expect(() => validateViEn('text', { minVietnamesePercent: 101 })).toThrow(
+      RangeError,
+    );
+    expect(() => validateViEn('text', { minVietnamesePercent: -1 })).toThrow(
+      RangeError,
+    );
+    expect(() => validateViEn('text', { minVietnamesePercent: 2.5 })).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      validateViEn('text', { minVietnamesePercent: Number.NaN }),
+    ).toThrow(RangeError);
+  });
+
+  it('does not measure the ratio by default', () => {
+    expect(validateViEn('fix the bug in the parser module').verdict).toBe(
+      'ALLOW',
+    );
+  });
+
+  it('allows mixed text meeting the minimum at 30 percent', () => {
+    const result = validateViEn(
+      'xử lý lỗi đăng nhập bằng google authenticator trên môi trường staging',
+      { minVietnamesePercent: 30 },
+    );
+    expect(result.verdict).toBe('ALLOW');
+    expect(result.findings).toEqual([]);
+  });
+
+  it('blocks English-only text below the minimum at 30 percent', () => {
+    const result = validateViEn('fix the bug in the parser module right now', {
+      minVietnamesePercent: 30,
+    });
+    expect(result.verdict).toBe('BLOCK');
+    expect(result.findings[0]).toMatchObject({ layer: 'word', language: 'vi' });
+    expect(result.findings[0]?.detail).toContain('below the required 30%');
+  });
+
+  it('counts Vietnamese-exclusive letters as evidence without wordlist hits', () => {
+    const result = validateViEn(
+      'hiển thị danh sách người dùng trong bảng điều khiển',
+      { minVietnamesePercent: 30 },
+    );
+    expect(result.verdict).toBe('ALLOW');
+  });
+
+  it('exempts short texts with fewer than 5 scorable words', () => {
+    expect(
+      validateViEn('fix bug này ngay', { minVietnamesePercent: 30 }).verdict,
+    ).toBe('ALLOW');
+  });
+
+  it('does not count shared accented letters as Vietnamese evidence', () => {
+    const result = validateViEn('château côté', { minVietnamesePercent: 30 });
+    expect(result.verdict).toBe('REVIEW');
+    expect(result.findings[0]?.detail).toContain('Unrecognized accented');
+  });
+
+  it('keeps third-language BLOCK precedence over the ratio check', () => {
+    const result = validateViEn('actualizar el parser ahora mismo por favor', {
+      minVietnamesePercent: 30,
+    });
+    expect(result.verdict).toBe('BLOCK');
+    expect(result.findings[0]).toMatchObject({
+      layer: 'word',
+      language: 'es',
+      token: 'actualizar',
+    });
+  });
+});
+
 describe('validateViEn token layer', () => {
   it('strips diacritics into ASCII keys and keeps the hadMarks signal', () => {
     expect(tokenize('Cập Nhật profile')).toEqual([
-      { key: 'cap', hadMarks: true },
-      { key: 'nhat', hadMarks: true },
-      { key: 'profile', hadMarks: false },
+      { key: 'cap', hadMarks: true, isVietnamese: true },
+      { key: 'nhat', hadMarks: true, isVietnamese: true },
+      { key: 'profile', hadMarks: false, isVietnamese: false },
     ]);
   });
 
   it('drops tokens that keep non-decomposable letters after stripping', () => {
-    expect(tokenize('đăng nhập')).toEqual([{ key: 'nhap', hadMarks: true }]);
+    expect(tokenize('đăng nhập')).toEqual([
+      { key: 'nhap', hadMarks: true, isVietnamese: true },
+    ]);
   });
 
   it('ignores numbers, hashes, versions and identifiers', () => {
     expect(tokenize('v1.2.3 a1b2c3 MAX_RETRIES')).toEqual([
-      { key: 'max', hadMarks: false },
-      { key: 'retries', hadMarks: false },
+      { key: 'max', hadMarks: false, isVietnamese: false },
+      { key: 'retries', hadMarks: false, isVietnamese: false },
     ]);
   });
 
   it('splits elisions into separate tokens', () => {
     expect(tokenize("l'utilisateur")).toEqual([
-      { key: 'utilisateur', hadMarks: false },
+      { key: 'utilisateur', hadMarks: false, isVietnamese: false },
     ]);
   });
 });

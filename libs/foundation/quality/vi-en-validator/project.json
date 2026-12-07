@@ -12,10 +12,10 @@
       "Validate text contains only Vietnamese and/or English and return an ALLOW/BLOCK/REVIEW verdict with findings.",
       "Block non-Latin scripts, non-Vietnamese Latin letters and invisible/bidi characters at the character layer.",
       "Score NFD-stripped tokens against the english-validator wordlists: BLOCK on foreign STRONG, REVIEW on 2+ WEAK.",
-      "Never compare Vietnamese against English proportions; foreign-language evidence alone drives the verdict."
+      "Offer blockEmoji and an opt-in minVietnamesePercent (0-100) BLOCK when Vietnamese words fall below the ratio."
     ],
     "nonResponsibilities": [
-      "It does not decide whether text is Vietnamese or English; both languages are allowed and never measured.",
+      "It does not decide whether text is Vietnamese or English; the ratio applies only when a consumer opts in.",
       "It does not integrate with commitlint, eslint or PR checks; the library only returns a verdict.",
       "It does not own the wordlists; they are imported from english-validator, which owns their admission rules.",
       "Latin-script coverage equals wordlist coverage; short unlisted third-language fragments stay undetected.",
