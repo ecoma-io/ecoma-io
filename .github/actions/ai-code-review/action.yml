@@ -1,0 +1,56 @@
+name: 'AI code review'
+description: |
+  Runs the code-review CLI over a commit range and publishes its SARIF
+  report to GitHub code scanning under the immutable category /ai-code-review.
+  Requires a checked-out repository (fetch-depth: 0) and the Go toolchain
+  installed via setup-project. The LLM endpoint and key reach the CLI through
+  the CODE_REVIEW_BASE_URL and CODE_REVIEW_API_KEY environment variables
+  provided by the caller; they are never accepted as inputs.
+  Exit-code discipline: review findings do not fail the review — the report
+  is the deliverable; the CLI failing (exit 1) or producing a missing or
+  empty report fails the step. A review that cannot run must never look like
+  a clean one.
+
+inputs:
+  base:
+    description: 'Base SHA of the review range (exclusive).'
+    required: true
+  head:
+    description: 'Head SHA of the review range (inclusive).'
+    required: true
+  model:
+    description: 'Model id the review CLI reviews with.'
+    required: false
+    default: 'dronie-flash'
+  effort:
+    description: 'Review effort the review CLI runs at.'
+    required: false
+    default: 'high'
+
+runs:
+  using: composite
+  steps:
+    - name: Run code review
+      shell: bash
+      env:
+        CODE_REVIEW_FROM: ${{ inputs.base }}
+        CODE_REVIEW_TO: ${{ inputs.head }}
+        CODE_REVIEW_MODEL: ${{ inputs.model }}
+        CODE_REVIEW_EFFORT: ${{ inputs.effort }}
+      run: |
+        set -euo pipefail
+
+        report_dir="${RUNNER_TEMP}/ai-code-review"
+        rm -rf "$report_dir"
+        mkdir -p "$report_dir"
+
+        go run ./tools/cli/code-review \
+          --format sarif \
+          --output "${report_dir}/results.sarif"
+
+    - name: Upload SARIF to code scanning
+      if: always()
+      uses: $/.github/actions/upload-sarif
+      with:
+        sarif-file: ${{ runner.temp }}/ai-code-review/results.sarif
+        category: /ai-code-review

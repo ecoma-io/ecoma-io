@@ -2,13 +2,12 @@ name: ci-pr
 
 on:
   pull_request:
-  merge_group:
 
 permissions: {}
 
 concurrency:
   group: ci-pr-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -25,7 +24,6 @@ jobs:
 
   scan:
     name: scan
-    if: github.event_name == 'pull_request'
     permissions:
       contents: read
       security-events: write
@@ -34,7 +32,6 @@ jobs:
   code-review:
     name: code-review
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
     timeout-minutes: 120
     permissions:
       contents: read
@@ -53,27 +50,14 @@ jobs:
           node: false
           node-deps: false
 
-      - name: Run code review
-        id: review
+      - name: AI code review
+        uses: $/.github/actions/ai-code-review
         env:
           CODE_REVIEW_BASE_URL: ${{ secrets.ECOMA_LLM_BASE_URL }}
           CODE_REVIEW_API_KEY: ${{ secrets.ECOMA_LLM_API_KEY }}
-          CODE_REVIEW_MODEL: dronie-flash
-          CODE_REVIEW_EFFORT: high
-          CODE_REVIEW_FROM: ${{ github.event.pull_request.base.sha }}
-          CODE_REVIEW_TO: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          go run ./tools/cli/code-review \
-            --format sarif \
-            --output results.sarif
-
-      - name: Upload SARIF to code scanning
-        if: always()
-        uses: $/.github/actions/upload-sarif
         with:
-          sarif-file: results.sarif
-          category: /ai-code-review
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
 
   gate:
     name: gate
@@ -86,6 +70,6 @@ jobs:
     steps:
       - name: Evaluate gate
         uses: $/.github/actions/aggregate-gate
-        with:         
-          results: ${{ github.event_name == 'merge_group' && needs.check.result || join(needs.*.result, ' ') }}
+        with:
+          results: ${{ join(needs.*.result, ' ') }}
           gate-name: ci-pr-gate
