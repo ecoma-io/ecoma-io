@@ -12,6 +12,7 @@ const LETTER = /\p{L}/u;
 const ZWJ = '\u{200D}';
 const EMOJI_CHARACTERS =
   /\p{Extended_Pictographic}|\u{200D}|\u{FE0E}|\u{FE0F}|\u{20E3}|[\u{1F1E6}-\u{1F1FF}]|[\u{1F3FB}-\u{1F3FF}]/u;
+const EMOJI_PICTOGRAPHIC = /\p{Extended_Pictographic}/u;
 
 function toCodePointLabel(char: string): string {
   return `U+${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`;
@@ -41,7 +42,12 @@ function formatFinding(char: string): Finding {
   };
 }
 
-function classifyCharacter(char: string, blockEmoji: boolean): Finding | null {
+function classifyCharacter(
+  char: string,
+  blockEmoji: boolean,
+  prev: string,
+  next: string,
+): Finding | null {
   if (blockEmoji && EMOJI_CHARACTERS.test(char)) {
     return {
       layer: 'emoji',
@@ -51,7 +57,13 @@ function classifyCharacter(char: string, blockEmoji: boolean): Finding | null {
   }
   if (COMBINING_MARK.test(char)) return null;
   if (INVISIBLE.test(char)) {
-    if (char === ZWJ) return null;
+    if (
+      char === ZWJ &&
+      EMOJI_PICTOGRAPHIC.test(prev) &&
+      EMOJI_PICTOGRAPHIC.test(next)
+    ) {
+      return null;
+    }
     return formatFinding(char);
   }
   for (const [name, pattern] of FORBIDDEN_SCRIPTS) {
@@ -67,6 +79,23 @@ function classifyCharacter(char: string, blockEmoji: boolean): Finding | null {
   return null;
 }
 
+const TRANSPARENT_EMOJI_MODIFIER = /[\u{FE0E}\u{FE0F}]|[\u{1F3FB}-\u{1F3FF}]/u;
+
+function emojiNeighbors(chars: string[], i: number): [string, string] {
+  let prev = i - 1;
+  while (prev >= 0 && TRANSPARENT_EMOJI_MODIFIER.test(chars[prev] ?? '')) {
+    prev -= 1;
+  }
+  let next = i + 1;
+  while (
+    next < chars.length &&
+    TRANSPARENT_EMOJI_MODIFIER.test(chars[next] ?? '')
+  ) {
+    next += 1;
+  }
+  return [chars[prev] ?? '', chars[next] ?? ''];
+}
+
 export function classifyCharacters(
   text: string,
   blockEmoji = false,
@@ -74,14 +103,23 @@ export function classifyCharacters(
   if (!/[^\p{ASCII}]/u.test(text)) return [];
   const seen = new Set<string>();
   const findings: Finding[] = [];
-  for (const char of text) {
+  const seenFindings = new Set<string>();
+  const chars = Array.from(text);
+  for (const [i, char] of chars.entries()) {
     const codePoint = char.codePointAt(0);
-    if (codePoint === undefined || codePoint < 0x80 || seen.has(char)) {
+    if (codePoint === undefined || codePoint < 0x80) {
+      continue;
+    }
+    if (char !== ZWJ && seen.has(char)) {
       continue;
     }
     seen.add(char);
-    const finding = classifyCharacter(char, blockEmoji);
-    if (finding) findings.push(finding);
+    const [prev, next] = emojiNeighbors(chars, i);
+    const finding = classifyCharacter(char, blockEmoji, prev, next);
+    if (finding && !seenFindings.has(finding.token ?? finding.detail)) {
+      seenFindings.add(finding.token ?? finding.detail);
+      findings.push(finding);
+    }
   }
   return findings;
 }

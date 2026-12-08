@@ -12,6 +12,7 @@ import type { Finding, Result } from './types';
 
 const WEAK_REVIEW_THRESHOLD = 2;
 const UNKNOWN_REVIEW_THRESHOLD = 2;
+const UNKNOWN_GUARD_MIN_VIETNAMESE = 2;
 const RATIO_MIN_TOKENS = 5;
 
 export interface ValidateViEnOptions {
@@ -95,9 +96,8 @@ export function validateViEn(
   }
 
   const strongHits: ForeignHit[] = [];
-  const weakByLanguage = new Map<LatinLanguageCode, string[]>();
+  const weakByLanguage = new Map<LatinLanguageCode, Set<string>>();
   const unknownAccented = new Set<string>();
-  let hasVietnameseEvidence = false;
   let scorableTokens = 0;
   let vietnameseTokens = 0;
 
@@ -108,7 +108,6 @@ export function validateViEn(
       VIETNAMESE_WEAK.has(key) ||
       isVietnamese
     ) {
-      hasVietnameseEvidence = true;
       vietnameseTokens++;
       continue;
     }
@@ -119,8 +118,8 @@ export function validateViEn(
     }
     const weakLanguage = LATIN_WEAK.get(key);
     if (weakLanguage) {
-      const tokens = weakByLanguage.get(weakLanguage) ?? [];
-      tokens.push(key);
+      const tokens = weakByLanguage.get(weakLanguage) ?? new Set<string>();
+      tokens.add(key);
       weakByLanguage.set(weakLanguage, tokens);
     } else if (hadMarks) {
       unknownAccented.add(key);
@@ -150,14 +149,14 @@ export function validateViEn(
 
   const reviewFindings: Finding[] = [];
   for (const [language, tokens] of weakByLanguage) {
-    if (tokens.length >= WEAK_REVIEW_THRESHOLD) {
-      reviewFindings.push(weakFinding(language, tokens));
+    if (tokens.size >= WEAK_REVIEW_THRESHOLD) {
+      reviewFindings.push(weakFinding(language, [...tokens]));
     }
   }
   if (
     reviewFindings.length === 0 &&
     unknownAccented.size >= UNKNOWN_REVIEW_THRESHOLD &&
-    !hasVietnameseEvidence
+    vietnameseTokens < UNKNOWN_GUARD_MIN_VIETNAMESE
   ) {
     reviewFindings.push(unknownAccentedFinding(unknownAccented));
   }

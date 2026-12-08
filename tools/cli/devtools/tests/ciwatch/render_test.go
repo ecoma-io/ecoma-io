@@ -129,7 +129,7 @@ func TestRenderVerdictCiFailListsFailingChecksAndTeachesTriage(t *testing.T) {
 	for _, fragment := range []string{
 		"EVIDENCE ci/test|COMPLETED|FAILURE",
 		"failed checks: ci/test",
-		"gh run list --commit deadbeef",
+		"gh run list --commit deadbeef01",
 		"per failure MODE",
 		"advisory-checks-included",
 	} {

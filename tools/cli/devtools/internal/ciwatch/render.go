@@ -143,7 +143,7 @@ func RenderVerdictCiFail(verdict RollupVerdict, checks []CheckNode, head string,
 	if mergeQueueState != nil {
 		notes = append(notes, mergeQueueNote(*mergeQueueState))
 	}
-	next := "classify the failure by log signature BEFORE rerunning (read the cause chain, not the top-level assertion; one rerun is allowed per failure MODE, not per run) — locate runs with: gh run list --commit " + short(head)
+	next := "classify the failure by log signature BEFORE rerunning (read the cause chain, not the top-level assertion; one rerun is allowed per failure MODE, not per run) — locate runs with: gh run list --commit " + head
 	return RenderVerdictBlock(
 		"CI_FAIL",
 		"terminal because every check has a final state and none is queued/in_progress/pending; "+strings.Join(failureParts, "; "),
@@ -180,7 +180,7 @@ func RenderVerdictRunFailed(verdict RollupVerdict, checks []CheckNode, head stri
 	}
 	next := fmt.Sprintf(
 		"classify the failure by log signature BEFORE rerunning (read the cause chain, not the top-level assertion; one rerun is allowed per failure MODE, not per run) — logs: gh run view %d --log-failed; runs for this commit: gh run list --commit %s",
-		runID, short(head),
+		runID, head,
 	)
 	return RenderVerdictBlock(
 		"CI_FAIL",

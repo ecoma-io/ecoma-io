@@ -124,19 +124,19 @@ export function validateEnglishOnly(
     return { verdict: 'BLOCK', findings: strongHits.map(strongFinding) };
   }
 
-  const weakByLanguage = new Map<string, string[]>();
+  const weakByLanguage = new Map<string, Set<string>>();
   for (const hit of weakHits) {
-    const tokens = weakByLanguage.get(hit.language) ?? [];
-    tokens.push(hit.token);
+    const tokens = weakByLanguage.get(hit.language) ?? new Set<string>();
+    tokens.add(hit.token);
     weakByLanguage.set(hit.language, tokens);
   }
   const reviewFindings: Finding[] = [];
   for (const [language, tokens] of weakByLanguage) {
-    if (tokens.length >= WEAK_REVIEW_THRESHOLD) {
+    if (tokens.size >= WEAK_REVIEW_THRESHOLD) {
       reviewFindings.push({
         layer: 'word',
         language,
-        detail: `Suspected ${languageName(language)} words: ${tokens
+        detail: `Suspected ${languageName(language)} words: ${[...tokens]
           .map((token) => `"${token}"`)
           .join(', ')}. Confirm the text is English.`,
       });

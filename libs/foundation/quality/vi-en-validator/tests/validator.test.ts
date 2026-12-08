@@ -104,6 +104,46 @@ describe('validateViEn character layer', () => {
       'ALLOW',
     );
   });
+
+  it('blocks zero-width joiners outside emoji sequences', () => {
+    for (const text of [
+      'actua\u{200D}lizar',
+      'nice \u{2764}\u{FE0F}\u{200D}\u{1F525} reg\u{200D}alamos',
+      'aggiorna\u{200D}\u{1F600}to',
+      '\u{1F468}\u{200D}text',
+    ]) {
+      const result = validateViEn(text);
+      expect(result.verdict).toBe('BLOCK');
+      expect(result.findings[0]?.layer).toBe('format');
+    }
+  });
+
+  it('allows emoji ZWJ sequences with variation selectors and skin tones', () => {
+    expect(
+      validateViEn(
+        '\u{1F468}\u{1F3FB}\u{200D}\u{1F91D}\u{200D}\u{1F468}\u{1F3FF} \u{1F469}\u{200D}\u{2764}\u{FE0F}\u{200D}\u{1F48B}\u{200D}\u{1F468} \u{1F3F3}\u{FE0F}\u{200D}\u{1F308}',
+      ).findings,
+    ).toEqual([]);
+  });
+
+  it('allows ZWJ chains between emoji pictographs', () => {
+    expect(
+      validateViEn('nice \u{2764}\u{FE0F}\u{200D}\u{1F525}').findings,
+    ).toEqual([]);
+  });
+
+  it('keeps combining-joiner evasion of foreign wordlists blocked', () => {
+    const result = validateViEn('aggiorna\u{034F}to');
+    expect(result.verdict).toBe('BLOCK');
+    expect(result.findings[0]).toMatchObject({
+      layer: 'word',
+      token: 'aggiornato',
+    });
+  });
+
+  it('ignores marks glued outside word bodies', () => {
+    expect(validateViEn('add ́helper ́method').verdict).toBe('ALLOW');
+  });
 });
 
 describe('validateViEn blockEmoji option', () => {
@@ -222,9 +262,27 @@ describe('validateViEn token layer', () => {
     ]);
   });
 
-  it('drops tokens that keep non-decomposable letters after stripping', () => {
+  it('transliterates stroke-d into the ASCII key', () => {
     expect(tokenize('đăng nhập')).toEqual([
+      { key: 'dang', hadMarks: true, isVietnamese: true },
       { key: 'nhap', hadMarks: true, isVietnamese: true },
+    ]);
+    expect(tokenize('đặt đường')).toEqual([
+      { key: 'dat', hadMarks: true, isVietnamese: true },
+      { key: 'duong', hadMarks: true, isVietnamese: true },
+    ]);
+  });
+
+  it('keeps NFD-decomposed words as whole tokens', () => {
+    expect(tokenize('trường lỗi'.normalize('NFD'))).toEqual([
+      { key: 'truong', hadMarks: true, isVietnamese: true },
+      { key: 'loi', hadMarks: true, isVietnamese: true },
+    ]);
+  });
+
+  it('drops tokens that keep non-decomposable letters after stripping', () => {
+    expect(tokenize('gø fix')).toEqual([
+      { key: 'fix', hadMarks: false, isVietnamese: false },
     ]);
   });
 
@@ -269,8 +327,14 @@ describe('validateViEn verdict tiers', () => {
     expect(result.findings[0]?.detail).toContain('Unrecognized accented');
   });
 
-  it('keeps unrecognized accented words at ALLOW under a Vietnamese word', () => {
-    expect(validateViEn('cho déjà réglé').verdict).toBe('ALLOW');
+  it('keeps unrecognized accented words at ALLOW under two Vietnamese tokens', () => {
+    expect(validateViEn('cho tôi déjà réglé').verdict).toBe('ALLOW');
+  });
+
+  it('reports unrecognized accented words despite a single Vietnamese token', () => {
+    const result = validateViEn('cho déjà réglé');
+    expect(result.verdict).toBe('REVIEW');
+    expect(result.findings[0]?.detail).toContain('Unrecognized accented');
   });
 
   it('counts distinct accented keys only once', () => {
@@ -279,6 +343,57 @@ describe('validateViEn verdict tiers', () => {
 
   it('allows Vietnamese text built purely from wordlisted tokens', () => {
     expect(validateViEn('cập nhật hồ sơ người dùng').verdict).toBe('ALLOW');
+  });
+});
+
+describe('validateViEn Vietnamese false-positive regressions', () => {
+  it.each([
+    'Hàng này',
+    'Bàn này',
+    'Tên này là gì?',
+    'Pair with Trâm and Vân on the checkout fix',
+    'hôm nay réglé côté',
+    'thay thuật ngữ suppression bằng tên khác, xoá suppression trùng lặp, rút gọn suppression còn lại',
+  ])('allows "%s"', (text) => {
+    const result = validateViEn(text);
+    expect(result.verdict).toBe('ALLOW');
+    expect(result.findings).toEqual([]);
+  });
+
+  it('scores NFD text identically to its NFC form at the ratio gate', () => {
+    const text =
+      'fix lỗi trên môi trường staging rồi deploy qua gateway mới như mọi khi';
+    const options = { minVietnamesePercent: 30 };
+    expect(validateViEn(text, options).verdict).toBe('ALLOW');
+    expect(validateViEn(text.normalize('NFD'), options).verdict).toBe('ALLOW');
+  });
+
+  it('counts stroke-d tokens as Vietnamese evidence at the ratio gate', () => {
+    expect(
+      validateViEn('đặt đi đường được đã đếm đợi', {
+        minVietnamesePercent: 30,
+      }).verdict,
+    ).toBe('ALLOW');
+    expect(
+      validateViEn('update gateway module deploy pipeline đặt đường được', {
+        minVietnamesePercent: 30,
+      }).verdict,
+    ).toBe('ALLOW');
+  });
+
+  it('counts new wordlist words toward the ratio for fully Vietnamese text', () => {
+    const result = validateViEn('Cập nhật ngày giao hàng cho đơn hàng', {
+      minVietnamesePercent: 60,
+    });
+    expect(result.verdict).toBe('ALLOW');
+  });
+
+  it('keeps shared-vowel Vietnamese text without wordlist support at REVIEW', () => {
+    for (const text of ['mèo hoang bên kênh', 'Tên hàng']) {
+      const result = validateViEn(text);
+      expect(result.verdict).toBe('REVIEW');
+      expect(result.findings[0]?.detail).toContain('Unrecognized accented');
+    }
   });
 });
 
