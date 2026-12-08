@@ -28,7 +28,7 @@ cargo build --release
 
 ## Testing
 
-23 test xanh (`cargo test`): routing 13, TLS/host 5, reload 5.
+31 test xanh (`cargo test`): routing 13, TLS/host 5, reload 5, edge headers 5, gencert 3.
 
 ## Known limitations
 
