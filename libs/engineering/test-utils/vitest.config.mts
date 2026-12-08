@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   cacheDir: '../../../.cache/vite/libs/engineering/test-utils',
   root: import.meta.dirname,
   // Resolve @workspace/process qua tsconfig.base.json paths: Vite 8 mặc định
-  // KHÔNG bật tsconfigPaths (tham khảo tools/cli/ci-watch).
+  // KHÔNG bật tsconfigPaths (tham khảo tools/cli/code-review).
   resolve: { tsconfigPaths: true },
   test: {
     coverage: {

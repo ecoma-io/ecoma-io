@@ -25,7 +25,7 @@ describe('cliGenerator', () => {
     expect(project.tags).toEqual(['kind:tooling']);
     expect(tree.exists('tools/cli/example/src/index.ts')).toBe(true);
 
-    // Entry gốc bin: runMain wrap app của src/index.ts (kiểu tools/cli/ci-watch).
+    // Entry gốc bin: runMain wrap app của src/index.ts (kiểu tools/cli/code-review).
     const bin = tree.read('tools/cli/example/index.ts', 'utf-8') ?? '';
     expect(bin).toContain("import { runMain } from 'citty'");
     expect(bin).toContain("from './src/index.ts'");

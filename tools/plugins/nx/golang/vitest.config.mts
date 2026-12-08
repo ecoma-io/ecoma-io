@@ -4,7 +4,7 @@ export default defineConfig(() => ({
   cacheDir: '../../../../.cache/vite/tools/plugins/nx/golang',
   root: import.meta.dirname,
   // Resolve @workspace/test-utils và @workspace/nx-plugin-shared qua tsconfig.base.json
-  // paths: Vite 8 mặc định KHÔNG bật tsconfigPaths (xem tools/cli/ci-watch).
+  // paths: Vite 8 mặc định KHÔNG bật tsconfigPaths (xem tools/cli/code-review).
   resolve: { tsconfigPaths: true },
   test: {
     fsModuleCache: true,

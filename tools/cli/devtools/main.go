@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"ecoma.io/tools/cli/devtools/internal/agentconfig"
+	"ecoma.io/tools/cli/devtools/internal/ciwatch"
 	"ecoma.io/tools/cli/devtools/internal/engine"
 	"ecoma.io/tools/cli/devtools/internal/githook"
 	"ecoma.io/tools/cli/devtools/internal/gitrun"
@@ -54,6 +55,8 @@ func run(args []string) int {
 		return runList(args[1:])
 	case "which":
 		return runWhich(args[1:])
+	case "ci-watch":
+		return ciwatch.RunWatchCommand(args[1:])
 	case "--help", "-h":
 		writeUsage(os.Stdout)
 		return 0
@@ -250,6 +253,8 @@ func writeUsage(w *os.File) {
   devtools check [--root DIR] [tools...]
   devtools list [--json] [--root DIR]
   devtools which [--root DIR] <tool>
+  devtools ci-watch [--once] <pr|run> [--run] [--pr] [--repo OWNER/NAME]
+                    [--interval S] [--timeout S] [--no-checks-grace S]
 `)
 }
 

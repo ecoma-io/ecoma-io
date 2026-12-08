@@ -5,7 +5,7 @@ export default defineConfig(() => ({
   root: import.meta.dirname,
   // Resolve @workspace/test-utils và @workspace/nx-plugin-shared qua
   // tsconfig.base.json paths: Vite 8 mặc định KHÔNG bật tsconfigPaths
-  // (tham khảo tools/cli/ci-watch).
+  // (tham khảo tools/cli/code-review).
   resolve: { tsconfigPaths: true },
   test: {
     coverage: {

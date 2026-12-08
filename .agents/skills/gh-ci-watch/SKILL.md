@@ -27,12 +27,21 @@ From the repository root (if the command is not found, `cd` to
 `"$(git rev-parse --show-toplevel)"` first):
 
 ```bash
-pnpm exec tsx tools/cli/ci-watch/index.ts watch  [--once] < PR > --repo [owner/name]
+go run ./tools/cli/devtools ci-watch [--once] <pr|run> [--repo OWNER/NAME]
 ```
 
+- `<pr|run>`: a pull request number, or a workflow run id (a number ≥ 10^8 is
+  auto-detected as a run; `--run`/`--pr` disambiguate explicitly when needed).
 - Default: polls until a terminal verdict (or `--timeout`, default 1800s).
 - `--once`: single snapshot, prints `NOT_TERMINAL` instead of guessing.
 - `--repo owner/name`: watch a PR on another repo (e.g. `--repo ecoma-io/ecoma`).
+- `--interval S` (default 20) and `--no-checks-grace S` (default 120) tune the
+  poll cadence and the fresh-head grace window; `--timeout S` bounds the poll
+  phase only (the grace/precondition phase is never cut short by it).
+
+Run mode watches the workflow run's jobs via the REST API: a CI_SUCCESS there
+means the run finished green, with no merge gate implied (push runs have no
+PR). `mergedAt`/`CLOSED` do not exist in run mode.
 
 Exit codes are the contract: `0` CI_SUCCESS/MERGED, `1` CI_FAIL (there is work
 to do), `2` TIMEOUT/NOT_TERMINAL, `3` NO_CHECKS/CLOSED (CI no longer the

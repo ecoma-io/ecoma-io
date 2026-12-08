@@ -16,7 +16,7 @@
       "Validate manifest rule files and sanitize background context input."
     ],
     "nonResponsibilities": [
-      "Does not watch GitHub CI checks (handled by ci-watch-cli).",
+      "Does not watch GitHub CI checks (handled by the devtools ci-watch subcommand).",
       "Does not verify commit signatures (handled by devtools sign-check).",
       "Does not install or pin toolchain binaries (handled by devtools).",
       "Does not sync agent configs or install git hooks (handled by devtools install).",
