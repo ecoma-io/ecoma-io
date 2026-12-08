@@ -92,6 +92,7 @@ export const VIETNAMESE_STRONG: ReadonlySet<string> = new Set([
   'loc',
   'nem',
   'vong',
+  'giup',
   // Đối tượng / khái niệm
   'nguoi',
   'muc',
@@ -160,6 +161,10 @@ export const VIETNAMESE_STRONG: ReadonlySet<string> = new Set([
   'hoi',
   'nhac',
   'nen',
+  'ngay',
+  'hom',
+  'vua',
+  'vay',
   // Compound ghép liền - bắt identifier camelCase (quanLy, capNhat, guiEmail...)
   'dangnhap',
   'dangky',
@@ -418,4 +423,16 @@ export const VIETNAMESE_WEAK: ReadonlySet<string> = new Set([
   // (spaced lẫn hyphenated "ad-hoc") - demote về WEAK, compound 'hocsinh'
   // ở STRONG bù lại tín hiệu identifier.
   'hoc',
+  'nay',
+  'thang',
+  'lien',
+  'sinh',
+  'tram',
+  'chan',
+  'luc',
+  'ong',
+  'nhu',
+  'sau',
+  'gioi',
+  'tinh',
 ]);

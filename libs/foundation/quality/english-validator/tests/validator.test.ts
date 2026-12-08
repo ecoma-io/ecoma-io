@@ -175,8 +175,8 @@ describe('validateEnglishOnly review tier', () => {
     );
   });
 
-  it('counts repeated weak tokens toward the review threshold', () => {
-    expect(validateEnglishOnly('phi phi phi').verdict).toBe('REVIEW');
+  it('keeps repeated weak tokens at ALLOW', () => {
+    expect(validateEnglishOnly('phi phi phi').verdict).toBe('ALLOW');
   });
 
   it('returns REVIEW for two weak tokens of the same latin language', () => {
@@ -335,5 +335,31 @@ describe('wordlist data integrity', () => {
     for (const word of ['actualizar', 'perfil', 'usuario', 'corriger']) {
       expect(LATIN_STRONG.has(word)).toBe(true);
     }
+  });
+
+  it.each(['vua', 'ngay', 'hom', 'giup', 'vay'])(
+    'blocks bare "%s" as Vietnamese',
+    (word) => {
+      expect(validateEnglishOnly(`deploy ${word}`).verdict).toBe('BLOCK');
+    },
+  );
+
+  it.each([
+    ['thang', 'lien'],
+    ['nhu', 'sau'],
+    ['gioi', 'tinh'],
+    ['sinh', 'chan'],
+    ['luc', 'ong'],
+    ['nay', 'tram'],
+  ])('reviews the weak pair "%s %s" as Vietnamese', (first, second) => {
+    expect(validateEnglishOnly(`${first} ${second}`).verdict).toBe('REVIEW');
+    expect(validateEnglishOnly(first).verdict).toBe('ALLOW');
+  });
+
+  it('counts repeated weak words once per language', () => {
+    expect(
+      validateEnglishOnly('the suppression suppression suppression module')
+        .verdict,
+    ).toBe('ALLOW');
   });
 });

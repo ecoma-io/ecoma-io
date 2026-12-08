@@ -11,7 +11,7 @@
     "responsibilities": [
       "Validate text contains only Vietnamese and/or English and return an ALLOW/BLOCK/REVIEW verdict with findings.",
       "Block non-Latin scripts, non-Vietnamese Latin letters and invisible/bidi characters at the character layer.",
-      "Score NFD-stripped tokens against the english-validator wordlists: BLOCK on foreign STRONG, REVIEW on 2+ WEAK.",
+      "Score mark-stripped ASCII keys against the wordlists: BLOCK on foreign STRONG, REVIEW on 2+ distinct foreign WEAK.",
       "Offer blockEmoji and an opt-in minVietnamesePercent (0-100) BLOCK when Vietnamese words fall below the ratio."
     ],
     "nonResponsibilities": [
