@@ -20,15 +20,23 @@ interface MailRecord {
   text?: string;
 }
 
-interface DeliverRecord extends MailRecord {
-  reject?: boolean;
-  forwardTo?: string;
-}
-
 interface HandlerAction {
   action: 'accept' | 'forward' | 'reject';
   rcptTo?: string;
   reason?: string;
+}
+
+const HANDLER_ACTIONS = ['accept', 'forward', 'reject'] as const;
+
+const invalidBody = (): Response =>
+  Response.json({ error: 'request body must be valid JSON' }, { status: 400 });
+
+async function readJson<T>(req: Request): Promise<T | null> {
+  try {
+    return await req.json<T>();
+  } catch {
+    return null;
+  }
 }
 
 async function ingest(env: Env, row: Record<string, unknown>): Promise<void> {
@@ -43,7 +51,8 @@ async function ingest(env: Env, row: Record<string, unknown>): Promise<void> {
 }
 
 async function send(req: Request, env: Env): Promise<Response> {
-  const mail = await req.json<MailRecord>();
+  const mail = await readJson<MailRecord>(req);
+  if (!mail) return invalidBody();
   if (!mail.to || !mail.subject) {
     return Response.json(
       { error: 'to and subject are required' },
@@ -64,13 +73,17 @@ async function send(req: Request, env: Env): Promise<Response> {
     id,
     received_at: receivedAt,
     direction: 'outbound',
-    ...mail,
+    from: mail.from ?? null,
+    to: mail.to,
+    subject: mail.subject,
+    text: mail.text ?? null,
   });
   return Response.json({ id, receivedAt });
 }
 
 async function deliver(req: Request, env: Env): Promise<Response> {
-  const mail = await req.json<DeliverRecord>();
+  const mail = await readJson<MailRecord>(req);
+  if (!mail) return invalidBody();
   if (!mail.from || !mail.to || !mail.subject) {
     return Response.json(
       { error: 'from, to and subject are required' },
@@ -80,14 +93,25 @@ async function deliver(req: Request, env: Env): Promise<Response> {
   const handler = env.HANDLER;
   if (!handler)
     return Response.json({ error: 'no HANDLER binding' }, { status: 500 });
-  const res = await handler.fetch('https://backend-x-new/inbound-email', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(mail),
-  });
-  if (!res.ok)
+  let action: HandlerAction;
+  try {
+    const res = await handler.fetch('https://backend-x-new/inbound-email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(mail),
+    });
+    if (!res.ok)
+      return Response.json({ error: 'email handler failed' }, { status: 502 });
+    action = await res.json<HandlerAction>();
+  } catch {
     return Response.json({ error: 'email handler failed' }, { status: 502 });
-  const action = await res.json<HandlerAction>();
+  }
+  if (!HANDLER_ACTIONS.includes(action.action)) {
+    return Response.json(
+      { error: `unsupported handler action: ${action.action}` },
+      { status: 502 },
+    );
+  }
   const status =
     action.action === 'reject'
       ? 'rejected'
