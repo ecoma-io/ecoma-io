@@ -119,8 +119,52 @@ describe('mail-sink outbound send double', () => {
       id: body.id,
       received_at: body.receivedAt,
       direction: 'outbound',
+      from: null,
       to: 'a@b.c',
       subject: 'hello',
+      text: null,
+    });
+  });
+
+  it('returns 400 when the send body is not valid JSON', async () => {
+    const res = await worker.fetch(
+      new Request('https://mail.test/send', {
+        method: 'POST',
+        body: 'not json',
+      }),
+      { OBS },
+    );
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: 'request body must be valid JSON',
+    });
+  });
+
+  it('drops unknown body fields from the ingested outbound row', async () => {
+    const res = await worker.fetch(
+      new Request('https://mail.test/send', {
+        method: 'POST',
+        body: JSON.stringify({
+          to: 'a@b.c',
+          subject: 'hello',
+          text: 'body',
+          injected: 'metadata',
+        }),
+      }),
+      { OBS },
+    );
+    const body = await res.json<{ id: string; receivedAt: string }>();
+    const row = jsonBody(vi.mocked(globalThis.fetch).mock.calls.at(0));
+
+    expect(row).toEqual({
+      id: body.id,
+      received_at: body.receivedAt,
+      direction: 'outbound',
+      from: null,
+      to: 'a@b.c',
+      subject: 'hello',
+      text: 'body',
     });
   });
 
@@ -195,6 +239,62 @@ describe('mail-sink inbound deliver double', () => {
 
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: 'email handler failed' });
+  });
+
+  it('returns 400 when the deliver body is not valid JSON', async () => {
+    const res = await worker.fetch(
+      new Request('https://mail.test/deliver', {
+        method: 'POST',
+        body: 'not json',
+      }),
+      { OBS, HANDLER: handlerOk({ action: 'accept' }) },
+    );
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: 'request body must be valid JSON',
+    });
+  });
+
+  it('returns 502 when the handler fetch rejects', async () => {
+    const handler = {
+      fetch: vi.fn(async (): Promise<Response> => {
+        throw new Error('binding down');
+      }),
+    };
+    const res = await deliver(
+      { from: 'x@y.z', to: 'a@b.c', subject: 'hi' },
+      { OBS, HANDLER: handler },
+    );
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'email handler failed' });
+  });
+
+  it('returns 502 when the handler responds with a non-JSON body', async () => {
+    const handler = {
+      fetch: vi.fn(async () => new Response('ok', { status: 200 })),
+    };
+    const res = await deliver(
+      { from: 'x@y.z', to: 'a@b.c', subject: 'hi' },
+      { OBS, HANDLER: handler },
+    );
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'email handler failed' });
+  });
+
+  it('returns 502 and ingests nothing for unknown handler actions', async () => {
+    const res = await deliver(
+      { from: 'x@y.z', to: 'a@b.c', subject: 'hi' },
+      { OBS, HANDLER: handlerOk({ action: 'bounce' }) },
+    );
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({
+      error: 'unsupported handler action: bounce',
+    });
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
   it('ingests handler actions as dispositions and echoes the action', async () => {
