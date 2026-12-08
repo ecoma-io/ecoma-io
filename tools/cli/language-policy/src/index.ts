@@ -261,6 +261,54 @@ const HELP_EXEMPTIONS = [
   `plus the "ignore" globs from ${CONFIG_FILENAME} at the workspace root (English-mandated surfaces such as AGENTS.md, .agents, .github, LLM review-rule docs)`,
 ].join('; ');
 
+// Gate body của pull request: body chỉ được tiếng Việt hoặc tiếng Anh (giống
+// bước CI "Check pull request body language"), body rỗng không thỏa chính
+// sách. REVIEW cũng fail — gate phải fail closed như CI, khác với chế độ
+// quét file (REVIEW chỉ bị bỏ qua lặng lẽ).
+export function validatePrBodyText(body: string): string[] {
+  if (!body.trim()) {
+    return [
+      '[pr-body] the pull request body is empty; the repository policy requires a Vietnamese body.',
+    ];
+  }
+  const result = validateViEn(body);
+  if (result.verdict === 'ALLOW') return [];
+  const lines = result.findings.map((finding) => {
+    const token =
+      finding.token === undefined ? '' : ' ' + JSON.stringify(finding.token);
+    const language =
+      finding.language === undefined ? '' : ` (${finding.language})`;
+    return `[pr-body] ${finding.layer}${language}${token}: ${finding.detail}`;
+  });
+  lines.push(
+    `[pr-body] verdict ${result.verdict}: the pull request body must contain Vietnamese or English only.`,
+  );
+  return lines;
+}
+
+function readPrBody(source: string): string {
+  if (source === '-') return readFileSync(0, 'utf-8');
+  return readFileSync(source, 'utf-8');
+}
+
+function runPrBodyMode(source: string): void {
+  let body: string;
+  try {
+    body = readPrBody(source);
+  } catch (error) {
+    console.error(
+      `language-policy: cannot read the pull request body from ${
+        source === '-' ? 'stdin' : source
+      }: ${String(error)}`,
+    );
+    process.exitCode = 2;
+    return;
+  }
+  const lines = validatePrBodyText(body);
+  for (const line of lines) console.error(line);
+  process.exitCode = lines.length > 0 ? 1 : 0;
+}
+
 const app = defineCommand({
   meta: {
     name: 'language-policy',
@@ -273,8 +321,18 @@ const app = defineCommand({
       description:
         'Walk this directory for files instead of validating positional files (respects .gitignore via git ls-files).',
     },
+    prBodyFile: {
+      type: 'string',
+      description:
+        'Validate one pull-request body (a file path, or - to pipe it on stdin) instead of the file walk: an empty body or a non-ALLOW verdict exits 1, a passing body exits 0 silently. This is the mode the CI "Check pull request body language" step and the git-guard pre-create hook call.',
+    },
   },
   run: async (ctx) => {
+    const prBodyFile = ctx.args.prBodyFile;
+    if (typeof prBodyFile === 'string' && prBodyFile.length > 0) {
+      runPrBodyMode(prBodyFile);
+      return;
+    }
     const files = ctx.args._.map(String);
     const root = ctx.args.root;
     let isExempt: (relPath: string) => boolean;
