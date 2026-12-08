@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "preview-version-router",
+  "sourceRoot": "tools/preview/version-router/src",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Workerd routing worker for the preview version matrix: path-selected bindings with forced-version header.",
+    "purpose": "Host old and new backend versions side by side in one preview runtime, selected per request without redeploying.",
+    "responsibilities": [
+      "Route /x/* and /y/* to the X_OLD/X_NEW/Y_OLD/Y_NEW service bindings, defaulting to NEW.",
+      "Force old/new via the x-be-version request header and echo it via x-served-by and x-be-version response headers.",
+      "Emit one JSON event per request (dependency, version, forced, path, status, duration) to OBS via waitUntil."
+    ],
+    "nonResponsibilities": [
+      "It does not load-balance within a version; a version maps to exactly one binding.",
+      "It does not implement frontend version selection; the edge proxy owns hostname-based frontend versioning.",
+      "It does not own trace or log pipelines; the observability gateway worker owns that transport."
+    ]
+  }
+}
