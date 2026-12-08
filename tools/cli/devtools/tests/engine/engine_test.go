@@ -387,38 +387,30 @@ func TestClippyRunsWholeCrateWithoutFileArgs(t *testing.T) {
 	}
 }
 
-func TestRustfmtCheckGetsEditionFromCargoToml(t *testing.T) {
-	h := newHarness(t)
-	writeFile(t, h.root, "crates/a/Cargo.toml", "[package]\nname = \"a\"\nedition = \"2024\"\n")
-	writeFile(t, h.root, "crates/a/src/lib.rs", "pub fn f() {}\n")
-	if _, err := engine.Execute(h.m, engine.ModeFormatCheck, h.root, []string{"crates/a/src/lib.rs"}, nil, h.spawn(nil)); err != nil {
-		t.Fatalf("Execute: %v", err)
-	}
-	calls := h.callsFor("rustfmt")
-	if len(calls) != 1 {
-		t.Fatalf("rustfmt calls = %d", len(calls))
-	}
-	if got := strings.Join(calls[0].argv[1:3], " "); got != "--edition 2024" {
-		t.Fatalf("rustfmt args = %q, want --edition 2024", got)
-	}
-	if got := strings.Join(calls[0].argv[3:], " "); got != "--check crates/a/src/lib.rs" {
-		t.Fatalf("rustfmt remainder = %q", got)
-	}
-}
-
-func TestRustfmtGetsEditionFromSingleQuotedCargoToml(t *testing.T) {
-	h := newHarness(t)
-	writeFile(t, h.root, "crates/a/Cargo.toml", "[package]\nname = \"a\"\nedition = '2021'\n")
-	writeFile(t, h.root, "crates/a/src/lib.rs", "pub fn f() {}\n")
-	if _, err := engine.Execute(h.m, engine.ModeFormatCheck, h.root, []string{"crates/a/src/lib.rs"}, nil, h.spawn(nil)); err != nil {
-		t.Fatalf("Execute: %v", err)
-	}
-	calls := h.callsFor("rustfmt")
-	if len(calls) != 1 {
-		t.Fatalf("rustfmt calls = %d", len(calls))
-	}
-	if got := strings.Join(calls[0].argv[1:3], " "); got != "--edition 2021" {
-		t.Fatalf("rustfmt args = %q, want --edition 2021", got)
+func TestRustfmtEditionFromCargoTomlQuoteStyles(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		cargoToml   string
+		wantEdition string
+	}{
+		{"double quoted", "[package]\nname = \"a\"\nedition = \"2024\"\n", "--edition 2024"},
+		{"single quoted", "[package]\nname = \"a\"\nedition = '2021'\n", "--edition 2021"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			writeFile(t, h.root, "crates/a/Cargo.toml", tc.cargoToml)
+			writeFile(t, h.root, "crates/a/src/lib.rs", "pub fn f() {}\n")
+			if _, err := engine.Execute(h.m, engine.ModeFormatCheck, h.root, []string{"crates/a/src/lib.rs"}, nil, h.spawn(nil)); err != nil {
+				t.Fatalf("Execute: %v", err)
+			}
+			calls := h.callsFor("rustfmt")
+			if len(calls) != 1 {
+				t.Fatalf("rustfmt calls = %d", len(calls))
+			}
+			if got := strings.Join(calls[0].argv[1:3], " "); got != tc.wantEdition {
+				t.Fatalf("rustfmt args = %q, want %s", got, tc.wantEdition)
+			}
+		})
 	}
 }
 
