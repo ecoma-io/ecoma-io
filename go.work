@@ -11,3 +11,5 @@ use ./tools/agent-hooks/git-guard
 use ./tools/agent-hooks/lint
 
 use ./tools/agent-hooks/projects-map
+
+use ./tools/cli/db-migrator
