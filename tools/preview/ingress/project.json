@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "preview-ingress",
+  "sourceRoot": "tools/preview/preview-proxy/src",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Rust TLS edge proxy for preview environments: host routing, two-class Cloudflare header emulation, hot-reload.",
+    "purpose": "Terminate TLS and route preview hostnames to workerd listeners while injecting Cloudflare free-plan headers.",
+    "responsibilities": [
+      "Route requests by Host/SNI to configured upstreams with per-listener TLS and multi-certificate SNI.",
+      "Inject always-overwrite Cloudflare headers: CF-Ray, CF-Connecting-IP, CF-Visitor, X-Forwarded-Proto, CDN-Loop.",
+      "Inject opt-in fill-if-absent location headers where the client-supplied value wins.",
+      "Hot-reload the edge config with validated last-good semantics.",
+      "Provide the gencert helper binary for self-signed development certificates."
+    ],
+    "nonResponsibilities": [
+      "It does not bundle or supervise workerd; the preview runtime image owns process supervision.",
+      "It does not generate preview configs (capnp, edge yaml) from workspace metadata; a generator owns that.",
+      "It does not build, publish or deploy container images; infra projects own those."
+    ]
+  }
+}
