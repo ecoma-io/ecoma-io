@@ -406,6 +406,22 @@ func TestRustfmtCheckGetsEditionFromCargoToml(t *testing.T) {
 	}
 }
 
+func TestRustfmtGetsEditionFromSingleQuotedCargoToml(t *testing.T) {
+	h := newHarness(t)
+	writeFile(t, h.root, "crates/a/Cargo.toml", "[package]\nname = \"a\"\nedition = '2021'\n")
+	writeFile(t, h.root, "crates/a/src/lib.rs", "pub fn f() {}\n")
+	if _, err := engine.Execute(h.m, engine.ModeFormatCheck, h.root, []string{"crates/a/src/lib.rs"}, nil, h.spawn(nil)); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	calls := h.callsFor("rustfmt")
+	if len(calls) != 1 {
+		t.Fatalf("rustfmt calls = %d", len(calls))
+	}
+	if got := strings.Join(calls[0].argv[1:3], " "); got != "--edition 2021" {
+		t.Fatalf("rustfmt args = %q, want --edition 2021", got)
+	}
+}
+
 func TestRustfmtEditionPerCrate(t *testing.T) {
 	h := newHarness(t)
 	writeFile(t, h.root, "crates/a/Cargo.toml", "[package]\nname = \"a\"\nedition = \"2021\"\n")

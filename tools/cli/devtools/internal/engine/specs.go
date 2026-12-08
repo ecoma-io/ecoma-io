@@ -338,9 +338,12 @@ func cargoEdition(crate string) string {
 	if err != nil {
 		return ""
 	}
-	re := regexp.MustCompile(`(?m)^\s*edition\s*=\s*"([^"]+)"`)
+	re := regexp.MustCompile(`(?m)^\s*edition\s*=\s*(?:"([^"]+)"|'([^']+)')`)
 	if mm := re.FindSubmatch(data); mm != nil {
-		return string(mm[1])
+		if mm[1] != nil {
+			return string(mm[1])
+		}
+		return string(mm[2])
 	}
 	return ""
 }
