@@ -1,0 +1,15 @@
+# Cargo workspace gốc: một Cargo.lock và target/ dùng chung cả workspace,
+# tương đương go.work của bên Go; `cargo metadata` đọc từ đây nên plugin
+# nx-plugin-rust đăng ký được từng crate thành Nx project.
+[workspace]
+members = ['tools/preview/ingress']
+resolver = '2'
+
+# Cargo chỉ đọc [profile.*] ở workspace root nên setting release của crate
+# được khai báo tại đây thay vì trong Cargo.toml của crate.
+[profile.release]
+lto = 'fat'
+codegen-units = 1
+strip = 'symbols'
+panic = 'abort'
+opt-level = 3

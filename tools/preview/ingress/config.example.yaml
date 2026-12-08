@@ -1,0 +1,57 @@
+watch:
+  poll_interval_ms: 2000
+limits:
+  max_connections: 1024
+  keepalive_idle_ms: 30000
+listeners:
+  - name: edge
+    addr: '0.0.0.0:443'
+    tls: true
+  - name: internal
+    addr: '127.0.0.1:8080'
+    tls: false
+tls:
+  default:
+    cert: /etc/lrp/certs/default.pem
+    key: /etc/lrp/certs/default.key
+  certs:
+    - domains:
+        - 'app.example.com'
+        - 'www.example.com'
+      cert: /etc/lrp/certs/example.pem
+      key: /etc/lrp/certs/example.key
+    - domains:
+        - '*.preview.example.com'
+      cert: /etc/lrp/certs/preview.pem
+      key: /etc/lrp/certs/preview.key
+hosts:
+  - host: 'app.example.com'
+    upstreams:
+      latest:
+        addr: '10.0.0.10:9000'
+        timeout_ms: 5000
+      dev:
+        addr: '10.0.0.11:9000'
+        timeout_ms: 5000
+  - host: 'www.example.com'
+    upstreams:
+      latest:
+        addr: '10.0.0.10:9000'
+        timeout_ms: 5000
+  - host: '*.preview.example.com'
+    upstreams:
+      latest:
+        addr: '10.0.0.12:9000'
+        timeout_ms: 5000
+edge:
+  country: 'VN'
+  colo: 'SGN'
+  city: 'Ho Chi Minh City'
+  latitude: '10.75'
+  longitude: '106.67'
+  timezone: 'Asia/Ho_Chi_Minh'
+  continent: 'AS'
+  region: 'Ho Chi Minh'
+  region_code: 'SG'
+  metro_code: '743'
+  postal_code: '700000'
