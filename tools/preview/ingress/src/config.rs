@@ -296,10 +296,10 @@ fn validate_cert_paths(
     what: &str,
 ) -> Result<(), String> {
     if !cert.is_file() {
-        return Err(format!("{what}: cert file not found: {}", cert.display()));
+        return Err(format!("{what}: cert file not found"));
     }
     if !key.is_file() {
-        return Err(format!("{what}: key file not found: {}", key.display()));
+        return Err(format!("{what}: key file not found"));
     }
     Ok(())
 }
