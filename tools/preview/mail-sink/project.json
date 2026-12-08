@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "preview-mail-sink",
+  "sourceRoot": "tools/preview/mail-sink/src",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Contract-double worker simulating Cloudflare's two-way email surface: outbound /send and inbound /deliver.",
+    "purpose": "Stand in for the closed-source send_email binding and email() handler that workerd lacks in preview environments.",
+    "responsibilities": [
+      "Accept POST /send as the outbound send_email double: validate fields, log the event, ingest into OpenObserve.",
+      "Accept POST /deliver as the inbound email() double: validate fields and forward the payload to HANDLER.",
+      "Map the handler action (accept/reject/forward) to a disposition and ingest the row into OpenObserve.",
+      "Return structured 400/500/502 errors for missing fields, missing HANDLER binding or handler failure."
+    ],
+    "nonResponsibilities": [
+      "It does not speak SMTP and does not deliver real mail; SMTP tooling owns that.",
+      "It does not own the observability store; it only POSTs rows to the configured OpenObserve endpoint.",
+      "It does not decide mail policy; the HANDLER worker owns accept/reject/forward decisions."
+    ]
+  }
+}
