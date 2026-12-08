@@ -15,7 +15,7 @@ interface Env {
   X_NEW: Fetcher;
   Y_OLD: Fetcher;
   Y_NEW: Fetcher;
-  OBS: Observability;
+  OBS?: Observability;
 }
 
 interface ExecutionCtx {
@@ -32,7 +32,7 @@ export default {
       return new Response('unknown dependency: use /x/... or /y/...', {
         status: 404,
       });
-    const forced = req.headers.get('x-be-version');
+    const forced = req.headers.get('x-be-version')?.toLowerCase();
     const version = forced === 'old' ? 'OLD' : 'NEW';
     const upstream = env[`${depKey}_${version}`];
     const upstreamPath = '/' + rest.join('/') + url.search;
@@ -64,7 +64,7 @@ export default {
 
 function observe(env: Env, event: Record<string, unknown>): Promise<unknown> {
   const obs = env.OBS;
-  if (!obs.url) return Promise.resolve();
+  if (!obs?.url) return Promise.resolve();
   const auth = 'Basic ' + btoa(`${obs.email}:${obs.password}`);
   return fetch(`${obs.url}/api/${obs.org}/${obs.stream}/_json`, {
     method: 'POST',

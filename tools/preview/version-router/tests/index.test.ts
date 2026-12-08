@@ -167,8 +167,10 @@ describe('version-router response decoration', () => {
   it.each([
     ['/x/notes', {}, 'x-new', 'new'],
     ['/x/notes', { headers: { 'x-be-version': 'old' } }, 'x-old', 'old'],
+    ['/x/notes', { headers: { 'x-be-version': 'OLD' } }, 'x-old', 'old'],
     ['/y/profiles', {}, 'y-new', 'new'],
     ['/y/profiles', { headers: { 'x-be-version': 'old' } }, 'y-old', 'old'],
+    ['/y/profiles', { headers: { 'x-be-version': 'NEW' } }, 'y-new', 'new'],
   ] as const)(
     'marks %s %o as served by %s with version %s',
     async (path, init, servedBy, version) => {
@@ -223,6 +225,18 @@ describe('version-router observability events', () => {
     });
   });
 
+  it('treats a mixed-case forced version header as forced', async () => {
+    await runRequest('/x/notes', {
+      headers: { 'x-be-version': 'Old' },
+    });
+
+    expect(ingestedRow()).toMatchObject({
+      dep: 'x',
+      served_by: 'x-old',
+      forced: true,
+    });
+  });
+
   it('still serves the response when observability ingestion fails', async () => {
     vi.stubGlobal(
       'fetch',
@@ -245,6 +259,13 @@ describe('version-router observability events', () => {
         OBS: { ...OBS, url: '' },
       },
     );
+
+    expect(await res.text()).toBe('x-new');
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it('serves requests when the OBS binding is absent', async () => {
+    const { res } = await runRequest('/x/notes', {}, { OBS: undefined });
 
     expect(await res.text()).toBe('x-new');
     expect(globalThis.fetch).not.toHaveBeenCalled();
