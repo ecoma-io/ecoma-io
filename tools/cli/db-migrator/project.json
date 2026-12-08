@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "db-migrator-cli",
+  "sourceRoot": "tools/cli/db-migrator",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Forward-only migration manager CLI: schema artifacts, release baselines, shadow lint, planning, execution, tracking.",
+    "purpose": "Operate the forward-only pipeline (build → baseline → lint → plan → migrate → status) over a shadow-delete lifecycle.",
+    "responsibilities": [
+      "Validate candidate schema documents and publish the canonical artifact pair schema.json + schema.sha256.",
+      "Resolve baseline schemas from GitHub releases via REST or gh adapters, with explicit-tag and automatic SemVer selection.",
+      "Lint candidates against baselines: breaking findings (raw deletion, drift) vs violations (unknown shadow).",
+      "Plan forward-only migrations as eight typed operations, tracking physical names through shadow states.",
+      "Execute migrations in sequence order with immutable checksum-verified history and operator acknowledgment of partials.",
+      "Report per-migration status and chain anomalies with a CI-usable exit code."
+    ],
+    "nonResponsibilities": [
+      "Does not talk to a real database; the adapter seam is a file-backed fake and SQL generation is out of scope.",
+      "Does not publish GitHub releases; it only produces and consumes release artifact pairs.",
+      "Does not execute SQL; operations are applied to an in-memory schema representation.",
+      "Does not watch CI, lint code, or manage dependencies (handled by ci-watch-cli, devtools and deps-maintenance).",
+      "Does not provide rollback in any form, including disguised rollback via the partial lifecycle."
+    ]
+  }
+}
