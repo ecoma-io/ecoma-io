@@ -587,6 +587,8 @@ githooks:
   pre-commit:
     parallel: true
     jobs:
+      - name: signing-config-check
+        run: go run ./tools/cli/devtools sign-check config
       - name: format
         run: go run ./tools/cli/devtools format --write -- {staged_files}
         stage_fixed: true
