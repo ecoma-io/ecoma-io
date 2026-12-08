@@ -1,0 +1,38 @@
+name: ci-mg
+
+on:
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: ci-mg-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: check
+    permissions:
+      contents: read
+      security-events: write
+    uses: $/.github/workflows/_ci-validation.yaml
+    with:
+      affected: true
+    secrets:
+      ECOMA_NX_CACHE_SERVER: ${{ secrets.ECOMA_NX_CACHE_SERVER }}
+      ECOMA_NX_CACHE_ACCESS_TOKEN: ${{ secrets.ECOMA_NX_CACHE_ACCESS_TOKEN }}
+
+  gate:
+    name: gate
+    if: always()
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Evaluate gate
+        uses: $/.github/actions/aggregate-gate
+        with:
+          results: ${{ join(needs.*.result, ' ') }}
+          gate-name: ci-mg-gate

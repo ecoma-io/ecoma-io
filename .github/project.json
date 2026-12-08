@@ -7,9 +7,10 @@
     "description": "GitHub repository configuration: lifecycle entry-point workflows, internal reusable workflows, and composite actions",
     "purpose": "Keep GitHub automation in one project so workflow and action files get linted (zizmor, jactionlint) like any other.",
     "responsibilities": [
-      "Own entry-point workflows split by lifecycle: ci-pr, ci-main, scan-scheduled and release-security with their triggers.",
+      "Own workflows split by lifecycle: ci-pr, ci-mg, ci-main, scan-scheduled and release-security with their triggers.",
       "Own the internal reusable workflows prefixed with _: _ci-validation, _scan, _dependency-scan",
-      "Own composite actions under actions/: setup-project, run-nx-target, commitlint, gitleaks, codeql, osv, trivy, gate.",
+      "Own composite actions under actions/: setup-project, run-nx-target, commitlint, gitleaks, codeql, osv and trivy.",
+      "Own the sarif-reporting actions upload-sarif and ai-code-review plus the aggregate-gate action.",
       "Get lint coverage through the devtools engine routing workflow files to zizmor and jactionlint"
     ],
     "nonResponsibilities": [

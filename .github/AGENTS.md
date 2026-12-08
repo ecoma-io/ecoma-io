@@ -1,7 +1,7 @@
 # GitHub Workflows & Actions — Working Rules
 
 Scope: everything under `.github/workflows/` and `.github/actions/` (Nx project
-`github` — also the commit scope for these paths).
+`github-configs` — also the commit scope for these paths).
 Enforcement: zizmor (`.github/zizmor.yml`) and jactionlint (`.github/jactionlint.yaml`)
 run on every workflow and composite action via the owning project's inferred `lint`
 target (for this repository: `nx lint github`); CI and pre-push both fail on their
@@ -11,10 +11,13 @@ findings.
 
 - Entry-point workflows are the only files in `.github/workflows/` without the `_`
   prefix. They declare triggers and own one lifecycle each:
-  `ci-pr.yaml` (pull_request, merge_group), `ci-main.yaml` (push to main,
-  workflow_dispatch), `scan-scheduled.yaml` (schedule, workflow_dispatch),
+  `ci-pr.yaml` (pull_request), `ci-mg.yaml` (merge_group),
+  `ci-main.yaml` (push to main, workflow_dispatch),
+  `scan-scheduled.yaml` (schedule, workflow_dispatch),
   `release-security.yaml` (workflow_dispatch only — a tag trigger belongs to
-  the release-process decision).
+  the release-process decision). A merge-group entry is never cancelled
+  (`ci-mg.yaml` sets `cancel-in-progress: false`): a cancelled queue entry
+  fails the required `gate` check instead of reporting a verdict.
 - Files prefixed `_` are internal reusable workflows. They declare only
   `workflow_call`. Never add `push`, `pull_request`, `schedule`, or
   `workflow_dispatch` triggers to a `_`-prefixed workflow.
