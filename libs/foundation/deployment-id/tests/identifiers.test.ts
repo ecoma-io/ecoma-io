@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   PG_IDENTIFIER_MAX,
-  decodeLocalSchema,
   envRole,
   envTokens,
   isEnvToken,
@@ -69,20 +68,11 @@ describe('persistent environment identifiers', () => {
 });
 
 describe('local identifiers', () => {
-  it('encodes the worktree path as a reversible quoted-safe prefix', () => {
+  it('hashes the worktree path into a 49-character identifier', () => {
     const schema = localSchema('/home/johnitvn/orca/workspaces/ecoma-io/prawn');
 
-    expect(schema).toMatch(/^local_[A-Za-z0-9_-]+$/);
+    expect(schema).toBe('local_7hFnqLcCfhguFKHDAW-8MxMXLlhX2pEQ67f2oIqoYQ4');
     expect(schema.length).toBeLessThanOrEqual(PG_IDENTIFIER_MAX);
-    expect(decodeLocalSchema(schema)).toBe(
-      '/home/johnitvn/orca/workspaces/ecoma-io/pr',
-    );
-  });
-
-  it('keeps the full encoding for short paths', () => {
-    const schema = localSchema('/wt/a');
-
-    expect(decodeLocalSchema(schema)).toBe('/wt/a');
   });
 
   it('is deterministic for the same path', () => {
@@ -105,16 +95,22 @@ describe('local identifiers', () => {
     expect(localSchema('/wt/a')).not.toBe(localSchema('/wt/b'));
   });
 
+  it('distinguishes worktrees sharing a 42-byte path prefix', () => {
+    const shared = '/home/johnitvn/orca/workspaces/ecoma-io/pr';
+
+    expect(localSchema(`${shared}awn`)).not.toBe(
+      localSchema(`${shared}awn-feat-x`),
+    );
+  });
+
+  it('keeps a quoted-safe charset for unicode and base64-url unsafe paths', () => {
+    expect(localSchema('/wt/tròi-đất a+b')).toMatch(/^local_[A-Za-z0-9_-]+$/);
+  });
+
   it('throws for an empty path', () => {
     expect(() => localSchema('')).toThrow(
       'worktreePath must be a non-empty string',
     );
-  });
-
-  it('round-trips paths containing unicode and base64-url unsafe bytes', () => {
-    const schema = localSchema('/wt/tròi-đất a+b');
-
-    expect(decodeLocalSchema(schema)).toBe('/wt/tròi-đất a+b');
   });
 });
 

@@ -1,6 +1,5 @@
 export {
   PG_IDENTIFIER_MAX,
-  decodeLocalSchema,
   envRole,
   envTokens,
   isEnvToken,
