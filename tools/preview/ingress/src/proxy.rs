@@ -184,14 +184,14 @@ pub fn inject_edge_headers(
     }
 }
 
-fn upstream_uri(upstream_addr: std::net::SocketAddr, original: &Uri) -> Result<Uri, BoxError> {
+fn upstream_uri(upstream_addr: &str, original: &Uri) -> Result<Uri, BoxError> {
     let path = original
         .path_and_query()
         .map(|pq| pq.as_str().to_string())
         .unwrap_or_else(|| "/".to_string());
     Uri::builder()
         .scheme("http")
-        .authority(upstream_addr.to_string())
+        .authority(upstream_addr)
         .path_and_query(path)
         .build()
         .map_err(|e| e.into())
@@ -221,7 +221,7 @@ where
     let (mut parts, body) = req.into_parts();
     strip_hop_by_hop(&mut parts.headers);
     parts.version = http::Version::HTTP_11;
-    let uri = match upstream_uri(upstream.addr, &parts.uri) {
+    let uri = match upstream_uri(&upstream.addr, &parts.uri) {
         Ok(u) => u,
         Err(_) => return error_response(StatusCode::BAD_REQUEST, "invalid request target"),
     };

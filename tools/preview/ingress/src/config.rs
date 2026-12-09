@@ -149,6 +149,18 @@ impl Config {
     }
 }
 
+pub fn validate_upstream_addr(addr: &str) -> Result<(), String> {
+    let Some((host, port)) = addr.rsplit_once(':') else {
+        return Err(format!("invalid addr '{addr}': host:port required"));
+    };
+    if host.is_empty() || host.contains(['/', ' ', '@']) {
+        return Err(format!("invalid addr '{addr}': invalid host"));
+    }
+    port.parse::<u16>()
+        .map_err(|_| format!("invalid addr '{addr}': invalid port"))?;
+    Ok(())
+}
+
 pub fn parse_config(yaml: &str) -> Result<Config, String> {
     serde_yaml::from_str(yaml).map_err(|e| e.to_string())
 }
@@ -251,12 +263,8 @@ pub fn validate_config(config: &Config) -> Result<(), String> {
         }
         for (label, u) in [("latest", &h.upstreams.latest), ("dev", &h.upstreams.dev)] {
             if let Some(u) = u {
-                u.addr.parse::<std::net::SocketAddr>().map_err(|_| {
-                    format!(
-                        "host '{}' upstream {label}: invalid addr '{}'",
-                        h.host, u.addr
-                    )
-                })?;
+                validate_upstream_addr(&u.addr)
+                    .map_err(|e| format!("host '{}' upstream {label}: {e}", h.host))?;
                 if u.timeout_ms == 0 || u.timeout_ms > 600_000 {
                     return Err(format!(
                         "host '{}' upstream {label}: timeout_ms must be in 1..=600000",
