@@ -11,8 +11,7 @@
       "Route requests by Host/SNI to configured upstreams with per-listener TLS and multi-certificate SNI.",
       "Inject always-overwrite Cloudflare headers: CF-Ray, CF-Connecting-IP, CF-Visitor, X-Forwarded-Proto, CDN-Loop.",
       "Inject opt-in fill-if-absent location headers where the client-supplied value wins.",
-      "Hot-reload the edge config with validated last-good semantics.",
-      "Provide the gencert helper binary for self-signed development certificates."
+      "Hot-reload the edge config with validated last-good semantics."
     ],
     "nonResponsibilities": [
       "It does not bundle or supervise workerd; the preview runtime image owns process supervision.",
