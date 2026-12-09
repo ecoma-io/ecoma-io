@@ -18,9 +18,16 @@ fn main() {
             .expect("sigterm handler");
         tokio::select! {
             result = run => {
-                if let Err(e) = result {
-                    eprintln!("[fatal] {e}");
-                    std::process::exit(1);
+                match result {
+                    Ok(Ok(())) => {}
+                    Ok(Err(e)) => {
+                        eprintln!("[fatal] {e}");
+                        std::process::exit(1);
+                    }
+                    Err(e) => {
+                        eprintln!("[fatal] ingress task failed: {e}");
+                        std::process::exit(1);
+                    }
                 }
             }
             _ = tokio::signal::ctrl_c() => {

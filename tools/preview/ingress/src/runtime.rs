@@ -9,7 +9,7 @@ use crate::tls::{self, DomainCertResolver};
 
 #[derive(Debug)]
 pub struct Upstream {
-    pub addr: SocketAddr,
+    pub addr: String,
     pub timeout: Duration,
 }
 
@@ -191,11 +191,10 @@ fn build_route(h: &HostConfig) -> Result<Arc<HostRoute>, String> {
     let build = |u: &Option<config::UpstreamConfig>| -> Result<Option<Arc<Upstream>>, String> {
         u.as_ref()
             .map(|u| {
-                let addr: SocketAddr = u.addr.parse().map_err(|_| {
-                    format!("host '{}': invalid upstream addr '{}'", h.host, u.addr)
-                })?;
+                config::validate_upstream_addr(&u.addr)
+                    .map_err(|e| format!("host '{}': {e}", h.host))?;
                 Ok(Arc::new(Upstream {
-                    addr,
+                    addr: u.addr.clone(),
                     timeout: Duration::from_millis(u.timeout_ms),
                 }))
             })
