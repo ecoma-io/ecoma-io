@@ -1,0 +1,110 @@
+pub struct User {
+    pub name: String,
+}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[cfg(test)]
+mod tests {
+    // ruleid: ecoma.rust.inline-unit-tests
+    #[test]
+    fn creates_user_with_valid_input() {
+        assert!(true);
+    }
+}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[test]
+fn bare_top_level_test() {}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[tokio::test]
+async fn async_test_works() {}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[tokio::test(flavor = "multi_thread")]
+async fn flavored_async_test() {}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[test_case(1, 2)]
+#[rstest]
+#[case(3)]
+fn parameterized_test_case(#[case] input: u32) {}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[quickcheck]
+fn prop_holds(xs: Vec<u32>) -> bool {
+    true
+}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[wasm_bindgen_test]
+fn browser_test() {}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[test]
+fn stacked_attributes_test() {}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[cfg(test)]
+mod user_scenarios {
+    // ruleid: ecoma.rust.inline-unit-tests
+    #[test]
+    fn nested_inside_module() {}
+}
+
+mod outer {
+    // ruleid: ecoma.rust.inline-unit-tests
+    #[cfg(test)]
+    mod nested_tests {
+        // ruleid: ecoma.rust.inline-unit-tests
+        #[test]
+        fn deep_nested_test() {}
+    }
+}
+
+// ok: ecoma.rust.inline-unit-tests
+#[cfg(test)]
+#[path = "user_test.rs"]
+mod tests;
+
+// ok: ecoma.rust.inline-unit-tests
+#[cfg(test)]
+fn test_only_helper() -> u32 {
+    1
+}
+
+// ok: ecoma.rust.inline-unit-tests
+fn tests_helper_for_user_parsing() -> bool {
+    true
+}
+
+// ok: ecoma.rust.inline-unit-tests
+pub fn run_test_suite_for(name: &str) {}
+
+// ok: ecoma.rust.inline-unit-tests
+struct TestCaseFixture {
+    pub test_runner: fn() -> bool,
+}
+
+// ok: ecoma.rust.inline-unit-tests
+mod tests {
+    pub const UNIT_TEST_LABEL: &str = "unit-test";
+}
+
+// ok: ecoma.rust.inline-unit-tests
+#[cfg(not(test))]
+fn production_variant() {}
+
+// ok: ecoma.rust.inline-unit-tests
+// TODO: add a #[test] fn covering the parser later.
+fn parse(name: &str) {}
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[cfg(test)]
+mod tests;
+
+// ruleid: ecoma.rust.inline-unit-tests
+#[proptest]
+fn prop_regression(xs: Vec<u32>) -> bool {
+    true
+}
