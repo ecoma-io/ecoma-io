@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "preview-container",
+  "projectType": "application",
+  "tags": ["kind:infras"],
+  "metadata": {
+    "description": "All-in-one preview stack image: PG 18, pgbouncer, OpenObserve, workerd and ingress in one container.",
+    "purpose": "Produce one self-contained non-root image running the preview data plane behind a single supervisor.",
+    "responsibilities": [
+      "Pin base postgres:18-trixie; ship pgbouncer 1.26.1, OpenObserve v1.2.0, workerd and ingress binaries.",
+      "Ship the sh supervisor that init-dbs PostgreSQL at first boot and restarts any crashed service.",
+      "Ship dev-default pgbouncer config; workerd and ingress stay opt-in via WORKERD_CONFIG and INGRESS_CONFIG.",
+      "Build ecoma-preview:dev via the `build` target using the BuildKit named context `ingress`."
+    ],
+    "nonResponsibilities": [
+      "Does not bundle PG extensions; infras/containers/postgresql owns the extension image for shared environments.",
+      "Does not publish, push or sign the image to a registry.",
+      "Does not wire the image into any Pulumi deployment; the iac projects own container orchestration.",
+      "Does not generate workerd, ingress or TLS configs; deployers provide those for real environments."
+    ]
+  },
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "mkdir -p ../../../.ecoma-local && docker build --build-context ingress=../../../tools/preview/ingress -f Dockerfile -t ecoma-preview:dev --iidfile ../../../.ecoma-local/preview-image-id .",
+        "cwd": "infras/containers/preview"
+      },
+      "cache": false
+    }
+  }
+}
