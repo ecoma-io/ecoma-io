@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "nx-plugin-build",
+  "sourceRoot": "tools/plugins/nx/build/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx plugin inferring a cacheable `build` target (`nuxt build`) with per-env configurations for every Nuxt project.",
+    "purpose": "Produce deployable worker bundles per deployment environment from every Nuxt project in the workspace.",
+    "responsibilities": [
+      "Infer a `build` target for every project with a nuxt.config.*.",
+      "Select the Nitro cloudflare_module preset so output runs on workerd and Cloudflare Workers.",
+      "Expose local, preview, staging and production configurations via nuxt --envName.",
+      "Declare .output as the cached target output.",
+      "Attach technology metadata and help info to the target.",
+      "Share the skip-root rule with nx-plugin-prepare: root configs only count when the root is a project."
+    ],
+    "nonResponsibilities": [
+      "It does not handle non-Nuxt projects.",
+      "It does not deploy or serve bundles; iac programs and nx-plugin-serve own those.",
+      "It does not run the tools it configures; Nx executes the inferred targets."
+    ]
+  }
+}

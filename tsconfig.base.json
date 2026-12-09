@@ -26,6 +26,7 @@
         "./tools/plugins/nx/typecheck/index.ts"
       ],
       "@workspace/nx-plugin-prepare": ["./tools/plugins/nx/prepare/index.ts"],
+      "@workspace/nx-plugin-build": ["./tools/plugins/nx/build/index.ts"],
       "@workspace/nx-plugin-generators": [
         "./tools/plugins/nx/generators/index.ts"
       ],
