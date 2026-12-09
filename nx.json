@@ -72,6 +72,9 @@
     },
     {
       "plugin": "@workspace/nx-plugin-prepare"
+    },
+    {
+      "plugin": "@workspace/nx-plugin-build"
     }
   ]
 }
