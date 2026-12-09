@@ -48,6 +48,7 @@
       "@workspace/balance-management-infrastructure": [
         "./libs/contexts/balance-management/infrastructure/index.ts"
       ],
+      "@workspace/deployment-id": ["./libs/foundation/deployment-id/index.ts"],
       "@workspace/test-utils": ["./libs/engineering/test-utils/src/index.ts"],
       "@workspace/nx-plugin-shared": [
         "./libs/engineering/nx-plugin-shared/src/index.ts"

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "deployment-id",
+  "sourceRoot": "libs/foundation/deployment-id/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Deterministic deployment identity helpers: env tokens, schema/role names, search paths and PG identifier quoting.",
+    "purpose": "Single owner of the schema-equals-deployment-id rule consumed by IaC programs, migrations and the janitor.",
+    "responsibilities": [
+      "Derive schema, role and Pulumi stack names for local, preview, staging and prod deployments.",
+      "Encode worktree paths into reversible 63-byte-safe PG identifiers with base64url prefixes.",
+      "Build role-scoped search paths and quote PG identifiers for generated SQL.",
+      "Render idempotent schema/role lifecycle SQL, pgbouncer pooling config and the SSH or docker commands that apply them."
+    ],
+    "nonResponsibilities": [
+      "It does not execute SQL or talk to PostgreSQL; consumers run the generated statements.",
+      "Does not provision Pulumi resources; it only computes names and string fragments.",
+      "Does not decide cleanup policy; janitors decide from the derived names."
+    ]
+  }
+}
