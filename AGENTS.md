@@ -127,6 +127,21 @@ Classify every test by what runs real — its dependency graph and execution bou
 - Exercising another project only through its contract, types, or a contract-faithful double → still an integration test of your project; interface artifacts and test infrastructure never count as cross-project dependencies.
 - Exercising two or more projects' real runtime together through their public entry points → E2E; nothing inside may be doubled.
 
+#### Rust unit-test placement
+
+- Rust unit tests MUST be external to production source files. A source file named `foo.rs` MUST place its unit tests in a sibling `foo_test.rs`, colocated in the same directory — never in a separate directory.
+- The production source file MUST declare the external test module explicitly:
+
+  ```rust
+  #[cfg(test)]
+  #[path = "foo_test.rs"]
+  mod tests;
+  ```
+
+- Inline unit-test modules (`#[cfg(test)] mod tests { ... }`) and inline test functions (functions carrying a test attribute such as `#[test]`) MUST NOT appear in production source files.
+- This applies to every Rust unit-test framework and test attribute — e.g. `#[test]`, `#[tokio::test]`, `#[rstest]`, `#[test_case]`, `#[quickcheck]` — not only the standard `#[test]`.
+- Cargo integration tests remain in the package-level `tests/` directory and follow the integration-test policy; they are not colocated unit tests.
+
 #### Unit
 
 - Isolates exactly one production source file: every dependency outside that file — including other files of the same project — is replaced with a controlled test double at the file boundary.

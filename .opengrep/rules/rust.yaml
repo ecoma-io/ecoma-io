@@ -1,0 +1,19 @@
+rules:
+  - id: ecoma.rust.inline-unit-tests
+    message: >-
+      Rust unit tests are prohibited inline in production source files. Move
+      the tests into a sibling *_test.rs file colocated with this source file
+      and declare the external test module in the source file with
+      `#[cfg(test)] #[path = "..._test.rs"] mod tests;`. Cargo integration
+      tests belong in the package-level tests/ directory.
+    severity: ERROR
+    languages: [rust]
+    paths:
+      exclude:
+        - '**/*_test.rs'
+        - '**/tests/**/*.rs'
+    patterns:
+      - pattern-either:
+          - pattern-regex: '(?m)^[ \t]*#\[\s*cfg\s*\(\s*test\s*\)\s*\][ \t]*\r?\n(?![ \t]*#\[\s*path[ \t]*=)(?:[ \t]*#[^\n\r]*\r?\n)*\s*(?:pub(?:[ \t]*\([^)]*\))?[ \t]+)?mod\s+[A-Za-z_]\w*[ \t]*;'
+          - pattern-regex: '(?m)^[ \t]*#\[\s*cfg\s*\(\s*test\s*\)\s*\][ \t]*\r?\n(?:[ \t]*#[^\n\r]*\r?\n)*\s*(?:pub(?:[ \t]*\([^)]*\))?[ \t]+)?mod\s+[A-Za-z_]\w*[ \t]*\{'
+          - pattern-regex: '(?m)^[ \t]*#\[\s*(?:(?:[A-Za-z_]\w*::)?(?:test|test_case|rstest)(?:[ \t]*\([^)]*\))?|quickcheck|wasm_bindgen_test|proptest)[ \t]*\][ \t]*\r?\n(?:[ \t]*#[^\n\r]*\r?\n)*\s*(?:pub(?:[ \t]*\([^)]*\))?[ \t]+)?(?:async[ \t]+)?(?:unsafe[ \t]+)?(?:extern[ \t]+"[^"\n]*"[ \t]+)?fn[ \t]+[A-Za-z_]\w*'
