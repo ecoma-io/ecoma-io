@@ -468,6 +468,60 @@ const configs: ConfigObject[] = defineConfig(
       'require-atomic-updates': 'error',
     },
   }),
+  // Ranh giới layer của visual-artifacts (F1 trong docs/design của project):
+  // domain không được nhìn thấy adapters/commands/renderers/validators, và
+  // commands đi qua domain thay vì import thẳng adapters hay renderers.
+  // Config sau đè rule cùng tên của config trước, nên mỗi block phải merge
+  // lại pattern deep-import phía trên.
+  {
+    files: ['tools/cli/visual-artifacts/src/domain/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@workspace/*/**'],
+              message:
+                'Deep imports past a package root are banned; import from the public API (src/index.ts).',
+            },
+            {
+              group: [
+                '**/commands/**',
+                '**/renderers/**',
+                '**/sources/**',
+                '**/validators/**',
+              ],
+              message:
+                'Domain layer must not import commands, renderers, sources or validators.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['tools/cli/visual-artifacts/src/commands/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@workspace/*/**'],
+              message:
+                'Deep imports past a package root are banned; import from the public API (src/index.ts).',
+            },
+            {
+              group: ['**/renderers/**', '**/sources/**', '**/validators/**'],
+              message:
+                'Commands must reach renderers, sources and validators through the domain layer.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   // tsdoc/syntax chỉ validate cú pháp TSDoc của comment, không đụng độ
   // jsdoc (kiểm tra cấu trúc/đủ @param, @returns), nên hai plugin bổ sung
   // nhau.

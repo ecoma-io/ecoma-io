@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "artifact_type": "codebase-map",
+  "payload": {
+    "title": "Fixture Workspace Map",
+    "nodes": [
+      {
+        "id": "app-a",
+        "label": "app-a",
+        "kind": "app",
+        "group": "apps",
+        "description": "An example application project."
+      },
+      {
+        "id": "lib-b",
+        "label": "lib-b",
+        "kind": "lib",
+        "group": "libs",
+        "description": "An example library project."
+      }
+    ],
+    "edges": [{ "from": "app-a", "to": "lib-b", "kind": "static" }],
+    "layout": {
+      "algorithm": "elk-layered",
+      "options": { "elk.direction": "RIGHT" }
+    }
+  }
+}

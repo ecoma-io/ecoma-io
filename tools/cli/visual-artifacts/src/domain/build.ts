@@ -1,0 +1,151 @@
+import { artifactTitleOf, parseArtifactModel } from './artifact-model';
+import { readSidecarFile } from './artifact-files';
+import {
+  lookupArtifactType,
+  lookupRenderer,
+  lookupSourceAdapter,
+  lookupValidator,
+  rendererFormatIdsOf,
+  validatePayload,
+} from './registry';
+import { buildSidecar, sidecarPathFor, writeArtifactFiles } from './sidecar';
+import type {
+  AdapterContext,
+  EmbeddedMetadata,
+  Finding,
+  RenderContext,
+  SourceRef,
+} from './types';
+import { ArtifactError } from './errors';
+import { GENERATOR_NAME, GENERATOR_VERSION } from './versions';
+
+export interface BuildOptions {
+  readonly sourceRef: SourceRef;
+  readonly outputPath: string;
+  readonly formatId: string;
+  readonly createdAtIso: string;
+  readonly previousSidecarPath?: string;
+  readonly context: AdapterContext;
+}
+
+export interface BuildSummary {
+  readonly written: boolean;
+  readonly outputPath: string;
+  readonly sidecarPath: string;
+  readonly findings: readonly Finding[];
+  readonly sourceFingerprints: Readonly<Record<string, string>>;
+  readonly driftedSources: readonly string[];
+}
+
+export async function build(options: BuildOptions): Promise<BuildSummary> {
+  const { sourceRef, outputPath, formatId, createdAtIso, context } = options;
+  const adapter = lookupSourceAdapter(sourceRef.kind);
+  const knownTypeIds = adapter.artifactTypeIds;
+  if (knownTypeIds !== undefined) {
+    const supportedTypeIds = knownTypeIds.filter((typeId) =>
+      rendererFormatIdsOf(typeId).includes(formatId),
+    );
+    if (supportedTypeIds.length === 0) {
+      const available = [
+        ...new Set(
+          knownTypeIds.flatMap((typeId) => rendererFormatIdsOf(typeId)),
+        ),
+      ].sort();
+      throw new ArtifactError(
+        `no renderer for artifact type ${knownTypeIds.join(' / ')} in format ${formatId}; available formats: ${available.join(', ')}`,
+      );
+    }
+  }
+  const adapterOutput = await adapter.load(sourceRef, context);
+  const adapterFindings = adapterOutput.findings ?? [];
+  const sourceFingerprints = {
+    [adapterOutput.provenance.sourceType]: adapterOutput.fingerprint,
+  };
+  const previous = readSidecarFile(
+    options.previousSidecarPath ?? sidecarPathFor(outputPath),
+  );
+  const driftedSources =
+    previous.state === 'valid'
+      ? Object.keys(sourceFingerprints)
+          .filter(
+            (sourceType) =>
+              previous.sidecar.source_fingerprints[sourceType] !==
+              sourceFingerprints[sourceType],
+          )
+          .sort()
+      : [];
+  if (adapterFindings.some((finding) => finding.severity === 'error')) {
+    return {
+      written: false,
+      outputPath,
+      sidecarPath: sidecarPathFor(outputPath),
+      findings: adapterFindings,
+      sourceFingerprints,
+      driftedSources,
+    };
+  }
+  const model = parseArtifactModel(adapterOutput.payload);
+  const entry = lookupArtifactType(model.artifact_type);
+  validatePayload(entry.typeId, model.payload);
+  const renderer = lookupRenderer(entry.typeId, formatId);
+  const validator = lookupValidator(formatId);
+  const renderContext: RenderContext = {
+    artifactType: entry.typeId,
+    artifactTitle: artifactTitleOf(model.payload),
+    schemaVersion: model.schema_version,
+    payloadSchemaVersion: entry.payloadSchemaVersion,
+    generatorVersion: GENERATOR_VERSION,
+  };
+  const rendered = await renderer.render(model.payload, renderContext);
+  if (rendered.formatId !== formatId) {
+    throw new ArtifactError(
+      `renderer (${entry.typeId}, ${formatId}) produced output for format ${rendered.formatId}`,
+    );
+  }
+  const expectedMetadata: EmbeddedMetadata = {
+    schema_version: model.schema_version,
+    artifact_type: entry.typeId,
+    generator: GENERATOR_NAME,
+    generator_version: GENERATOR_VERSION,
+    payload_schema_version: entry.payloadSchemaVersion,
+  };
+  const findings = [
+    ...adapterFindings,
+    ...validator.validate(rendered, expectedMetadata),
+  ];
+  if (findings.some((finding) => finding.severity === 'error')) {
+    return {
+      written: false,
+      outputPath,
+      sidecarPath: sidecarPathFor(outputPath),
+      findings,
+      sourceFingerprints,
+      driftedSources,
+    };
+  }
+  const sidecar = buildSidecar({
+    metadata: expectedMetadata,
+    createdAtIso,
+    outputPath,
+    sourceFingerprints,
+    sources: [
+      { source_type: adapterOutput.provenance.sourceType, ref: sourceRef },
+    ],
+    formatId,
+    findingsSummary: {
+      errors: 0,
+      warnings: findings.filter((finding) => finding.severity === 'warning')
+        .length,
+    },
+    patch: rendered.sidecarPatch,
+  });
+  writeArtifactFiles(outputPath, rendered.bytes, sidecar);
+  return {
+    written: true,
+    outputPath,
+    sidecarPath: sidecarPathFor(outputPath),
+    findings,
+    sourceFingerprints,
+    driftedSources,
+  };
+}

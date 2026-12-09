@@ -32,6 +32,9 @@ node_modules
 Thumbs.db
 venv
 
+# Visual artifacts: output regenerable của visual-artifacts CLI
+.visuals-artifacts/
+
 # Nx cache
 .nx/cache
 .nx/workspace-data
