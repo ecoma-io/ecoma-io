@@ -21,6 +21,7 @@ allowBuilds:
   nx: true
   '@parcel/watcher': true
   '@scarf/scarf': true
+  ffmpeg-static: true
   '@pulumi/command': true
   '@pulumi/docker-build': true
   '@swc/core': true

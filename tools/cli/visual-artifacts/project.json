@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "visual-artifacts-cli",
+  "sourceRoot": "tools/cli/visual-artifacts/src",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Visual artifacts CLI: build, validate, inspect structured visual artifacts.",
+    "purpose": "Own the artifact lifecycle: load a source, validate, render standalone output, gate it, and write output plus sidecar.",
+    "responsibilities": [
+      "Declare domain contracts: artifact registry, metadata schemas, renderer, validator and source-adapter interfaces.",
+      "Orchestrate build: source to payload to renderer to output validation, writing output plus sidecar only on zero errors.",
+      "Fingerprint adapter output as sha256 of canonical JSON and enforce the version guard on schema versions.",
+      "Provide the codebase-map artifact type and its nx-graph source adapter that maps the Nx project graph.",
+      "Render codebase-map to standalone HTML with a canonical CSP, embedded payload and inline vanilla runtime.",
+      "Provide the video artifact type and its video-project source adapter: temp-copy orchestration of info and check.",
+      "Render video to MP4 by delegating to the pinned hyperframes engine and validate the container with ffprobe.",
+      "Validate HTML artifacts standalone: canonical CSP, external-ref and sink scans, metadata equality.",
+      "Expose citty commands build, validate, inspect, list with exit contract 0 success, 1 findings, 2 usage error.",
+      "Emit machine-readable JSON for every command under --json with a single document on stdout."
+    ],
+    "nonResponsibilities": [
+      "Does not open or run artifacts in a browser; the CLI only generates and validates files.",
+      "Does not host, distribute, or publish artifacts; distribution is out of scope.",
+      "Does not implement learning packages; they join via the registry in a later phase.",
+      "Does not implement a custom video editor or render engine; video is thin orchestration of pinned hyperframes.",
+      "Does not own the agent skill; the skill orchestrates the CLI without duplicating its logic.",
+      "Does not provide graph layout to artifacts at runtime; elkjs runs build-time only."
+    ]
+  }
+}
