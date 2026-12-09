@@ -246,7 +246,13 @@ const configs: ConfigObject[] = defineConfig(
   // braces `@param {string}` mâu thuẫn với TSDoc, hai validator không thể
   // cùng thỏa; sort-tags ngoài phạm vi correctness; check-alignment do
   // prettier đảm nhận).
-  jsdocConfigs['flat/recommended-error'],
+  // Preset không tự đặt `files`: jsdoc cần SourceCode của parser JS — SourceCode
+  // của language shell không có getTokenBefore nên plugin crash trên .sh.
+  // Scope vào các file do parser JS/TS/Vue hoặc processor markdown phân tích.
+  {
+    ...jsdocConfigs['flat/recommended-error'],
+    files: ['**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,vue}', '**/*.md'],
+  },
   {
     rules: {
       'jsdoc/require-jsdoc': 'off',
