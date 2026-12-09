@@ -1,0 +1,7 @@
+name: ecoma-local
+runtime:
+  name: nodejs
+  options:
+    typescript: false
+    nodeargs: --import tsx
+description: 'Per-worktree local stacks: data plane containers (PostgreSQL, pgbouncer, OpenObserve), the app workerd container and the self-signed TLS ingress edge.'

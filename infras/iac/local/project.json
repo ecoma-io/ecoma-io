@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "iac-local",
+  "sourceRoot": "infras/iac/local/src",
+  "projectType": "application",
+  "tags": ["kind:infra"],
+  "metadata": {
+    "description": "Pulumi program for per-worktree local stacks: data plane containers, web app workerd bundles and TLS ingress.",
+    "purpose": "Give every worktree an isolated local deployment of all web apps with its own schema, ports and TLS edge.",
+    "responsibilities": [
+      "Derive the local schema/role from the worktree path and pin the stack name to it.",
+      "Deploy one all-in-one preview container (PG, pgbouncer, O2, workerd, ingress) per worktree with derived host ports.",
+      "Retag the built preview image with a per-worktree tag before applying the stack.",
+      "Generate the workerd capnp config serving every built web app bundle with DB and O2 bindings.",
+      "Render the ingress config for all web app hosts and mount the committed dev TLS certificates.",
+      "Apply and drop the local deployment schema and role through docker exec psql."
+    ],
+    "nonResponsibilities": [
+      "It does not touch Cloudflare or Hyperdrive; local has no CF-native resources.",
+      "It does not own migrations; db-migrator owns schema evolution inside the local schema.",
+      "It does not build web app bundles or container images; the per-app nx build target and CI do."
+    ]
+  },
+  "targets": {
+    "deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec tsx scripts/stack.ts up",
+        "cwd": "infras/iac/local"
+      },
+      "cache": false,
+      "dependsOn": [
+        {
+          "projects": ["preview-container"],
+          "target": "build"
+        }
+      ]
+    },
+    "destroy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec tsx scripts/stack.ts destroy",
+        "cwd": "infras/iac/local"
+      },
+      "cache": false
+    },
+    "refresh": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec tsx scripts/stack.ts refresh",
+        "cwd": "infras/iac/local"
+      },
+      "cache": false
+    }
+  }
+}
