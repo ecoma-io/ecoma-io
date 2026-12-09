@@ -20,7 +20,6 @@ Xem `config.example.yaml` cho đầy đủ các trường listener, host routing
 
 ```sh
 cargo build --release
-./target/release/gencert --out certs app.test '*.preview.test'
 ./target/release/preview-ingress config.yaml
 ./target/release/loadgen --server-name app.test --ca certs/cert.pem \
   --host app.test --seconds 10 --concurrency 8 127.0.0.1:443
@@ -28,7 +27,7 @@ cargo build --release
 
 ## Testing
 
-31 test xanh (`cargo test`): routing 13, TLS/host 5, reload 5, edge headers 5, gencert 3.
+33 test xanh (`cargo test`): routing 13, TLS/host 5, reload 5, edge headers 5, upstream addr 5.
 
 ## Known limitations
 
