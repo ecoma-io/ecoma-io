@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "iac-preview",
+  "sourceRoot": "infras/iac/preview/src",
+  "projectType": "application",
+  "tags": ["kind:infra"],
+  "metadata": {
+    "description": "Pulumi program for per-PR preview stacks: workerd app container, Traefik routing and isolated schema/role.",
+    "purpose": "Give every pull request a disposable, self-contained preview subsystem with zero shared mutable state.",
+    "responsibilities": [
+      "Parse pr-<n> stacks and derive schema, role and preview host names deterministically.",
+      "Create and drop the pr_<n> schema and pr_<n>_rw role with a random per-stack password.",
+      "Deploy the PR app container wired to pgbouncer and OpenObserve with deployment envelope env.",
+      "Attach Traefik router labels so only Cloudflare reaches the preview host."
+    ],
+    "nonResponsibilities": [
+      "It does not own shared infrastructure (zone, DNS, postgres, pgbouncer, O2); iac-platform does.",
+      "It does not create DNS records; the platform wildcard already covers pr hosts.",
+      "It does not build or publish the app image; CI owns GHCR publication."
+    ]
+  },
+  "targets": {
+    "deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi up --yes --stack \"$PULUMI_STACK\"",
+        "cwd": "infras/iac/preview"
+      },
+      "cache": false
+    },
+    "destroy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi destroy --yes --stack \"$PULUMI_STACK\"",
+        "cwd": "infras/iac/preview"
+      },
+      "cache": false
+    },
+    "refresh": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi refresh --yes --stack \"$PULUMI_STACK\"",
+        "cwd": "infras/iac/preview"
+      },
+      "cache": false
+    }
+  }
+}

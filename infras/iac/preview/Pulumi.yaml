@@ -1,0 +1,7 @@
+name: ecoma-preview
+runtime:
+  name: nodejs
+  options:
+    typescript: false
+    nodeargs: --import tsx
+description: 'Per-PR preview subsystem on the staging VPS: workerd app container with Traefik routing plus its isolated database schema and role.'
