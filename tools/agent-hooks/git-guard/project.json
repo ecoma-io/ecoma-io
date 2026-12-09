@@ -5,21 +5,26 @@
   "projectType": "application",
   "tags": ["kind:tooling"],
   "metadata": {
-    "description": "Hook that blocks agent git commands that bypass or weaken commit verification.",
-    "purpose": "Evaluate PreToolUse Bash payloads on stdin, failing closed (exit 2) when a command would mutate history or weaken hooks.",
+    "description": "Hook that blocks agent git commands weakening commit verification and gates pull request bodies via the language policy.",
+    "purpose": "Evaluate PreToolUse Bash payloads on stdin, failing closed (exit 2) on weakened verification or a gated body.",
     "responsibilities": [
       "Parse bash commands with mvdan/sh and classify them into verified argv, unparseable, or unverifiable (opaque) outcomes.",
       "Block history-mutating and verification-bypassing git subcommands (commit/push, commit-tree, update-ref, replace).",
       "Block --no-verify, writes to protected config keys (hooksPath, gpgsign, gpg.format) and repo-redirecting global flags.",
       "Evaluate inert wrappers (env, command, exec, nohup, setsid, time) and dynamic shells so indirection hides nothing.",
+      "Gate gh pr create/edit (including the new alias) in this repository via the language-policy --pr-body-file CLI.",
+      "Reject --fill and stdin body forms; pass through other-repo targets (-R/GH_REPO) and fail closed on unparseable targets.",
+      "Run body validations concurrently so multi-command payloads stay inside the hook timeout budget.",
       "Fail closed: opaque or unparseable commands block; parser crashes fall back to a conservative regex pre-filter.",
       "Report the block reason on stderr and exit 2 so the harness rejects the tool call."
     ],
     "nonResponsibilities": [
       "Does not format or lint files (handled by lint-hook).",
       "Does not map workspace projects for agent context (handled by projects-map-hook).",
-      "Does not install or sync agent hook configuration (handled by devtools install).",
+      "Does not register or sync hook configuration (settings.json entries are hand-maintained in the repository).",
       "Does not verify signatures of unpushed commits (handled by devtools sign-check).",
+      "Does not judge pull request titles (owned by commitlint in CI).",
+      "Does not gate issue/comment bodies, user gh aliases, or pr edit --attach mutations (CI stays the backstop).",
       "Does not run on non-Bash tool calls or outside agent harness hooks."
     ]
   }

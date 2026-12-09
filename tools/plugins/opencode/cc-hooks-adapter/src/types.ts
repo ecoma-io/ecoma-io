@@ -8,6 +8,8 @@ export interface CommandHandler {
   command: string;
   // Mặc định 600 giây, giống Claude Code
   timeout?: number;
+  // Giống Claude Code: "block" biến timeout/lỗi khởi động thành block thay vì error
+  onFailure?: 'block';
 }
 
 export interface HttpHandler {

@@ -9,6 +9,7 @@ import {
   extractFile,
   extractProse,
   languageFor,
+  validatePrBodyText,
 } from './index';
 
 describe('extensionOf', () => {
@@ -174,5 +175,31 @@ describe('collectProseFindings', () => {
     expect(
       collectProseFindings('docs/notes.md', vietnamese, 'markdown'),
     ).toEqual([]);
+  });
+});
+
+describe('validatePrBodyText', () => {
+  it('accepts Vietnamese, English and Vietnamese-with-English-terms bodies silently', () => {
+    expect(validatePrBodyText('Bản dịch mô tả merge queue.')).toEqual([]);
+    expect(validatePrBodyText('Update the configuration defaults.')).toEqual(
+      [],
+    );
+    expect(
+      validatePrBodyText('Gate chạy trước khi mergedAt xuất hiện.'),
+    ).toEqual([]);
+  });
+
+  it('fails an empty or whitespace-only body with the policy message', () => {
+    for (const body of ['', '   \n\t ']) {
+      const lines = validatePrBodyText(body);
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toContain('the pull request body is empty');
+    }
+  });
+
+  it('fails a REVIEW body with its findings and the verdict line', () => {
+    const lines = validatePrBodyText('Après le rapport de suppression du café');
+    expect(lines[lines.length - 1]).toContain('verdict REVIEW');
+    expect(lines.some((line) => line.startsWith('[pr-body] '))).toBe(true);
   });
 });

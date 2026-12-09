@@ -25,7 +25,8 @@ describe('matchHook', () => {
     expect(matchHook('^notebook$', 'NotebookEdit')).toBe(false);
   });
 
-  it('returns false for an invalid regex instead of throwing', () => {
-    expect(matchHook('[unclosed', 'Bash')).toBe(false);
+  it('runs the hook on every tool for an invalid regex instead of skipping it silently', () => {
+    expect(matchHook('[unclosed', 'Bash')).toBe(true);
+    expect(matchHook('(?i)bash|shell|exec', 'Bash')).toBe(true);
   });
 });

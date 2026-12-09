@@ -117,6 +117,45 @@ describe('executeHook with command handler', () => {
     expect(result.action).toBe('error');
   });
 
+  it('blocks on other exit codes when onFailure is block', async () => {
+    const handler: CommandHandler = {
+      type: 'command',
+      command: "echo 'boom' >&2; exit 1",
+      onFailure: 'block',
+    };
+
+    const result = await executeHook(handler, input);
+
+    expect(result.action).toBe('block');
+    expect(result.reason).toContain('boom');
+  });
+
+  it('blocks on a spawn failure when onFailure is block', async () => {
+    const handler: CommandHandler = {
+      type: 'command',
+      command: 'no-such-binary-xyz',
+      onFailure: 'block',
+    };
+
+    const result = await executeHook(handler, input);
+
+    expect(result.action).toBe('block');
+  });
+
+  it('blocks on a timed out command when onFailure is block', async () => {
+    const handler: CommandHandler = {
+      type: 'command',
+      command: 'sleep 5',
+      timeout: 0.001,
+      onFailure: 'block',
+    };
+
+    const result = await executeHook(handler, input);
+
+    expect(result.action).toBe('block');
+    expect(result.reason).toContain('timed out');
+  });
+
   it('passes the hook input as JSON on stdin', async () => {
     const handler: CommandHandler = {
       type: 'command',

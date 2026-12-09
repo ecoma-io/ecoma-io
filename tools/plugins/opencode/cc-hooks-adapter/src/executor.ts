@@ -104,7 +104,7 @@ async function runCommand(
         settled = true;
         proc.kill('SIGKILL');
         resolve({
-          action: 'error',
+          action: handler.onFailure === 'block' ? 'block' : 'error',
           reason: `Command timed out after ${handler.timeout ?? 600}s`,
         });
       }
@@ -128,7 +128,10 @@ async function runCommand(
         console.error(
           `[claude-hooks] Command hook error (exit ${code}): ${reason}`,
         );
-        resolve({ action: 'error', reason });
+        resolve({
+          action: handler.onFailure === 'block' ? 'block' : 'error',
+          reason,
+        });
       }
     });
 
@@ -137,7 +140,10 @@ async function runCommand(
       settled = true;
       clearTimeout(timer);
       console.error(`[claude-hooks] Failed to spawn command: ${error.message}`);
-      resolve({ action: 'error', reason: error.message });
+      resolve({
+        action: handler.onFailure === 'block' ? 'block' : 'error',
+        reason: error.message,
+      });
     });
 
     proc.stdin.on('error', () => {

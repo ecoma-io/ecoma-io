@@ -77,12 +77,14 @@ function runCli(
   args: string[],
   cwd: string = workspace,
   env?: NodeJS.ProcessEnv,
+  input?: string,
 ): RunResult {
   try {
     const stdout = execFileSync(TSX, [CLI_ENTRY, ...args], {
       cwd,
       encoding: 'utf-8',
       env: env === undefined ? undefined : { ...process.env, ...env },
+      input,
     });
     return { status: 0, stdout, stderr: '' };
   } catch (error) {
@@ -391,5 +393,101 @@ describe('language-policy comment and prose checks end to end', () => {
     const result = runCli(['notes.md']);
     expect(result.status).toBe(0);
     expect(result.stdout).toBe('');
+  });
+});
+
+describe('language-policy --pr-body-file end to end', () => {
+  it('passes a Vietnamese or English body piped on stdin silently', () => {
+    const vietnamese = runCli(
+      ['--pr-body-file', '-'],
+      undefined,
+      undefined,
+      'Gate chạy trước khi mergedAt xuất hiện trong statusCheckRollup.',
+    );
+    expect(vietnamese.status).toBe(0);
+    expect(vietnamese.stdout).toBe('');
+    expect(vietnamese.stderr).toBe('');
+
+    const english = runCli(
+      ['--pr-body-file', '-'],
+      undefined,
+      undefined,
+      'Update the configuration defaults.',
+    );
+    expect(english.status).toBe(0);
+    expect(english.stderr).toBe('');
+  });
+
+  it('fails a REVIEW body piped on stdin with findings on stderr', () => {
+    const result = runCli(
+      ['--pr-body-file', '-'],
+      undefined,
+      undefined,
+      'Après le rapport de suppression du café',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('[pr-body]');
+    expect(result.stderr).toContain('verdict REVIEW');
+  });
+
+  it('fails an empty body piped on stdin', () => {
+    const result = runCli(
+      ['--pr-body-file', '-'],
+      undefined,
+      undefined,
+      '  \n',
+    );
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('the pull request body is empty');
+  });
+
+  it('validates a body file by path and exits silently when it passes', () => {
+    const bodyPath = join(workspace, 'pr-body.md');
+    writeFileSync(bodyPath, 'Body mô tả merge queue và statusCheckRollup.');
+    const result = runCli(['--pr-body-file', bodyPath], WORKSPACE_ROOT);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toBe('');
+  });
+
+  it('exits 2 with a stderr message when the body file does not exist', () => {
+    const result = runCli(['--pr-body-file', join(workspace, 'missing.md')]);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('cannot read the pull request body');
+  });
+
+  it('passes a body whose only third-language text sits inside a URL', () => {
+    const result = runCli(
+      ['--pr-body-file', '-'],
+      undefined,
+      undefined,
+      'Xem thêm hướng dẫn tại https://example.com/es/inicio và cách cấu hình merge queue.',
+    );
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe('');
+  });
+
+  it('rejects positional files and --root mixed into pr-body mode with exit 2', () => {
+    const positional = runCli(
+      ['--pr-body-file', '-', 'src/descriptions.ts'],
+      undefined,
+      undefined,
+      'Update the configuration defaults.',
+    );
+    expect(positional.status).toBe(2);
+    expect(positional.stderr).toContain(
+      '--pr-body-file validates only the pull request body',
+    );
+
+    const root = runCli(
+      ['--root', 'src', '--pr-body-file', '-'],
+      undefined,
+      undefined,
+      'Update the configuration defaults.',
+    );
+    expect(root.status).toBe(2);
+    expect(root.stderr).toContain(
+      '--pr-body-file validates only the pull request body',
+    );
   });
 });
