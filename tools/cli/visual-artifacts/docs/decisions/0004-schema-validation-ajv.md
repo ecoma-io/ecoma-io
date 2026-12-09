@@ -1,6 +1,6 @@
 # DEC-0004: Schema validation uses ajv (JSON Schema)
 
-Status: Proposed (chờ adversarial review Phase 0)
+Status: Accepted (adversarial review Phase 0: APPROVE WITH FIXES)
 
 ## Context
 

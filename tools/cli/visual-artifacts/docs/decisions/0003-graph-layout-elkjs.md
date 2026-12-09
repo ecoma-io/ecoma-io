@@ -1,6 +1,6 @@
 # DEC-0003: Graph layout library is elkjs
 
-Status: Proposed (chờ adversarial review Phase 0)
+Status: Accepted (adversarial review Phase 0: APPROVE WITH FIXES)
 
 ## Context
 

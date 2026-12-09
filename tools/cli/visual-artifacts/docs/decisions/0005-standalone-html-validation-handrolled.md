@@ -1,6 +1,6 @@
 # DEC-0005: Standalone-HTML validation is hand-rolled static analysis
 
-Status: Proposed (chờ adversarial review Phase 0)
+Status: Accepted (adversarial review Phase 0: APPROVE WITH FIXES)
 
 ## Context
 

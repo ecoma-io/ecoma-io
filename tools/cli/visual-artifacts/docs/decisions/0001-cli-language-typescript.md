@@ -1,6 +1,6 @@
 # DEC-0001: CLI implementation language is TypeScript with citty
 
-Status: Proposed (chờ adversarial review Phase 0)
+Status: Accepted (adversarial review Phase 0: APPROVE WITH FIXES, F8 đã resolve)
 
 ## Context
 
