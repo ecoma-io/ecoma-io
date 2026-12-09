@@ -10,6 +10,7 @@ package prgate
 import (
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"ecoma.io/tools/agent-hooks/git-guard/internal/ir"
@@ -61,6 +62,13 @@ var fillFlags = map[string]bool{
 
 var webFlags = map[string]bool{"--web": true, "-w": true}
 
+var prCreateAliases = map[string]bool{"new": true}
+
+var shorthandValueFlags = map[string]bool{
+	"-b": true, "-F": true, "-R": true, "-t": true,
+	"-B": true, "-H": true, "-l": true, "-a": true,
+}
+
 var prMutationPattern = regexp.MustCompile(`\bpr\b[^;&|]*\b(create|edit)\b`)
 
 // Plan duyệt các lệnh đơn đã parse và trả về hành động cho những lệnh thuộc
@@ -109,9 +117,11 @@ func planCommand(command ir.SimpleCommand, thisRepo, ambientRepo string) (Action
 	if target == "" {
 		target = ambientRepo
 	}
-	if thisRepo != "" && target != "" && NormalizeSlug(target) != thisRepo {
-		// Ghi đè repo tường minh về workspace khác: nằm ngoài gate này.
-		return Action{}, false
+	if thisRepo != "" && target != "" {
+		if normalized := NormalizeTarget(target); normalized != "" && normalized != thisRepo {
+			// Ghi đè repo tường minh về workspace khác: nằm ngoài gate này.
+			return Action{}, false
+		}
 	}
 	return decide(scanned)
 }
@@ -129,6 +139,9 @@ func envAssignmentsFromArgv(argv []string) []ir.EnvAssignment {
 func blockHiddenGh(argv []string, base0 string) string {
 	text := strings.Join(argv, " ")
 	if !prMutationPattern.MatchString(text) {
+		return ""
+	}
+	if base0 == "echo" || base0 == "printf" {
 		return ""
 	}
 	ghVisible := slices.ContainsFunc(argv, func(token string) bool {
@@ -149,13 +162,15 @@ func isDynamicExecShell(argv0 string) bool {
 }
 
 // scanGhPr quét token sau "gh": token thường đầu tiên phải là "pr", token
-// thường kế tiếp là subcommand; flag được thu nhận ở bất kỳ vị trí nào (cobra
-// cho đặt persistent flag xen kẽ). Trả về false khi không phải lệnh gh pr.
+// thường kế tiếp là subcommand (alias `new` quy về `create`); flag được thu
+// nhận ở bất kỳ vị trí nào (cobra cho đặt persistent flag xen kẽ), token
+// --help/-h đưa lệnh về dạng help không bao giờ tạo PR. Trả về false khi
+// không phải lệnh gh pr.
 func scanGhPr(argv []string) (scan, bool) {
 	var s scan
 	sawPr := false
 	for i := 1; i < len(argv); i++ {
-		name, value, hasValue := splitEquals(argv[i])
+		name, value, hasValue := decodeFlag(argv[i])
 		if !strings.HasPrefix(name, "-") {
 			if !sawPr {
 				if name != "pr" {
@@ -165,12 +180,18 @@ func scanGhPr(argv []string) (scan, bool) {
 				continue
 			}
 			if s.sub == "" {
+				if prCreateAliases[name] {
+					name = "create"
+				}
 				s.sub = name
 			}
 			continue
 		}
 		if name == "--" {
 			break
+		}
+		if name == "--help" || name == "-h" {
+			return scan{}, false
 		}
 		if valueFlags[name] && !hasValue {
 			i++
@@ -180,33 +201,51 @@ func scanGhPr(argv []string) (scan, bool) {
 			}
 			value = argv[i]
 		}
-		switch name {
-		case "--body", "-b":
-			s.body, s.hasBody = value, true
-		case "--body-file", "-F":
-			s.bodyFile, s.hasFile = value, true
-		case "--repo", "-R":
-			s.repo = value
-		default:
-			if fillFlags[name] {
-				s.fill = true
-			}
-			if webFlags[name] {
-				s.web = true
-			}
-		}
+		applyFlag(&s, name, value, hasValue)
 	}
 	return s, sawPr
 }
 
-// splitEquals tách dạng --flag=value và -f=value; token thường giữ nguyên.
-func splitEquals(token string) (name, value string, hasValue bool) {
-	if strings.HasPrefix(token, "-") {
-		if i := strings.Index(token, "="); i > 1 {
-			return token[:i], token[i+1:], true
+func applyFlag(s *scan, name, value string, hasValue bool) {
+	switch name {
+	case "--body", "-b":
+		s.body, s.hasBody = value, true
+	case "--body-file", "-F":
+		s.bodyFile, s.hasFile = value, true
+	case "--repo", "-R":
+		s.repo = value
+	default:
+		if fillFlags[name] {
+			s.fill = boolFlagValue(value, hasValue)
+		}
+		if webFlags[name] {
+			s.web = boolFlagValue(value, hasValue)
 		}
 	}
+}
+
+// decodeFlag tách token flag thành (name, value, hasValue) theo cú pháp
+// pflag: --flag=value, -f=value, giá trị dính shorthand (-Rowner/name) và
+// flag trần; token thường giữ nguyên.
+func decodeFlag(token string) (name, value string, hasValue bool) {
+	if !strings.HasPrefix(token, "-") || token == "-" {
+		return token, "", false
+	}
+	if i := strings.Index(token, "="); i > 1 {
+		return token[:i], token[i+1:], true
+	}
+	if !strings.HasPrefix(token, "--") && len(token) > 2 && shorthandValueFlags[token[:2]] {
+		return token[:2], token[2:], true
+	}
 	return token, "", false
+}
+
+func boolFlagValue(value string, hasValue bool) bool {
+	if !hasValue {
+		return true
+	}
+	parsed, err := strconv.ParseBool(value)
+	return err == nil && parsed
 }
 
 // decide áp mandate cho từng subcommand: create luôn cần body (trừ --web do
@@ -266,4 +305,29 @@ func NormalizeSlug(slug string) string {
 		return ""
 	}
 	return owner + "/" + name
+}
+
+// NormalizeTarget chuẩn hoá giá trị -R/GH_REPO về slug "owner/name": bỏ
+// scheme, user@, host (cả dạng host/owner/name và scp-like host:owner/name),
+// chữ thường, đuôi .git; trả về rỗng khi không parse được — caller phải
+// conservatively gate target không parse được.
+func NormalizeTarget(target string) string {
+	t := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(target)), ".git")
+	if i := strings.Index(t, "://"); i != -1 {
+		t = t[i+3:]
+	}
+	if i := strings.LastIndex(t, "@"); i != -1 {
+		t = t[i+1:]
+	}
+	if i := strings.Index(t, ":"); i != -1 {
+		t = t[i+1:]
+	}
+	parts := strings.Split(t, "/")
+	if len(parts) == 3 && (strings.Contains(parts[0], ".") || strings.Contains(parts[0], ":")) {
+		parts = parts[1:]
+	}
+	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+		return ""
+	}
+	return parts[0] + "/" + parts[1]
 }

@@ -21,9 +21,11 @@ const timeout = 45 * time.Second
 
 // Run kiểm tra một body bằng CLI language-policy. Body inline (Stdin) được
 // pipe vào stdin qua mode "-", body theo File được CLI tự đọc. Exit 0 là
-// cho qua; exit 1 là verdict không phải ALLOW hay body rỗng (trả lỗi kèm
-// nguyên văn findings); các exit khác, timeout hay không spawn được binary
-// đều trả lỗi hạ tầng — caller phải chặn fail-closed.
+// cho qua; exit 1 kèm dòng "[pr-body]" trên stderr/stdout là verdict không
+// phải ALLOW hay body rỗng (trả lỗi kèm nguyên văn findings); exit 1 không
+// kèm dòng đó nghĩa là CLI không chạy tới (thiếu tsx...) nên tính là lỗi hạ
+// tầng; các exit khác, timeout hay không spawn được binary đều trả lỗi hạ
+// tầng — caller phải chặn fail-closed.
 func Run(projectDir string, request prgate.Request) error {
 	path := request.File
 	stdin := ""
@@ -35,12 +37,14 @@ func Run(projectDir string, request prgate.Request) error {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	// #nosec G204 -- Why: argv[0] là "pnpm" cố định, path body đến từ argv đã
-	// parse của payload hook (không phải input người dùng thực thi trực tiếp).
-	// Safety: exec trực tiếp không qua shell, path không ghép vào command
-	// string. Scope: một call site duy nhất của package.
+	// parse của payload hook (nội dung do model điều khiển nhưng không bao giờ
+	// được thực thi như một binary). Safety: exec trực tiếp không qua shell,
+	// path không ghép vào command string. Scope: một call site duy nhất của
+	// package.
 	cmd := exec.CommandContext(ctx, "pnpm", "exec", "tsx",
 		"tools/cli/language-policy/index.ts", "--pr-body-file", path)
 	cmd.Dir = projectDir
+	cmd.WaitDelay = 5 * time.Second
 	if stdin != "" {
 		cmd.Stdin = strings.NewReader(stdin)
 	}
@@ -53,10 +57,12 @@ func Run(projectDir string, request prgate.Request) error {
 	}
 	var exitErr *exec.ExitError
 	if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {
-		return fmt.Errorf(
-			"the pull request body does not pass the language gate (owner: language-policy --pr-body-file; enforced in CI by the \"Check pull request body language\" step of .github/workflows/_ci-validation.yaml).\n%sRewrite the flagged text in Vietnamese (English is also allowed; an empty body is not), then rerun",
-			trimmedOutput(stderr.String(), stdout.String()),
-		)
+		if findings := trimmedOutput(stderr.String(), stdout.String()); strings.Contains(findings, "[pr-body]") {
+			return fmt.Errorf(
+				"the pull request body does not pass the language gate (owner: language-policy --pr-body-file; enforced in CI by the \"Check pull request body language\" step of .github/workflows/_ci-validation.yaml).\n%sRewrite the flagged text in Vietnamese (English is also allowed; an empty body is not), then rerun",
+				findings,
+			)
+		}
 	}
 	detail := strings.TrimSpace(stderr.String())
 	if detail == "" {

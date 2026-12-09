@@ -18,7 +18,9 @@
       "Skip unknown extensions and exempted paths (wordlists, tests, stories, .d.ts, snapshots, fixtures, locales, .github).",
       "Report one BLOCK line per finding with path:line:col, token, suspected language and advice, plus caveat once.",
       "Expose an exit contract: 0 clean, 1 findings, 2 usage/IO error.",
-      "Walk a directory with git ls-files for manual full-tree runs via --root."
+      "Walk a directory with git ls-files for manual full-tree runs via --root.",
+      "Validate one pull-request body via --pr-body-file: strip URLs, fail closed on REVIEW and empty, reject mode mixing.",
+      "Own the --pr-body-file contract consumed by the CI body check and the git-guard pre-create hook."
     ],
     "nonResponsibilities": [
       "Does not validate markdown headings or test titles (handled by eslint-plugin-language-policy).",

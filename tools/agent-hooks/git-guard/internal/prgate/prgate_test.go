@@ -159,3 +159,73 @@ func TestNormalizeSlug(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeTargetStripsHostForms(t *testing.T) {
+	for target, want := range map[string]string{
+		"ecoma-io/ecoma-io":                    "ecoma-io/ecoma-io",
+		"github.com/ecoma-io/ecoma-io":         "ecoma-io/ecoma-io",
+		"github.com/ECOMA-IO/Ecoma-IO.git":     "ecoma-io/ecoma-io",
+		"https://github.com/ecoma-io/ecoma-io": "ecoma-io/ecoma-io",
+		"git@github.com:ecoma-io/ecoma-io.git": "ecoma-io/ecoma-io",
+		"owner/other":                          "owner/other",
+		"not-a-slug":                           "",
+		"ecoma-io/ecoma-io/extra":              "",
+		"":                                     "",
+	} {
+		if got := prgate.NormalizeTarget(target); got != want {
+			t.Fatalf("NormalizeTarget(%q) = %q, want %q", target, got, want)
+		}
+	}
+}
+
+func TestCreateAliasNewIsGatedLikeCreate(t *testing.T) {
+	wantCheck(t, []string{"gh", "pr", "new", "--title", "feat: gate", "--body-file", "/tmp/pr-body.md"},
+		prgate.Request{File: "/tmp/pr-body.md"})
+	wantBlock(t, []string{"gh", "pr", "new"}, "hangs on interactive prompts")
+	wantBlock(t, []string{"gh", "pr", "new", "--fill"}, "--fill derives")
+}
+
+func TestExplicitFalseBooleanFlagsDoNotChangeTheGate(t *testing.T) {
+	wantCheck(t, []string{"gh", "pr", "create", "--body-file", "/tmp/pr-body.md", "--web=false"},
+		prgate.Request{File: "/tmp/pr-body.md"})
+	wantCheck(t, []string{"gh", "pr", "create", "--body-file", "/tmp/pr-body.md", "-w=false"},
+		prgate.Request{File: "/tmp/pr-body.md"})
+	wantCheck(t, []string{"gh", "pr", "create", "--body-file", "/tmp/pr-body.md", "--fill=false"},
+		prgate.Request{File: "/tmp/pr-body.md"})
+}
+
+func TestHelpFlagsAreNeverGated(t *testing.T) {
+	wantUngated(t, []string{"gh", "pr", "create", "--help"})
+	wantUngated(t, []string{"gh", "pr", "create", "-h"})
+	wantUngated(t, []string{"gh", "pr", "new", "--help"})
+}
+
+func TestHostQualifiedTargetsResolveAgainstThisWorkspace(t *testing.T) {
+	wantCheck(t, []string{"gh", "pr", "create", "-R", "github.com/ecoma-io/ecoma-io", "--body-file", "/tmp/x.md"},
+		prgate.Request{File: "/tmp/x.md"})
+	wantCheck(t, []string{"gh", "pr", "create", "-R", "git@github.com:ecoma-io/ecoma-io.git", "--body-file", "/tmp/x.md"},
+		prgate.Request{File: "/tmp/x.md"})
+	wantCheck(t, []string{"gh", "pr", "create", "-R", "https://github.com/ecoma-io/ecoma-io", "--body-file", "/tmp/x.md"},
+		prgate.Request{File: "/tmp/x.md"})
+	wantUngated(t, []string{"gh", "pr", "create", "-R", "github.com/owner/other", "--body-file", "/tmp/x.md"})
+}
+
+func TestUnparseableTargetsFailClosed(t *testing.T) {
+	wantBlock(t, []string{"gh", "pr", "create", "-R", "not-a-slug"}, "hangs on interactive prompts")
+}
+
+func TestAttachedShorthandValuesAreDecoded(t *testing.T) {
+	wantCheck(t, []string{"gh", "pr", "create", "-F/tmp/pr-body.md"},
+		prgate.Request{File: "/tmp/pr-body.md"})
+	wantCheck(t, []string{"gh", "pr", "create", "-Recoma-io/ecoma-io", "--body-file", "/tmp/x.md"},
+		prgate.Request{File: "/tmp/x.md"})
+	wantUngated(t, []string{"gh", "pr", "create", "-Rowner/other", "--body-file", "/tmp/x.md"})
+	wantCheck(t, []string{"gh", "pr", "create", "-bNội dung mô tả merge queue"},
+		prgate.Request{Stdin: "Nội dung mô tả merge queue"})
+}
+
+func TestPureStringPrintingIsNotGatedAsHiddenGh(t *testing.T) {
+	wantUngated(t, []string{"printf", "%s", "gh pr create --body-file /tmp/x.md"})
+	wantUngated(t, []string{"echo", "gh pr create"})
+	wantBlock(t, []string{"xargs", "gh", "pr", "create"}, "hidden behind xargs")
+}

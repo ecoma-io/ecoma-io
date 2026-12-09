@@ -455,4 +455,39 @@ describe('language-policy --pr-body-file end to end', () => {
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('cannot read the pull request body');
   });
+
+  it('passes a body whose only third-language text sits inside a URL', () => {
+    const result = runCli(
+      ['--pr-body-file', '-'],
+      undefined,
+      undefined,
+      'Xem thêm hướng dẫn tại https://example.com/es/inicio và cách cấu hình merge queue.',
+    );
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe('');
+  });
+
+  it('rejects positional files and --root mixed into pr-body mode with exit 2', () => {
+    const positional = runCli(
+      ['--pr-body-file', '-', 'src/descriptions.ts'],
+      undefined,
+      undefined,
+      'Update the configuration defaults.',
+    );
+    expect(positional.status).toBe(2);
+    expect(positional.stderr).toContain(
+      '--pr-body-file validates only the pull request body',
+    );
+
+    const root = runCli(
+      ['--root', 'src', '--pr-body-file', '-'],
+      undefined,
+      undefined,
+      'Update the configuration defaults.',
+    );
+    expect(root.status).toBe(2);
+    expect(root.stderr).toContain(
+      '--pr-body-file validates only the pull request body',
+    );
+  });
 });

@@ -29,7 +29,7 @@ func main() {
 	projectDir := resolveProjectDir()
 	options := guard.Options{
 		ThisRepo:     currentRepoSlug(projectDir),
-		AmbientRepo:  prgate.NormalizeSlug(os.Getenv("GH_REPO")),
+		AmbientRepo:  prgate.NormalizeTarget(os.Getenv("GH_REPO")),
 		ValidateBody: func(request prgate.Request) error { return validator.Run(projectDir, request) },
 	}
 	decision := guard.Evaluate(payload, func(message string) {
@@ -67,11 +67,15 @@ func resolveProjectDir() string {
 	return dir
 }
 
-// hostileGitEnv là các biến môi trường git đổi ngữ cảnh repo; chúng có thể
-// trôi vào process env từ session của agent và làm resolve sai remote.
+// hostileGitEnv là các biến môi trường git đổi ngữ cảnh repo hoặc ép config
+// từ quá trình gọi; chúng có thể trôi vào process env từ session của agent
+// và làm resolve sai remote. Các biến GIT_CONFIG_KEY_<n>/VALUE_<n> dạng số
+// học bị scrub qua prefix riêng ở call site.
 var hostileGitEnv = []string{
 	"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
 	"GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+	"GIT_CONFIG_COUNT", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_GLOBAL",
+	"GIT_CONFIG_NOSYSTEM",
 }
 
 // currentRepoSlug đọc remote origin của repo hiện tại, chuẩn hoá thành slug
@@ -82,11 +86,14 @@ func currentRepoSlug(projectDir string) string {
 	defer cancel()
 	// #nosec G204 -- Why: argv là git plumbing cố định tại call site, chỉ
 	// projectDir là biến. Safety: exec trực tiếp, dir không ghép vào command
-	// string. Scope: một call site duy nhất.
+	// string, env GIT_* của agent đã được scrub trước khi gọi. Scope: một
+	// call site duy nhất.
 	cmd := exec.CommandContext(ctx, "git", "-C", projectDir, "remote", "get-url", "origin")
 	cmd.Env = slices.DeleteFunc(os.Environ(), func(entry string) bool {
 		name, _, _ := strings.Cut(entry, "=")
-		return slices.Contains(hostileGitEnv, name)
+		return slices.Contains(hostileGitEnv, name) ||
+			strings.HasPrefix(name, "GIT_CONFIG_KEY_") ||
+			strings.HasPrefix(name, "GIT_CONFIG_VALUE_")
 	})
 	output, err := cmd.Output()
 	if err != nil {

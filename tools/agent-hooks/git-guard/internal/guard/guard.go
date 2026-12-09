@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"sync"
 
 	"ecoma.io/tools/agent-hooks/git-guard/internal/bashparser"
 	"ecoma.io/tools/agent-hooks/git-guard/internal/ir"
@@ -101,8 +102,18 @@ func evaluatePullRequests(commands []ir.SimpleCommand, options Options) Decision
 	if options.ValidateBody == nil {
 		return Decision{Action: Block, Reason: "git-guard: pull request body gate has no validator wired (fail closed)"}
 	}
-	for _, request := range requests {
-		if err := options.ValidateBody(request); err != nil {
+	results := make([]error, len(requests))
+	var wg sync.WaitGroup
+	for i, request := range requests {
+		wg.Add(1)
+		go func(index int, request prgate.Request) {
+			defer wg.Done()
+			results[index] = options.ValidateBody(request)
+		}(i, request)
+	}
+	wg.Wait()
+	for _, err := range results {
+		if err != nil {
 			return Decision{Action: Block, Reason: "git-guard: " + err.Error()}
 		}
 	}

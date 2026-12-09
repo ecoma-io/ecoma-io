@@ -268,10 +268,10 @@ const HELP_EXEMPTIONS = [
 export function validatePrBodyText(body: string): string[] {
   if (!body.trim()) {
     return [
-      '[pr-body] the pull request body is empty; the repository policy requires a Vietnamese body.',
+      '[pr-body] the pull request body is empty; write the body in Vietnamese (English is also allowed) and rerun.',
     ];
   }
-  const result = validateViEn(body);
+  const result = validateViEn(stripUrls(body));
   if (result.verdict === 'ALLOW') return [];
   const lines = result.findings.map((finding) => {
     const token =
@@ -330,6 +330,13 @@ const app = defineCommand({
   run: async (ctx) => {
     const prBodyFile = ctx.args.prBodyFile;
     if (typeof prBodyFile === 'string' && prBodyFile.length > 0) {
+      if (ctx.args._.length > 0 || ctx.args.root !== undefined) {
+        console.error(
+          'language-policy: --pr-body-file validates only the pull request body; positional files and --root belong to the file-walk mode and are rejected here so a caller cannot assume both ran',
+        );
+        process.exitCode = 2;
+        return;
+      }
       runPrBodyMode(prBodyFile);
       return;
     }

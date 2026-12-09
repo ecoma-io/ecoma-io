@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"ecoma.io/tools/agent-hooks/git-guard/internal/prgate"
@@ -22,10 +23,14 @@ func workspaceRoot(t *testing.T) string {
 	return root
 }
 
+var probeTsx = sync.OnceValue(func() error {
+	return exec.Command("pnpm", "exec", "tsx", "--version").Run()
+})
+
 func requirePnpm(t *testing.T) {
 	t.Helper()
-	if _, err := exec.LookPath("pnpm"); err != nil {
-		t.Skip("pnpm is not on PATH; the language gate validator cannot be exercised")
+	if err := probeTsx(); err != nil {
+		t.Skipf("pnpm with tsx is not usable here: %v", err)
 	}
 }
 
@@ -67,5 +72,19 @@ func TestRunValidatesBodyFileByPath(t *testing.T) {
 	}
 	if err := validator.Run(dir, prgate.Request{File: file}); err != nil {
 		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestRunReportsInfrastructureFailureWhenCliEmitsNoFindings(t *testing.T) {
+	requirePnpm(t)
+	err := validator.Run(t.TempDir(), prgate.Request{Stdin: "Après le rapport de suppression du café"})
+	if err == nil {
+		t.Fatalf("a project dir without the CLI installed must fail the gate")
+	}
+	if strings.Contains(err.Error(), "does not pass the language gate") {
+		t.Fatalf("missing CLI output must not be reported as a body failure, got: %v", err)
+	}
+	if !strings.Contains(err.Error(), "could not run") {
+		t.Fatalf("missing CLI output must surface as an infrastructure error, got: %v", err)
 	}
 }
