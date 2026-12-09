@@ -1,0 +1,7 @@
+name: ecoma-platform
+runtime:
+  name: nodejs
+  options:
+    typescript: false
+    nodeargs: --import tsx
+description: Shared VPS data plane and Cloudflare zone, DNS, Hyperdrive resources for the staging and prod stacks.

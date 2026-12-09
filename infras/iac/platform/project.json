@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "iac-platform",
+  "sourceRoot": "infras/iac/platform/src",
+  "projectType": "application",
+  "tags": ["kind:infra"],
+  "metadata": {
+    "description": "Pulumi program for persistent stacks (staging, prod): Cloudflare zone/DNS/Hyperdrive and the shared VPS data plane.",
+    "purpose": "Own the long-lived shared infrastructure tied to the main branch (staging) and releases (prod).",
+    "responsibilities": [
+      "Provision Cloudflare zone records: preview wildcard (staging), pg origin, O2 dashboard.",
+      "Provision Hyperdrive configs with caching disabled for parity with the preview pooling path.",
+      "Provision the VPS docker data plane: Traefik with CF-only allowlist, TLS PostgreSQL, pgbouncer (staging), OpenObserve.",
+      "Create persistent database roles with role-scoped search paths over SSH."
+    ],
+    "nonResponsibilities": [
+      "It does not deploy per-PR preview subsystems; the iac-preview program owns them.",
+      "It does not run database migrations; db-migrator owns schema evolution.",
+      "It does not provision TLS certificates or host firewall rules; documented VPS prerequisites.",
+      "It does not build application images; CI and GHCR own image publication."
+    ]
+  },
+  "targets": {
+    "deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi up --yes --stack \"$PULUMI_STACK\"",
+        "cwd": "infras/iac/platform"
+      },
+      "cache": false
+    },
+    "destroy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi destroy --yes --stack \"$PULUMI_STACK\"",
+        "cwd": "infras/iac/platform"
+      },
+      "cache": false
+    },
+    "refresh": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi refresh --yes --stack \"$PULUMI_STACK\"",
+        "cwd": "infras/iac/platform"
+      },
+      "cache": false
+    }
+  }
+}
