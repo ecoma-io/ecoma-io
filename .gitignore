@@ -7,6 +7,8 @@
 .toolchains
 .nuxt
 .nitro
+.output
+.output-*
 .env*
 !.env.example
 .wrangler
@@ -39,6 +41,11 @@ venv
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Pulumi iac-local: runtime state cục bộ theo worktree (tên stack suy từ đường
+# dẫn worktree, không dùng chung giữa các máy)
+.ecoma-local/
+Pulumi.local_*.yaml
 
 # Claude Code: config cục bộ
 .claude/worktrees
