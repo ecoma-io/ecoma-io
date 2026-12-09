@@ -47,6 +47,29 @@ describe('deployment schema sql', () => {
     );
   });
 
+  it('omits the schema comment when none is provided', () => {
+    expect(ensureDeploymentSql('pr_42', 'pr_42_rw', 's3cret')).not.toContain(
+      'COMMENT ON SCHEMA',
+    );
+  });
+
+  it('comments the schema with the deployment source when provided', () => {
+    const sql = ensureDeploymentSql('local_x', 'local_x', 's3cret', '/wt/a b');
+
+    expect(sql).toContain(`COMMENT ON SCHEMA "local_x" IS '/wt/a b';`);
+  });
+
+  it('escapes single quotes in the schema comment', () => {
+    const sql = ensureDeploymentSql(
+      'local_x',
+      'local_x',
+      's3cret',
+      "/wt/o'clock",
+    );
+
+    expect(sql).toContain(`COMMENT ON SCHEMA "local_x" IS '/wt/o''clock';`);
+  });
+
   it('drops schema, owned objects and role idempotently', () => {
     expect(dropDeploymentSql('pr_42', 'pr_42_rw')).toBe(
       [

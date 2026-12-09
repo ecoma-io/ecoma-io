@@ -120,6 +120,7 @@ export const buildLocal = () => {
       cfg.schema,
       cfg.role,
       scramVerifier(cfg.rolePassword),
+      cfg.worktreePath,
     ),
     dropSql: dropDeploymentSql(cfg.schema, cfg.role),
     ingressConfigPath: path.join(runtimeDir, 'ingress-config.yaml'),

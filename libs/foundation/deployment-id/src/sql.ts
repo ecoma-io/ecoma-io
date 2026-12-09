@@ -7,6 +7,7 @@ export const ensureDeploymentSql = (
   schema: string,
   role: string,
   password: string,
+  comment?: string,
 ): string => {
   const qSchema = quoteIdentifier(schema);
   const qRole = quoteIdentifier(role);
@@ -22,6 +23,9 @@ export const ensureDeploymentSql = (
     `ALTER ROLE ${qRole} WITH LOGIN PASSWORD ${sqlLiteral(password)};`,
     `CREATE SCHEMA IF NOT EXISTS ${qSchema} AUTHORIZATION ${qRole};`,
     `ALTER SCHEMA ${qSchema} OWNER TO ${qRole};`,
+    ...(comment === undefined
+      ? []
+      : [`COMMENT ON SCHEMA ${qSchema} IS ${sqlLiteral(comment)};`]),
     `ALTER ROLE ${qRole} SET search_path TO ${quoteIdentifier(schema)}, public;`,
     `GRANT ALL ON SCHEMA ${qSchema} TO ${qRole};`,
     `GRANT USAGE ON SCHEMA public TO ${qRole};`,
