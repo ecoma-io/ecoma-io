@@ -35,6 +35,7 @@
       ],
       "@workspace/domain-model": ["./libs/foundation/domain-model/index.ts"],
       "@workspace/use-case": ["./libs/foundation/use-case/index.ts"],
+      "@workspace/deployment-id": ["./libs/foundation/deployment-id/index.ts"],
       "@workspace/test-utils": ["./libs/engineering/test-utils/src/index.ts"],
       "@workspace/nx-plugin-shared": [
         "./libs/engineering/nx-plugin-shared/src/index.ts"
