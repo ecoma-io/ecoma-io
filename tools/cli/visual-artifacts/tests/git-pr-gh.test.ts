@@ -64,7 +64,9 @@ interface GhAdapterPayload {
       pr?: Record<string, unknown>;
       reviews?: { rows: Record<string, unknown>[] };
       comments?: { rows: Record<string, unknown>[] };
-      checks?: { rows: { id: string; bucket: string; workflow?: string }[] };
+      checks?: {
+        rows: { id: string; name: string; bucket: string; workflow?: string }[];
+      };
     };
   };
   budget: { truncated_sections: string[] };
@@ -86,6 +88,10 @@ function setMode(mode: string): void {
 
 function writeJson(name: string, value: unknown): void {
   writeFileSync(join(fakeDir, name), JSON.stringify(value));
+}
+
+function isoAtMinute(minute: number): string {
+  return new Date(Date.UTC(2026, 11, 9, 8, minute)).toISOString();
 }
 
 function viewRecord(
@@ -464,6 +470,90 @@ describe('git-pr gh collection', () => {
       expect(output.payload.payload.facts.gh.collected).toBe(false);
       expect(output.payload.payload.facts.gh.reason).toContain(
         'gh is not available',
+      );
+    }),
+  );
+
+  it(
+    'slices review rows at the cap and marks the section truncated',
+    withFakeGh(async () => {
+      setMode('ok');
+      writeJson(
+        'pr-view.json',
+        viewRecord({
+          reviews: Array.from({ length: 201 }, (_, index) => ({
+            author: { login: `user-${String(index)}` },
+            state: 'COMMENTED',
+            submittedAt: isoAtMinute(index),
+          })),
+        }),
+      );
+      writeJson('pr-checks.json', []);
+      const output = await loadWithGh();
+      expect(output.findings).toEqual([]);
+      const rows = output.payload.payload.facts.gh.reviews?.rows ?? [];
+      expect(rows).toHaveLength(200);
+      expect(rows[0]).toMatchObject({ id: 'rev-001', author_login: 'user-0' });
+      expect(rows[199]).toMatchObject({
+        id: 'rev-200',
+        author_login: 'user-199',
+      });
+      expect(output.payload.payload.budget.truncated_sections).toContain(
+        'gh:reviews',
+      );
+    }),
+  );
+
+  it(
+    'slices comment and check rows at their caps and marks both sections truncated',
+    withFakeGh(async () => {
+      setMode('ok');
+      writeJson(
+        'pr-view.json',
+        viewRecord({
+          comments: Array.from({ length: 301 }, (_, index) => ({
+            author: { login: `commenter-${String(index)}` },
+            createdAt: isoAtMinute(index),
+          })),
+        }),
+      );
+      writeJson(
+        'pr-checks.json',
+        Array.from({ length: 101 }, (_, index) => ({
+          name: `ci/check-${String(index).padStart(3, '0')}`,
+          bucket: 'pass',
+          workflow: 'ci',
+        })),
+      );
+      const output = await loadWithGh();
+      expect(output.findings).toEqual([]);
+      const gh = output.payload.payload.facts.gh;
+      expect(gh.comments?.rows).toHaveLength(300);
+      expect(gh.checks?.rows).toHaveLength(100);
+      expect(output.payload.payload.budget.truncated_sections).toContain(
+        'gh:comments',
+      );
+      expect(output.payload.payload.budget.truncated_sections).toContain(
+        'gh:checks',
+      );
+    }),
+  );
+
+  it(
+    'flags a check whose name exceeds the stored limit',
+    withFakeGh(async () => {
+      setMode('ok');
+      writeJson('pr-view.json', viewRecord({}));
+      writeJson('pr-checks.json', [
+        { name: `ci/${'x'.repeat(127)}`, bucket: 'pass', workflow: 'ci' },
+      ]);
+      const output = await loadWithGh();
+      expect(output.findings).toEqual([]);
+      const rows = output.payload.payload.facts.gh.checks?.rows ?? [];
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.name).toHaveLength(130);
+      expect(output.payload.payload.budget.truncated_sections).toContain(
+        'gh:checks',
       );
     }),
   );

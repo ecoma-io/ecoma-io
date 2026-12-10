@@ -53,6 +53,10 @@ let repo: ReturnType<typeof createGitRepo>;
 let outDir: string;
 let baseOid: string;
 let headOid: string;
+let skipHead: string;
+let bigHead: string;
+let deleteHead: string;
+let subjectHead: string;
 
 interface FindingLike {
   code: string;
@@ -119,6 +123,7 @@ interface AdapterPayload {
   };
   interpretation: {
     executive_summary: { provenance: { kind: string; method: string } };
+    open_questions?: string[];
   };
   budget: {
     payload_bytes: number;
@@ -152,6 +157,14 @@ function writeFixtureFile(path: string, content: string): void {
   const full = join(repo.dir, path);
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, content);
+}
+
+function linesOf(count: number, render: (index: number) => string): string {
+  return `${Array.from({ length: count }, (_, index) => render(index)).join('\n')}\n`;
+}
+
+function codeLine(prefix: string, width: number, index: number): string {
+  return `${prefix}${String(index).padStart(3, '0')} = "${'x'.repeat(width)}";`;
 }
 
 function writeInterpretation(value: Record<string, unknown>): string {
@@ -216,6 +229,73 @@ beforeAll(() => {
     '2026-12-01T09:10:00+00:00',
   );
   headOid = git(['rev-parse', 'HEAD']).trim();
+  for (const [path, content] of Object.entries({
+    'dist/bundle.js': linesOf(
+      60,
+      (index) => `console.log("bundle ${String(index)}");`,
+    ),
+    'node_modules/lib/index.js': linesOf(
+      30,
+      (index) => `module.exports.item${String(index)};`,
+    ),
+    'yarn.lock': linesOf(20, (index) => `# lock entry ${String(index)}`),
+    'package-lock.json': linesOf(
+      20,
+      (index) => `{ "dependent": ${String(index)} },`,
+    ),
+    'snapshots/store.snap': linesOf(10, (index) => `snapshot ${String(index)}`),
+    'assets/app.min.js': linesOf(10, (index) => `var a${String(index)}=1;`),
+    'src/real.ts': 'const real = 1;\nexport default real;\n',
+  })) {
+    writeFixtureFile(path, content);
+  }
+  git(['add', '-A']);
+  git(
+    ['commit', '-q', '-m', 'chore(walkthrough): add generated assets'],
+    '2026-12-01T11:00:00+00:00',
+  );
+  skipHead = git(['rev-parse', 'HEAD']).trim();
+  for (let index = 1; index <= 20; index += 1) {
+    writeFixtureFile(
+      `big/set/f-${String(index).padStart(2, '0')}.ts`,
+      linesOf(85, (line) => codeLine('const item', 120, line)),
+    );
+  }
+  writeFixtureFile(
+    'big/lines.ts',
+    linesOf(500, (line) => `r${String(line)}=1;`),
+  );
+  writeFixtureFile(
+    'big/wide.ts',
+    linesOf(20, (line) => codeLine('const wide', 600, line)),
+  );
+  writeFixtureFile(
+    'big/heavy.ts',
+    linesOf(40, (line) => codeLine('const heavy', 460, line)),
+  );
+  git(['add', '-A']);
+  git(
+    ['commit', '-q', '-m', 'chore(walkthrough): add wide generated files'],
+    '2026-12-01T12:00:00+00:00',
+  );
+  bigHead = git(['rev-parse', 'HEAD']).trim();
+  git(['rm', '-q', 'docs/guide.md']);
+  git(
+    ['commit', '-q', '-m', 'chore(walkthrough): remove the renamed guide'],
+    '2026-12-01T13:00:00+00:00',
+  );
+  deleteHead = git(['rev-parse', 'HEAD']).trim();
+  git(
+    [
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      `feat(walkthrough): ${'y'.repeat(231)}`,
+    ],
+    '2026-12-01T14:00:00+00:00',
+  );
+  subjectHead = git(['rev-parse', 'HEAD']).trim();
   outDir = mkdtempSync(join(tmpdir(), 'visual-artifacts-walk-out-'));
 }, 60_000);
 
@@ -335,6 +415,27 @@ describe('git-pr collector facts', () => {
     expect(canonicalize(second.payload.payload)).toBe(
       canonicalize(first.payload.payload),
     );
+  });
+
+  it('collects an empty fact set for an empty range', async () => {
+    const output = await loadAdapter(minimalInterpretation(), {
+      base: headOid,
+      head: headOid,
+    });
+    expect(output.findings).toEqual([]);
+    const payload = output.payload.payload;
+    expect(payload.facts.diff_summary).toMatchObject({
+      files_changed: 0,
+      additions: 0,
+      deletions: 0,
+      commits_count: 0,
+      merges_count: 0,
+      binary_files: 0,
+      renames: 0,
+    });
+    expect(payload.facts.files.rows).toEqual([]);
+    expect(payload.facts.commits.rows).toEqual([]);
+    expect(payload.facts.focus_files.rows).toEqual([]);
   });
 
   it('honors focus requests and downgrades paths outside the change set', async () => {
@@ -480,6 +581,243 @@ describe('git-pr payload cap', () => {
       );
     }),
   );
+});
+
+describe('git-pr interpretation input', () => {
+  it('rejects an interpretation file outside the workspace', async () => {
+    const outside = mkdtempSync(
+      join(tmpdir(), 'visual-artifacts-walk-interp-'),
+    );
+    const outsidePath = join(outside, 'interp.json');
+    writeFileSync(outsidePath, JSON.stringify(minimalInterpretation()));
+    try {
+      await expect(
+        gitPrSourceAdapter.load(
+          {
+            kind: 'git-pr',
+            base: baseOid,
+            head: headOid,
+            interpretation: outsidePath,
+          },
+          { workspaceRoot: repo.dir, log: () => undefined },
+        ),
+      ).rejects.toThrow(/must stay inside the workspace/u);
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects an interpretation file that is not valid JSON', async () => {
+    const badPath = join(repo.dir, 'interp-broken.json');
+    writeFileSync(badPath, '{"executive_summary": ');
+    await expect(
+      gitPrSourceAdapter.load(
+        {
+          kind: 'git-pr',
+          base: baseOid,
+          head: headOid,
+          interpretation: badPath,
+        },
+        { workspaceRoot: repo.dir, log: () => undefined },
+      ),
+    ).rejects.toThrow(/is not valid JSON/u);
+  });
+
+  it('rejects a missing interpretation file', async () => {
+    const absentPath = join(repo.dir, 'interp-absent.json');
+    await expect(
+      gitPrSourceAdapter.load(
+        {
+          kind: 'git-pr',
+          base: baseOid,
+          head: headOid,
+          interpretation: absentPath,
+        },
+        { workspaceRoot: repo.dir, log: () => undefined },
+      ),
+    ).rejects.toThrow(/cannot read interpretation file/u);
+  });
+});
+
+describe('git-pr focus selection', () => {
+  it('excludes vendored and generated paths from the default focus selection', async () => {
+    const output = await loadAdapter(minimalInterpretation(), {
+      base: headOid,
+      head: skipHead,
+    });
+    expect(output.findings).toEqual([]);
+    expect(output.payload.payload.facts.focus_files.rows).toEqual([
+      expect.objectContaining({ path: 'src/real.ts' }),
+    ]);
+    expect(
+      output.payload.payload.collection.notes.some((note) =>
+        note.includes('focus: default selection, 1 file(s) by churn'),
+      ),
+    ).toBe(true);
+    expect(
+      output.payload.payload.facts.files.rows.map((row) => row.path),
+    ).toEqual([
+      'assets/app.min.js',
+      'dist/bundle.js',
+      'node_modules/lib/index.js',
+      'package-lock.json',
+      'snapshots/store.snap',
+      'src/real.ts',
+      'yarn.lock',
+    ]);
+  });
+
+  it('keeps the old path context when a rename is requested as focus', async () => {
+    const output = await loadAdapter({
+      ...minimalInterpretation(),
+      open_questions: ['What motivates renaming the readme file now?'],
+      focus_requests: [{ path: 'docs/guide.md' }],
+    });
+    expect(output.findings).toEqual([]);
+    const focusRow = output.payload.payload.facts.focus_files.rows[0];
+    expect(focusRow).toMatchObject({
+      path: 'docs/guide.md',
+      old_path: 'docs/readme.md',
+      status: 'renamed',
+      truncated: false,
+    });
+    expect(focusRow?.hunks).toEqual([]);
+    expect(
+      output.payload.payload.collection.notes.some((note) =>
+        note.includes('focus: 1 file(s) from interpretation focus_requests'),
+      ),
+    ).toBe(true);
+    expect(output.payload.payload.interpretation.open_questions).toEqual([
+      'What motivates renaming the readme file now?',
+    ]);
+  });
+
+  it('collects deletion hunks from the old side for a deleted focus file', async () => {
+    const output = await loadAdapter(
+      {
+        ...minimalInterpretation(),
+        focus_requests: [{ path: 'docs/guide.md' }],
+      },
+      { base: headOid, head: deleteHead },
+    );
+    expect(output.findings).toEqual([]);
+    const focusRow = output.payload.payload.facts.focus_files.rows[0];
+    expect(focusRow).toMatchObject({
+      path: 'docs/guide.md',
+      status: 'deleted',
+      truncated: false,
+    });
+    expect(focusRow?.hunks).toEqual([
+      expect.objectContaining({ old_start: 1, old_lines: 1 }),
+    ]);
+    expect(focusRow?.hunks[0]?.lines).toEqual([{ t: '-', o: 1, x: 'guide' }]);
+  });
+});
+
+describe('git-pr focus file budget', () => {
+  it('caps hunk lines at four hundred per focus file', async () => {
+    const output = await loadAdapter(
+      {
+        ...minimalInterpretation(),
+        focus_requests: [{ path: 'big/lines.ts' }],
+      },
+      { base: headOid, head: bigHead },
+    );
+    const focusRow = output.payload.payload.facts.focus_files.rows[0];
+    expect(focusRow?.truncated).toBe(true);
+    expect(focusRow?.hunks).toHaveLength(1);
+    expect(focusRow?.hunks[0]?.lines).toHaveLength(400);
+    expect(output.payload.payload.budget.truncated_sections).toContain(
+      'focus_files:lines',
+    );
+  });
+
+  it('clips focus file lines past five hundred characters', async () => {
+    const output = await loadAdapter(
+      {
+        ...minimalInterpretation(),
+        focus_requests: [{ path: 'big/wide.ts' }],
+      },
+      { base: headOid, head: bigHead },
+    );
+    const focusRow = output.payload.payload.facts.focus_files.rows[0];
+    expect(focusRow?.truncated).toBe(true);
+    expect(focusRow?.hunks).toHaveLength(1);
+    expect(focusRow?.hunks[0]?.lines).toHaveLength(20);
+    expect(
+      focusRow?.hunks[0]?.lines.every(
+        (line) => line.x.length === 500 && line.x.endsWith('...'),
+      ),
+    ).toBe(true);
+    const sections = output.payload.payload.budget.truncated_sections;
+    expect(sections).toContain('focus_files:lines');
+    expect(sections).not.toContain('focus_files:bytes');
+  });
+
+  it('drops whole hunks when one focus file exceeds its byte budget', async () => {
+    const output = await loadAdapter(
+      {
+        ...minimalInterpretation(),
+        focus_requests: [{ path: 'big/heavy.ts' }],
+      },
+      { base: headOid, head: bigHead },
+    );
+    const focusRow = output.payload.payload.facts.focus_files.rows[0];
+    expect(focusRow?.truncated).toBe(true);
+    expect(focusRow?.hunks).toEqual([]);
+    expect(
+      output.payload.payload.facts.files.rows.find(
+        (row) => row.path === 'big/heavy.ts',
+      )?.has_hunks,
+    ).toBe(false);
+    expect(output.payload.payload.budget.truncated_sections).toContain(
+      'focus_files:bytes',
+    );
+  });
+
+  it('strips hunks from later focus files past the total byte budget', async () => {
+    const requestedPaths = Array.from({ length: 20 }, (_, index) => {
+      return `big/set/f-${String(index + 1).padStart(2, '0')}.ts`;
+    });
+    const output = await loadAdapter(
+      {
+        ...minimalInterpretation(),
+        focus_requests: requestedPaths.map((path) => ({ path })),
+      },
+      { base: headOid, head: bigHead },
+    );
+    const focusRows = output.payload.payload.facts.focus_files.rows;
+    expect(focusRows).toHaveLength(20);
+    expect(focusRows[0]).toMatchObject({
+      path: 'big/set/f-01.ts',
+      truncated: false,
+    });
+    expect(focusRows[0]?.hunks).toHaveLength(1);
+    expect(
+      focusRows.some((row) => row.hunks.length === 0 && row.truncated),
+    ).toBe(true);
+    const budget = output.payload.payload.budget;
+    expect(budget.focus_bytes).toBeGreaterThan(200_000);
+    expect(budget.focus_bytes).toBeLessThan(264_000);
+    expect(budget.truncated_sections).toContain('focus_files:bytes');
+  });
+});
+
+describe('git-pr commit rows', () => {
+  it('clips an oversized commit subject and marks the section truncated', async () => {
+    const output = await loadAdapter(minimalInterpretation(), {
+      base: headOid,
+      head: subjectHead,
+    });
+    const rows = output.payload.payload.facts.commits.rows;
+    const longRow = rows.find((row) => row.subject.length === 200);
+    expect(longRow?.subject).toMatch(/^feat\(walkthrough\): y+\.\.\.$/u);
+    expect(longRow?.subject.endsWith('...')).toBe(true);
+    expect(longRow?.id).toBe(`c:${String(longRow?.oid)}`);
+    expect(output.payload.payload.budget.truncated_sections).toContain(
+      'commits',
+    );
+  });
 });
 
 async function buildWithInterpretation(
