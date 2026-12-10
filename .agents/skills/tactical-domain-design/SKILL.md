@@ -15,7 +15,7 @@ engagement explicitly runs both). The steps iterate: a later step may amend
 an upstream artifact — when it does, re-run the affected checkpoint with the
 amendment noted; do not restart the engagement. If the model shows the
 context itself must merge with or split from another context, record the
-verdict in the journal and hand it back to strategic-domain-design:
+verdict in the session report and hand it back to strategic-domain-design:
 `bounded-context` supersession is that skill's checkpoint decision, never an
 amendment made here.
 
@@ -34,22 +34,19 @@ business, in what window, what catches it afterwards, and what exactly
 the approval covers. A checkpoint question the expert cannot answer in
 business terms is misphrased — rewrite it before asking. Technical terms
 belong in the artifacts, the code and the analyst-facing parts of the
-journal, not in the expert conversation.
+session report, not in the expert conversation.
 
 ## Session record
 
-Same convention as the strategic skill: each design session writes its own
-journal file under `know/sessions/<engagement>/sessions/<date>-<topic>-<author>.md`,
-with the engagement's `index.md` frozen at the final checkpoint;
-self-contained — it references
-committed paths only and writes distilled conclusions out in full, because
-working state outside git leaves no trace; artifact state under `know/`
-stays authoritative. Record every assumption as an `assumption` artifact
+Same convention as the strategic skill: no committed journal — working
+notes live in the project's gitignored `tmp/` directory and are disposable,
+while discovery writes straight into `know/` as proposals, artifacts and
+ratification manifests. Record every assumption as an `assumption` artifact
 (owner plus the checkpoint expected to resolve it) and every explicit
-unknown as a `hot-spot` artifact — the journal keeps the narrative, the
-graph carries the unknowns; at the final checkpoint (T5) every open
-question and assumption is resolved or still visible — nothing is
-swallowed.
+unknown as a `hot-spot` artifact — the report in `tmp/` keeps only the
+narrative, the graph carries the unknowns; at the final checkpoint (T5)
+every open question and assumption is resolved or still visible — nothing
+is swallowed.
 
 ## Step 1 — Build the ubiquitous language
 

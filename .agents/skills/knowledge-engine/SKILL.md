@@ -33,15 +33,18 @@ canonical files, so even the first artifact enters as a proposal (Step 2).
 
 ## Layout and ownership
 
-| Path                                                             | Contents                                                                                                                                       | Who writes it                                                                                                                                           |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `know/artifacts/<context>/*.yaml`                                | Canonical approved artifacts                                                                                                                   | A human, after review                                                                                                                                   |
-| `know/proposals/<engagement>/<group>/*.yaml`                     | Proposed artifacts and relations, namespaced per engagement (`authored`, `links`, `reconcile`, `source-scan`; engagement defaults to `shared`) | The CLI (`propose`, `link`, `source scan --propose`, `reconcile`), then a human promotes                                                                |
-| `know/evidence/*.yaml`                                           | Sealed verification evidence                                                                                                                   | The CLI (`evidence record`) only                                                                                                                        |
-| `know/baselines/*.yaml`                                          | Immutable baseline snapshots                                                                                                                   | The CLI (`baseline create`) only                                                                                                                        |
-| `know/adoption.yaml`                                             | Baseline adoption records                                                                                                                      | The CLI (`baseline adopt`) only, on a human decision                                                                                                    |
-| `know/governance/ratifications/*.yaml`                           | Immutable ratification manifests naming a set of artifact ids                                                                                  | The CLI (`governance ratify`) only, on a human decision                                                                                                 |
-| `know/sessions/<engagement>/sessions/<date>-<topic>-<author>.md` | Design-session journals, one file per session                                                                                                  | The design skills' agents — self-contained: committed paths only, distilled conclusions written out in full (working state outside git leaves no trace) |
+| Path                                         | Contents                                                                                                                                       | Who writes it                                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `know/artifacts/<context>/*.yaml`            | Canonical approved artifacts                                                                                                                   | A human, after review                                                                    |
+| `know/proposals/<engagement>/<group>/*.yaml` | Proposed artifacts and relations, namespaced per engagement (`authored`, `links`, `reconcile`, `source-scan`; engagement defaults to `shared`) | The CLI (`propose`, `link`, `source scan --propose`, `reconcile`), then a human promotes |
+| `know/evidence/*.yaml`                       | Sealed verification evidence                                                                                                                   | The CLI (`evidence record`) only                                                         |
+| `know/baselines/*.yaml`                      | Immutable baseline snapshots                                                                                                                   | The CLI (`baseline create`) only                                                         |
+| `know/adoption.yaml`                         | Baseline adoption records                                                                                                                      | The CLI (`baseline adopt`) only, on a human decision                                     |
+| `know/governance/ratifications/*.yaml`       | Immutable ratification manifests naming a set of artifact ids                                                                                  | The CLI (`governance ratify`) only, on a human decision                                  |
+
+Working notes from design sessions never enter `know/`: they live in the
+project's gitignored `tmp/` directory (see the design skills' session
+record).
 
 An artifact is a typed node with a semantic id `context:kind:name`, a kind
 from the closed list (bounded-context, subdomain, module, aggregate, entity,
@@ -92,8 +95,8 @@ inferring business meaning from the AST alone:
    was actually made.
 5. `assumption` (expert-marked uncertainty with a resolving checkpoint) and
    `hot-spot` (open question with the evidence needed to settle it) as soon
-   as the session marks them — they are first-class knowledge, not journal
-   residue.
+   as the session marks them — they are first-class knowledge, not residue
+   in a working report.
 6. `verification` last, and only with a real test spec (Step 5).
 
 Granularity rules: one `bounded-context` per context; a `subdomain` is a

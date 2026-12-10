@@ -59,6 +59,7 @@ a human can promote it.
 
 One page, sections in this order: outcome and decision at stake; stakeholders
 and decision rights; pivotal events timeline; capability list; language
-conflicts; facts / assumptions / open questions. The report lives in
-`know/sessions/<engagement>/` next to the journal index. It is input to the
+conflicts; facts / assumptions / open questions. The report lives in the project's
+gitignored `tmp/` directory — nothing about the session is committed; only
+artifacts, proposals and manifests are. It is input to the
 artifacts, not an artifact itself.

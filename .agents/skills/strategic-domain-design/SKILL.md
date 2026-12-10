@@ -25,22 +25,17 @@ Run every CLI command from the workspace root:
 
 ## Session record
 
-Each design session writes its own journal file under
-`know/sessions/<engagement>/sessions/<date>-<topic>-<author>.md` — one
-entry per step: date, step, decision or open question, artifact ids touched —
-so parallel experts never contend for a single journal; the engagement's
-`index.md` is written at the final checkpoint and stays frozen afterwards as
-the index of those session files (engagements closed before this convention
-keep their frozen `index.md` as-is). The
-journal slims down as the model types what it can: assumptions register as
-`assumption` artifacts and explicit unknowns as `hot-spot` artifacts at
-registration, so the journal keeps only what those specs cannot carry —
-working state, delegated decision logs, checkpoint transcripts. It is
-self-contained: it references committed paths only and writes distilled
-conclusions out in full (verbatim approved vision, ratified boundary
-decisions) — discovery working state often lives outside git, and a journal
-that points there leaves no trace. Artifact state under `know/` stays
-authoritative, and nothing in the journal enters the graph.
+There is no committed session journal: `know/` holds only typed artifacts,
+proposals, manifests and CLI-owned state. Working notes — the session
+report, inventories, candidate lists — live in the project's gitignored
+`tmp/` directory and are disposable. Discovery writes straight into `know/`:
+every decision-shaped output is registered as a proposal in the engagement
+namespace (`know propose --engagement <slug>`) as soon as it exists,
+unknowns register as `assumption` / `hot-spot` artifacts at the moment they
+are spoken, and each checkpoint's approved set is recorded as a ratification
+manifest (`know governance ratify`). What cannot be typed yet stays in
+`tmp/` and is expected to be lost — if losing it would hurt, it is not
+working state, it is knowledge, and it belongs in `know/`.
 
 ## Step 1 — Frame the problem
 
@@ -133,7 +128,7 @@ registered `subdomain`, so an unresolved slice cannot be registered without
 inventing an answer.
 **Checkpoint 4 (human): full classification vector approved.** Condition to
 pass the checkpoint: the approved vector (tier plus the three axes and their
-evidence per domain) is captured durably in the session report before moving
+evidence per domain) is captured in the session report before moving
 on — classification evidence that exists only in conversation must be
 reconstructed later.
 
