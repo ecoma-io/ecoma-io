@@ -10,7 +10,7 @@
       "Pin base timescale/timescaledb-ha:pg18.7-ts2.32.2-r634.1, which ships TimescaleDB, pgvector, pgvectorscale and bloom.",
       "Build pg_fts 1.18.4 from source in a builder stage and copy the installed artifacts into the final image.",
       "Activate timescaledb, vector, vectorscale, bloom and pg_fts in the default DB via docker-entrypoint-initdb.d.",
-      "Ship the Dockerfile for ecoma-io/postgresql:18.7-ts2.32.2; wiring it as an Nx build target is planned, not in place."
+      "Build ecoma-postgresql:pg18.7-ts2.32.2 locally so dependent images and stacks consume the same extension set."
     ],
     "nonResponsibilities": [
       "Does not build TimescaleDB, pgvector, pgvectorscale or bloom; they come preinstalled in the pinned base image.",
@@ -18,5 +18,15 @@
       "Does not manage runtime deployments, volumes, replication or backups.",
       "Does not bump extension or PostgreSQL versions; an upgrade requires a new compatibility research pass first."
     ]
+  },
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker build -f Dockerfile -t ecoma-postgresql:pg18.7-ts2.32.2 .",
+        "cwd": "iac/containers/postgresql"
+      },
+      "cache": false
+    }
   }
 }
