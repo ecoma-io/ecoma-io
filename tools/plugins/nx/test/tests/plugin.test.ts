@@ -19,7 +19,10 @@ function createContext(workspaceRoot = realWorkspaceRoot): CreateNodesContext {
 const fixtures: { cleanup(): void }[] = [];
 
 function createFixtureWorkspace(): string {
+  const cacheDir = join(import.meta.dirname, '..', '.cache');
+  mkdirSync(cacheDir, { recursive: true });
   const fixture = createTempFixture({
+    baseDir: cacheDir,
     files: { 'package.json': JSON.stringify({ name: 'fixture' }) },
     prefix: 'nx-plugin-test-',
   });
