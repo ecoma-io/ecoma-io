@@ -16,8 +16,15 @@ a bare `go get` at the root fails. Enumerate modules with
   network-free. Preserve those replaces when editing `go.mod`.
 - `go.work.sum` churn during updates is expected; do not hand-minimize it.
 - Scanner coverage: osv-scanner and trivy both scan every `go.mod`.
-  osv-scanner's exit code is authoritative; trivy always exits 0
-  (SKILL.md scanner facts).
+  osv-scanner's exit code is authoritative; trivy's exit code carries no
+  finding signal (0 even with findings — SKILL.md scanner facts), and a
+  nonzero trivy exit is an execution error: treat a failed trivy run as
+  a stop, never as a clean scan.
+- The Go runtime itself is a runtime pin owned by the toolchain lane
+  (`references/toolchain.md`): the `go` directive in `go.work`/`go.mod`
+  is a floor, and CI resolves it to the latest patch at setup time —
+  that floating patch is deliberate (self-patching) but is not a lock;
+  stdlib advisories are handled by bumping the floor, not in this lane.
 
 ## Lockfile maintenance
 
@@ -45,8 +52,11 @@ a bare `go get` at the root fails. Enumerate modules with
 ## Update ladder
 
 Inventory first: in each module directory, `go list -m -u all` lists
-installed modules and their available updates (network-free while the
-internal `replace` directives are intact).
+installed modules and their available updates. The `-u` queries the
+module proxy for upgrade candidates — this command NEEDS network (only
+the non-`-u` graph listing is network-free while the internal `replace`
+directives are intact). A proxy lookup failure offline is a network
+fact, not a lost replace.
 
 1. **Patch (maintenance pass default)**: in each module directory,
    `go get -u=patch ./...` (the form is `-u=patch`, not `-u patch`).
@@ -55,7 +65,8 @@ internal `replace` directives are intact).
    module path or an `+incompatible` version; back those out if found
    (they belong to the upgrade pass).
 3. **Targeted fix**: `go get <module>@<version>` for a specific advisory
-   fix.
+   fix. A fix that resolves only to a prerelease, pseudo-version, or
+   retracted version is gate 3 — same bar as JS/Rust.
 4. **Majors (upgrade pass, gated)**: explicit `go get <module>/<vN>` and
    require edits, guided by the module's migration guide.
 
@@ -64,6 +75,29 @@ from the repo root. `go work sync` rewrites a `go.mod` only when it
 drifted BELOW the workspace build list; after it, `git diff` over every
 `go.mod` and `go.work` must show nothing unexplained — every hunk gets a
 reason.
+
+## Patching
+
+Go has no patch primitive. The patch channel (SKILL.md "Dependency
+patching") is a fork + `replace` (gate 11):
+
+- Keep the fork disposable: minimal patch on a dedicated branch off the
+  upstream tag being patched, named for the advisory, pushed to a fork
+  the workspace controls. The `replace` comment carries the full
+  record: why trusted, which advisory, the upstream tracker to watch,
+  and the revisit trigger.
+- **Prune**: every maintenance pass, check each fork-replace's tracker;
+  when upstream ships an adoptable fix, delete the replace + the fork
+  reference and take upstream in the same change, then `go mod tidy` +
+  `go work sync` and re-verify.
+- **Rebase**: when the module moves and the fix still is not upstream,
+  rebase the fork branch onto the new tag, force-push that branch, and
+  let `go get` + `go mod verify` confirm the new pseudo-version. A fork
+  that silently drifts behind its base tag is the Go-specific alarm —
+  there is no install-time failure that catches it, so the drift check
+  is manual and mandatory in verify.
+- Prefer NOT patching: if any other lane's mechanism can carry the fix
+  (bump, override-equivalent require pin), it is smaller than a fork.
 
 ## Traps
 
@@ -82,6 +116,8 @@ reason.
   lists them; at minimum `lint` — golangci-lint).
 - `git diff` over all `go.mod`, `go.work`, `go.work.sum`: every hunk
   explained, replaces intact.
+- Every fork-replace: upstream tracker re-checked, fork branch rebased
+  or pruned (see Patching).
 - Workspace-wide scanners re-run per SKILL.md.
 
 Commit scope: `deps` (`chore(deps):` routine, `fix(deps):` security);

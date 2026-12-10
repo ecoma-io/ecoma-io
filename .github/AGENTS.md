@@ -4,8 +4,8 @@ Scope: everything under `.github/workflows/` and `.github/actions/` (Nx project
 `github-configs` — also the commit scope for these paths).
 Enforcement: zizmor (`.github/zizmor.yml`) and jactionlint (`.github/jactionlint.yaml`)
 run on every workflow and composite action via the owning project's inferred `lint`
-target (for this repository: `nx lint github`); CI and pre-push both fail on their
-findings.
+target (for this repository: `nx lint github-configs`); CI and pre-push both fail on
+their findings.
 
 ## Workflow taxonomy
 
@@ -29,8 +29,11 @@ findings.
 
 - Workflow-level `permissions: {}` in every entry workflow; grant at job level.
   `security-events: write` only on jobs that upload SARIF.
-- Pin every `uses:` by full commit SHA (zizmor hash-pin policy). Unpinned refs fail
-  lint.
+- Pin every `uses:` by full commit SHA. Unpinned refs fail lint: jactionlint's
+  `unpinned-uses` enforces full SHAs on every action; zizmor's hash-pin audit
+  covers `actions/*` (`.github/zizmor.yml`). The trailing version comment on
+  each pin is house policy only — no tool enforces it, so a SHA swap must
+  update its comment under review.
 - Dependency-vulnerability findings are never a merge gate. Only
   `release-security.yaml` may fail on findings, under a severity policy with
   time-boxed exceptions (every exception carries an expiry date).
