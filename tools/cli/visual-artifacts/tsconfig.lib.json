@@ -30,6 +30,9 @@
   "references": [
     {
       "path": "../../../libs/engineering/process/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../libs/foundation/ui-foundation/tsconfig.lib.json"
     }
   ]
 }

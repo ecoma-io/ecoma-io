@@ -5,7 +5,6 @@ import { errorMessage } from '@workspace/process';
 
 import { serializeEmbeddedJson } from '../domain/canonical';
 import { ArtifactError } from '../domain/errors';
-import { CANONICAL_CSP, escapeHtmlAttr, escapeHtmlText } from '../domain/html';
 import { GENERATOR_NAME } from '../domain/versions';
 import type {
   CodebaseMapBoundary,
@@ -19,6 +18,7 @@ import type {
   RenderedOutput,
   Renderer,
 } from '../domain/types';
+import { renderStandaloneHtml } from './html-document';
 
 export const DEFAULT_ELK_LAYOUT_OPTIONS: Record<string, string> = {
   'elk.direction': 'RIGHT',
@@ -36,9 +36,9 @@ export const ELK_ALGORITHM_BY_PAYLOAD_ALGORITHM: Record<string, string> = {
 
 const KIND_COLORS: Record<string, string> = {
   app: '#2563eb',
-  lib: '#059669',
+  lib: '#047857',
   tool: '#7c3aed',
-  infra: '#d97706',
+  infra: '#b45309',
   e2e: '#db2777',
   external: '#64748b',
 };
@@ -246,11 +246,14 @@ body { font-family: system-ui, sans-serif; color: #0f172a; background: #ffffff; 
 .va-legend-line-control { border-top-style: dotted; }
 .va-legend-boundary { width: 12px; height: 12px; border: 1.5px solid #cbd5e1; background: #f1f5f9; border-radius: 3px; }
 .va-count { margin-left: auto; font-size: 13px; color: #64748b; }
+.va-zoom { display: inline-flex; gap: 4px; }
+.va-zoom button { min-width: 32px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; cursor: pointer; }
+.va-zoom button:hover { background: #f1f5f9; }
 .va-viewport { position: relative; flex: 1; overflow: hidden; background: #f8fafc; cursor: grab; }
 .va-viewport.va-panning { cursor: grabbing; }
 .va-viewport svg { width: 100%; height: 100%; display: block; }
 .va-boundary rect { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.5; }
-.va-boundary text { fill: #64748b; font-size: 12px; font-weight: 600; font-family: system-ui, sans-serif; pointer-events: none; }
+.va-boundary text { fill: #475569; font-size: 12px; font-weight: 600; font-family: system-ui, sans-serif; pointer-events: none; }
 .va-edge { fill: none; stroke: #94a3b8; stroke-width: 1.5; }
 .va-edge-implicit { stroke-dasharray: 6 4; }
 .va-edge-emphasis { stroke: #2563eb; stroke-width: 2.5; }
@@ -262,7 +265,7 @@ body { font-family: system-ui, sans-serif; color: #0f172a; background: #ffffff; 
 .va-node { cursor: pointer; }
 .va-node rect { stroke: #ffffff; stroke-width: 1.5; }
 .va-node text { fill: #ffffff; font-size: 13px; font-family: system-ui, sans-serif; pointer-events: none; }
-.va-node .va-node-sublabel { font-size: 10px; opacity: 0.8; }
+.va-node .va-node-sublabel { font-size: 11px; }
 .va-node:focus { outline: none; }
 .va-node:focus rect, .va-node-selected rect { stroke: #0f172a; stroke-width: 2.5; }
 .va-drawer { position: absolute; top: 12px; right: 12px; width: 280px; max-height: calc(100% - 24px); overflow: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
@@ -381,17 +384,52 @@ const RUNTIME_BODY = `(function () {
     legend.appendChild(item);
   }
   toolbar.appendChild(legend);
+  var zoomGroup = document.createElement('div');
+  zoomGroup.className = 'va-zoom';
+  function addZoomButton(label, ariaLabel, handler) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-label', ariaLabel);
+    button.addEventListener('click', handler);
+    zoomGroup.appendChild(button);
+  }
+  addZoomButton('+', 'Zoom in', function () { zoomBy(1.2); });
+  addZoomButton('-', 'Zoom out', function () { zoomBy(1 / 1.2); });
+  addZoomButton('Fit', 'Fit graph to view', function () { fitToView(); });
+  toolbar.appendChild(zoomGroup);
   var countLabel = document.createElement('span');
   countLabel.className = 'va-count';
+  countLabel.setAttribute('role', 'status');
+  countLabel.setAttribute('aria-live', 'polite');
   toolbar.appendChild(countLabel);
   rootElement.appendChild(toolbar);
   var viewport = document.createElement('div');
   viewport.className = 'va-viewport';
   rootElement.appendChild(viewport);
   var svg = document.createElementNS(svgNamespace, 'svg');
-  svg.setAttribute('role', 'img');
+  svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', 'Project dependency graph');
   viewport.appendChild(svg);
+  var defs = document.createElementNS(svgNamespace, 'defs');
+  function buildMarker(id, fill) {
+    var marker = document.createElementNS(svgNamespace, 'marker');
+    marker.setAttribute('id', id);
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '9');
+    marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '7');
+    marker.setAttribute('markerHeight', '7');
+    marker.setAttribute('orient', 'auto-start-reverse');
+    var arrow = document.createElementNS(svgNamespace, 'path');
+    arrow.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+    arrow.setAttribute('fill', fill);
+    marker.appendChild(arrow);
+    return marker;
+  }
+  defs.appendChild(buildMarker('va-arrow', '#94a3b8'));
+  defs.appendChild(buildMarker('va-arrow-emphasis', '#2563eb'));
+  svg.appendChild(defs);
   var world = document.createElementNS(svgNamespace, 'g');
   svg.appendChild(world);
   var boundaryGroup = document.createElementNS(svgNamespace, 'g');
@@ -420,6 +458,29 @@ const RUNTIME_BODY = `(function () {
   function centerOf(node) {
     return { x: node.x + node.width / 2, y: node.y + node.height / 2 };
   }
+  function boundaryPoint(node, towardX, towardY) {
+    var center = centerOf(node);
+    var dx = towardX - center.x;
+    var dy = towardY - center.y;
+    if (dx === 0 && dy === 0) {
+      return center;
+    }
+    var scaleX = dx === 0 ? Infinity : node.width / 2 / Math.abs(dx);
+    var scaleY = dy === 0 ? Infinity : node.height / 2 / Math.abs(dy);
+    var scale = Math.min(scaleX, scaleY);
+    return { x: center.x + dx * scale, y: center.y + dy * scale };
+  }
+  function edgePath(from, to) {
+    var fromCenter = centerOf(from);
+    var toCenter = centerOf(to);
+    var start = boundaryPoint(from, toCenter.x, toCenter.y);
+    var end = boundaryPoint(to, fromCenter.x, fromCenter.y);
+    var length = Math.sqrt((end.x - start.x) * (end.x - start.x) + (end.y - start.y) * (end.y - start.y));
+    if (length > 8) {
+      end = { x: end.x - ((end.x - start.x) / length) * 2, y: end.y - ((end.y - start.y) / length) * 2 };
+    }
+    return { start: start, end: end };
+  }
   var edgeEntries = [];
   edges.forEach(function (edge) {
     var path = document.createElementNS(svgNamespace, 'path');
@@ -428,12 +489,14 @@ const RUNTIME_BODY = `(function () {
     if (from === undefined || to === undefined) {
       return;
     }
-    var start = centerOf(from);
-    var end = centerOf(to);
+    var geometry = edgePath(from, to);
+    var start = geometry.start;
+    var end = geometry.end;
     path.setAttribute('d', 'M ' + start.x + ' ' + start.y + ' L ' + end.x + ' ' + end.y);
     var kindClass = edge.kind === 'static' ? 'va-edge va-edge-static' : 'va-edge va-edge-implicit';
     var variantClass = edge.variant === 'emphasis' ? ' va-edge-emphasis' : edge.variant === 'async' ? ' va-edge-async' : edge.variant === 'control' ? ' va-edge-control' : '';
     path.setAttribute('class', kindClass + variantClass);
+    path.setAttribute('marker-end', edge.variant === 'emphasis' ? 'url(#va-arrow-emphasis)' : 'url(#va-arrow)');
     edgeGroup.appendChild(path);
     var label = null;
     if (edge.label !== undefined) {
@@ -454,6 +517,8 @@ const RUNTIME_BODY = `(function () {
     var group = document.createElementNS(svgNamespace, 'g');
     group.setAttribute('class', 'va-node');
     group.setAttribute('tabindex', '0');
+    group.setAttribute('role', 'button');
+    group.setAttribute('aria-label', node.label + ', ' + node.kind + ' project');
     var rect = document.createElementNS(svgNamespace, 'rect');
     rect.setAttribute('x', String(node.x));
     rect.setAttribute('y', String(node.y));
@@ -484,12 +549,12 @@ const RUNTIME_BODY = `(function () {
       if (clickSuppressed) {
         return;
       }
-      openDrawer(node);
+      openDrawer(node, group);
     });
     group.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        openDrawer(node);
+        openDrawer(node, group);
       }
     });
     group.addEventListener('pointerenter', function () {
@@ -504,7 +569,10 @@ const RUNTIME_BODY = `(function () {
   var drawer = document.createElement('aside');
   drawer.className = 'va-drawer';
   drawer.hidden = true;
+  drawer.setAttribute('role', 'region');
   var drawerTitle = document.createElement('h2');
+  drawerTitle.id = 'va-drawer-title';
+  drawer.setAttribute('aria-labelledby', 'va-drawer-title');
   var drawerDescription = document.createElement('p');
   var drawerSublabel = document.createElement('p');
   var drawerTag = document.createElement('p');
@@ -514,6 +582,7 @@ const RUNTIME_BODY = `(function () {
   closeButton.type = 'button';
   closeButton.className = 'va-drawer-close';
   closeButton.textContent = 'Close';
+  closeButton.setAttribute('aria-label', 'Close project details');
   closeButton.addEventListener('click', function () {
     closeDrawer();
   });
@@ -525,7 +594,9 @@ const RUNTIME_BODY = `(function () {
   drawer.appendChild(drawerGroup);
   drawer.appendChild(closeButton);
   viewport.appendChild(drawer);
-  function openDrawer(node) {
+  var lastFocusedNode = null;
+  function openDrawer(node, trigger) {
+    lastFocusedNode = trigger;
     drawerTitle.textContent = node.label;
     drawerDescription.textContent = node.description === '' ? 'No description.' : node.description;
     drawerSublabel.hidden = node.sublabel === undefined;
@@ -537,11 +608,20 @@ const RUNTIME_BODY = `(function () {
     drawer.hidden = false;
     state.selectedId = node.id;
     applySelection();
+    closeButton.focus();
   }
   function closeDrawer() {
+    if (drawer.hidden) {
+      return;
+    }
     drawer.hidden = true;
     state.selectedId = null;
     applySelection();
+    var previous = lastFocusedNode;
+    lastFocusedNode = null;
+    if (previous !== null && previous.focus) {
+      previous.focus();
+    }
   }
   function highlight(node, active) {
     edgeEntries.forEach(function (entry) {
@@ -607,47 +687,107 @@ const RUNTIME_BODY = `(function () {
   function applyTransform() {
     world.setAttribute('transform', 'translate(' + state.panX + ' ' + state.panY + ') scale(' + state.scale + ')');
   }
+  function graphBounds() {
+    var minX = Infinity;
+    var minY = Infinity;
+    var maxX = -Infinity;
+    var maxY = -Infinity;
+    function include(rect) {
+      minX = Math.min(minX, rect.x);
+      minY = Math.min(minY, rect.y);
+      maxX = Math.max(maxX, rect.x + rect.width);
+      maxY = Math.max(maxY, rect.y + rect.height);
+    }
+    nodes.forEach(include);
+    boundaries.forEach(include);
+    if (minX === Infinity) {
+      return { x: 0, y: 0, width: 0, height: 0 };
+    }
+    return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  }
+  function fitToView() {
+    var bounds = viewport.getBoundingClientRect();
+    var graph = graphBounds();
+    if (bounds.width <= 0 || bounds.height <= 0 || graph.width <= 0 || graph.height <= 0) {
+      applyTransform();
+      return;
+    }
+    var padding = 32;
+    var nextScale = Math.min(1, Math.max(0.1, Math.min((bounds.width - padding * 2) / graph.width, (bounds.height - padding * 2) / graph.height)));
+    state.scale = nextScale;
+    state.panX = (bounds.width - graph.width * nextScale) / 2 - graph.x * nextScale;
+    state.panY = (bounds.height - graph.height * nextScale) / 2 - graph.y * nextScale;
+    applyTransform();
+  }
+  function zoomAt(pointerX, pointerY, factor) {
+    var nextScale = Math.min(4, Math.max(0.1, state.scale * factor));
+    if (nextScale === state.scale) {
+      return;
+    }
+    state.panX = pointerX - ((pointerX - state.panX) * nextScale) / state.scale;
+    state.panY = pointerY - ((pointerY - state.panY) * nextScale) / state.scale;
+    state.scale = nextScale;
+    applyTransform();
+  }
+  function zoomBy(factor) {
+    var bounds = viewport.getBoundingClientRect();
+    zoomAt(bounds.width / 2, bounds.height / 2, factor);
+  }
   viewport.addEventListener('wheel', function (event) {
     event.preventDefault();
     var bounds = viewport.getBoundingClientRect();
     var pointerX = event.clientX - bounds.left;
     var pointerY = event.clientY - bounds.top;
     var factor = event.deltaY < 0 ? 1.1 : 0.9;
-    var nextScale = Math.min(4, Math.max(0.2, state.scale * factor));
-    state.panX = pointerX - ((pointerX - state.panX) * nextScale) / state.scale;
-    state.panY = pointerY - ((pointerY - state.panY) * nextScale) / state.scale;
-    state.scale = nextScale;
-    applyTransform();
+    zoomAt(pointerX, pointerY, factor);
   }, { passive: false });
   var panning = null;
   viewport.addEventListener('pointerdown', function (event) {
+    if (event.button !== 0) {
+      return;
+    }
     clickSuppressed = false;
-    panning = { startX: event.clientX, startY: event.clientY, panX: state.panX, panY: state.panY, moved: false };
-    viewport.setPointerCapture(event.pointerId);
-    viewport.classList.add('va-panning');
+    panning = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, panX: state.panX, panY: state.panY, moved: false };
   });
   viewport.addEventListener('pointermove', function (event) {
     if (panning === null) {
       return;
     }
+    if (!panning.moved && event.buttons === 0) {
+      panning = null;
+      viewport.classList.remove('va-panning');
+      return;
+    }
     var dx = event.clientX - panning.startX;
     var dy = event.clientY - panning.startY;
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+    if (!panning.moved && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
       panning.moved = true;
+      viewport.classList.add('va-panning');
+      if (viewport.setPointerCapture) {
+        viewport.setPointerCapture(panning.pointerId);
+      }
+    }
+    if (!panning.moved) {
+      return;
     }
     state.panX = panning.panX + dx;
     state.panY = panning.panY + dy;
     applyTransform();
   });
-  viewport.addEventListener('pointerup', function () {
-    if (panning === null) {
+  function endPan(event) {
+    if (panning === null || event.pointerId !== panning.pointerId) {
       return;
     }
-    viewport.classList.remove('va-panning');
     clickSuppressed = panning.moved;
+    viewport.classList.remove('va-panning');
+    if (viewport.hasPointerCapture && viewport.hasPointerCapture(event.pointerId)) {
+      viewport.releasePointerCapture(event.pointerId);
+    }
     panning = null;
-  });
-  applyTransform();
+  }
+  window.addEventListener('pointerup', endPan);
+  window.addEventListener('pointercancel', endPan);
+  fitToView();
   applyFilters();
 })();`;
 
@@ -675,33 +815,13 @@ function serializeDocument(
           nodes: positionedNodes,
           boundaries: positionedBoundaries,
         };
-  return [
-    '<!DOCTYPE html>',
-    '<html lang="en">',
-    '  <head>',
-    '    <meta charset="utf-8" />',
-    '    <meta name="viewport" content="width=device-width, initial-scale=1" />',
-    `    <meta http-equiv="Content-Security-Policy" content="${escapeHtmlAttr(CANONICAL_CSP)}" />`,
-    `    <title>${escapeHtmlText(context.artifactTitle)}</title>`,
-    '    <script type="application/json" id="va-metadata">',
-    `      ${serializeEmbeddedJson(metadata)}`,
-    '    </script>',
-    '    <style>',
-    STYLE_CSS,
-    '    </style>',
-    '  </head>',
-    '  <body>',
-    '    <div id="va-root"></div>',
-    '    <script type="application/json" id="va-payload">',
-    `      ${serializeEmbeddedJson(runtimePayload)}`,
-    '    </script>',
-    '    <script>',
-    RUNTIME_JS,
-    '    </script>',
-    '  </body>',
-    '</html>',
-    '',
-  ].join('\n');
+  return renderStandaloneHtml({
+    title: context.artifactTitle,
+    metadata,
+    payload: runtimePayload,
+    styles: STYLE_CSS,
+    runtimeScript: RUNTIME_JS,
+  });
 }
 
 export const codebaseMapHtmlRenderer: Renderer = {

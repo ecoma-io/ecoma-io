@@ -16,6 +16,7 @@ import {
 } from './sidecar';
 import type {
   AdapterContext,
+  ArtifactTypeEntry,
   EmbeddedMetadata,
   Finding,
   RenderContext,
@@ -23,6 +24,18 @@ import type {
 } from './types';
 import { ArtifactError } from './errors';
 import { GENERATOR_NAME, GENERATOR_VERSION } from './versions';
+
+async function runContentChecks(
+  entry: ArtifactTypeEntry,
+  payload: unknown,
+  workspaceRoot: string,
+): Promise<Finding[]> {
+  const findings: Finding[] = [];
+  for (const check of entry.contentChecks ?? []) {
+    findings.push(...(await check.check(payload, { workspaceRoot })));
+  }
+  return findings;
+}
 
 export interface BuildOptions {
   readonly sourceRef: SourceRef;
@@ -92,6 +105,21 @@ export async function build(options: BuildOptions): Promise<BuildSummary> {
   const model = parseArtifactModel(adapterOutput.payload);
   const entry = lookupArtifactType(model.artifact_type);
   validatePayload(entry.typeId, model.payload);
+  const contentFindings = await runContentChecks(
+    entry,
+    model.payload,
+    context.workspaceRoot,
+  );
+  if (contentFindings.some((finding) => finding.severity === 'error')) {
+    return {
+      written: false,
+      outputPath,
+      sidecarPath: sidecarPathFor(outputPath),
+      findings: [...adapterFindings, ...contentFindings],
+      sourceFingerprints,
+      driftedSources,
+    };
+  }
   const renderer = lookupRenderer(entry.typeId, formatId);
   const validator = lookupValidator(formatId);
   const renderContext: RenderContext = {
@@ -117,6 +145,7 @@ export async function build(options: BuildOptions): Promise<BuildSummary> {
   };
   const findings = [
     ...adapterFindings,
+    ...contentFindings,
     ...validator.validate(rendered, expectedMetadata),
   ];
   if (findings.some((finding) => finding.severity === 'error')) {

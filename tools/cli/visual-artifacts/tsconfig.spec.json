@@ -30,6 +30,9 @@
     },
     {
       "path": "../../../libs/engineering/test-utils/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../libs/foundation/ui-foundation/tsconfig.lib.json"
     }
   ]
 }

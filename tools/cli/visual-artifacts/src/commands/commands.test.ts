@@ -222,6 +222,8 @@ describe('list command', () => {
     expect(parsed.formats).toEqual(['html', 'mp4']);
     expect(parsed.rendererPairs).toEqual([
       expect.objectContaining({ typeId: 'codebase-map', formatId: 'html' }),
+      expect.objectContaining({ typeId: 'design-tokens', formatId: 'html' }),
+      expect.objectContaining({ typeId: 'report', formatId: 'html' }),
       expect.objectContaining({ typeId: 'test-cli-fail', formatId: 'html' }),
       expect.objectContaining({ typeId: 'video', formatId: 'mp4' }),
     ]);

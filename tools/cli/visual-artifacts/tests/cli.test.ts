@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { run } from '@workspace/process';
+import { GENERATOR_VERSION } from '../src/domain/versions';
 import { hyperframesSpawnArgv } from '../src/video-hyperframes';
 
 const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
@@ -20,6 +21,10 @@ const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
 const SOURCE_FIXTURE = join(
   import.meta.dirname,
   './.fixtures/codebase-map.source.fixture',
+);
+const REPORT_SOURCE_FIXTURE = join(
+  import.meta.dirname,
+  './.fixtures/report.source.fixture',
 );
 const BROWSER_ENSURE_TIMEOUT_MS = 300_000;
 
@@ -96,6 +101,10 @@ beforeAll(async () => {
     sourcePath('source.json'),
     readFileSync(SOURCE_FIXTURE, 'utf-8'),
   );
+  writeFileSync(
+    sourcePath('report.json'),
+    readFileSync(REPORT_SOURCE_FIXTURE, 'utf-8'),
+  );
   const result = await run(hyperframesSpawnArgv(['browser', 'ensure']), {
     timeoutMs: BROWSER_ENSURE_TIMEOUT_MS,
   });
@@ -155,6 +164,84 @@ describe('visual-artifacts CLI end to end', () => {
         findings_summary: { errors: 0, warnings: 0 },
       },
     ]);
+  });
+
+  it('builds, validates and inspects a report artifact through the citty commands', () => {
+    const built = build('report.json', 'report.html');
+    expect(built.status).toBe(0);
+    expect(built.stdout).toContain(`wrote ${outputPath('report.html')}`);
+    const validated = runCli(['validate', outputPath('report.html'), '--json']);
+    expect(validated.status).toBe(0);
+    const validatedSummary = JSON.parse(validated.stdout) as {
+      valid: boolean;
+      findings: unknown[];
+    };
+    expect(validatedSummary.valid).toBe(true);
+    expect(validatedSummary.findings).toEqual([]);
+    const inspected = runCli(['inspect', outputPath('report.html'), '--json']);
+    expect(inspected.status).toBe(0);
+    const metadata = recordAt(
+      recordAt(JSON.parse(inspected.stdout), 'inspect output').metadata,
+      'metadata',
+    );
+    expect(metadata.artifact_type).toBe('report');
+    expect(metadata.payload_schema_version).toBe(1);
+  });
+
+  it('builds, validates and inspects a design-tokens artifact from the ui-foundation source', () => {
+    const built = runCli([
+      'build',
+      '--source-type',
+      'ui-foundation',
+      '--out',
+      outputPath('tokens.html'),
+      '--json',
+    ]);
+    expect(built.status).toBe(0);
+    const summary = JSON.parse(built.stdout) as {
+      written: boolean;
+      findings: unknown[];
+    };
+    expect(summary.written).toBe(true);
+    expect(summary.findings).toEqual([]);
+    const sidecar = JSON.parse(
+      readFileSync(outputPath('tokens.html.va.json'), 'utf-8'),
+    ) as {
+      artifact_type: string;
+      source_fingerprints: Record<string, string>;
+      sources: { source_type: string; ref: Record<string, unknown> }[];
+    };
+    expect(sidecar.artifact_type).toBe('design-tokens');
+    expect(sidecar.sources).toEqual([
+      { source_type: 'ui-foundation', ref: { kind: 'ui-foundation' } },
+    ]);
+    expect(sidecar.source_fingerprints['ui-foundation']).toMatch(/^sha256:/u);
+    const validated = runCli(['validate', outputPath('tokens.html'), '--json']);
+    expect(validated.status).toBe(0);
+    const validatedSummary = JSON.parse(validated.stdout) as { valid: boolean };
+    expect(validatedSummary.valid).toBe(true);
+    const inspected = runCli(['inspect', outputPath('tokens.html'), '--json']);
+    expect(inspected.status).toBe(0);
+    const metadata = recordAt(
+      recordAt(JSON.parse(inspected.stdout), 'inspect output').metadata,
+      'metadata',
+    );
+    expect(metadata.artifact_type).toBe('design-tokens');
+    expect(metadata.payload_schema_version).toBe(1);
+  });
+
+  it('rejects a source argument for --source-type ui-foundation with exit 2', () => {
+    const result = runCli([
+      'build',
+      'extra.json',
+      '--source-type',
+      'ui-foundation',
+      '--out',
+      outputPath('tokens-extra.html'),
+    ]);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('does not take a source argument');
+    expect(existsSync(outputPath('tokens-extra.html'))).toBe(false);
   });
 
   it('prints a single JSON summary in --json build mode', () => {
@@ -364,7 +451,7 @@ describe('visual-artifacts CLI end to end', () => {
       schema_version: 1,
       artifact_type: 'codebase-map',
       generator: 'visual-artifacts',
-      generator_version: '0.2.0',
+      generator_version: GENERATOR_VERSION,
       payload_schema_version: 2,
     });
     expect(report.sidecar.state).toBe('valid');
@@ -385,6 +472,14 @@ describe('visual-artifacts CLI end to end', () => {
         payloadSchemaVersion: 2,
       }),
       expect.objectContaining({
+        typeId: 'design-tokens',
+        payloadSchemaVersion: 1,
+      }),
+      expect.objectContaining({
+        typeId: 'report',
+        payloadSchemaVersion: 1,
+      }),
+      expect.objectContaining({
         typeId: 'video',
         payloadSchemaVersion: 1,
       }),
@@ -392,6 +487,8 @@ describe('visual-artifacts CLI end to end', () => {
     expect(report.formats).toEqual(['html', 'mp4']);
     expect(report.rendererPairs).toEqual([
       { typeId: 'codebase-map', formatId: 'html' },
+      { typeId: 'design-tokens', formatId: 'html' },
+      { typeId: 'report', formatId: 'html' },
       { typeId: 'video', formatId: 'mp4' },
     ]);
   });
@@ -421,13 +518,13 @@ describe('visual-artifacts CLI end to end', () => {
   it('prints the generator version for a subcommand --version flag', () => {
     const result = runCli(['build', '--version']);
     expect(result.status).toBe(0);
-    expect(result.stdout).toBe('0.2.0\n');
+    expect(result.stdout).toBe(`${GENERATOR_VERSION}\n`);
   });
 
   it('prints the citty version banner for the root --version flag', () => {
     const result = runCli(['--version']);
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('0.2.0');
+    expect(result.stdout).toContain(GENERATOR_VERSION);
   });
 
   it('builds the live workspace graph via --source-type nx-graph and validates it', () => {

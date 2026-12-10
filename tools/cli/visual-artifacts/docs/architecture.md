@@ -16,6 +16,8 @@ Nguyên tắc two-stage rút từ inspiration research: mọi phần determinist
 
 - **Artifact Model** là versioned JSON intermediate — contract duy nhất giữa adapters và renderers: `schema_version` + `artifact_type` + `meta` (title, generator version, source fingerprints) + type-specific payload. Validate strict, lỗi field-precise. `created_at` chỉ nằm trong sidecar metadata, không embed vào output — output là pure function của source + tool version.
 - **Standalone Output** tự chứa runtime: data embed build-time qua marker, không CDN, không network, mở được từ file://. Validator kiểm tra điều này trước khi artifact được coi là hợp lệ.
+- **Artifact types hiện có**: `codebase-map` (payload schema v2, HTML), `report` (payload schema v1, HTML), `design-tokens` (payload schema v1, HTML) và `video` (payload schema v1, MP4). `report` chứng minh envelope chứa được type không phải graph — DEC-0009, DEC-0010; `design-tokens` sinh tự động từ tokens của `libs/foundation/ui-foundation` — DEC-0017.
+- **Shared HTML document shell** (`src/renderers/html-document.ts`) dựng DOCTYPE, canonical CSP trong `<head>`, metadata/payload JSON escape và title cho mọi HTML renderer — DEC-0011.
 - Video artifact dùng cùng pipeline nhưng renderer là HyperFrames: video source project (HTML + scene/timeline data) → `hyperframes render` → MP4 + sidecar metadata. Execution trust model của video build (subprocess env, timeouts, temp dirs, network posture) và content-based source fingerprint: DEC-0008.
 
 ## Component boundaries
@@ -57,7 +59,8 @@ Loại trừ có chủ đích: Markdown/PDF artifact output, document/slide edit
 ## Extension points
 
 - **Artifact type registry**: `{typeId → JSON schema, validator, fixture, authoring reference}`. LLM chỉ viết content vào payload theo schema; cấu trúc do schema quyết, không để AI quyết runtime data structure không qua validation.
-- **Renderer registry keyed by (typeId, formatId)**: một artifact cụ thể là cặp (type × format) — codebase-map→HTML, codebase-map→video. Thêm format = implement renderer cho type mong muốn; thêm type = implement renderer cho format mong muốn. HTML runtime template dùng chung một nơi. Abstraction trung gian "view-model → format renderer" **deferred** cho đến khi tồn tại format thứ hai thực sự cần (learning packages là boundary-only trong v1) — không tạo trước khi có bằng chứng nhu cầu.
+- **Renderer registry keyed by (typeId, formatId)**: một artifact cụ thể là cặp (type × format) — hiện có `(codebase-map, html)`, `(report, html)`, `(design-tokens, html)` và `(video, mp4)`. Thêm format = implement renderer cho type mong muốn; thêm type = implement renderer cho format mong muốn. HTML renderer dùng chung `renderStandaloneHtml` cho head/CSP/metadata/payload; runtime vẫn riêng theo type (SVG cho map, DOM cho report) — DEC-0011. Abstraction trung gian "view-model → format renderer" **deferred** cho đến khi tồn tại format thứ hai thực sự cần (learning packages là boundary-only trong v1) — không tạo trước khi có bằng chứng nhu cầu.
+- **Evidence contract trong payload**: `report` định nghĩa finding + evidence (file/commit/command/url/artifact/observation) với semantic gate; chưa tách thành module dùng chung cho đến khi có type thứ hai cần evidence — DEC-0010.
 - **Kind enums** trên nodes/edges trong data làm điểm mở rộng cho filter/color/legend mà không đổi core.
 
 ## Security model (HTML artifact)

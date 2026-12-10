@@ -1,6 +1,6 @@
 ---
 name: visual-artifacts
-description: 'Build, validate, inspect and manage Ecoma workspace visual artifacts (codebase-map HTML pages and hyperframes video MP4s) through the visual-artifacts CLI. USE WHEN creating or regenerating a codebase map, turning a hyperframes project into a video, validating or inspecting a built artifact, reading build findings, or when the user asks for a visual artifact, a codebase map, artifact validation, or video rendering. EXAMPLES: build a codebase map of the workspace, validate this map.html, render this hyperframes project to mp4, inspect the sidecar of a video.'
+description: 'Build, validate, inspect and manage Ecoma workspace visual artifacts (codebase-map HTML pages, evidence-backed report HTML pages, design-token catalog HTML pages and hyperframes video MP4s) through the visual-artifacts CLI. USE WHEN creating or regenerating a codebase map or review report, generating a design-token catalog from the UI foundation, turning a hyperframes project into a video, validating or inspecting a built artifact, reading build findings, or when the user asks for a visual artifact, a codebase map, a review report, a token catalog, artifact validation, or video rendering. EXAMPLES: build a codebase map of the workspace, build an evidence-backed review report, build a design-tokens catalog from ui-foundation, validate this map.html, render this hyperframes project to mp4, inspect the sidecar of a video.'
 ---
 
 # Visual artifacts lifecycle via the CLI
@@ -30,13 +30,14 @@ pnpm exec tsx tools/cli/visual-artifacts/index.ts <command> [args]
   `chmod go-w` it or point `HYPERFRAMES_CACHE_DIR` at a private directory.
 - Run `list --json` to see the registered artifact types, formats and renderer
   pairs. Only what `list` reports is buildable; anything else is out of scope
-  (currently: types `codebase-map` and `video`, formats `html` and `mp4`,
-  pairs `(codebase-map, html)` and `(video, mp4)`).
+  (currently: types `codebase-map`, `report`, `design-tokens` and `video`;
+  formats `html` and `mp4`; pairs `(codebase-map, html)`, `(report, html)`,
+  `(design-tokens, html)` and `(video, mp4)`).
 
-## Step 2 — Choose what to depict
+## Step 2 — Choose the artifact type
 
-A codebase map answers a reader question; it does not dump the project
-inventory. Before composing the payload:
+For a codebase map, the artifact answers a reader question; it does not dump
+the project inventory. Before composing the payload:
 
 - State the reader question in one sentence and compose the payload to answer
   that question — nothing else.
@@ -62,18 +63,51 @@ inventory. Before composing the payload:
   using only what the artifact shows. If it cannot be answered, fix the
   payload and rebuild.
 
+For a `report`, the artifact records verified findings rather than a picture:
+
+- Collect evidence BEFORE writing a finding: run the command, read the file,
+  or inspect the artifact. Every finding needs at least one evidence entry.
+- Choose the evidence kind honestly: `file` (with `path`, optional `line`),
+  `commit` (hex sha), `command`, `url` (http/https), `artifact`, or
+  `observation` (something you cannot reproduce).
+- `status` is `confirmed` when reproduced, `disputed` when contradicted,
+  `open` when unresolved, `resolved` only with a `resolution` explaining what
+  changed. `confidence` states how strongly the evidence supports the finding.
+- Never invent a finding, a file path, a commit, or a command result to make a
+  report look complete. A short report with real evidence beats a long one.
+- Authoring reference: `tools/cli/visual-artifacts/docs/design/report.md`.
+
+For a `design-tokens` catalog there is nothing to author — the source adapter
+reads the real foundation tokens:
+
+- Build it with `--source-type ui-foundation` (no `<source>` argument). The
+  adapter reads `libs/foundation/ui-foundation/src/styles/tokens.css` from the workspace
+  root and generates the payload itself, including a SHA-256 digest of the
+  tokens file and WCAG 2.2 contrast ratios computed through the foundation's
+  own color math.
+- Do not hand-write a `design-tokens` payload: schema and semantic gates
+  reject contrast entries referencing tokens the payload does not carry, and
+  a hand-written digest will not match the tokens file.
+- Brand tokens are intentionally outside the contrast matrix — they are
+  product identity, not accessibility-verified component colors.
+- Authoring reference: `tools/cli/visual-artifacts/docs/design/design-tokens.md`.
+
 ## Step 3 — Build
 
 Pick the source type, then build:
 
 - `inline` (default): `<source>` is a path to a JSON file shaped as an Artifact
-  Model wrapper — a JSON object with exactly three top-level keys:
+  Model wrapper — a JSON object with three required top-level keys:
   `schema_version` (number, currently 1), `artifact_type` (registered type id
   such as `codebase-map`), and `payload` (the type's payload object; full
-  schema in `tools/cli/visual-artifacts/docs/design/contracts.md`).
+  schema in `tools/cli/visual-artifacts/docs/design/contracts.md`). Extra
+  top-level keys are ignored, not rejected.
 - `nx-graph`: no `<source>` argument; the adapter reads the live Nx workspace
   graph from the current directory — run from the repo root or the graph is
   wrong.
+- `ui-foundation`: no `<source>` argument; the adapter reads
+  `libs/foundation/ui-foundation/src/styles/tokens.css` from the workspace root — run
+  from the repo root or the tokens file will not be found.
 - `video-project`: `<source>` is a directory containing a hyperframes project
   (needs exactly one root `[data-composition-id]` element in `index.html`).
   Video builds need an explicit `--format mp4` — the default format is `html`
@@ -81,7 +115,9 @@ Pick the source type, then build:
 
 ```bash
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build source.json --out map.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build report.json --out review.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type nx-graph --out graph.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type ui-foundation --out tokens.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type video-project path/to/hyperframes-project --out clip.mp4 --format mp4
 ```
 

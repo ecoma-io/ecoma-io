@@ -37,7 +37,7 @@ export const buildCommand = defineCommand({
       type: 'string',
       default: 'inline',
       description:
-        'Source adapter id: inline (default), nx-graph or video-project.',
+        'Source adapter id: inline (default), nx-graph, ui-foundation or video-project.',
     },
     out: {
       type: 'string',
@@ -67,20 +67,21 @@ export const buildCommand = defineCommand({
       if (
         sourceType !== 'inline' &&
         sourceType !== 'nx-graph' &&
-        sourceType !== 'video-project'
+        sourceType !== 'video-project' &&
+        sourceType !== 'ui-foundation'
       ) {
         throw new UsageError(
-          `unknown source type: ${sourceType} (expected: inline, nx-graph, video-project)`,
+          `unknown source type: ${sourceType} (expected: inline, nx-graph, ui-foundation, video-project)`,
         );
       }
       let sourceRef: SourceRef;
-      if (sourceType === 'nx-graph') {
+      if (sourceType === 'nx-graph' || sourceType === 'ui-foundation') {
         if (ctx.args.source !== undefined) {
           throw new UsageError(
-            '--source-type nx-graph does not take a source argument',
+            `--source-type ${sourceType} does not take a source argument`,
           );
         }
-        sourceRef = { kind: 'nx-graph' };
+        sourceRef = { kind: sourceType };
       } else {
         sourceRef = {
           kind: sourceType,

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "artifact_type": "report",
+  "payload": {
+    "title": "Dependency hardening review",
+    "summary": "Two findings in the artifact publication path, both evidenced by source and tests.",
+    "scope": "visual-artifacts",
+    "findings": [
+      {
+        "id": "atomic-publication",
+        "title": "Publication keeps the output and sidecar consistent",
+        "severity": "high",
+        "status": "confirmed",
+        "confidence": "high",
+        "summary": "The sidecar is renamed last, so an interrupted build leaves a missing sidecar instead of a mismatched pair.",
+        "impact": "A failed rebuild cannot silently pair a new output with an old sidecar.",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "tools/cli/visual-artifacts/src/domain/sidecar.ts",
+            "path": "tools/cli/visual-artifacts/src/domain/sidecar.ts",
+            "line": 136
+          }
+        ],
+        "tags": ["integrity"]
+      },
+      {
+        "id": "click-capture",
+        "title": "Pointer capture blocks node clicks",
+        "severity": "critical",
+        "status": "resolved",
+        "confidence": "high",
+        "summary": "The viewport captured the pointer before the node received the click.",
+        "resolution": "Pointer capture starts only after the drag threshold is crossed.",
+        "evidence": [
+          {
+            "kind": "command",
+            "ref": "pnpm exec nx test visual-artifacts-cli",
+            "detail": "A real-browser probe reproduced the failure before the fix."
+          }
+        ]
+      }
+    ],
+    "sections": [
+      {
+        "id": "method",
+        "title": "Method",
+        "paragraphs": [
+          "Findings were reproduced from the built artifact and the on-disk sidecar."
+        ]
+      }
+    ]
+  }
+}

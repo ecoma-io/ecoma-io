@@ -196,8 +196,11 @@ describe('codebase-map html renderer executing runtime', () => {
     const drawer = document.querySelector<HTMLElement>('aside.va-drawer');
     expect(drawer).not.toBeNull();
     expect(drawer?.hidden).toBe(true);
+    expect(drawer?.getAttribute('aria-labelledby')).toBe('va-drawer-title');
     const firstNode = document.querySelector('g.va-node');
     expect(firstNode).not.toBeNull();
+    expect(firstNode?.getAttribute('role')).toBe('button');
+    expect(firstNode?.getAttribute('aria-label')).toBe('ui-badge, lib project');
     firstNode?.dispatchEvent(
       new dom.window.MouseEvent('click', { bubbles: true }),
     );
@@ -206,9 +209,129 @@ describe('codebase-map html renderer executing runtime', () => {
       'ui-badge',
     );
     expect(
+      document.querySelector('.va-drawer-close')?.getAttribute('aria-label'),
+    ).toBe('Close project details');
+    expect(
       document.querySelector('.va-node-selected')?.getAttribute('class'),
     ).toContain('va-node-selected');
     expect(pageErrors).toEqual([]);
+  });
+});
+
+describe('codebase-map html renderer pointer interaction contract', () => {
+  function openArtifact(html: string): {
+    dom: JSDOM;
+    document: Document;
+    pageErrors: unknown[];
+  } {
+    const pageErrors: unknown[] = [];
+    const virtualConsole = new VirtualConsole();
+    virtualConsole.on('jsdomError', (error: unknown) => {
+      pageErrors.push(error);
+    });
+    const dom = new JSDOM(html, {
+      runScripts: 'dangerously',
+      virtualConsole,
+    });
+    return { dom, document: dom.window.document, pageErrors };
+  }
+
+  function pointer(dom: JSDOM, type: string, init: MouseEventInit): MouseEvent {
+    return new dom.window.MouseEvent(type, { bubbles: true, ...init });
+  }
+
+  it('opens the drawer when a press does not cross the drag threshold', async () => {
+    const { dom, document, pageErrors } = openArtifact(
+      await renderHtml(PAYLOAD),
+    );
+    const viewport = document.querySelector('.va-viewport');
+    const node = document.querySelector('g.va-node');
+    const drawer = document.querySelector<HTMLElement>('aside.va-drawer');
+    viewport?.dispatchEvent(
+      pointer(dom, 'pointerdown', { button: 0, clientX: 10, clientY: 10 }),
+    );
+    viewport?.dispatchEvent(
+      pointer(dom, 'pointerup', { clientX: 10, clientY: 10 }),
+    );
+    node?.dispatchEvent(pointer(dom, 'click', { button: 0 }));
+    expect(drawer?.hidden).toBe(false);
+    expect(pageErrors).toEqual([]);
+  });
+
+  it('suppresses the click that follows a drag past the threshold', async () => {
+    const { dom, document } = openArtifact(await renderHtml(PAYLOAD));
+    const viewport = document.querySelector('.va-viewport');
+    const world = document.querySelector('#va-root svg > g');
+    const node = document.querySelector('g.va-node');
+    const drawer = document.querySelector<HTMLElement>('aside.va-drawer');
+    viewport?.dispatchEvent(
+      pointer(dom, 'pointerdown', { button: 0, clientX: 10, clientY: 10 }),
+    );
+    viewport?.dispatchEvent(
+      pointer(dom, 'pointermove', { buttons: 1, clientX: 90, clientY: 90 }),
+    );
+    const dragged = world?.getAttribute('transform');
+    expect(dragged).toContain('translate(80 80)');
+    viewport?.dispatchEvent(
+      pointer(dom, 'pointerup', { clientX: 90, clientY: 90 }),
+    );
+    node?.dispatchEvent(pointer(dom, 'click', { button: 0 }));
+    expect(drawer?.hidden).toBe(true);
+  });
+
+  it('does not pan on hover after the pointer is released outside the viewport', async () => {
+    const { dom, document } = openArtifact(await renderHtml(PAYLOAD));
+    const viewport = document.querySelector('.va-viewport');
+    const world = document.querySelector('#va-root svg > g');
+    viewport?.dispatchEvent(
+      pointer(dom, 'pointerdown', { button: 0, clientX: 10, clientY: 10 }),
+    );
+    document.body.dispatchEvent(
+      pointer(dom, 'pointerup', { clientX: 400, clientY: 400 }),
+    );
+    const released = world?.getAttribute('transform');
+    viewport?.dispatchEvent(
+      pointer(dom, 'pointermove', { buttons: 0, clientX: 300, clientY: 300 }),
+    );
+    expect(world?.getAttribute('transform')).toBe(released);
+  });
+
+  it('zooms the graph from the toolbar control', async () => {
+    const { dom, document } = openArtifact(await renderHtml(PAYLOAD));
+    const world = document.querySelector('#va-root svg > g');
+    const zoomIn = document.querySelector('[aria-label="Zoom in"]');
+    zoomIn?.dispatchEvent(pointer(dom, 'click', { button: 0 }));
+    expect(world?.getAttribute('transform')).toContain('scale(1.2)');
+  });
+
+  it('closes the drawer on Escape and restores node focus', async () => {
+    const { dom, document } = openArtifact(await renderHtml(PAYLOAD));
+    const node = document.querySelector<SVGGElement>('g.va-node');
+    const drawer = document.querySelector<HTMLElement>('aside.va-drawer');
+    node?.dispatchEvent(pointer(dom, 'click', { button: 0 }));
+    expect(drawer?.hidden).toBe(false);
+    document.dispatchEvent(
+      new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(drawer?.hidden).toBe(true);
+    expect(document.activeElement).toBe(node);
+  });
+
+  it('keeps focus in the search field when Escape is pressed with the drawer closed', async () => {
+    const { dom, document } = openArtifact(await renderHtml(PAYLOAD));
+    const node = document.querySelector<SVGGElement>('g.va-node');
+    const drawer = document.querySelector<HTMLElement>('aside.va-drawer');
+    node?.dispatchEvent(pointer(dom, 'click', { button: 0 }));
+    document.dispatchEvent(
+      new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    const search = document.querySelector<HTMLInputElement>('input.va-search');
+    search?.focus();
+    document.dispatchEvent(
+      new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(drawer?.hidden).toBe(true);
+    expect(document.activeElement).toBe(search);
   });
 });
 
@@ -405,6 +528,15 @@ describe('codebase-map html renderer edge variants and labels', () => {
     const labels = document.querySelectorAll('text.va-edge-label');
     expect(labels).toHaveLength(1);
     expect(labels[0]?.textContent).toBe('sql over pgbouncer');
+    const edge = document.querySelector('path.va-edge');
+    const coordinates =
+      edge?.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/gu) ?? [];
+    expect(coordinates).toHaveLength(4);
+    const expectedX = (Number(coordinates[0]) + Number(coordinates[2])) / 2;
+    const expectedY = (Number(coordinates[1]) + Number(coordinates[3])) / 2;
+    expect(Number(labels[0]?.getAttribute('x'))).toBeCloseTo(expectedX, 5);
+    expect(Number(labels[0]?.getAttribute('y'))).toBeCloseTo(expectedY, 5);
+    expect(edge?.getAttribute('marker-end')).toContain('va-arrow');
     const payload = readJsonBlock(html, 'va-payload') as {
       nodes: {
         id: string;
@@ -414,22 +546,42 @@ describe('codebase-map html renderer edge variants and labels', () => {
         height: number;
       }[];
     };
-    const from = payload.nodes.find((node) => node.id === 'api-gateway');
-    const to = payload.nodes.find((node) => node.id === 'user-store');
-    expect(from).toBeDefined();
-    expect(to).toBeDefined();
-    const expectedX =
-      ((from?.x ?? 0) +
-        (from?.width ?? 0) / 2 +
-        ((to?.x ?? 0) + (to?.width ?? 0) / 2)) /
-      2;
-    const expectedY =
-      ((from?.y ?? 0) +
-        (from?.height ?? 0) / 2 +
-        ((to?.y ?? 0) + (to?.height ?? 0) / 2)) /
-      2;
-    expect(Number(labels[0]?.getAttribute('x'))).toBeCloseTo(expectedX, 5);
-    expect(Number(labels[0]?.getAttribute('y'))).toBeCloseTo(expectedY, 5);
+    const endpointOnBoundary = (
+      nodeId: string,
+      pointX: number,
+      pointY: number,
+    ): boolean => {
+      const node = payload.nodes.find((candidate) => candidate.id === nodeId);
+      if (node === undefined) {
+        return false;
+      }
+      const nearX = Math.min(
+        Math.abs(pointX - node.x),
+        Math.abs(pointX - (node.x + node.width)),
+      );
+      const nearY = Math.min(
+        Math.abs(pointY - node.y),
+        Math.abs(pointY - (node.y + node.height)),
+      );
+      const insideY =
+        pointY >= node.y - 4 && pointY <= node.y + node.height + 4;
+      const insideX = pointX >= node.x - 4 && pointX <= node.x + node.width + 4;
+      return (nearX <= 4 && insideY) || (nearY <= 4 && insideX);
+    };
+    expect(
+      endpointOnBoundary(
+        'api-gateway',
+        Number(coordinates[0]),
+        Number(coordinates[1]),
+      ),
+    ).toBe(true);
+    expect(
+      endpointOnBoundary(
+        'user-store',
+        Number(coordinates[2]),
+        Number(coordinates[3]),
+      ),
+    ).toBe(true);
   });
 });
 

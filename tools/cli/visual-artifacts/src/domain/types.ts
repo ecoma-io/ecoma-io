@@ -3,7 +3,8 @@ import type { SchemaObject } from 'ajv/dist/types';
 export type SourceRef =
   | { kind: 'inline'; path: string }
   | { kind: 'nx-graph' }
-  | { kind: 'video-project'; path: string };
+  | { kind: 'video-project'; path: string }
+  | { kind: 'ui-foundation' };
 
 export interface AdapterContext {
   readonly workspaceRoot: string;
@@ -100,4 +101,17 @@ export interface ArtifactTypeEntry {
   readonly payloadSchemaVersion: number;
   readonly fixtures: readonly unknown[];
   readonly authoringRef: string;
+  readonly contentChecks?: readonly ContentCheck[];
+}
+
+export interface ContentCheckContext {
+  readonly workspaceRoot: string;
+}
+
+export interface ContentCheck {
+  readonly id: string;
+  check(
+    payload: unknown,
+    context: ContentCheckContext,
+  ): readonly Finding[] | Promise<readonly Finding[]>;
 }

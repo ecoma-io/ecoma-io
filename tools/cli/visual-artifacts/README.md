@@ -14,11 +14,18 @@ Nền tảng tạo, quản lý, kiểm tra và trình diễn artifact trực qua
 - Code-based video: render MP4 (h264) từ một hyperframes project — xem `docs/design/video.md` cho video contract.
 - Learning package (H5P/SCORM/xAPI): chỉ thiết kế boundary, không thuộc phạm vi phiên bản đầu tiên.
 
+## Artifact types
+
+- `codebase-map` — workspace/project graph, payload schema v2 (nodes, edges, boundaries, layout options). Renderer HTML.
+- `report` — evidence-backed review report, payload schema v1 (findings, severity, status, confidence, evidence, sections). Renderer HTML. Build resolve evidence `file`/`artifact`/`commit` trên workspace root và hủy build khi evidence không tồn tại (DEC-0016). Authoring: `docs/design/report.md`.
+- `design-tokens` — catalog HTML của design tokens thật từ `libs/foundation/ui-foundation`, payload schema v1 (motion, brand, themes light/dark, ma trận contrast WCAG 2.2). Sinh qua source adapter `ui-foundation`, không cần payload viết tay (DEC-0017). Authoring: `docs/design/design-tokens.md`.
+- `video` — hyperframes video project, payload schema v1. Renderer MP4.
+
 Loại trừ có chủ đích: Markdown/PDF làm artifact output, document/slide/video editor, LMS.
 
 ## CLI usage
 
-CLI cung cấp bốn lệnh: `build`, `validate`, `inspect`, `list`, kèm hai flag `--help` (in usage) và `--version` (in `0.2.0`) trên mọi lệnh. Chạy từ workspace root qua tsx:
+CLI cung cấp bốn lệnh: `build`, `validate`, `inspect`, `list`, kèm hai flag `--help` (in usage) và `--version` (in `0.4.0`) trên mọi lệnh. Chạy từ workspace root qua tsx:
 
 ```bash
 pnpm exec tsx tools/cli/visual-artifacts/index.ts <command> [args]
@@ -29,14 +36,15 @@ Bắt buộc chạy từ workspace root: tsx resolve các package `@workspace/*`
 ### build
 
 ```text
-visual-artifacts build [<source>] [--source-type inline|nx-graph|video-project] (--out <path>|--slug <name>) [--format html|mp4] [--json]
+visual-artifacts build [<source>] [--source-type inline|nx-graph|ui-foundation|video-project] (--out <path>|--slug <name>) [--format html|mp4] [--json]
 ```
 
 Đọc source theo `--source-type`, render theo artifact type và format, validate trước khi ghi. Output được ghi tại `--out`, kèm sidecar tại `<out>.va.json`. Khi validator báo error finding, không file nào được ghi. Nếu sidecar của lần build trước tồn tại, so `source_fingerprints` với lần này: source nào đổi sẽ được báo drift (`; drift: <sourceType>` trên dòng summary, `driftedSources` trong `--json`). Cờ:
 
-- `--source-type inline|nx-graph|video-project`: source adapter id, mặc định `inline`; giá trị khác sẽ bị từ chối (exit 2).
+- `--source-type inline|nx-graph|ui-foundation|video-project`: source adapter id, mặc định `inline`; giá trị khác sẽ bị từ chối (exit 2).
 - `<source>`: path tới file JSON nguồn dạng Artifact Model wrapper, bắt buộc khi source type là `inline`; path tới thư mục hyperframes project, bắt buộc khi source type là `video-project`.
 - `--source-type nx-graph` không nhận `<source>`: adapter chạy `pnpm exec nx graph` từ workspace root (cwd của tiến trình), nên chạy lệnh từ repo root để build đúng workspace.
+- `--source-type ui-foundation` không nhận `<source>`: adapter đọc `libs/foundation/ui-foundation/src/styles/tokens.css` từ workspace root và sinh artifact `design-tokens`; file thiếu hoặc không đọc được → lỗi exit 2, không ghi file nào.
 - `--out`: path file output; kết thúc bằng `.va.json` sẽ bị từ chối vì path đó dành cho sidecar.
 - `--slug <name>`: thay cho `--out` — lưu artifact theo cấu trúc chuẩn `<artifacts-root>/<utc-timestamp>-<slug>/<slug>.<format>` (sidecar nằm cùng thư mục). `<artifacts-root>` mặc định `.visuals-artifacts` dưới cwd, override bằng env `VA_ARTIFACTS_DIR`; `<utc-timestamp>` dạng `YYYYMMDDTHHMMSSZ` (UTC); `<slug>` là kebab-case chữ thường (`[a-z0-9]+(-[a-z0-9]+)*`, sai → exit 2). Thư mục được cấp phát loại trừ (exclusive `mkdir`): nếu thư mục giây đã tồn tại, timestamp fallback `YYYYMMDDTHHMMSS.mmmZ` — hai build cùng slug trong cùng giây không ghi đè nhau (chi tiết DEC-0007); build fail (error findings hoặc lỗi publication) không để lại thư mục trống. `--out` và `--slug` không dùng cùng lúc (exit 2). Rebuild cùng slug tạo thư mục timestamped mới; drift được so với sidecar mới nhất của cùng slug trong các thư mục trước đó và báo như với `--out`.
 - `--format`: format id, mặc định `html`; dùng `mp4` cho artifact type `video`.
@@ -136,7 +144,7 @@ In metadata nhúng và tóm tắt sidecar của một output, không validate. P
     "schema_version": 1,
     "artifact_type": "codebase-map",
     "generator": "visual-artifacts",
-    "generator_version": "0.2.0",
+    "generator_version": "0.4.0",
     "payload_schema_version": 2
   },
   "sidecar": {
@@ -167,7 +175,7 @@ Với output MP4, `metadata` luôn `null` (MP4 không nhúng metadata); tóm t�
 
 ### list
 
-In registry hiện tại: artifact types (kèm payload schema version và authoring ref), formats và renderer pairs. `--json` in một dòng JSON compact. Hiện tại: types `codebase-map` và `video`, formats `html` và `mp4`, renderer pairs `(codebase-map, html)` và `(video, mp4)`.
+In registry hiện tại: artifact types (kèm payload schema version và authoring ref), formats và renderer pairs. `--json` in một dòng JSON compact. Hiện tại: types `codebase-map`, `report`, `design-tokens` và `video`, formats `html` và `mp4`, renderer pairs `(codebase-map, html)`, `(report, html)`, `(design-tokens, html)` và `(video, mp4)`.
 
 ### Exit codes
 
@@ -181,11 +189,18 @@ Skill `.agents/skills/visual-artifacts` điều phối agent qua CLI: trigger co
 
 ## Implementation status
 
-Phase 2 (CLI foundation), Phase 3 (HTML artifact vertical slice) và Phase 4 (video artifact) đã hoàn thành theo `docs/architecture.md`, `docs/design/contracts.md` và `docs/design/video.md`: domain layer (registry, schema validation draft 2020-12, canonicalization + fingerprint, embedded JSON serializer, canonical CSP, sidecar atomic write, version guard), source adapters `inline`, `nx-graph` (enrich `description` từ `project.json` metadata) và `video-project`, HTML renderer codebase-map (elkjs layout, boundary regions, sublabel, edge label/variant, pan/zoom, hover highlights, details drawer, tìm kiếm, legend filter), video renderer MP4 (hyperframes render + ffmpeg/ffprobe static), HTML output validator, MP4 output validator (ffprobe container facts), và bốn lệnh CLI trên. Payload `codebase-map` là schema v2 (curated semantics: `boundaries`, `sublabel`/`tag`, edge `label`/`variant` — chi tiết trong `docs/design/contracts.md`, mục payload schema v2; payload v1 cũ vẫn build/validate được). Kiểm thử: unit colocated trong `src/` và integration trong `tests/`. Increment hardening post-merge (generator `0.2.0`): cấp phát thư mục slug loại trừ + staged publication với `output_sha256` (DEC-0007), trust model video (env allowlist, process-group kill, temp cleanup, signal handling) + fingerprint nội dung source video (DEC-0008), validator MP4 độc lập ffprobe và `validate` hỗ trợ `.mp4`, HTML gate mở rộng (CSP placement, navigation/window.open sinks, CSS escape normalization, `base`/`portal`, speculationrules URL scan) — residual được công khai ở architecture.md.
+Phase 2 (CLI foundation), Phase 3 (HTML artifact vertical slice) và Phase 4 (video artifact) đã hoàn thành theo `docs/architecture.md`, `docs/design/contracts.md` và `docs/design/video.md`: domain layer (registry, schema validation draft 2020-12, canonicalization + fingerprint, embedded JSON serializer, canonical CSP, sidecar atomic write, version guard), source adapters `inline`, `nx-graph` (enrich `description` từ `project.json` metadata) và `video-project`, HTML renderer codebase-map (elkjs layout, boundary regions, sublabel, edge label/variant, pan/zoom, hover highlights, details drawer, tìm kiếm, legend filter), video renderer MP4 (hyperframes render + ffmpeg/ffprobe static), HTML output validator, MP4 output validator (ffprobe container facts), và bốn lệnh CLI trên. Payload `codebase-map` là schema v2 (curated semantics: `boundaries`, `sublabel`/`tag`, edge `label`/`variant` — chi tiết trong `docs/design/contracts.md`, mục payload schema v2; payload v1 cũ vẫn build/validate được). Kiểm thử: unit colocated trong `src/` và integration trong `tests/`.
+
+Increment hardening post-merge (generator `0.2.0`): cấp phát thư mục slug loại trừ + staged publication với `output_sha256` (DEC-0007), trust model video (env allowlist, process-group kill, temp cleanup, signal handling) + fingerprint nội dung source video (DEC-0008), validator MP4 độc lập ffprobe và `validate` hỗ trợ `.mp4`, HTML gate mở rộng (CSP placement, navigation/window.open sinks, CSS escape normalization, `base`/`portal`, speculationrules URL scan) — residual được công khai ở architecture.md.
+
+Increment platform proof (generator `0.3.0`): artifact type `report` (payload schema v1) với evidence-backed finding, semantic gate file/commit/url/resolved, renderer HTML standalone có filter/search/empty state (DEC-0010); shared standalone HTML document shell dùng chung cho hai renderer, hỗ trợ `<html lang>` từ payload report (DEC-0011); codebase-map runtime sửa pointer-capture chặn click và rò trạng thái pan khi thả ngoài viewport, thêm zoom/fit bằng button, focus management cho drawer, role/aria-label, live region và contrast AA cho node fill lẫn boundary label (DEC-0012). Kiểm chứng bằng Chromium thật trên output `file://` qua `scripts/browser-probe.mjs`: 28/28 check (click, keyboard, Escape, zoom/fit, search, responsive 390px, không page error, không request ngoài); chi tiết trong `docs/review/`.
+
+Increment validation gate + design tokens (generator `0.4.0`, chưa release): content-check extension point trên `ArtifactTypeEntry` (DEC-0016) — build chạy check sau schema validation, trước render; report type đăng ký check `evidence-resolution` resolve `file`/`artifact`/`commit` evidence trên workspace root, error finding hủy build không ghi file nào, symlink resolve ra ngoài workspace root bị coi như file không tồn tại. Artifact type `design-tokens` + source adapter `ui-foundation` (DEC-0017): catalog HTML sinh tự động từ `libs/foundation/ui-foundation/src/styles/tokens.css`, digest sha256 của tokens file, ratio contrast tính bằng `parseCssColor`/`contrastRatio` của `@workspace/ui-foundation`, brand tokens nằm ngoài ma trận (product identity, chưa verify accessibility).
 
 ## Current limits
 
-- Hai artifact type: `codebase-map` (payload schema v2) và `video` (payload schema v1), hai format: `html` và `mp4`.
+- Bốn artifact type: `codebase-map` (payload schema v2), `report` (payload schema v1), `design-tokens` (payload schema v1) và `video` (payload schema v1); hai format: `html` và `mp4`.
+- `design-tokens` chỉ parse đúng ba selector block top-level đã biết của `tokens.css` (token block trong at-rule, token trùng tên và màu có alpha đều bị từ chối khi build); token ở file khác (theme.css, product override) không vào payload; component variants chưa vào catalog (DEC-0015 vẫn defer nửa component).
 - `validate` route theo extension (`.html`, `.mp4`); chưa có cờ chọn format.
 - Determinism video cùng máy; cross-machine (`--docker` pin) là follow-up.
 - HTML: không có runtime isolation — static validation + CSP là toàn bộ gate; navigation exfiltration và mXSS là residual risk được công khai (architecture.md Security model). Mở artifact trong browser profile cách ly.
