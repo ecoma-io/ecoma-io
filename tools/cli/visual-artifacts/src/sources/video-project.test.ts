@@ -4,6 +4,7 @@ import {
   DEFAULT_FPS,
   checkArgs,
   effectiveFps,
+  findExternalUrls,
   infoArgs,
   parseInfoJson,
   rootCompositionsOf,
@@ -144,5 +145,30 @@ describe('videoSubprocessTimeoutMs', () => {
   it('uses a positive parsed env value', () => {
     process.env.VA_VIDEO_CHECK_TIMEOUT_MS = '500';
     expect(videoSubprocessTimeoutMs(120_000)).toBe(500);
+  });
+});
+
+describe('findExternalUrls', () => {
+  it('finds absolute http(s) URLs and protocol-relative URLs', () => {
+    const html = `<html><body><script src="https://cdn.example/x.js"></script><img src="//img.example/p.png"><a href="http://plain.example/a">link</a></body></html>`;
+    const urls = findExternalUrls(html);
+
+    expect(urls).toHaveLength(3);
+    expect(urls[0]).toBe('https://cdn.example/x.js');
+    expect(urls[1]).toBe('//img.example/p.png');
+    expect(urls[2]).toBe('http://plain.example/a');
+  });
+
+  it('ignores same-origin paths, data URLs, anchors and bare // comments', () => {
+    const html = `<html><body><script src="/local.js"></script><img src="data:image/png;base64,AAAA"><a href="#anchor">a</a><a href="./sibling.html">b</a><script>const note = "// not a url";</script></body></html>`;
+
+    expect(findExternalUrls(html)).toEqual([]);
+  });
+
+  it('finds URLs in attributes and in inline text alike', () => {
+    const html = `<html><body><div data-note="fetched from https://cdn.example/x.js">see //mirror.example/y.js</div></body></html>`;
+    const urls = findExternalUrls(html);
+
+    expect(urls).toHaveLength(2);
   });
 });

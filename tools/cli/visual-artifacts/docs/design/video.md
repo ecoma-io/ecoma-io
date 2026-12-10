@@ -31,7 +31,7 @@ Adapter đọc project và emit payload — dữ liệu mô tả, không phải 
 }
 ```
 
-- `duration_s`, `width`, `height`, `fps` bắt buộc (`duration_s` > 0, kích thước > 0, `fps` > 0); `title`, `compositionId` bắt buộc non-empty. `sourceDir` là path tương đối: **dùng thật khi render** (I-6) — renderer resolve project dir qua `descriptor.sourceDir` so với `process.cwd()`, adapter resolve `ref.path` so với `context.workspaceRoot`; hai gốc trùng nhau vì `build()` set `workspaceRoot = process.cwd()` (yêu cầu chạy từ workspace root đã document) — coupling được khai báo, không implicit.
+- `duration_s`, `width`, `height`, `fps` bắt buộc (`duration_s` > 0, kích thước > 0, `fps` > 0); `title`, `compositionId` bắt buộc non-empty. `sourceDir` là path tương đối: **dùng thật khi render** (I-6) — adapter resolve `ref.path` so với `context.workspaceRoot` và emit `sourceDir` relative với workspaceRoot; renderer resolve project dir qua `descriptor.sourceDir` so với `RenderContext.workspaceRoot` — field bắt buộc của RenderContext (contracts.md), do lệnh `build` set bằng `process.cwd()` và truyền qua `build()` (yêu cầu chạy từ workspace root đã document) — coupling được khai báo, không implicit.
 - **Nguồn giá trị (V-5):** descriptor lấy từ `hyperframes info --json` chạy trên project (binary pinned; bỏ qua field `_meta.*` của output info) — KHÔNG regex-parse HTML (tránh lệch với model của engine: meta.json, nested compositions qua `data-composition-src`). `compositionId` lấy từ attribute `data-composition-id` của root composition element trong `index.html` — engine `info` không expose composition id (I-7); element chỉ tính là root nếu không có ancestor `[data-composition-id]` khác (inline-nested composition không phải second root). `fps`: `info` không có — parse `data-fps` của root composition element, fallback 30 (fallback được document của render). `title` = project name từ info. Trường nào vẫn thiếu và không suy ra được → finding `VA-VIDEO-SOURCE-MISSING`.
 - `width`/`height`/`duration_s` trong payload là **mô tả** (render đọc kích thước từ composition; đối chiếu thật xảy ra ở ffprobe validation, không phải ở render flags). Ajv schema draft 2020-12, additionalProperties false.
 
@@ -41,7 +41,8 @@ Adapter đọc project và emit payload — dữ liệu mô tả, không phải 
 - Cơ chế: sao chép toàn bộ project dir sang temp dir của CLI (V-6 — cách ly source khỏi ghi đè của engine; fixture test cũng copy mỗi lần chạy). Trong temp dir:
   1. `hyperframes info --json` → descriptor (binary từ node_modules, cwd = temp project, timeout 60s, env `VA_VIDEO_CHECK_TIMEOUT_MS` override parseInt > 0). Exit ≠ 0 / spawn / timeout → finding `VA-VIDEO-SOURCE-MISSING` với message rút gọn stderr.
   2. `hyperframes check --no-cache --no-browser-gpu` (timeout 120s, cwd = temp project). Exit ≠ 0 → error finding `VA-VIDEO-CHECK-FAILED` (message chứa stderr rút gọn). Composition hỏng là **nội dung không hợp lệ → finding**, không phải IO error (đây là amendment có chủ đích so với F7 của nx-graph, nơi subprocess failure = IO).
-  3. Check pass + descriptor hợp lệ → emit wrapper payload với `findings` rỗng.
+  3. Check pass + descriptor hợp lệ → fingerprint nội dung được walk trên **temp copy** (không phải thư mục nguồn): fingerprint mô tả đúng bytes mà adapter đưa vào pipeline, không còn cửa sổ TOCTOU giữa walk và copy (`.hyperframes/` nơi engine ghi bị loại trừ; bước render copy một lần nữa từ thư mục nguồn — nguồn đổi giữa hai bước là residual hẹp được công khai); file đổi/không đọc được trong lúc walk → error finding `VA-VIDEO-SOURCE-CHANGED`. External-ref scan html chạy trên cùng copy (file `.html` symlinked được đi theo để scan).
+  4. Emit wrapper payload + content fingerprint; findings là tổng các finding trên.
 - Lỗi hạ tầng khi đọc/copy project (path không tồn tại, không đọc được) → `ArtifactError` exit 2 như mọi IO error.
 - **Engine binary resolution (I-11):** binary resolve từ node_modules (package pinned exact); env `VA_HYPERFRAMES_BIN` override cho test seams (fake binary) — bypasses version pin, chỉ dùng trong test; `engine_version` trong sidecar vẫn ghi version của package pinned. Timeout: `VA_VIDEO_CHECK_TIMEOUT_MS` (parseInt > 0) chi phối cả `info` (default 60s) và `check` (default 120s).
 
@@ -50,9 +51,10 @@ Adapter đọc project và emit payload — dữ liệu mô tả, không phải 
 - `renderer.render(payload, context)`:
   1. Sao chép project dir → temp dir mới (V-6: engine ghi `.hyperframes/*` vào project dir khi render — không tránh được bằng flag).
   2. Spawn `hyperframes render --fps <payload.fps> --no-best-effort --no-browser-gpu -o <temp>/artifact.mp4` (V-4: KHÔNG có flag width/height — kích thước do engine đọc từ composition; V-8: `--no-best-effort` chặn output degradation âm thầm; V-9: pin GPU probe; `-o` ghi đè tên timestamped mặc định; không dùng `renders/` của project).
-  3. Spawn env: set `HYPERFRAMES_FFMPEG_PATH` / `HYPERFRAMES_FFPROBE_PATH` nếu repo có `ffmpeg-static`/`ffprobe-static` trong node_modules (resolve path package), giữ nguyên env hệ thống cho trường hợp còn lại; `HYPERFRAMES_CACHE_DIR` không bị CLI ghi đè.
-  4. Chrome/headless-shell thiếu, FFmpeg thiếu, render exit ≠ 0, timeout (default 300s, env `VA_VIDEO_RENDER_TIMEOUT_MS` override parseInt > 0) → `ArtifactError` exit 2 (V-2: render failure là hạ tầng, không phải finding — message chứa hint tương ứng: `browser ensure` / env paths / stderr rút gọn).
-  5. Render thành công → đọc bytes từ temp, xóa temp; trả `RenderedOutput { formatId: 'mp4', bytes, sidecarPatch }`.
+  3. Spawn env: **allowlist đóng** (DEC-0008) — subprocess chỉ nhận env trong allowlist (PATH, HOME, TMPDIR, locale, display, proxy, CA variables, Windows system roots + prefixes `XDG_`/`LC_`/`HYPERFRAMES_`), cộng `HYPERFRAMES_FFMPEG_PATH` / `HYPERFRAMES_FFPROBE_PATH` khi repo có `ffmpeg-static`/`ffprobe-static` trong node_modules (resolve path package); repository secrets không truyền trừ khi trùng tên allowlist; `HYPERFRAMES_CACHE_DIR` đi qua prefix allowlist và không bị CLI ghi đè.
+  4. Chrome/headless-shell thiếu, FFmpeg thiếu, render exit ≠ 0, timeout (default 300s, env `VA_VIDEO_RENDER_TIMEOUT_MS` override parseInt > 0) → `ArtifactError` exit 2 (V-2: render failure là hạ tầng, không phải finding — message chứa hint tương ứng: `browser ensure` / env paths / stderr rút gọn). Render timeout kill **cả process group** của engine (SIGTERM → SIGKILL sau grace) — descendants không tồn dư (DEC-0008).
+  5. Render thành công → đọc bytes từ temp file, xóa temp; trả `RenderedOutput { formatId: 'mp4', bytes, sidecarPatch }`. stdout/stderr capture của engine capped (`maxBuffer` per bước — render 16 MiB, info/check 4 MiB); output file đọc full (không cap).
+- **Argv safety:** mọi engine invocation qua argv array (`execFile`/`spawn` không shell) — giá trị từ descriptor/source ref không bao giờ được nội suy vào shell string (DEC-0008).
 - `sidecarPatch` (nested key `render`):
 
 ```json
@@ -78,13 +80,22 @@ Adapter đọc project và emit payload — dữ liệu mô tả, không phải 
 
 `OutputValidator` cho `mp4` KHÔNG có embedded metadata; chạy trong `build()` TRƯỚC khi sidecar được ghi → mọi đối chiếu dùng dữ liệu in-memory (V-1):
 
-1. **ffprobe container facts**: ffprobe bytes (binary cùng quy tắc resolve với renderer); so với `renderedOutput.sidecarPatch.render` (expected) + `expectedMetadata`: `duration` sai lệch > 0.1s, `width`/`height`/`fps` không khớp, codec không phải h264 → error finding `VA-VIDEO-OUTPUT-INVALID` (message nêu expected vs actual). Bytes không probe được → cùng code.
-2. **Không có kiểm sidecar-on-disk trong build-time validator (V-1):** sidecar được ghi từ chính dữ liệu đã đối chiếu ở lớp 1 (F10 bảo vệ keys); mã `VA-SIDECAR-*` chỉ xuất hiện ở `inspect` (state invalid) hoặc một `validate` hỗ trợ mp4 trong tương lai — không phải ở build.
-3. `--format` cho `validate` vẫn hardcode `html` ở v1; `validate` trên `.mp4` output → exit 2 "unsupported format"; validation video chạy trong `build`.
+1. **ffprobe container facts**: ffprobe bytes (binary cùng quy tắc resolve với renderer; spawn với env allowlist, timeout 60s, cap output); so với `renderedOutput.sidecarPatch.render` (expected): `duration` sai lệch > 0.1s, `width`/`height`/`fps` không khớp, codec không phải h264 → error finding `VA-VIDEO-OUTPUT-INVALID` (message nêu expected vs actual). Bytes không probe được → cùng code. Codec `h264` là điều kiện tường minh của format contract (renderer encode libx264) — format khác codec chỉ bị từ chối theo điều kiện contract này.
+2. **Không có kiểm sidecar-on-disk trong build-time validator (V-1):** sidecar được ghi từ chính dữ liệu đã đối chiếu ở lớp 1 (F10 bảo vệ keys); mã `VA-SIDECAR-*` chỉ xuất hiện ở `inspect` (state invalid) hoặc ở `validate`.
+3. **`validate` hỗ trợ mp4 (hardening 2026-12-10):** `validate` route theo extension qua validator registry (contracts.md CLI contract) — `.mp4` chạy ffprobe độc lập với chính engine đã render: duration/dimensions/fps/codec so với sidecar `render` block, cộng sidecar checks chung (`VA-SIDECAR-MISSING`/`INVALID`/`HASH-MISMATCH`). File mp4 hoặc sidecar bị thay sau build → `validate` bắt được (`VA-SIDECAR-HASH-MISMATCH`).
 
 ## New finding codes (catalog addition)
 
-`VA-VIDEO-SOURCE-MISSING`, `VA-VIDEO-CHECK-FAILED`, `VA-VIDEO-OUTPUT-INVALID`. `VA-VIDEO-RENDER-FAILED` BỊ BỎ (V-2): render failure là hạ tầng → `ArtifactError` exit 2, không phải finding. (VA-SIDECAR-* dùng lại nghĩa hiện có.)
+`VA-VIDEO-SOURCE-MISSING`, `VA-VIDEO-CHECK-FAILED`, `VA-VIDEO-OUTPUT-INVALID`. `VA-VIDEO-RENDER-FAILED` BỊ BỎ (V-2): render failure là hạ tầng → `ArtifactError` exit 2, không phải finding. (VA-SIDECAR-* dùng lại nghĩa hiện có.) Bổ sung hardening (DEC-0008): `VA-VIDEO-SOURCE-CHANGED` (error — source project đổi size/mtime hoặc không đọc được trong lúc fingerprint; build abort), `VA-VIDEO-EXTERNAL-REF` (**warning** — file html trong project copy tham chiếu URL http(s)/protocol-relative; build vẫn ghi vì render network-enabled: render phụ thuộc khả năng truy cập của tham chiếu đó).
+
+## Execution trust model (DEC-0008)
+
+- **Nền tảng trust:** hyperframes engine + render browser là tooling cục bộ đáng tin cậy về nguồn (pinned exact versions trong package.json); trust assumption được khai báo, không chứng minh.
+- **Env:** mọi subprocess engine chạy với env allowlist đóng (DEC-0008; catalog biến ở architecture.md Security model video) — repository secrets không rò vào subprocess trùng tên allowlist.
+- **Process lifecycle:** engine chạy trong process group riêng; timeout mỗi bước (`VA_VIDEO_CHECK_TIMEOUT_MS` cho info/check, `VA_VIDEO_RENDER_TIMEOUT_MS` cho render, 60s cho ffprobe trong validator); timeout kill cả group SIGTERM → SIGKILL sau grace. CLI nhận SIGINT/SIGTERM → kill children đã đăng ký trước khi thoát (exit 130/143).
+- **Temp hygiene:** mọi temp dir của video pipeline được đăng ký và xóa trên success, failure và cancellation; source project không bao giờ bị engine ghi (render trên copy).
+- **Network:** render browser có network như tiến trình thường — không có network isolation và không ai claim nó; external refs trong project html được scan và cảnh báo (`VA-VIDEO-EXTERNAL-REF`).
+- **Output integrity:** ffprobe validate độc lập với engine; sidecar `render` block + `output_sha256` binding (DEC-0007) bắt output/sidecar bị thay sau build; source fingerprint content-based walk trên bản copy đã render — fingerprint bám đúng bytes đi vào video.
 
 ## CLI contract (unchanged general syntax)
 

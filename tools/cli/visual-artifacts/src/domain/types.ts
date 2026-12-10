@@ -40,6 +40,7 @@ export interface SidecarFormatSummary {
 export interface SidecarMetadata extends EmbeddedMetadata {
   created_at: string;
   output: string;
+  output_sha256: string;
   source_fingerprints: Record<string, string>;
   sources: { source_type: string; ref: Record<string, unknown> }[];
   formats: SidecarFormatSummary[];
@@ -63,6 +64,7 @@ export interface RenderContext {
   readonly schemaVersion: number;
   readonly payloadSchemaVersion: number;
   readonly generatorVersion: string;
+  readonly workspaceRoot: string;
 }
 
 export interface RenderedOutput {

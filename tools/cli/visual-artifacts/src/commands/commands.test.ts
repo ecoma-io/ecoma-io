@@ -3,14 +3,17 @@ import type { SchemaObject } from 'ajv/dist/types';
 import {
   copyFileSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import {
   afterAll,
   afterEach,
@@ -146,6 +149,30 @@ describe('build usage validation', () => {
     expect(process.exitCode).toBe(2);
     expect(errors.join('\n')).toContain('invalid --slug: System_Map');
   });
+
+  it('exits 2 for an unknown --format before any path work', async () => {
+    const artifactsRoot = join(tmpdir(), 'visual-artifacts-fmt-guard');
+    rmSync(artifactsRoot, { recursive: true, force: true });
+    process.env.VA_ARTIFACTS_DIR = artifactsRoot;
+    try {
+      for (const format of ['../evil', 'va.json']) {
+        await runCli([
+          'build',
+          'source.json',
+          '--slug',
+          'fmt-guard',
+          '--format',
+          format,
+        ]);
+        expect(process.exitCode).toBe(2);
+        expect(errors.join('\n')).toContain(`unknown --format: ${format}`);
+        expect(existsSync(artifactsRoot)).toBe(false);
+      }
+    } finally {
+      delete process.env.VA_ARTIFACTS_DIR;
+      rmSync(artifactsRoot, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('validate and inspect usage validation', () => {
@@ -267,6 +294,10 @@ describe('build command full flow', () => {
     expect(logs[0]).toContain(`wrote ${out} (0 errors, 0 warnings)`);
     expect(existsSync(out)).toBe(true);
     expect(existsSync(`${out}.va.json`)).toBe(true);
+    const sidecar = JSON.parse(readFileSync(`${out}.va.json`, 'utf-8')) as {
+      output_sha256: string;
+    };
+    expect(sidecar.output_sha256).toMatch(/^[0-9a-f]{64}$/u);
   });
 
   it('prints a compact JSON summary in --json mode', async () => {
@@ -371,6 +402,74 @@ describe('build command full flow', () => {
       delete process.env.VA_ARTIFACTS_DIR;
     }
   });
+
+  it('allocates a distinct millisecond directory for a same-instant rebuild and leaves the first untouched', async () => {
+    const artifactsRoot = join(dir, 'artifacts-same-instant');
+    process.env.VA_ARTIFACTS_DIR = artifactsRoot;
+    vi.useFakeTimers({
+      now: new Date('2026-12-09T16:00:00Z'),
+      toFake: ['Date'],
+    });
+    try {
+      const source = writeSource('same-instant.json', VALID_SOURCE);
+      await runCli(['build', source, '--slug', 'same-instant-map', '--json']);
+      const first = JSON.parse(logs[logs.length - 1] ?? '{}') as {
+        outputPath: string;
+      };
+      expect(first.outputPath).toMatch(
+        /20261209T160000Z-same-instant-map\/same-instant-map\.html$/u,
+      );
+      const firstOutput = readFileSync(first.outputPath);
+      const firstSidecar = readFileSync(`${first.outputPath}.va.json`);
+      await runCli(['build', source, '--slug', 'same-instant-map', '--json']);
+      const second = JSON.parse(logs[logs.length - 1] ?? '{}') as {
+        outputPath: string;
+      };
+      expect(dirname(second.outputPath)).not.toBe(dirname(first.outputPath));
+      expect(second.outputPath).toMatch(
+        /20261209T160000\.000Z-same-instant-map\/same-instant-map\.html$/u,
+      );
+      expect(readFileSync(first.outputPath)).toEqual(firstOutput);
+      expect(readFileSync(`${first.outputPath}.va.json`)).toEqual(firstSidecar);
+    } finally {
+      vi.useRealTimers();
+      delete process.env.VA_ARTIFACTS_DIR;
+    }
+  });
+
+  it('fails a rebuild with exit 2 and keeps the previous pair when the sidecar path cannot be read', async () => {
+    const out = join(dir, 'fault.html');
+    await runCli(['build', join(dir, 'source.json'), '--out', out]);
+    const published = readFileSync(out);
+    unlinkSync(`${out}.va.json`);
+    mkdirSync(`${out}.va.json`);
+    try {
+      await runCli(['build', join(dir, 'source.json'), '--out', out]);
+      expect(process.exitCode).toBe(2);
+      expect(errors.join('\n')).toContain('cannot read sidecar file');
+      expect(readFileSync(out)).toEqual(published);
+      expect(readdirSync(dir).filter((name) => name.includes('.tmp-'))).toEqual(
+        [],
+      );
+    } finally {
+      rmSync(`${out}.va.json`, { recursive: true, force: true });
+    }
+  });
+
+  it('leaves no valid pair behind when the output path cannot be replaced during publication', async () => {
+    const out = join(dir, 'publish-fault.html');
+    await runCli(['build', join(dir, 'source.json'), '--out', out]);
+    rmSync(out);
+    mkdirSync(out);
+    await runCli(['build', join(dir, 'source.json'), '--out', out]);
+    expect(process.exitCode).toBe(2);
+    expect(errors.join('\n')).toContain('cannot publish output file');
+    expect(existsSync(`${out}.va.json`)).toBe(false);
+    expect(statSync(out).isDirectory()).toBe(true);
+    expect(readdirSync(dir).filter((name) => name.includes('.tmp-'))).toEqual(
+      [],
+    );
+  });
 });
 
 describe('validate command full flow', () => {
@@ -445,6 +544,7 @@ describe('validate command full flow', () => {
     expect(report.valid).toBe(false);
     expect(report.findings.map((finding) => finding.code)).toEqual([
       'VA-HTML-CSP-MISMATCH',
+      'VA-SIDECAR-HASH-MISMATCH',
     ]);
     expect(report.findings[0]?.severity).toBe('error');
   });
@@ -509,6 +609,60 @@ describe('validate command full flow', () => {
     };
     expect(report.findings[0]?.code).toBe('VA-SIDECAR-METADATA-MISMATCH');
     expect(report.findings[0]?.message).toContain('generator_version');
+  });
+
+  it('reports output bytes replaced after the build as VA-SIDECAR-HASH-MISMATCH with exit 1', async () => {
+    const out = await freshBuild('stale-pair.html');
+    writeFileSync(out, '<html>not the built bytes</html>');
+    await runCli(['validate', out, '--json']);
+    expect(process.exitCode).toBe(1);
+    const report = JSON.parse(logs[0] ?? '{}') as {
+      findings: { code: string; message: string }[];
+    };
+    const hashFinding = report.findings.find(
+      (finding) => finding.code === 'VA-SIDECAR-HASH-MISMATCH',
+    );
+    expect(hashFinding?.message).toMatch(
+      /does not match the hash [0-9a-f]{64} of the output bytes/u,
+    );
+  });
+
+  it('reports a legacy sidecar without output_sha256 as an unbindable pair', async () => {
+    const out = await freshBuild('legacy-sidecar.html');
+    const sidecar = JSON.parse(
+      readFileSync(`${out}.va.json`, 'utf-8'),
+    ) as Record<string, unknown>;
+    delete sidecar.output_sha256;
+    writeFileSync(`${out}.va.json`, JSON.stringify(sidecar));
+    await runCli(['validate', out, '--json']);
+    expect(process.exitCode).toBe(1);
+    const report = JSON.parse(logs[0] ?? '{}') as {
+      findings: { code: string; message: string }[];
+    };
+    const hashFinding = report.findings.find(
+      (finding) => finding.code === 'VA-SIDECAR-HASH-MISMATCH',
+    );
+    expect(hashFinding?.message).toContain('does not record output_sha256');
+  });
+
+  it('reports a sidecar recording a different output_sha256 with exit 1', async () => {
+    const out = await freshBuild('wrong-hash.html');
+    const sidecar = JSON.parse(readFileSync(`${out}.va.json`, 'utf-8')) as {
+      output_sha256: string;
+    };
+    sidecar.output_sha256 = 'b'.repeat(64);
+    writeFileSync(`${out}.va.json`, JSON.stringify(sidecar));
+    await runCli(['validate', out, '--json']);
+    expect(process.exitCode).toBe(1);
+    const report = JSON.parse(logs[0] ?? '{}') as {
+      findings: { code: string; message: string }[];
+    };
+    const hashFinding = report.findings.find(
+      (finding) => finding.code === 'VA-SIDECAR-HASH-MISMATCH',
+    );
+    expect(hashFinding?.message).toContain(
+      `sidecar output_sha256 ${'b'.repeat(64)} does not match`,
+    );
   });
 
   it('exits 2 when the output file is unreadable', async () => {
@@ -581,6 +735,18 @@ describe('inspect command full flow', () => {
     expect(report.sidecar.state).toBe('invalid');
     expect(report.sidecar.reason).toContain('not valid JSON');
     expect(report.sidecar.metadata).toBeNull();
+  });
+
+  it('reports a missing sidecar as state missing and still exits 0', async () => {
+    const built = join(dir, 'map.html');
+    const out = join(dir, 'no-sidecar.html');
+    copyFileSync(built, out);
+    await runCli(['inspect', out, '--json']);
+    expect(process.exitCode).toBeUndefined();
+    const report = JSON.parse(logs[0] ?? '{}') as {
+      sidecar: { state: string };
+    };
+    expect(report.sidecar.state).toBe('missing');
   });
 
   it('exits 2 when the output file is unreadable', async () => {

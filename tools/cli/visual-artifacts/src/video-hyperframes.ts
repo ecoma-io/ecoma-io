@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 
 import { isPlainObject } from './domain/canonical';
 import { ArtifactError } from './domain/errors';
+import { allowlistedEnv } from './video-process';
 
 const workspaceRequire = createRequire(import.meta.url);
 
@@ -79,8 +80,10 @@ export function envTimeoutMs(envVar: string, defaultMs: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultMs;
 }
 
-export function hyperframesProcessEnv(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env };
+export function hyperframesProcessEnv(
+  base: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const env = allowlistedEnv(base);
   const ffmpegPath = staticFfmpegPath();
   if (ffmpegPath !== undefined) {
     env.HYPERFRAMES_FFMPEG_PATH = ffmpegPath;

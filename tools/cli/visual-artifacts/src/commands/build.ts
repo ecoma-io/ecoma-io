@@ -1,12 +1,14 @@
 import { defineCommand } from 'citty';
+import { rmdirSync } from 'node:fs';
 
 import {
+  allocateSlugOutput,
   artifactsRootFromEnv,
   latestPriorSidecarPath,
   SLUG_PATTERN,
-  slugOutputPaths,
 } from '../domain/artifact-storage';
 import { build } from '../domain/build';
+import { listFormats } from '../domain/registry';
 import type { SourceRef } from '../domain/types';
 import { GENERATOR_VERSION } from '../domain/versions';
 import {
@@ -90,9 +92,18 @@ export const buildCommand = defineCommand({
       if (slug !== undefined && out !== undefined) {
         throw new UsageError('--out and --slug are mutually exclusive');
       }
+      const formatId = ctx.args.format;
+      const availableFormats = listFormats();
+      if (!availableFormats.includes(formatId)) {
+        throw new UsageError(
+          `unknown --format: ${formatId} (available formats: ${availableFormats.join(', ')})`,
+        );
+      }
       const createdAt = new Date();
       let outputPath: string;
+      let createdAtIso = createdAt.toISOString();
       let previousSidecarPath: string | undefined;
+      let allocatedOutputDir: string | undefined;
       if (slug !== undefined) {
         if (!SLUG_PATTERN.test(slug)) {
           throw new UsageError(
@@ -100,18 +111,20 @@ export const buildCommand = defineCommand({
           );
         }
         const artifactsRoot = artifactsRootFromEnv(process.env);
-        const paths = slugOutputPaths(
+        const allocation = allocateSlugOutput(
           artifactsRoot,
           slug,
-          ctx.args.format,
+          formatId,
           createdAt,
         );
-        outputPath = paths.outputPath;
+        outputPath = allocation.outputPath;
+        createdAtIso = allocation.at.toISOString();
+        allocatedOutputDir = allocation.outputDir;
         previousSidecarPath = latestPriorSidecarPath(
           artifactsRoot,
           slug,
-          ctx.args.format,
-          paths.outputDir,
+          formatId,
+          allocation.outputDir,
         );
       } else {
         outputPath = requireOption(out, 'out');
@@ -121,14 +134,33 @@ export const buildCommand = defineCommand({
           );
         }
       }
-      const summary = await build({
-        sourceRef,
-        outputPath,
-        formatId: ctx.args.format,
-        createdAtIso: createdAt.toISOString(),
-        previousSidecarPath,
-        context: { workspaceRoot: process.cwd(), log: () => undefined },
-      });
+      let summary;
+      try {
+        summary = await build({
+          sourceRef,
+          outputPath,
+          formatId,
+          createdAtIso,
+          previousSidecarPath,
+          context: { workspaceRoot: process.cwd(), log: () => undefined },
+        });
+      } catch (error) {
+        if (allocatedOutputDir !== undefined) {
+          try {
+            rmdirSync(allocatedOutputDir);
+          } catch {
+            /* Empty */
+          }
+        }
+        throw error;
+      }
+      if (allocatedOutputDir !== undefined && !summary.written) {
+        try {
+          rmdirSync(allocatedOutputDir);
+        } catch {
+          /* Empty */
+        }
+      }
       const errors = summary.findings.filter(
         (finding) => finding.severity === 'error',
       ).length;

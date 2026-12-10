@@ -33,3 +33,7 @@ Kết quả: **PASS** — không mở lại quyết định engine.
 - **Chrome for Testing:** `hyperframes browser ensure` tự cài chrome-headless-shell 158 vào `~/.cache/hyperframes`. Lưu ý CI: CLI từ chối cache dir group-writable (chmod `go-w` cho `~/.cache` hoặc đặt `HYPERFRAMES_CACHE_DIR` trỏ vào dir private, parents cũng phải private).
 - Compose source pull GSAP từ CDN — external dep nằm ở **source** (được phép), không phải artifact output; video MP4 output không chứa executable content.
 - Scaffold sinh npm scripts dạng `npx --yes hyperframes@0.10.25` — integration của chúng ta phải gọi binary pinned từ node_modules, không dùng scripts sinh sẵn.
+
+## Addendum: execution trust model (hardening 2026-12-10)
+
+Quyết định engine không đổi. Bổ sung mô hình thực thi (normative ở DEC-0008): mọi subprocess engine chạy với env allowlist đóng (không kế thừa env hệ thống — thay thế hành vi "giữ nguyên env" thời smoke test), process-group kill khi timeout/cancel, temp dirs registered, timeout override `VA_VIDEO_CHECK_TIMEOUT_MS`/`VA_VIDEO_RENDER_TIMEOUT_MS`. Network: render browser có network như tiến trình thường — `--docker` pin chưa áp dụng, không có network isolation; source pull GSAP từ CDN (ghi ở smoke test) là External ref ở source và vẫn được cảnh báo qua `VA-VIDEO-EXTERNAL-REF` khi xuất hiện trong file html của project.

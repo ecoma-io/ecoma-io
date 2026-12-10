@@ -37,6 +37,7 @@ export const SIDECAR_SCHEMA: SchemaObject = {
     payload_schema_version: { type: 'integer', minimum: 1 },
     created_at: { type: 'string', minLength: 1 },
     output: { type: 'string', minLength: 1 },
+    output_sha256: { type: 'string', pattern: '^[0-9a-f]{64}$' },
     source_fingerprints: {
       type: 'object',
       additionalProperties: { type: 'string' },

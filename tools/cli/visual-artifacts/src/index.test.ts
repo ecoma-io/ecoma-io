@@ -5,6 +5,7 @@ import {
   listArtifactTypes,
   listFormats,
   listRendererPairs,
+  listValidatorFormatIds,
 } from './domain/registry';
 
 describe('visual-artifacts CLI entry', () => {
@@ -12,7 +13,7 @@ describe('visual-artifacts CLI entry', () => {
     const meta =
       typeof app.meta === 'function' ? await app.meta() : await app.meta;
     expect(meta?.name).toBe('visual-artifacts');
-    expect(meta?.version).toBe('0.1.0');
+    expect(meta?.version).toBe('0.2.0');
   });
 
   it('exposes the four commands as subcommands', async () => {
@@ -35,5 +36,9 @@ describe('visual-artifacts CLI entry', () => {
       { typeId: 'video', formatId: 'mp4' },
     ]);
     expect(listFormats()).toEqual(['html', 'mp4']);
+  });
+
+  it('exposes a validator format id for every renderer format', () => {
+    expect(listValidatorFormatIds()).toEqual(['html', 'mp4']);
   });
 });

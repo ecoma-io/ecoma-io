@@ -1,17 +1,21 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import {
+  appendFileSync,
   chmodSync,
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
+  symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { run } from '@workspace/process';
 
@@ -29,6 +33,17 @@ import type { AdapterContext, EmbeddedMetadata } from '../src/domain/types';
 import { videoArtifactType } from '../src/domain/types/video';
 import { videoMp4Renderer } from '../src/renderers/video-mp4';
 import { videoProjectSourceAdapter } from '../src/sources/video-project';
+import {
+  cleanupRegisteredTempDirs,
+  createRegisteredTempDir,
+  registerVideoChild,
+  terminateActiveVideoChildren,
+  unregisterVideoChild,
+} from '../src/video-process';
+import {
+  collectProjectFiles,
+  videoContentFingerprint,
+} from '../src/video-fingerprint';
 import {
   hyperframesSpawnArgv,
   staticFfprobePath,
@@ -52,6 +67,28 @@ function copyFixture(): string {
   const projectCopy = join(parent, 'video-mini');
   cpSync(FIXTURE_DIR, projectCopy, { recursive: true });
   return projectCopy;
+}
+
+async function withFakeHyperframes<T>(
+  script: string,
+  runBody: () => Promise<T>,
+): Promise<T> {
+  const fakeBinDir = mkdtempSync(join(tmpdir(), 'visual-artifacts-fake-bin-'));
+  const fakeBin = join(fakeBinDir, 'hyperframes-fake');
+  writeFileSync(fakeBin, script);
+  chmodSync(fakeBin, 0o755);
+  const previousBin = process.env.VA_HYPERFRAMES_BIN;
+  process.env.VA_HYPERFRAMES_BIN = fakeBin;
+  try {
+    return await runBody();
+  } finally {
+    if (previousBin === undefined) {
+      delete process.env.VA_HYPERFRAMES_BIN;
+    } else {
+      process.env.VA_HYPERFRAMES_BIN = previousBin;
+    }
+    rmSync(fakeBinDir, { recursive: true, force: true });
+  }
 }
 
 async function ensureRenderBrowser(): Promise<void> {
@@ -152,6 +189,7 @@ function renderContext() {
     schemaVersion: 1,
     payloadSchemaVersion: 1,
     generatorVersion: '0.1.0',
+    workspaceRoot: process.cwd(),
   };
 }
 
@@ -240,6 +278,16 @@ describe('video build', () => {
     await buildVideo(firstDir, firstPath);
     await buildVideo(secondDir, secondPath);
     expect(readFileSync(secondPath).equals(readFileSync(firstPath))).toBe(true);
+
+    const firstSidecar: unknown = JSON.parse(
+      readFileSync(sidecarPathFor(firstPath), 'utf8'),
+    );
+    const secondSidecar: unknown = JSON.parse(
+      readFileSync(sidecarPathFor(secondPath), 'utf8'),
+    );
+    expect(objectField(firstSidecar, 'source_fingerprints')).toEqual(
+      objectField(secondSidecar, 'source_fingerprints'),
+    );
   }, 120_000);
 
   it('reports VA-VIDEO-CHECK-FAILED and writes nothing for a clip with a negative duration', async () => {
@@ -464,4 +512,482 @@ describe('video build', () => {
     expect(missingRender).toHaveLength(1);
     expect(missingRender[0]?.code).toBe('VA-VIDEO-OUTPUT-INVALID');
   }, 120_000);
+
+  it('resolves the descriptor sourceDir against the render context workspaceRoot', async () => {
+    const projectDir = copyFixture();
+    const workspaceRoot = dirname(projectDir);
+    const rendered = await videoMp4Renderer.render(
+      miniDescriptor(relative(workspaceRoot, projectDir)),
+      { ...renderContext(), workspaceRoot },
+    );
+
+    expect(rendered.formatId).toBe('mp4');
+    expect(Buffer.from(rendered.bytes.subarray(4, 8)).toString('ascii')).toBe(
+      'ftyp',
+    );
+  }, 120_000);
+});
+
+describe('video engine subprocess hardening', () => {
+  it('fails the build with an ArtifactError when the info subprocess exceeds its output cap', async () => {
+    const projectDir = copyFixture();
+    await withFakeHyperframes(
+      '#!/bin/sh\nhead --bytes=5000000 /dev/zero\n',
+      async () => {
+        const outputPath = join(OUT_DIR, 'info-overflow.mp4');
+        await expect(buildVideo(projectDir, outputPath)).rejects.toThrow(
+          /capture cap/,
+        );
+        await expect(buildVideo(projectDir, outputPath)).rejects.toThrow(
+          ArtifactError,
+        );
+        expect(existsSync(outputPath)).toBe(false);
+      },
+    );
+  });
+
+  it('fails the render with an ArtifactError when the render subprocess exceeds its output cap', async () => {
+    const projectDir = copyFixture();
+    await withFakeHyperframes(
+      '#!/bin/sh\nhead --bytes=17000000 /dev/zero\nexit 0\n',
+      async () => {
+        await expect(
+          videoMp4Renderer.render(miniDescriptor(projectDir), renderContext()),
+        ).rejects.toThrow(/capture cap/);
+        await expect(
+          videoMp4Renderer.render(miniDescriptor(projectDir), renderContext()),
+        ).rejects.toThrow(ArtifactError);
+      },
+    );
+  });
+
+  it('kills a SIGTERM-ignoring render subprocess after the grace window and reports the timeout', async () => {
+    const projectDir = copyFixture();
+    const previousTimeout = process.env.VA_VIDEO_RENDER_TIMEOUT_MS;
+    process.env.VA_VIDEO_RENDER_TIMEOUT_MS = '500';
+    try {
+      await withFakeHyperframes(
+        '#!/bin/sh\ntrap "" TERM\nwhile true; do sleep 1; done\n',
+        async () => {
+          const startedAt = Date.now();
+          await expect(
+            videoMp4Renderer.render(
+              miniDescriptor(projectDir),
+              renderContext(),
+            ),
+          ).rejects.toThrow('command timed out after 500 ms');
+          const elapsedMs = Date.now() - startedAt;
+          expect(elapsedMs).toBeGreaterThan(500);
+          expect(elapsedMs).toBeLessThan(60_000);
+        },
+      );
+    } finally {
+      if (previousTimeout === undefined) {
+        delete process.env.VA_VIDEO_RENDER_TIMEOUT_MS;
+      } else {
+        process.env.VA_VIDEO_RENDER_TIMEOUT_MS = previousTimeout;
+      }
+    }
+  }, 60_000);
+
+  it('cleanupRegisteredTempDirs removes registered temp dirs and leaves unregistered dirs alone', () => {
+    const registered = createRegisteredTempDir(
+      'visual-artifacts-video-registered-',
+    );
+    const stray = mkdtempSync(join(tmpdir(), 'visual-artifacts-video-stray-'));
+    try {
+      expect(existsSync(registered)).toBe(true);
+      cleanupRegisteredTempDirs();
+      expect(existsSync(registered)).toBe(false);
+      expect(existsSync(stray)).toBe(true);
+    } finally {
+      rmSync(stray, { recursive: true, force: true });
+    }
+  });
+
+  it('terminateActiveVideoChildren kills a registered active child', async () => {
+    const child = spawn(
+      process.execPath,
+      ['-e', 'setInterval(() => {}, 1000)'],
+      {
+        stdio: 'ignore',
+      },
+    );
+    const pid = child.pid;
+    expect(typeof pid).toBe('number');
+    const exited = new Promise<void>((resolveExit) => {
+      child.once('exit', () => {
+        resolveExit();
+      });
+    });
+    registerVideoChild(child);
+    await terminateActiveVideoChildren(100);
+    await exited;
+    unregisterVideoChild(child);
+    await new Promise<void>((resolveGrace) => {
+      setTimeout(resolveGrace, 300);
+    });
+
+    expect(child.signalCode).toBe('SIGTERM');
+    let gone = false;
+    try {
+      process.kill(pid as number, 0);
+    } catch {
+      gone = true;
+    }
+    expect(gone).toBe(true);
+  });
+
+  it('terminateActiveVideoChildren escalates to SIGKILL for a child that traps SIGTERM', async () => {
+    const child = spawn(
+      process.execPath,
+      [
+        '-e',
+        "process.on('SIGTERM', function () {}); process.stdout.write('ready\\n'); setInterval(function () {}, 1000);",
+      ],
+      {
+        stdio: ['ignore', 'pipe', 'ignore'],
+      },
+    );
+    const exited = new Promise<void>((resolveExit) => {
+      child.once('exit', () => {
+        resolveExit();
+      });
+    });
+    await new Promise<void>((resolveReady) => {
+      child.stdout.once('data', () => {
+        resolveReady();
+      });
+    });
+    registerVideoChild(child);
+    const started = Date.now();
+    await terminateActiveVideoChildren(200);
+    await exited;
+    const elapsed = Date.now() - started;
+
+    expect(child.exitCode).toBeNull();
+    expect(child.signalCode).toBe('SIGKILL');
+    expect(elapsed).toBeGreaterThanOrEqual(200);
+    unregisterVideoChild(child);
+  });
+});
+
+describe('video external reference scan', () => {
+  it('reports VA-VIDEO-EXTERNAL-REF as one warning per html file next to the underlying failure', async () => {
+    const projectDir = copyFixture();
+    const indexHtmlPath = join(projectDir, 'index.html');
+    writeFileSync(
+      indexHtmlPath,
+      readFileSync(indexHtmlPath, 'utf8').replace(
+        '</body>',
+        '<script src="https://cdn.example/x.js"></script><img src="//img.example/p.png"></body>',
+      ),
+    );
+    mkdirSync(join(projectDir, 'compositions'));
+    writeFileSync(
+      join(projectDir, 'compositions', 'second.html'),
+      '<html><body><a href="http://plain.example/a">x</a></body></html>',
+    );
+    mkdirSync(join(projectDir, '.hyperframes'));
+    writeFileSync(
+      join(projectDir, '.hyperframes', 'cached.html'),
+      '<html><script src="https://ignored.example/z.js"></script></html>',
+    );
+    await withFakeHyperframes('#!/bin/sh\nexit 3\n', async () => {
+      const outputPath = join(OUT_DIR, 'external-ref.mp4');
+      const summary = await buildVideo(projectDir, outputPath);
+
+      expect(summary.written).toBe(false);
+      const external = summary.findings.filter(
+        (finding) => finding.code === 'VA-VIDEO-EXTERNAL-REF',
+      );
+      expect(external).toHaveLength(2);
+      const byPath = new Map(
+        external.map((finding) => [finding.path, finding]),
+      );
+      expect(byPath.get('index.html')).toMatchObject({ severity: 'warning' });
+      expect(byPath.get('compositions/second.html')).toMatchObject({
+        severity: 'warning',
+      });
+      expect(
+        summary.findings.filter(
+          (finding) => finding.code === 'VA-VIDEO-SOURCE-MISSING',
+        ),
+      ).toHaveLength(1);
+      expect(existsSync(outputPath)).toBe(false);
+    });
+  });
+
+  it('does not report VA-VIDEO-EXTERNAL-REF for a project without external references', async () => {
+    const projectDir = copyFixture();
+    await withFakeHyperframes('#!/bin/sh\nexit 3\n', async () => {
+      const summary = await buildVideo(
+        projectDir,
+        join(OUT_DIR, 'external-ref-clean.mp4'),
+      );
+
+      expect(summary.findings).toHaveLength(1);
+      expect(summary.findings[0]?.code).toBe('VA-VIDEO-SOURCE-MISSING');
+    });
+  });
+
+  it('writes the artifact with a VA-VIDEO-EXTERNAL-REF warning when a data attribute references an external URL', async () => {
+    const projectDir = copyFixture();
+    const indexHtmlPath = join(projectDir, 'index.html');
+    writeFileSync(
+      indexHtmlPath,
+      readFileSync(indexHtmlPath, 'utf8').replace(
+        '</body>',
+        '<div data-note="fetched from https://cdn.example/x.js"></div></body>',
+      ),
+    );
+    const outputPath = join(OUT_DIR, 'external-ref-built.mp4');
+    const summary = await buildVideo(projectDir, outputPath);
+
+    expect(summary.written).toBe(true);
+    const external = summary.findings.filter(
+      (finding) => finding.code === 'VA-VIDEO-EXTERNAL-REF',
+    );
+    expect(external).toHaveLength(1);
+    expect(external[0]).toMatchObject({
+      severity: 'warning',
+      path: 'index.html',
+    });
+    expect(existsSync(outputPath)).toBe(true);
+  }, 120_000);
+});
+
+const MINI_IDENTITY = {
+  title: 'video-mini',
+  compositionId: 'mini',
+  duration_s: 1,
+  width: 320,
+  height: 240,
+  fps: 30,
+};
+
+const MINI_TREE: Record<string, string> = {
+  'index.html':
+    '<html><body><div data-composition-id="mini"></div></body></html>',
+  'scene.js': 'a',
+  'style.css': 'b',
+  'assets/block.png': 'img',
+};
+
+function projectTree(files: Record<string, string>): string {
+  const parent = mkdtempSync(join(tmpdir(), 'visual-artifacts-fp-'));
+  tempProjectParents.push(parent);
+  const root = join(parent, 'project');
+  mkdirSync(root);
+  for (const [rel, content] of Object.entries(files)) {
+    const filePath = join(root, rel);
+    mkdirSync(dirname(filePath), { recursive: true });
+    writeFileSync(filePath, content);
+  }
+
+  return root;
+}
+
+function fingerprintOfTree(root: string): string {
+  const walked = collectProjectFiles(root);
+  expect(walked.changedDuringWalk).toBeUndefined();
+
+  return videoContentFingerprint(MINI_IDENTITY, walked.files);
+}
+
+describe('video content fingerprint', () => {
+  it('keeps the fingerprint identical when the same content lives in two different directories', () => {
+    expect(fingerprintOfTree(projectTree(MINI_TREE))).toBe(
+      fingerprintOfTree(projectTree(MINI_TREE)),
+    );
+  });
+
+  it('changes when any project file content changes', () => {
+    for (const target of ['scene.js', 'style.css', 'assets/block.png']) {
+      const before = projectTree(MINI_TREE);
+      const after = projectTree(MINI_TREE);
+      appendFileSync(join(after, target), '-edited');
+      expect(fingerprintOfTree(after)).not.toBe(fingerprintOfTree(before));
+    }
+  });
+
+  it('ignores .hyperframes directories at every depth', () => {
+    const plain = fingerprintOfTree(projectTree(MINI_TREE));
+    const withCache = fingerprintOfTree(
+      projectTree({
+        ...MINI_TREE,
+        '.hyperframes/cache/frame-0.bin': 'cache',
+        'compositions/.hyperframes/tmp': 'temp',
+      }),
+    );
+
+    expect(withCache).toBe(plain);
+  });
+
+  it('ignores file creation order and mtimes', () => {
+    const first = projectTree(MINI_TREE);
+    const second = projectTree({
+      'assets/block.png': 'img',
+      'style.css': 'b',
+      'scene.js': 'a',
+      'index.html':
+        '<html><body><div data-composition-id="mini"></div></body></html>',
+    });
+    utimesSync(join(first, 'scene.js'), 1_000_000, 1_000_000);
+    utimesSync(join(second, 'scene.js'), 2_000_000, 2_000_000);
+
+    expect(fingerprintOfTree(second)).toBe(fingerprintOfTree(first));
+  });
+
+  it('hashes an out-of-root symlink as its target string and never reads the target content', () => {
+    const parent = mkdtempSync(join(tmpdir(), 'visual-artifacts-fp-link-'));
+    tempProjectParents.push(parent);
+    const outside = join(parent, 'outside.txt');
+    writeFileSync(outside, 'v1');
+    const root = join(parent, 'project');
+    mkdirSync(root);
+    writeFileSync(join(root, 'index.html'), '<html><body></body></html>');
+    symlinkSync('../outside.txt', join(root, 'link.txt'));
+
+    const before = fingerprintOfTree(root);
+    writeFileSync(outside, 'a much longer and completely different content');
+    expect(fingerprintOfTree(root)).toBe(before);
+
+    rmSync(join(root, 'link.txt'));
+    symlinkSync('../elsewhere.txt', join(root, 'link.txt'));
+    expect(fingerprintOfTree(root)).not.toBe(before);
+  });
+
+  it('reports the changed file instead of an inconsistent fingerprint when a file changes during the walk', () => {
+    const root = projectTree(MINI_TREE);
+    const walked = collectProjectFiles(root, {
+      beforeFileHash: (absolutePath) => {
+        if (absolutePath.endsWith('scene.js')) {
+          appendFileSync(absolutePath, '-mutated-during-walk');
+        }
+      },
+    });
+
+    expect(walked.changedDuringWalk).toBe('scene.js');
+    expect(walked.files).toEqual([]);
+  });
+
+  it('fails the build without writing when a source file cannot be read for the fingerprint copy', async () => {
+    const projectDir = copyFixture();
+    chmodSync(join(projectDir, 'hyperframes.json'), 0o000);
+    const outputPath = join(OUT_DIR, 'source-changed.mp4');
+    await expect(buildVideo(projectDir, outputPath)).rejects.toThrow(
+      ArtifactError,
+    );
+
+    expect(existsSync(outputPath)).toBe(false);
+    expect(existsSync(sidecarPathFor(outputPath))).toBe(false);
+  });
+});
+
+describe('cli signal handling during a video build', () => {
+  it('removes engine temp dirs and exits when the CLI receives SIGINT mid-render', async () => {
+    const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
+    const CLI_ENTRY = join(
+      WORKSPACE_ROOT,
+      'tools/cli/visual-artifacts/index.ts',
+    );
+    const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
+    const fakeBinDir = mkdtempSync(
+      join(tmpdir(), 'visual-artifacts-fake-bin-'),
+    );
+    const fakeBin = join(fakeBinDir, 'hyperframes-fake');
+    writeFileSync(
+      fakeBin,
+      '#!/bin/sh\n' +
+        'if [ "$1" = "info" ]; then\n' +
+        '  echo \'{"name":"video-mini","width":320,"height":240,"duration":1}\'\n' +
+        '  exit 0\n' +
+        'fi\n' +
+        'if [ "$1" = "render" ]; then\n' +
+        '  sleep 60\n' +
+        'fi\n' +
+        'exit 0\n',
+    );
+    chmodSync(fakeBin, 0o755);
+    const parent = mkdtempSync(
+      join(tmpdir(), 'visual-artifacts-video-sigint-'),
+    );
+    const projectDir = join(parent, 'video-mini');
+    cpSync(FIXTURE_DIR, projectDir, { recursive: true });
+    const outputPath = join(OUT_DIR, 'sigint.mp4');
+    const privateTmp = join(parent, 'tmp');
+    mkdirSync(privateTmp);
+    const child = spawn(
+      TSX,
+      [
+        CLI_ENTRY,
+        'build',
+        '--source-type',
+        'video-project',
+        projectDir,
+        '--out',
+        outputPath,
+        '--format',
+        'mp4',
+      ],
+      {
+        cwd: WORKSPACE_ROOT,
+        env: {
+          ...process.env,
+          VA_HYPERFRAMES_BIN: fakeBin,
+          VA_VIDEO_RENDER_TIMEOUT_MS: '120000',
+          TMPDIR: privateTmp,
+        },
+        stdio: 'ignore',
+      },
+    );
+    const exitPromise = new Promise<{
+      code: number | null;
+      signal: NodeJS.Signals | null;
+    }>((resolveExit) => {
+      child.once('exit', (code, signal) => {
+        resolveExit({ code, signal });
+      });
+    });
+    const renderTempDir = await new Promise<string>(
+      (resolveFound, rejectMissing) => {
+        const deadline = Date.now() + 30_000;
+        const poll = () => {
+          const [found] = readdirSync(privateTmp).filter((entry) =>
+            entry.startsWith('visual-artifacts-video-render-'),
+          );
+          if (found !== undefined) {
+            resolveFound(join(privateTmp, found));
+          } else if (Date.now() > deadline) {
+            child.kill('SIGKILL');
+            rejectMissing(
+              new Error('the render temp directory never appeared within 30s'),
+            );
+          } else {
+            setTimeout(poll, 100);
+          }
+        };
+        poll();
+      },
+    );
+    child.kill('SIGINT');
+    const exit = await exitPromise;
+    expect(exit.code).toBe(130);
+    const cleanupDeadline = Date.now() + 10_000;
+    let cleaned = false;
+    while (Date.now() < cleanupDeadline) {
+      if (!existsSync(renderTempDir)) {
+        cleaned = true;
+        break;
+      }
+      await new Promise<void>((resolveTick) => {
+        setTimeout(resolveTick, 100);
+      });
+    }
+    expect(cleaned).toBe(true);
+    expect(existsSync(outputPath)).toBe(false);
+    rmSync(parent, { recursive: true, force: true });
+    rmSync(fakeBinDir, { recursive: true, force: true });
+  }, 60_000);
 });
