@@ -3,7 +3,7 @@ kind: domain-vision
 title: Ecoma Marketplace Platform Vision
 context: ecoma
 status: approved
-summary: 'Ecoma là thị trường hai phía cho API LLM và năng lực GPU, vận hành với
+summary: "Ecoma là thị trường hai phía cho API LLM và năng lực GPU, vận hành với
   tư cách Merchant of Record. Nơi Ecoma đặt mô hình hóa sâu và đầu tư mạnh nhất
   là bốn năng lực core: tổ chức thị trường, quan hệ cung ứng, nền tảng LLM và
   nền tảng GPU. Vận hành tài chính ba bên là năng lực supporting: cần thiết và
@@ -11,7 +11,7 @@ summary: 'Ecoma là thị trường hai phía cho API LLM và năng lực GPU, v
   earning→usage) nhưng không tạo lợi thế cạnh tranh — đối thủ làm tốt hơn khiến
   mình mất margin, không mất khách. Các năng lực supporting được xây riêng nhưng
   không khác biệt hóa; các năng lực generic được xây theo mẫu hình tiêu chuẩn
-  hiện có và nhận mức đầu tư kỹ thuật và ưu tiên thấp hơn core.'
+  hiện có và nhận mức đầu tư kỹ thuật và ưu tiên thấp hơn core."
 relations: []
 sourceMappings: []
 provenance:
@@ -19,5 +19,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -3,8 +3,8 @@ kind: verification
 title: Balance Management business suite
 context: balance-management
 status: approved
-summary: 'Suite unit của business layer: 2 aggregate + conservation transfer, 50
-  test (vitest).'
+summary: "Suite unit của business layer: 2 aggregate + conservation transfer, 50
+  test (vitest)."
 relations:
   - type: verifies
     target: balance-management:aggregate:earnings-account
@@ -142,5 +142,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

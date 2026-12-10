@@ -18,6 +18,8 @@ export const semanticIdKinds = [
   'query',
   'architecture-decision',
   'layer-contract',
+  'assumption',
+  'hot-spot',
   'verification',
   'domain-vision',
   'context-relationship',

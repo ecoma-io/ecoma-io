@@ -19,13 +19,13 @@ invariant:
     appliedEventIds; dedupe check chạy TRƯỚC guard trạng thái (lot-already-paid)
     để replay muộn sau payout vẫn applied:false; persistence bổ sung unique
     constraint ở adapter thật.
-  scope: 'Một aggregate instance (UsageAccount hoặc EarningsAccount):
-    appliedEventIds.'
+  scope: "Một aggregate instance (UsageAccount hoặc EarningsAccount):
+    appliedEventIds."
   guarantee: transactional
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -15,14 +15,14 @@ relations:
 sourceMappings: []
 classification:
   tier: supporting
-  evidence: 'P-D20/P-D35: expert — financial không có và sẽ không bao giờ có quy
+  evidence: "P-D20/P-D35: expert — financial không có và sẽ không bao giờ có quy
     tắc đối thủ khó copy; cần thiết, tự xây, không khác biệt hóa; market impact
-    = mất margin, không mất khách.'
+    = mất margin, không mất khách."
   classifiedAt: 2026-12-11
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -3,10 +3,10 @@ kind: domain-event
 title: usage-depleted
 context: balance-management
 status: approved
-summary: 'Usage Balance chạm <= 0 (depletion). GPU side: stop + delete instance;
+summary: "Usage Balance chạm <= 0 (depletion). GPU side: stop + delete instance;
   LLM side: chặn request mới, session đang chạy vượt thành Usage Debt. Emission
   payload có trong debitConsumption (depleted flag); wire phát + consumer
-  designed-later.'
+  designed-later."
 relations: []
 sourceMappings: []
 provenance:
@@ -14,5 +14,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

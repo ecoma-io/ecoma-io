@@ -27,12 +27,15 @@ Run every CLI command from the workspace root:
 
 Keep a journal under `know/sessions/<engagement>/index.md` with one entry per
 step: date, step, decision or open question, artifact ids touched. The
-journal is self-contained: it references committed paths only and writes
-distilled conclusions out in full (verbatim approved vision, ratified
-boundary decisions, open items) — discovery working state often lives
-outside git, and a journal that points there leaves no trace. Artifact state
-under `know/` stays authoritative, and nothing in the journal enters the
-graph.
+journal slims down as the model types what it can: assumptions register as
+`assumption` artifacts and explicit unknowns as `hot-spot` artifacts at
+registration, so the journal keeps only what those specs cannot carry —
+working state, delegated decision logs, checkpoint transcripts. It is
+self-contained: it references committed paths only and writes distilled
+conclusions out in full (verbatim approved vision, ratified boundary
+decisions) — discovery working state often lives outside git, and a journal
+that points there leaves no trace. Artifact state under `know/` stays
+authoritative, and nothing in the journal enters the graph.
 
 ## Step 1 — Frame the problem
 
@@ -69,7 +72,7 @@ Entry: Step 1 exit. Work (method details in
 
 1. Elicit business events with the domain expert: pivotal events as facts on
    a timeline, each with a concrete instance. Record hot spots (explicit
-   unknowns) separately — they are findings, not defects.
+   unknowns) as `hot-spot` candidates — they are findings, not defects.
 2. Enumerate business capabilities as verb+noun phrases grouped by value
    stream. Capabilities are discovery material only — they stay in the
    session report and never become artifacts.
@@ -162,15 +165,17 @@ Entry: approved classification. Work — boundary tests and anti-patterns in
    contexts; a `names` relation links a term to the concept it names).
    Before Checkpoint 5, sweep the final term set against the Step 2.3 mined
    list: every homonym pair is declared with a per-context definition that
-   distinguishes it — an undeclared homonym surfaces later as a review
-   finding.
+   distinguishes it and linked with a `distinct-from` relation between the
+   two term artifacts; every synonym pair across contexts (different words,
+   same meaning) is linked with `aligns-with` — an undeclared homonym
+   surfaces later as a review finding.
 7. Link every context to the subdomain it realizes with an `implements`
    relation; a context with no realizing subdomain is an orphan — register
    the subdomain it serves, reject the split, or hold both out as
    candidates when the subdomain itself lacks classification evidence (do
    not register an unevidenced subdomain to cure an orphan). Record the
-   owning team (or `unassigned`, which is itself a finding) in the context
-   summary.
+   owning team in the `boundedContext.ownership` spec field — `unassigned`
+   is a valid value and is itself a finding.
 
 Artifacts: `bounded-context` per context (each with an `implements`
 relation to its realizing `subdomain`), `term` per concept word.
@@ -261,8 +266,8 @@ Exit (completion criteria):
 3. Every approved context has its term set; every integration edge has a
    context-relationship artifact.
 4. Every open question and assumption from Steps 1–6 is either resolved in
-   an artifact or
-   still visible as unresolved — no unknown got silently dropped.
+   an artifact or registered as an `assumption` / `hot-spot` artifact still
+   visible as unresolved — no unknown got silently dropped.
 5. `know baseline verify --adopted` exits 0.
 
 Hard rules:

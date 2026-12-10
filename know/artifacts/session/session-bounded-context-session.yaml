@@ -3,7 +3,9 @@ kind: bounded-context
 title: Session
 context: session
 status: approved
-summary: 'Session lifecycle: revocation, device binding.'
+summary: "Session lifecycle: revocation, device binding."
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:iam
@@ -17,5 +19,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

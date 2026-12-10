@@ -3,8 +3,10 @@ kind: bounded-context
 title: Communication Delivery
 context: communication-delivery
 status: approved
-summary: 'Delivery Attempt qua Channel: retry, eventual; preference filter +
-  consent gate đầu vào.'
+summary: "Delivery Attempt qua Channel: retry, eventual; preference filter +
+  consent gate đầu vào."
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:communication
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

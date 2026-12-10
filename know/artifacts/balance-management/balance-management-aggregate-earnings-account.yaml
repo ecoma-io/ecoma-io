@@ -3,10 +3,10 @@ kind: aggregate
 title: Earnings Account
 context: balance-management
 status: approved
-summary: 'Tài khoản provider ORG: các Settlement Lot (settlement date, amount,
+summary: "Tài khoản provider ORG: các Settlement Lot (settlement date, amount,
   converted, held, paidOut) + holds theo claim; gác cổng maturity settlement+15
   convert / settlement+30 payout, payout một lần, skip lot còn hold; bên trừ của
-  mọi conservation transfer.'
+  mọi conservation transfer."
 relations:
   - type: contains
     target: balance-management:bounded-context:balance-management
@@ -53,5 +53,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

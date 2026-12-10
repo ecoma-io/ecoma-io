@@ -4,6 +4,8 @@ title: Consumer Case Management
 context: consumer-case-management
 status: approved
 summary: Intake và lifecycle case của consumer dispute.
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:dispute-resolution
@@ -17,5 +19,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

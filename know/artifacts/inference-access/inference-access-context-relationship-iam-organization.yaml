@@ -9,12 +9,12 @@ sourceMappings: []
 relationship:
   pattern: open-host-service
   contractOwner: upstream
-  translation: 'PL chung: org/workspace/quota model'
+  translation: "PL chung: org/workspace/quota model"
   coordination: synchronous
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

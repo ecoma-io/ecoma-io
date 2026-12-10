@@ -1,0 +1,43 @@
+id: balance-management:architecture-decision:settlement-timeline-redesign
+kind: architecture-decision
+title: Thiết kế lại timeline settlement
+context: balance-management
+status: approved
+summary: Giải quyết khiếu nại hard ≤ ngày dùng + 14, conversion maturity
+  settlement + 15, payout settlement + 30 — clawback là cấu trúc không thể.
+relations:
+  - type: documents
+    target: dispute-decision:domain-event:claim-resolved
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+decision:
+  decision: Timeline khóa mới — giải quyết khiếu nại hard ≤ ngày dùng + 14,
+    binary, hết hạn tự dismiss (Dispute context sở hữu luật này); conversion
+    maturity = settlement + 15 (supersede T+7 của T1); payout giữ settlement +
+    30. Settlement date ≥ ngày dùng ⇒ payout mở ≥ ngày dùng + 30, muộn hơn hạn
+    giải quyết ít nhất 16 ngày ⇒ clawback là cấu trúc không thể xảy ra khi hợp
+    đồng giữ.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Giữ conversion maturity T+7 như T1
+      whyNot: Cửa sổ payout mở trước hạn giải quyết khiếu nại — clawback khả thi, phải
+        xử hậu điều kiện.
+    - option: Guard clawback transaction sau payout
+      whyNot: Xử hậu điều kiện phức tạp khi hợp đồng gãy; tiền đã rời account là
+        chuyện buộc hoàn lại, không phải rollback.
+  acceptedRisks:
+    - risk: Hợp đồng dispute timeline gãy (trễ quá +14) hoặc event delay/loss khiến
+        hold local treo
+      mitigation: Backstop hai lớp (architecture-decision:p-d10-payout-backstop) +
+        Financial Reconciliation nhặt lot quá T+30 còn hold.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

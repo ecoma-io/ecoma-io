@@ -3,8 +3,8 @@ kind: verification
 title: Balance Management executor suite
 context: balance-management
 status: approved
-summary: 'Suite unit của executor layer: command/query handlers, boundary gates,
-  transact; 42 test (vitest).'
+summary: "Suite unit của executor layer: command/query handlers, boundary gates,
+  transact; 42 test (vitest)."
 relations:
   - type: verifies
     target: balance-management:use-case:uc01-top-up
@@ -130,5 +130,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

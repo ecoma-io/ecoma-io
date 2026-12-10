@@ -3,10 +3,10 @@ kind: domain-service
 title: Conservation Transfer
 context: balance-management
 status: approved
-summary: 'Một transaction trừ Earnings root + cộng Usage root: convertToUsage
+summary: "Một transaction trừ Earnings root + cộng Usage root: convertToUsage
   (Earning -> Usage) và settleClaimAdjustment (refund upheld về consumer); guard
   DomainIntegrityError one-sided + conservation probe; ngoại lệ sanctioned của
-  one-aggregate-per-transaction.'
+  one-aggregate-per-transaction."
 relations:
   - type: contains
     target: balance-management:bounded-context:balance-management
@@ -35,5 +35,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

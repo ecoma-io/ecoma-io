@@ -11,17 +11,16 @@ sourceMappings:
     path: libs/contexts/balance-management/business/src/usage-account.ts
     symbol: UsageAccount.credit
 invariant:
-  statement:
-    'credit cộng thẳng vào balance: balance âm nhận credit trước hết trả
+  statement: "credit cộng thẳng vào balance: balance âm nhận credit trước hết trả
     Usage Debt; debitConsumption không tự chặn khi <= 0 (rated charge vẫn ghi nợ
     để provider được trả đủ) — cửa chặn tiêu thêm là business-rule của Inference
-    Access đọc balances query.'
-  scope: 'Một UsageAccount instance: balance là số dư duy nhất, âm = Usage Debt.'
+    Access đọc balances query."
+  scope: "Một UsageAccount instance: balance là số dư duy nhất, âm = Usage Debt."
   guarantee: transactional
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

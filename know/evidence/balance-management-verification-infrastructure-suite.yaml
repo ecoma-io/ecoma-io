@@ -1,13 +1,13 @@
 artifactId: balance-management:verification:infrastructure-suite
 project: balance-management-infrastructure
-commit: f9c4ffb153fed1b8f7ce0298c2bd542d3b5ac81f50a59636da7217b0963196ab
-recordedAt: 2026-12-10T21:17:30.656Z
+commit: 54a3f3d10368fc1053d3ce9d93847d18d6f2ea36a9737817ed4bf405755e7dca
+recordedAt: 2026-12-10T22:41:00.962Z
 command: pnpm exec vitest run --config
   libs/contexts/balance-management/infrastructure/vitest.config.mts
-  --reporter=json --outputFile=/tmp/knowledge-evidence-gELRqQ/vitest.json
+  --reporter=json --outputFile=/tmp/knowledge-evidence-0rcJdo/vitest.json
 exitCode: 0
-artifactSha256: 111b94239fba983c99af9ce9b6c71ae231838e148162a7087e936aa00fca93bb
-outputSha256: 2bf2f0573d8a4fa1a78aae069fd14ecf963134fb093dbb40e135c1905951dc8e
+artifactSha256: 31b5a59c88d7f35c7c720d2b512f2594bf0dc67d5e32ca8083a93bc508079f9b
+outputSha256: 415cc2da4a26ec1bc287c7073386d1e7ffef4ee8f8266143f3fb4b911d2e796a
 sources:
   - path: libs/contexts/balance-management/infrastructure/src/earnings-account-store.ts
     sha256: eb31b45fb7327c7f7c19878d9c32900fb3f79f649da93584222466eaab41e347
@@ -19,7 +19,7 @@ sources:
     sha256: 06ed99025d20c3a3f5ee036d761785c6121e53222a8ecefc3513cd06c8012f6e
   - path: libs/contexts/balance-management/infrastructure/tests/balance-scenarios.test.ts
     sha256: 63af283ec867c425a9fb76f27a743559b15b905b7c50d9e8878cfeab6bf7a6b8
-evidenceSha256: ac3a4cd1c27121769b212e3aef23876f1da68b9444e75c3117838dbaeefb374d
+evidenceSha256: 04ffc1cecdf9fc9f8f70e8e32118d8373b230a89d50905d79f493c1710b0730d
 tests:
   - name: createEarningsAccountRepository round-trips lots, holds and version
       through the store
@@ -72,14 +72,12 @@ tests:
     status: passed
   - name: rejects a stale expected version as a conflict
     status: passed
-  - name:
-      createUsageAccountRepository rejects the first save of an existing record
+  - name: createUsageAccountRepository rejects the first save of an existing record
       at version 0
     status: passed
   - name: rejects the first save of an existing record at version 0
     status: passed
-  - name:
-      usage balance journeys tops up, consumes into debt, then repays through
+  - name: usage balance journeys tops up, consumes into debt, then repays through
       the next top-up
     status: passed
   - name: tops up, consumes into debt, then repays through the next top-up
@@ -88,8 +86,7 @@ tests:
     status: passed
   - name: rewards and refunds flow into the usage balance
     status: passed
-  - name:
-      usage balance journeys charges off the remaining debt when the consumer
+  - name: usage balance journeys charges off the remaining debt when the consumer
       walks away
     status: passed
   - name: charges off the remaining debt when the consumer walks away
@@ -110,8 +107,7 @@ tests:
     status: passed
   - name: blocks payout while KYC is unverified
     status: passed
-  - name:
-      conversion journeys converts a matured lot into the owner usage balance
+  - name: conversion journeys converts a matured lot into the owner usage balance
       atomically
     status: passed
   - name: converts a matured lot into the owner usage balance atomically
@@ -133,8 +129,7 @@ tests:
     status: passed
   - name: blocks conversion of the portion held by an open claim
     status: passed
-  - name:
-      claim journeys settles an upheld claim by moving the upheld amount back to
+  - name: claim journeys settles an upheld claim by moving the upheld amount back to
       the consumer
     status: passed
   - name: settles an upheld claim by moving the upheld amount back to the consumer

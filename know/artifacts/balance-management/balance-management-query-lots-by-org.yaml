@@ -3,8 +3,8 @@ kind: query
 title: lots-by-org
 context: balance-management
 status: approved
-summary: 'Trạng thái từng settlement lot của provider: maturity
-  (convertibleNow/payableNow), hold, paidOut.'
+summary: "Trạng thái từng settlement lot của provider: maturity
+  (convertibleNow/payableNow), hold, paidOut."
 relations: []
 sourceMappings:
   - role: handler
@@ -15,5 +15,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

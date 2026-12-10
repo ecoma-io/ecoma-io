@@ -1,0 +1,33 @@
+id: balance-management:architecture-decision:consumption-gate-placement
+kind: architecture-decision
+title: Đặt cửa chặn tiêu thêm ở Inference Access
+context: balance-management
+status: approved
+summary: debitConsumption không tự chặn khi balance ≤ 0 — rated charge vẫn ghi
+  vào nợ để provider được trả đủ.
+relations:
+  - type: documents
+    target: balance-management:command:debit-consumption
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+decision:
+  decision: debitConsumption không tự chặn khi Usage Balance ≤ 0 — rated charge
+    vẫn ghi vào Usage Debt để provider được trả đầy đủ; cửa chặn tiêu thêm là
+    business-rule của Inference Access đọc Q1 (BalancesByOrg). Disposition của
+    probe P-04 (không phải bug, đúng mô hình).
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Aggregate tự chặn debit khi balance ≤ 0
+      whyNot: Chặn ghi nhận usage đã phục vụ ⇒ provider bị trừ payout — vi phạm nguyên
+        tắc nợ consumer không bao giờ giảm payout provider.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

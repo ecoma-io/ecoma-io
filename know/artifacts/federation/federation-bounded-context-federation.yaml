@@ -4,6 +4,8 @@ title: Federation
 context: federation
 status: approved
 summary: Federation link theo OIDC/OAuth2/JWKS ưu tiên (F-59).
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:iam
@@ -17,5 +19,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -15,15 +15,14 @@ relations:
 sourceMappings: []
 classification:
   tier: core
-  evidence:
-    'P-D06/P-D35: thu hút, kích hoạt và giữ quan hệ provider là cạnh tranh
+  evidence: "P-D06/P-D35: thu hút, kích hoạt và giữ quan hệ provider là cạnh tranh
     trực tiếp về supply; KYC gate và lifecycle quan hệ là surface quản trị
-    provider.'
+    provider."
   classifiedAt: 2026-12-11
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

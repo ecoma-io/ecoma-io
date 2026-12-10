@@ -14,7 +14,9 @@ invariant:
   statement: assertSameIdentityOwnerConversion đọc identity/role qua
     OrgDirectoryPort trong command path của convert-earning; lệch identity hoặc
     thiếu owner role bị chặn trước khi đụng aggregate
-    (boundary.identity-mismatch / boundary.owner-role-required).
+    (boundary.identity-mismatch / boundary.owner-role-required). Gate này nằm
+    trong transaction path trước mọi committed state nên vi phạm không thể
+    commit — đúng taxonomy rule, đăng ký là invariant dù là boundary check.
   scope: Boundary validation của use case convert-earning; không lưu bản sao
     identity trong aggregate.
   guarantee: transactional
@@ -23,5 +25,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

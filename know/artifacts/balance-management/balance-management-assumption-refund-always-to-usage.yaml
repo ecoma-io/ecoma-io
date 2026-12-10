@@ -1,0 +1,21 @@
+id: balance-management:assumption:refund-always-to-usage
+kind: assumption
+title: Refund luôn về Usage balance
+context: balance-management
+status: approved
+summary: Mọi refund ghi về Usage Balance — không có kịch bản hoàn về Earning/Payable.
+relations: []
+sourceMappings: []
+assumption:
+  claim: Mọi refund ghi về Usage Balance (không bao giờ về Earning hoặc Payable) —
+    kể cả refund phát sinh từ dispute hoặc lỗi hệ thống.
+  owner: John Martin
+  resolvingCheckpoint: Tactical design của Dispute và Payment — xác nhận không có
+    kịch bản refund hoàn earning.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -363,6 +363,42 @@ tools:
     configs: ['rust-toolchain*']
 
 classes:
+  # State know đã niêm phong bằng fingerprint (artifacts/baselines/evidence/
+  # adoption): formatter chạm vào sẽ đổi quote style và gây re-seal vô nghĩa,
+  # nên class này chỉ giữ lint parity với code-text, không có formatter.
+  - name: know-sealed-state
+    fileGlobs:
+      - '**/know/artifacts/**'
+      - '**/know/baselines/**'
+      - '**/know/evidence/**'
+      - '**/know/adoption.yaml'
+    lint:
+      - tool: eslint
+        fix: ['--fix', '--max-warnings', '0', '--no-warn-ignored']
+        check: ['--max-warnings', '0', '--no-warn-ignored']
+      - tool: opengrep
+        fix:
+          [
+            scan,
+            '--config',
+            '.opengrep/rules',
+            '--no-rewrite-rule-ids',
+            --error,
+            --strict,
+          ]
+        check:
+          [
+            scan,
+            '--config',
+            '.opengrep/rules',
+            '--no-rewrite-rule-ids',
+            --error,
+            --strict,
+          ]
+      - tool: language-policy
+        fix: ['tools/cli/language-policy/index.ts']
+        check: ['tools/cli/language-policy/index.ts']
+
   - name: code-text
     extensions:
       - ts

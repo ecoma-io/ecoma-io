@@ -4,12 +4,18 @@ title: device
 context: compute-supply
 status: approved
 summary: Thiết bị GPU trên host.
-relations: []
+relations:
+  - type: distinct-from
+    target: device:term:device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -42,10 +42,12 @@ Same convention as the strategic skill: a journal under
 `know/sessions/<engagement>/index.md`, self-contained — it references
 committed paths only and writes distilled conclusions out in full, because
 working state outside git leaves no trace; artifact state under `know/`
-stays authoritative. Record every assumption in the journal with an owner
-and the checkpoint expected to resolve it; at the final checkpoint (T5)
-every open question and assumption is resolved or still visible — nothing
-is swallowed.
+stays authoritative. Record every assumption as an `assumption` artifact
+(owner plus the checkpoint expected to resolve it) and every explicit
+unknown as a `hot-spot` artifact — the journal keeps the narrative, the
+graph carries the unknowns; at the final checkpoint (T5) every open
+question and assumption is resolved or still visible — nothing is
+swallowed.
 
 ## Step 1 — Build the ubiquitous language
 
@@ -90,7 +92,10 @@ Entry: T2. Work:
    another aggregate's event is a policy (Step 5's `reacts-to`/`issues`
    chain). Only rules that must hold on every committed state of one
    aggregate are invariants — forcing validations or policies into
-   aggregates is how fake invariants inflate transaction scope.
+   aggregates is how fake invariants inflate transaction scope. A boundary
+   check registers as an `invariant` only when its violation cannot be
+   committed: the gate sits in the transaction path before any committed
+   state.
 2. Separate impossible-to-violate invariants (enforced in the transaction,
    inside the aggregate) from detect-and-repair ones (eventual; the violation
    can exist temporarily and is found and fixed). The full decision ladder:
@@ -99,7 +104,10 @@ Entry: T2. Work:
    reads another aggregate cannot guarantee anything under concurrency —
    pair it with the database constraint that the transaction actually
    enforces; the check is the friendly error, the constraint is the
-   guarantee. Justify the chosen rung in the invariant spec. One named rung
+   guarantee. Justify the chosen rung in the invariant spec's
+   `enforcementRung` field (`boundary-change`, `pre-commit-port-check`,
+   `database-constraint`, `atomic-transfer`, `eventual-detection`). One
+   named rung
    covers atomic transfers: a conservation rule spanning two aggregate roots
    of the same context (debit one root, credit another, one transaction) is
    executed by a domain service, guarded by a database constraint on each

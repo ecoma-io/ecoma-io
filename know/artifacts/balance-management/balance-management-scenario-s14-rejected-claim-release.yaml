@@ -3,7 +3,7 @@ kind: scenario
 title: s14-rejected-claim-release
 context: balance-management
 status: approved
-summary: 'Claim rejected: hold được trả lại, lot về nguyên trạng.'
+summary: "Claim rejected: hold được trả lại, lot về nguyên trạng."
 relations:
   - type: exercises
     target: balance-management:use-case:uc06-release-lot-hold
@@ -20,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

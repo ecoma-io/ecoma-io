@@ -3,7 +3,7 @@ kind: scenario
 title: s05-lot-maturity-view
 context: balance-management
 status: approved
-summary: 'Lot view trước và sau maturity: convertibleNow 0 -> full, payableNow 0.'
+summary: "Lot view trước và sau maturity: convertibleNow 0 -> full, payableNow 0."
 relations:
   - type: exercises
     target: balance-management:use-case:uc04-record-settlement-lot
@@ -20,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

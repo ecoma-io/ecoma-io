@@ -3,7 +3,7 @@ kind: business-rule
 title: p7-debt-charge-off
 context: balance-management
 status: approved
-summary: 'Policy P7: AccountClosed -> charge-off-debt khi còn Usage Debt.'
+summary: "Policy P7: AccountClosed -> charge-off-debt khi còn Usage Debt."
 relations:
   - type: reacts-to
     target: identity:domain-event:account-closed
@@ -20,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

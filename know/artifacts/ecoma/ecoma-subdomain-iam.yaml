@@ -15,13 +15,13 @@ relations:
 sourceMappings: []
 classification:
   tier: generic
-  evidence: 'P-D06/P-D35: identity/org/authz xây theo mẫu hình chuẩn
-    (Zanzibar-compatible, OIDC/OAuth2); không tạo lợi thế cạnh tranh.'
+  evidence: "P-D06/P-D35: identity/org/authz xây theo mẫu hình chuẩn
+    (Zanzibar-compatible, OIDC/OAuth2); không tạo lợi thế cạnh tranh."
   classifiedAt: 2026-12-11
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

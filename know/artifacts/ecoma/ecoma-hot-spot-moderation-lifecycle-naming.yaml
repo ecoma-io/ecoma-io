@@ -1,0 +1,22 @@
+id: ecoma:hot-spot:moderation-lifecycle-naming
+kind: hot-spot
+title: Tên trạng thái moderation lifecycle
+context: ecoma
+status: approved
+summary: Tên trạng thái draft/active/inactive và cơ chế 2 lớp duyệt mới là
+  assumption nhỏ — chốt ở tactical.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Tên trạng thái moderation lifecycle (draft/active/inactive) và cơ chế
+    2 lớp duyệt là assumption nhỏ — đặt tên chính thức ở tactical.
+  owner: John Martin
+  evidenceNeeded: Tactical design của listing/offer moderation flow
+    (compute-listing, llm-listing) — đặt tên trạng thái từ story thật.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

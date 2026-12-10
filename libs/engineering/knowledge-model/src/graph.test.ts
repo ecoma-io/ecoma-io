@@ -11,6 +11,7 @@ function artifact(
     paths?: readonly string[];
     status?: KnowledgeArtifact['status'];
     supersededBy?: string;
+    assumption?: KnowledgeArtifact['assumption'];
   } = {},
 ): KnowledgeArtifact {
   return {
@@ -26,6 +27,9 @@ function artifact(
       path,
       symbol: 'Symbol',
     })),
+    ...(options.assumption === undefined
+      ? {}
+      : { assumption: options.assumption }),
     ...(options.supersededBy === undefined
       ? {}
       : { supersededBy: options.supersededBy }),
@@ -287,5 +291,115 @@ describe('validateGraphSemantics', () => {
       }),
     ]);
     expect(validateGraphSemantics(consistent)).toEqual([]);
+  });
+
+  it('restricts names edges to terms naming model concepts', () => {
+    const valid = buildGraph([
+      artifact('identity:term:otp-challenge', 'term', {
+        relations: [
+          { type: 'names', target: 'identity:aggregate:otp-challenge' },
+        ],
+      }),
+      artifact('identity:aggregate:otp-challenge', 'aggregate'),
+    ]);
+    expect(validateGraphSemantics(valid)).toEqual([]);
+
+    const nonTerm = buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate', {
+        relations: [{ type: 'names', target: 'identity:invariant:single-use' }],
+      }),
+      artifact('identity:invariant:single-use', 'invariant'),
+    ]);
+    expect(
+      validateGraphSemantics(nonTerm).map((finding) => finding.message),
+    ).toEqual([
+      'Only term artifacts may use "names" ("identity:aggregate:otp-challenge" is aggregate).',
+    ]);
+
+    const nonModelTarget = buildGraph([
+      artifact('identity:term:otp-challenge', 'term', {
+        relations: [{ type: 'names', target: 'identity:verification:otp' }],
+      }),
+      artifact('identity:verification:otp', 'verification'),
+    ]);
+    expect(
+      validateGraphSemantics(nonModelTarget).map((finding) => finding.message),
+    ).toEqual([
+      '"names" must target a model concept, not a verification ("identity:term:otp-challenge" -> "identity:verification:otp").',
+    ]);
+  });
+
+  it('restricts language alignment edges to cross-context term pairs', () => {
+    const sameContext = buildGraph([
+      artifact('identity:term:usage', 'term', {
+        relations: [
+          { type: 'aligns-with', target: 'identity:term:consumption' },
+        ],
+      }),
+      artifact('identity:term:consumption', 'term'),
+    ]);
+    expect(validateGraphSemantics(sameContext)).toEqual([
+      {
+        artifactId: 'identity:term:usage',
+        path: 'relations',
+        message:
+          '"aligns-with" records cross-context language alignment; both terms must come from different contexts ("identity:term:usage" -> "identity:term:consumption").',
+      },
+    ]);
+
+    const crossContext = buildGraph([
+      artifact('balance:term:usage', 'term', { context: 'balance' }),
+      artifact('identity:term:usage', 'term', {
+        relations: [{ type: 'aligns-with', target: 'balance:term:usage' }],
+      }),
+    ]);
+    expect(validateGraphSemantics(crossContext)).toEqual([]);
+
+    const nonTerm = buildGraph([
+      artifact('identity:term:usage', 'term', {
+        relations: [
+          { type: 'distinct-from', target: 'identity:aggregate:usage' },
+        ],
+      }),
+      artifact('identity:aggregate:usage', 'aggregate'),
+    ]);
+    expect(
+      validateGraphSemantics(nonTerm).map((finding) => finding.message),
+    ).toEqual([
+      '"distinct-from" must connect two term artifacts ("identity:term:usage" -> "identity:aggregate:usage").',
+    ]);
+  });
+
+  it('requires an assumption resolution target to exist', () => {
+    const missing = buildGraph([
+      artifact('identity:assumption:sms-demand', 'assumption', {
+        assumption: {
+          claim: 'Consumers want SMS as a second verification channel.',
+          owner: 'john',
+          resolvingCheckpoint: 'first consumer interviews',
+          resolvedBy: 'identity:term:missing',
+        },
+      }),
+    ]);
+    expect(validateGraphSemantics(missing)).toEqual([
+      {
+        artifactId: 'identity:assumption:sms-demand',
+        path: 'assumption.resolvedBy',
+        message: 'resolvedBy target "identity:term:missing" does not exist.',
+      },
+    ]);
+
+    const resolved = buildGraph([
+      artifact('identity:assumption:sms-demand', 'assumption', {
+        assumption: {
+          claim: 'Consumers want SMS as a second verification channel.',
+          owner: 'john',
+          resolvingCheckpoint: 'first consumer interviews',
+          resolvedBy: 'identity:term:sms-channel',
+        },
+      }),
+      artifact('identity:term:sms-channel', 'term'),
+    ]);
+    expect(validateGraphSemantics(resolved)).toEqual([]);
   });
 });

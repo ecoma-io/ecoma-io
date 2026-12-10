@@ -1,5 +1,21 @@
 import type { KnowledgeArtifact, RelationType } from './artifact.ts';
 
+const nameableKinds: ReadonlySet<string> = new Set([
+  'bounded-context',
+  'aggregate',
+  'entity',
+  'value-object',
+  'invariant',
+  'port',
+  'module',
+  'domain-event',
+  'domain-service',
+  'use-case',
+  'command',
+  'query',
+  'business-rule',
+]);
+
 export interface GraphEdge {
   readonly from: string;
   readonly to: string;
@@ -115,6 +131,48 @@ export function validateGraphSemantics(
           message: `"upstream-of" must connect two bounded contexts ("${id}" -> "${target.id}").`,
         });
       }
+      if (relation.type === 'names' && artifact.kind !== 'term') {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `Only term artifacts may use "names" ("${id}" is ${artifact.kind}).`,
+        });
+      }
+      if (
+        relation.type === 'names' &&
+        artifact.kind === 'term' &&
+        !nameableKinds.has(target.kind)
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"names" must target a model concept, not a ${target.kind} ("${id}" -> "${target.id}").`,
+        });
+      }
+      if (
+        (relation.type === 'aligns-with' ||
+          relation.type === 'distinct-from') &&
+        (artifact.kind !== 'term' || target.kind !== 'term')
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"${relation.type}" must connect two term artifacts ("${id}" -> "${target.id}").`,
+        });
+      }
+      if (
+        (relation.type === 'aligns-with' ||
+          relation.type === 'distinct-from') &&
+        artifact.kind === 'term' &&
+        target.kind === 'term' &&
+        artifact.context === target.context
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"${relation.type}" records cross-context language alignment; both terms must come from different contexts ("${id}" -> "${target.id}").`,
+        });
+      }
       if (relation.type === 'replaces') {
         if (target.kind !== artifact.kind) {
           findings.push({
@@ -137,6 +195,16 @@ export function validateGraphSemantics(
   }
 
   for (const [id, artifact] of graph.artifacts) {
+    if (artifact.assumption?.resolvedBy !== undefined) {
+      const resolver = graph.artifacts.get(artifact.assumption.resolvedBy);
+      if (resolver === undefined) {
+        findings.push({
+          artifactId: id,
+          path: 'assumption.resolvedBy',
+          message: `resolvedBy target "${artifact.assumption.resolvedBy}" does not exist.`,
+        });
+      }
+    }
     if (artifact.supersededBy === undefined) {
       continue;
     }

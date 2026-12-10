@@ -3,8 +3,10 @@ kind: bounded-context
 title: Inference Access
 context: inference-access
 status: approved
-summary: 'Cổng truy cập inference: entitlement, concurrency gating theo balance
-  threshold, quota enforcement org/workspace/api key (F-50/F-51/F-52, P-D27).'
+summary: "Cổng truy cập inference: entitlement, concurrency gating theo balance
+  threshold, quota enforcement org/workspace/api key (F-50/F-51/F-52, P-D27)."
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:llm
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -363,4 +363,246 @@ describe('validateArtifactSemantics', () => {
       ),
     ).toContain('A verification spec must name at least one test.');
   });
+
+  it('requires assumption artifacts to declare an assumption spec', () => {
+    expect(
+      messages(
+        artifact({ id: 'identity:assumption:sms-demand', kind: 'assumption' }),
+      ),
+    ).toContain('Assumption artifacts must declare an assumption spec.');
+    expect(
+      messages(
+        artifact({
+          id: 'identity:assumption:sms-demand',
+          kind: 'assumption',
+          assumption: {
+            claim: 'Consumers want SMS as a second verification channel.',
+            owner: 'john',
+            resolvingCheckpoint: 'first consumer interviews',
+          },
+        }),
+      ),
+    ).not.toContain('Assumption artifacts must declare an assumption spec.');
+    expect(
+      messages(
+        artifact({
+          assumption: {
+            claim: 'Misplaced assumption.',
+            owner: 'john',
+            resolvingCheckpoint: 'next review',
+          },
+        }),
+      ),
+    ).toContain('Only assumption artifacts may declare an assumption spec.');
+  });
+
+  it('keeps assumption resolution fields consistent', () => {
+    const claim = {
+      claim: 'Consumers want SMS as a second verification channel.',
+      owner: 'john',
+      resolvingCheckpoint: 'first consumer interviews',
+    };
+    expect(
+      messages(
+        artifact({
+          id: 'identity:assumption:sms-demand',
+          kind: 'assumption',
+          assumption: { ...claim, resolvedAt: '2026-12-11' },
+        }),
+      ),
+    ).toContain('An assumption resolution must name the resolving artifact.');
+    expect(
+      messages(
+        artifact({
+          id: 'identity:assumption:sms-demand',
+          kind: 'assumption',
+          assumption: {
+            ...claim,
+            resolvedBy: 'identity:assumption:sms-demand',
+          },
+        }),
+      ),
+    ).toContain('resolvedBy must be the semantic id of a different artifact.');
+    expect(
+      messages(
+        artifact({
+          id: 'identity:assumption:sms-demand',
+          kind: 'assumption',
+          assumption: { ...claim, resolvedBy: 'interview-notes' },
+        }),
+      ),
+    ).toContain('resolvedBy must be the semantic id of a different artifact.');
+    expect(
+      messages(
+        artifact({
+          id: 'identity:assumption:sms-demand',
+          kind: 'assumption',
+          assumption: {
+            ...claim,
+            resolvedBy: 'identity:term:sms-channel',
+            resolvedAt: '2026-12-11',
+          },
+        }),
+      ),
+    ).not.toContain(
+      'resolvedBy must be the semantic id of a different artifact.',
+    );
+  });
+
+  it('requires hot spot artifacts to declare a hot spot spec', () => {
+    expect(
+      messages(
+        artifact({
+          id: 'identity:hot-spot:otp-channel-split',
+          kind: 'hot-spot',
+        }),
+      ),
+    ).toContain('Hot spot artifacts must declare a hot spot spec.');
+    expect(
+      messages(
+        artifact({
+          id: 'identity:hot-spot:otp-channel-split',
+          kind: 'hot-spot',
+          hotSpot: {
+            question: 'Should SMS verification join the OTP challenge model?',
+            owner: 'john',
+            evidenceNeeded: 'channel demand interviews',
+          },
+        }),
+      ),
+    ).not.toContain('Hot spot artifacts must declare a hot spot spec.');
+    expect(
+      messages(
+        artifact({
+          hotSpot: {
+            question: 'Misplaced hot spot.',
+            owner: 'john',
+            evidenceNeeded: 'none',
+          },
+        }),
+      ),
+    ).toContain('Only hot spot artifacts may declare a hot spot spec.');
+  });
+
+  it('requires architecture decision artifacts to declare a decision spec', () => {
+    expect(
+      messages(
+        artifact({
+          id: 'identity:architecture-decision:otp-replay-strategy',
+          kind: 'architecture-decision',
+        }),
+      ),
+    ).toContain(
+      'Architecture decision artifacts must declare a decision spec.',
+    );
+    expect(
+      messages(
+        artifact({
+          id: 'identity:architecture-decision:otp-replay-strategy',
+          kind: 'architecture-decision',
+          decision: {
+            decision: 'Reject OTP replays inside the aggregate transaction.',
+            decidedBy: 'john',
+            decidedAt: '2026-12-11',
+            alternatives: [
+              {
+                option: 'Eventual replay deduplication',
+                whyNot: 'Breaks single-use guarantee under retries.',
+              },
+            ],
+          },
+        }),
+      ),
+    ).not.toContain(
+      'Architecture decision artifacts must declare a decision spec.',
+    );
+    expect(
+      messages(
+        artifact({
+          decision: {
+            decision: 'Misplaced decision.',
+            decidedBy: 'john',
+            decidedAt: '2026-12-11',
+            alternatives: [{ option: 'Other', whyNot: 'Misplaced.' }],
+          },
+        }),
+      ),
+    ).toContain(
+      'Only architecture decision artifacts may declare a decision spec.',
+    );
+  });
+
+  it('requires bounded context artifacts to declare a bounded context spec', () => {
+    expect(
+      messages(
+        artifact({
+          id: 'identity:bounded-context:access',
+          kind: 'bounded-context',
+        }),
+      ),
+    ).toContain(
+      'Bounded context artifacts must declare a bounded context spec.',
+    );
+    expect(
+      messages(
+        artifact({
+          id: 'identity:bounded-context:access',
+          kind: 'bounded-context',
+          boundedContext: { ownership: 'team-access' },
+        }),
+      ),
+    ).not.toContain(
+      'Bounded context artifacts must declare a bounded context spec.',
+    );
+    expect(
+      messages(artifact({ boundedContext: { ownership: 'team-access' } })),
+    ).toContain(
+      'Only bounded context artifacts may declare a bounded context spec.',
+    );
+  });
+
+  it('keeps the invariant enforcement rung consistent with the guarantee', () => {
+    expect(
+      messages(
+        artifact({
+          invariant: {
+            statement: 'Duplicate enrollments converge away.',
+            scope: 'one enrollment family',
+            guarantee: 'eventual',
+            detection: 'daily audit',
+            enforcement: 'boundary-change',
+          },
+        }),
+      ),
+    ).toContain(
+      'An eventually consistent invariant must use the "eventual-detection" enforcement rung.',
+    );
+    expect(
+      messages(
+        artifact({
+          invariant: {
+            statement: 'Duplicate enrollments converge away.',
+            scope: 'one enrollment family',
+            guarantee: 'eventual',
+            detection: 'daily audit',
+            enforcement: 'eventual-detection',
+          },
+        }),
+      ),
+    ).not.toContain('enforcement rung');
+    expect(
+      messages(
+        artifact({
+          invariant: {
+            statement: 'A consumed challenge can never verify again.',
+            scope: 'one otp challenge',
+            guarantee: 'transactional',
+            enforcement: 'eventual-detection',
+          },
+        }),
+      ),
+    ).toContain(
+      'A transactionally enforced invariant cannot use the "eventual-detection" enforcement rung.',
+    );
+  });
 });

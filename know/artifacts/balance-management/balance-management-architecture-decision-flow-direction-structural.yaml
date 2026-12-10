@@ -1,0 +1,33 @@
+id: balance-management:architecture-decision:flow-direction-structural
+kind: architecture-decision
+title: Bảo đảm flow direction bằng cấu trúc API
+context: balance-management
+status: approved
+summary: INV-C5 bảo đảm bằng cấu trúc API — không có phương thức ghi chiều
+  ngược, không runtime guard.
+relations:
+  - type: documents
+    target: balance-management:invariant:c5-flow-direction
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+decision:
+  decision: INV-C5 (flow direction per root) bảo đảm bằng cấu trúc API của
+    business layer — account chỉ cung cấp phương thức ghi đúng chiều; không có
+    runtime guard hay test tại runtime vì không tồn tại phương thức chiều ngược
+    để test. Disposition của probe P-05 là structural enforcement.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Runtime guard kiểm tra chiều ghi của từng mutation
+      whyNot: Cấu trúc API đã loại phương thức chiều ngược — guard thêm là dư thừa và
+        giả tạo yêu cầu test cho nhánh không thể gọi.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

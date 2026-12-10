@@ -1,0 +1,30 @@
+id: balance-management:architecture-decision:freeze-propagation-delay
+kind: architecture-decision
+title: Chấp nhận độ trễ lan truyền freeze
+context: balance-management
+status: approved
+summary: Freeze hỏi qua port tại thời điểm lệnh; chấp nhận cửa sổ trễ nhỏ sau
+  suspension, audit soi lệnh lọt cửa sổ.
+relations: []
+sourceMappings: []
+decision:
+  decision: Freeze của ORG suspended không push vào account — mọi command hỏi
+    trạng thái ORG qua boundary gate tại thời điểm thực hiện; chấp nhận cửa sổ
+    trễ nhỏ ngay sau suspension.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Lan truyền freeze đồng bộ (push trạng thái vào account khi suspended)
+      whyNot: Gắn trạng thái ORG vào account — ngược quyết định T4 giữ account không
+        lifecycle riêng, thêm coupling IAM trên hot path.
+  acceptedRisks:
+    - risk: Một số lệnh thực hiện trong cửa sổ trễ giữa suspension và lần hỏi port kế
+        tiếp
+      mitigation: Audit soi các lệnh lọt cửa sổ trễ.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

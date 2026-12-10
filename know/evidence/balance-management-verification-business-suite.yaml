@@ -1,13 +1,13 @@
 artifactId: balance-management:verification:business-suite
 project: balance-management-business
-commit: f9c4ffb153fed1b8f7ce0298c2bd542d3b5ac81f50a59636da7217b0963196ab
-recordedAt: 2026-12-10T21:17:23.329Z
+commit: 54a3f3d10368fc1053d3ce9d93847d18d6f2ea36a9737817ed4bf405755e7dca
+recordedAt: 2026-12-10T22:40:53.777Z
 command: pnpm exec vitest run --config
   libs/contexts/balance-management/business/vitest.config.mts --reporter=json
-  --outputFile=/tmp/knowledge-evidence-A0V6xU/vitest.json
+  --outputFile=/tmp/knowledge-evidence-qCL15x/vitest.json
 exitCode: 0
-artifactSha256: d7d79b82b9cedc8187dd7b1f218d73bb7a8dfc3514bc916cf1d1da00e7a7e249
-outputSha256: 210683e5fe436d99c52145a49e95db368af1f0276a16e4c367b75370e2891076
+artifactSha256: 8b5bff083533c217dad1dbd35ea148f695b1c1c243a94b0b25b6110fa675cbfb
+outputSha256: 256153e9cfa566e30089af21d96f39364e2b574d63f70a954ff1f8fa9c7e48fa
 sources:
   - path: libs/contexts/balance-management/business/src/conservation-transfer.ts
     sha256: 8bf300f41e2c574f07ee6a9a41dcf41bff09de104999a00155a39708c0b6da18
@@ -15,10 +15,9 @@ sources:
     sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
   - path: libs/contexts/balance-management/business/src/usage-account.ts
     sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
-evidenceSha256: 4d02fd83e0fe182f576e6e7d739ba13439ddf04827e6764455bb9ee70fe52e31
+evidenceSha256: 5ba4a377bbdbb91a8cb12700094cdcbebe61bc088a37c03a7ea591983f75f935
 tests:
-  - name:
-      convertToUsage moves the amount from the lot into the usage balance in one
+  - name: convertToUsage moves the amount from the lot into the usage balance in one
       step
     status: passed
   - name: moves the amount from the lot into the usage balance in one step
@@ -37,8 +36,7 @@ tests:
     status: passed
   - name: throws an integrity error when exactly one side already applied
     status: passed
-  - name:
-      settleClaimAdjustment moves the upheld amount from the provider lot to the
+  - name: settleClaimAdjustment moves the upheld amount from the provider lot to the
       consumer balance
     status: passed
   - name: moves the upheld amount from the provider lot to the consumer balance
@@ -55,8 +53,7 @@ tests:
     status: passed
   - name: replays idempotently without changing either side
     status: passed
-  - name:
-      EarningsAccount.recordLot records a settlement lot and raises the earning
+  - name: EarningsAccount.recordLot records a settlement lot and raises the earning
       balance
     status: passed
   - name: records a settlement lot and raises the earning balance
@@ -73,8 +70,7 @@ tests:
     status: passed
   - name: rejects non-positive and non-integer amounts
     status: passed
-  - name:
-      EarningsAccount.holdLotPortion holds a portion of a lot and records the
+  - name: EarningsAccount.holdLotPortion holds a portion of a lot and records the
       claim hold
     status: passed
   - name: holds a portion of a lot and records the claim hold
@@ -92,8 +88,7 @@ tests:
     status: passed
   - name: rejects a hold on an unknown or already-paid lot
     status: passed
-  - name:
-      EarningsAccount.holdLotPortion replays a hold idempotently even after the
+  - name: EarningsAccount.holdLotPortion replays a hold idempotently even after the
       lot was paid out
     status: passed
   - name: replays a hold idempotently even after the lot was paid out
@@ -106,14 +101,12 @@ tests:
     status: passed
   - name: rejects a release when no open hold exists
     status: passed
-  - name:
-      EarningsAccount.convertLot refuses conversion before the lot is fifteen
+  - name: EarningsAccount.convertLot refuses conversion before the lot is fifteen
       days mature
     status: passed
   - name: refuses conversion before the lot is fifteen days mature
     status: passed
-  - name:
-      EarningsAccount.convertLot converts a mature lot remainder and records the
+  - name: EarningsAccount.convertLot converts a mature lot remainder and records the
       conversion
     status: passed
   - name: converts a mature lot remainder and records the conversion
@@ -131,14 +124,12 @@ tests:
     status: passed
   - name: refuses a conversion on an unknown or paid lot
     status: passed
-  - name:
-      EarningsAccount.convertLot replays a conversion idempotently even after
+  - name: EarningsAccount.convertLot replays a conversion idempotently even after
       the lot was paid out
     status: passed
   - name: replays a conversion idempotently even after the lot was paid out
     status: passed
-  - name:
-      EarningsAccount.adjustLotForClaim removes the upheld amount from the lot
+  - name: EarningsAccount.adjustLotForClaim removes the upheld amount from the lot
       and the hold
     status: passed
   - name: removes the upheld amount from the lot and the hold
@@ -161,8 +152,7 @@ tests:
     status: passed
   - name: is idempotent on a repeated adjustment id
     status: passed
-  - name:
-      EarningsAccount.adjustLotForClaim rejects an adjustment on an already-paid
+  - name: EarningsAccount.adjustLotForClaim rejects an adjustment on an already-paid
       lot
     status: passed
   - name: rejects an adjustment on an already-paid lot
@@ -172,8 +162,7 @@ tests:
     status: passed
   - name: pays all mature lots in one event and marks them paid
     status: passed
-  - name:
-      EarningsAccount.payDueLots leaves immature lots unpaid and reports nothing
+  - name: EarningsAccount.payDueLots leaves immature lots unpaid and reports nothing
       to pay
     status: passed
   - name: leaves immature lots unpaid and reports nothing to pay
@@ -212,20 +201,17 @@ tests:
     status: passed
   - name: is idempotent on a repeated event id
     status: passed
-  - name:
-      UsageAccount reward, refund and conversion credits records the matching
+  - name: UsageAccount reward, refund and conversion credits records the matching
       event name for each credit kind
     status: passed
   - name: records the matching event name for each credit kind
     status: passed
-  - name:
-      UsageAccount.debitConsumption debits the balance and flags depletion at
+  - name: UsageAccount.debitConsumption debits the balance and flags depletion at
       zero
     status: passed
   - name: debits the balance and flags depletion at zero
     status: passed
-  - name:
-      UsageAccount.debitConsumption goes negative without rejection and flags
+  - name: UsageAccount.debitConsumption goes negative without rejection and flags
       depletion
     status: passed
   - name: goes negative without rejection and flags depletion
@@ -250,8 +236,7 @@ tests:
     status: passed
   - name: is idempotent on a repeated event id
     status: passed
-  - name:
-      UsageAccount state round trip reconstitutes state and version with dedupe
+  - name: UsageAccount state round trip reconstitutes state and version with dedupe
       memory
     status: passed
   - name: reconstitutes state and version with dedupe memory

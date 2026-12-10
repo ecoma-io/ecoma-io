@@ -14,11 +14,11 @@ sourceMappings:
     path: libs/contexts/balance-management/business/src/earnings-account.ts
     symbol: EarningsAccount
 invariant:
-  statement: 'Cấu trúc API chặn chiều tiền: UsageAccount chỉ credit qua
+  statement: "Cấu trúc API chặn chiều tiền: UsageAccount chỉ credit qua
     creditTopUp/creditReward/creditRefund/creditConversion và debit qua
     debitConsumption; EarningsAccount chỉ giảm qua
     convertLot/payDueLots/adjustLotForClaim. Không tồn tại method chiều ngược để
-    vi phạm.'
+    vi phạm."
   scope: Method surface của cả hai aggregate root trong context.
   guarantee: transactional
 provenance:
@@ -26,5 +26,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

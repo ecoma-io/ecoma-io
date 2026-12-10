@@ -3,7 +3,7 @@ kind: scenario
 title: s04-top-up-replay
 context: balance-management
 status: approved
-summary: 'Replay cùng eventId top-up: applied:false, statement một entry.'
+summary: "Replay cùng eventId top-up: applied:false, statement một entry."
 relations:
   - type: exercises
     target: balance-management:use-case:uc01-top-up
@@ -20,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

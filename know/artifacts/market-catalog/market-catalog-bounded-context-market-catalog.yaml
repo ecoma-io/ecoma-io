@@ -5,6 +5,8 @@ context: market-catalog
 status: approved
 summary: Danh mục tổng hợp phía marketplace, conformist tiêu Offer Published +
   published offer terms từ các offering contexts (P-D18).
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:marketplace
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

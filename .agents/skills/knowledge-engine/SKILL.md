@@ -45,15 +45,25 @@ canonical files, so even the first artifact enters as a proposal (Step 2).
 An artifact is a typed node with a semantic id `context:kind:name`, a kind
 from the closed list (bounded-context, subdomain, module, aggregate, entity,
 value-object, invariant, domain-event, domain-service, port, use-case,
-command, query, architecture-decision, layer-contract, verification,
-domain-vision, context-relationship, term, scenario, business-rule), a status
+command, query, architecture-decision, layer-contract, assumption, hot-spot,
+verification, domain-vision, context-relationship, term, scenario,
+business-rule), a status
 (draft, proposed, reviewed, approved, deprecated, superseded, rejected), a
 summary, relations, source mappings and provenance. Kind-specific structured
 specs are enforced per kind: `verification` on verification artifacts,
-`invariant` (statement, scope, guarantee, detection for eventual ones) on
-invariants, `classification` (tier with evidence) on subdomains, `lifecycle`
-(states and transitions) on aggregates and `relationship` (pattern and
-options) on context relationships. `supersededBy` names the replacing
+`invariant` (statement, scope, guarantee, detection for eventual ones,
+`enforcement` rung that must be `eventual-detection` when the guarantee is
+eventual) on invariants, `classification` (tier with evidence) on subdomains,
+`lifecycle`
+(states and transitions) on aggregates, `relationship` (pattern and
+options) on context relationships, `boundedContext` (ownership; `unassigned`
+is allowed and is itself a finding to resolve) on bounded contexts,
+`decision` (decision, decidedBy, decidedAt, alternatives each with option and
+whyNot, optional acceptedRisks each with risk and optional mitigation) on
+architecture decisions, `assumption` (claim, owner, resolvingCheckpoint, and
+when resolved a `resolvedBy` semantic id plus `resolvedAt`) on assumptions
+and `hotSpot` (question, owner, evidenceNeeded, optional blocks) on hot
+spots. `supersededBy` names the replacing
 artifact and is required exactly when `status` is `superseded` — replacement
 is a new artifact plus a `replaces` edge, never an in-place rewrite of
 approved content. The schema, the semantic checks and the relation types live
@@ -79,13 +89,18 @@ inferring business meaning from the AST alone:
 3. `use-case`, `command`, `query` — the CQRS surface.
 4. `architecture-decision` and `layer-contract` when a decision or boundary
    was actually made.
-5. `verification` last, and only with a real test spec (Step 5).
+5. `assumption` (expert-marked uncertainty with a resolving checkpoint) and
+   `hot-spot` (open question with the evidence needed to settle it) as soon
+   as the session marks them — they are first-class knowledge, not journal
+   residue.
+6. `verification` last, and only with a real test spec (Step 5).
 
 Granularity rules: one `bounded-context` per context; a `subdomain` is a
 problem-space slice and a `module` is a structural grouping inside it — do not
 mix the two vocabularies for the same thing. Stop the session when every
 invariant touching a trust boundary, money movement or data-loss risk is
-captured; remaining unknowns stay in the report, not as guesswork artifacts.
+captured; remaining unknowns become `assumption` or `hot-spot` artifacts, not
+guesswork artifacts.
 
 Write each candidate as a draft YAML (Step 2) and register it with
 `know propose`; nothing from the session enters `know/` unreviewed.
@@ -164,11 +179,18 @@ and `graph` after the loop completes. Artifact rules:
   domain event), `targets` (command changes an aggregate), `reacts-to`
   (rule reacts to an event), `issues` (rule issues a command), `violates`
   and `exercises` (scenario probes an invariant or walks a use case),
-  `handles` (use case handles a command) and `names` (term names a
-  concept). Graph-level rules apply: `verifies` only from verification
-  artifacts, `replaces` only within one kind and acyclically, `upstream-of`
-  only between bounded contexts, and `supersededBy` must be answered by a
-  `replaces` edge on the successor. Relations may carry per-relation
+  `handles` (use case handles a command), `names` (term names a
+  concept) and `aligns-with` / `distinct-from` (shared-language alignment:
+  two terms across context boundaries mean the same thing or are an
+  intentional homonym). Graph-level rules apply: `verifies` only from
+  verification artifacts, `replaces` only within one kind and acyclically,
+  `upstream-of`
+  only between bounded contexts, `names` only from term artifacts and only
+  to model concepts, `aligns-with` and `distinct-from` only between term
+  artifacts from two different contexts, and `supersededBy` must be answered
+  by a
+  `replaces` edge on the successor; an assumption's `resolvedBy` must point
+  at an artifact that exists in the graph. Relations may carry per-relation
   `provenance` (origin `authored`/`generated`/`derived`, author, recordedAt)
   — the CLI stamps what it writes, drafts are stamped on `propose`, and an
   unstamped relation inherits the artifact's provenance.

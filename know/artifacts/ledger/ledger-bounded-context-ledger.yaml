@@ -3,8 +3,10 @@ kind: bounded-context
 title: Ledger
 context: ledger
 status: approved
-summary: 'Sổ cái double-entry append-only: Ledger Entry + Posting từ
-  Settlement/Payment/Provider Payout (AR-06).'
+summary: "Sổ cái double-entry append-only: Ledger Entry + Posting từ
+  Settlement/Payment/Provider Payout (AR-06)."
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:financial
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

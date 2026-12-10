@@ -320,7 +320,8 @@ chưa baseline nào ghi nhận). Sau sửa: `evidence record` ×3 xanh thật
 trong lần record), `evidence check --all` fresh.
 
 Baseline: `tactical-balance-management-2026-12` (createdBy John Martin,
-commit 384aba1) → adopt (John Martin) → `baseline verify --adopted` ok
+commit 54a3f3d sau squash) → adopt (John Martin) → `baseline verify
+--adopted` ok
 true, added/removed/changed/evidenceStale/problems đều rỗng. FollowUps
 CLI nhắc: wire validate + impact --fail-on-impact + baseline verify vào
 CI; CODEOWNERS cho know/ — để lại làm follow-up sau pilot.

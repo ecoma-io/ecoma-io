@@ -88,13 +88,17 @@ single-valued: when an edge
 combines a team relationship (customer-supplier, partnership) with a
 contract posture (open host service), record the contract posture as the
 pattern and the team relationship plus the review cadence in `coordination`.
-The published language of an open host service is the upstream's `term` set
-— without a shared term set the pattern is a half-pattern; register the
-terms or record the risk in `coordination`. Translation code is mapped onto
-the relationship artifact via source mappings, so upstream drift flags the
-translator through impact analysis.
+`published-language` stands alone as the pattern only when the contract is
+published but no host serves it (no `contractOwner`); when an open host
+service exists, record `open-host-service` as the pattern and the published
+language in `translation`. The published language of an open host service is
+the upstream's `term` set — without a shared term set the pattern is a
+half-pattern; register the terms or record the risk in `coordination`.
+Translation code is mapped onto the relationship artifact via source
+mappings, so upstream drift flags the translator through impact analysis.
 
-Team ownership has two homes: the owning team (or `unassigned` — a finding)
-goes in the bounded-context summary, and the Team Topologies interaction
-mode of each edge goes in the relationship's `coordination` field. Team
-evidence that lives only in the session report never reaches the baseline.
+Team ownership has two homes: the owning team goes in the bounded-context
+`boundedContext.ownership` spec field (`unassigned` is a valid value and is
+itself a finding), and the Team Topologies interaction mode of each edge
+goes in the relationship's `coordination` field. Team evidence that lives
+only in the session report never reaches the baseline.
