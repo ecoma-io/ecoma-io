@@ -2,27 +2,19 @@ import type { SchemaObject } from 'ajv/dist/types';
 
 import { ArtifactError } from '../errors';
 import { createEvidenceProbe } from '../evidence-probe-fs';
+import type { EvidenceRef } from '../evidence';
 import { defineArtifactType } from '../registry';
 import { checkReportEvidence } from '../report-evidence';
 import { ajv, formatAjvErrors } from '../schemas';
 import type { ArtifactTypeEntry } from '../types';
+
+export type { EvidenceKind, EvidenceRef } from '../evidence';
 
 export type ReportSeverity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 
 export type ReportStatus = 'confirmed' | 'disputed' | 'open' | 'resolved';
 
 export type ReportConfidence = 'high' | 'medium' | 'low';
-
-export type EvidenceKind =
-  'file' | 'commit' | 'command' | 'url' | 'artifact' | 'observation';
-
-export interface EvidenceRef {
-  readonly kind: EvidenceKind;
-  readonly ref: string;
-  readonly path?: string;
-  readonly line?: number;
-  readonly detail?: string;
-}
 
 export interface ReportFinding {
   readonly id: string;
