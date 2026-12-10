@@ -66,7 +66,8 @@ export const readPlatformConfig = (
       password: config.requireSecret('hyperdrivePassword'),
     },
     images: {
-      pg: config.get('pgImage') ?? 'ghcr.io/ecoma-io/postgresql:latest',
+      pg:
+        config.get('pgImage') ?? 'ghcr.io/ecoma-io/postgresql:pg18.7-ts2.32.2',
       pgbouncer: config.require('pgbouncerImage'),
       o2: config.get('o2Image') ?? 'openobserve/openobserve:latest',
       traefik: config.get('traefikImage') ?? 'traefik:v3.5',

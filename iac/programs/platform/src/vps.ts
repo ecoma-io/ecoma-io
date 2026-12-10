@@ -90,7 +90,7 @@ export const deployVps = (input: VpsInputs): VpsOutputs => {
       volumes: [
         {
           volumeName: name('pg-data'),
-          containerPath: '/var/lib/postgresql/data',
+          containerPath: '/home/postgres/pgdata',
         },
         { hostPath: input.pgCertDir, containerPath: PG_CERT_CONTAINER_DIR },
       ],
