@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "artifact_type": "research-report",
+  "payload": {
+    "title": "Citation verification for research artifacts",
+    "summary": "Offline provenance digests are the deterministic default; live HEAD probes are an opt-in advisory that never gates a build.",
+    "scope": "Artifact citation integrity under deterministic builds",
+    "researchQuestions": [
+      {
+        "id": "deterministic-verification",
+        "question": "Which citation verification strategy keeps artifact builds deterministic?",
+        "status": "answered",
+        "answeredBy": ["offline-first-decision"]
+      },
+      {
+        "id": "probe-cost",
+        "question": "How expensive is live reachability probing at scale?",
+        "status": "open"
+      }
+    ],
+    "methodology": [
+      {
+        "id": "landscape",
+        "title": "Review evidence-oriented research tooling",
+        "tool": "web research",
+        "query": "research report evidence classification citation verification",
+        "included": "tools that classify claims against sources",
+        "excluded": "generic prose assistants without source binding"
+      }
+    ],
+    "sources": [
+      {
+        "id": "probe-implementation",
+        "kind": "file",
+        "ref": "tools/cli/visual-artifacts/src/domain/evidence-probe-fs.ts",
+        "title": "Workspace evidence probe implementation",
+        "classification": "primary"
+      },
+      {
+        "id": "consensus-meter",
+        "kind": "url",
+        "ref": "https://consensus.app/home/blog/consensus-meter/",
+        "title": "Consensus meter methodology note",
+        "classification": "external",
+        "provenance": {
+          "retrievedAt": "2026-12-10",
+          "contentSha256": "9f2f0c1b7a4e6d8b3c5a7e9f1d4b6c8a0e2f4d6b8c1a3e5f7d9b0c2a4e6f8b1d"
+        }
+      }
+    ],
+    "claims": [
+      {
+        "id": "probe-scope",
+        "kind": "fact",
+        "statement": "The evidence probe verifies workspace files, line counts and commit presence, and nothing else.",
+        "confidence": "high",
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "tools/cli/visual-artifacts/src/domain/evidence-probe-fs.ts",
+            "path": "tools/cli/visual-artifacts/src/domain/evidence-probe-fs.ts",
+            "line": 1,
+            "sourceId": "probe-implementation"
+          }
+        ],
+        "links": [{ "rel": "supports", "target": "offline-first-decision" }]
+      },
+      {
+        "id": "offline-first-decision",
+        "kind": "recommendation",
+        "statement": "Verify citations offline by default and offer live URL probing only as an opt-in warning pass.",
+        "confidence": "medium",
+        "status": "proposed",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "tools/cli/visual-artifacts/src/domain/evidence-probe-fs.ts",
+            "path": "tools/cli/visual-artifacts/src/domain/evidence-probe-fs.ts",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "id": "head-probe-noise",
+        "kind": "hypothesis",
+        "statement": "Live HEAD probes produce enough false negatives that they cannot gate a build.",
+        "confidence": "low",
+        "status": "open",
+        "evidence": [
+          {
+            "kind": "url",
+            "ref": "https://consensus.app/home/blog/consensus-meter/",
+            "detail": "Publisher behaviour observed while probing external links.",
+            "sourceId": "consensus-meter"
+          }
+        ],
+        "falsifiers": [
+          "A probe run over the cited publisher set returns no false negatives."
+        ],
+        "links": [{ "rel": "alternative_to", "target": "digest-only" }]
+      },
+      {
+        "id": "digest-only",
+        "kind": "hypothesis",
+        "statement": "A captured content digest at authoring time is sufficient to detect source drift.",
+        "confidence": "medium",
+        "status": "supported",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "tools/cli/visual-artifacts/src/domain/evidence-probe-fs.ts",
+            "path": "tools/cli/visual-artifacts/src/domain/evidence-probe-fs.ts",
+            "line": 1
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "The tooling survey covered three products in depth and did not measure their citation accuracy."
+    ],
+    "sections": [
+      {
+        "id": "method",
+        "title": "Method",
+        "paragraphs": [
+          "Each candidate strategy was tested against the deterministic-build requirement before adoption."
+        ]
+      }
+    ]
+  }
+}

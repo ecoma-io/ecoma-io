@@ -1,7 +1,7 @@
 import type { SchemaObject } from 'ajv/dist/types';
 
 import type { EvidenceProbe, EvidenceRef } from './evidence';
-import { checkEvidenceRefs } from './evidence';
+import { checkEvidenceGroups } from './evidence';
 import { createEvidenceProbe } from './evidence-probe-fs';
 import type { ContentCheck, Finding } from './types';
 
@@ -505,10 +505,11 @@ export function checkEngFindingCommits(
     }
     if (finding.verification?.evidence !== undefined) {
       result.push(
-        ...checkEvidenceRefs(
+        ...checkEvidenceGroups(
           [
             {
-              id: `${finding.id}/verification`,
+              containerLabel: 'findings',
+              entityId: `${finding.id}/verification`,
               evidence: finding.verification.evidence,
             },
           ],
@@ -527,8 +528,12 @@ export function engFindingEvidenceCheck(
   return {
     id,
     check: (payload, context) =>
-      checkEvidenceRefs(
-        select(payload),
+      checkEvidenceGroups(
+        select(payload).map((finding) => ({
+          containerLabel: 'findings',
+          entityId: finding.id,
+          evidence: finding.evidence,
+        })),
         createEvidenceProbe(context.workspaceRoot),
       ),
   };
@@ -576,13 +581,13 @@ export function engRecordsCheck(
   return {
     id,
     check: (payload, context) =>
-      checkEvidenceRefs(
+      checkEvidenceGroups(
         select(payload).map((record, index) => ({
-          id: record.id ?? String(index),
+          containerLabel: label,
+          entityId: record.id ?? String(index),
           evidence: record.evidence ?? [],
         })),
         createEvidenceProbe(context.workspaceRoot),
-        label,
       ),
   };
 }

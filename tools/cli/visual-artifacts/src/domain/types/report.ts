@@ -144,7 +144,7 @@ export const REPORT_PAYLOAD_SCHEMA: SchemaObject = {
 
 const validateReportPayload = ajv.compile<ReportPayload>(REPORT_PAYLOAD_SCHEMA);
 
-const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/i;
+const COMMIT_PATTERN = /^[0-9a-f]{7,64}$/i;
 const URL_PATTERN = /^https?:\/\//i;
 
 function validateEvidence(

@@ -50,6 +50,7 @@ describe('evidence path safety', () => {
 describe('report evidence check', () => {
   it('reports a missing file as an error at the finding path', () => {
     const findings = checkEvidence(
+      'findings',
       'f-one',
       0,
       { kind: 'file', ref: 'src/a.ts', path: 'src/a.ts' },
@@ -68,6 +69,7 @@ describe('report evidence check', () => {
 
   it('reports a line beyond the end of the file', () => {
     const findings = checkEvidence(
+      'findings',
       'f-one',
       1,
       { kind: 'file', ref: 'src/a.ts', path: 'src/a.ts', line: 42 },
@@ -80,6 +82,7 @@ describe('report evidence check', () => {
 
   it('downgrades an unreadable file to a warning', () => {
     const findings = checkEvidence(
+      'findings',
       'f-one',
       0,
       { kind: 'file', ref: 'src/a.ts', path: 'src/a.ts', line: 1 },
@@ -98,6 +101,7 @@ describe('report evidence check', () => {
   it('does not probe a path that escapes the workspace', () => {
     let probed = false;
     const findings = checkEvidence(
+      'findings',
       'f-one',
       0,
       { kind: 'file', ref: '../secret.ts', path: '../secret.ts' },
@@ -116,6 +120,7 @@ describe('report evidence check', () => {
 
   it('reports an unknown commit as an error', () => {
     const findings = checkEvidence(
+      'findings',
       'f-one',
       0,
       { kind: 'commit', ref: '0123456' },
@@ -128,6 +133,7 @@ describe('report evidence check', () => {
 
   it('warns when git cannot verify a commit', () => {
     const findings = checkEvidence(
+      'findings',
       'f-one',
       0,
       { kind: 'commit', ref: '0123456' },
@@ -138,6 +144,7 @@ describe('report evidence check', () => {
 
   it('reports a missing artifact reference as an error', () => {
     const findings = checkEvidence(
+      'findings',
       'f-one',
       0,
       { kind: 'artifact', ref: 'out/map.html' },
@@ -151,6 +158,7 @@ describe('report evidence check', () => {
   it('leaves url, command and observation evidence unresolved', () => {
     let touched = false;
     const findings = checkEvidence(
+      'findings',
       'f-one',
       0,
       { kind: 'url', ref: 'https://example.com' },
