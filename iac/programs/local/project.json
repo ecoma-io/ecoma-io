@@ -1,7 +1,7 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "iac-local",
-  "sourceRoot": "infras/iac/local/src",
+  "sourceRoot": "iac/programs/local/src",
   "projectType": "application",
   "tags": ["kind:infra"],
   "metadata": {
@@ -26,7 +26,7 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm exec tsx scripts/stack.ts up",
-        "cwd": "infras/iac/local"
+        "cwd": "iac/programs/local"
       },
       "cache": false,
       "dependsOn": [
@@ -40,7 +40,7 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm exec tsx scripts/stack.ts destroy",
-        "cwd": "infras/iac/local"
+        "cwd": "iac/programs/local"
       },
       "cache": false
     },
@@ -48,7 +48,7 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "pnpm exec tsx scripts/stack.ts refresh",
-        "cwd": "infras/iac/local"
+        "cwd": "iac/programs/local"
       },
       "cache": false
     }

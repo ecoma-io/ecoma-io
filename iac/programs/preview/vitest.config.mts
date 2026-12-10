@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
-  cacheDir: '../../../.cache/vite/infras/iac/preview',
+  cacheDir: '../../../.cache/vite/iac/programs/preview',
   resolve: {
     alias: {
       '@workspace/deployment-id': fileURLToPath(

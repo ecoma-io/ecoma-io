@@ -10,8 +10,8 @@ import { appSocketPort, renderWorkerdConfig } from '../src/workerd';
 
 describe('worktree root resolution', () => {
   it('resolves the worktree root four levels above a program file directory', () => {
-    expect(worktreeRootFrom('/wt/infras/iac/local/src')).toBe('/wt');
-    expect(worktreeRootFrom('/wt/infras/iac/local/scripts')).toBe('/wt');
+    expect(worktreeRootFrom('/wt/iac/programs/local/src')).toBe('/wt');
+    expect(worktreeRootFrom('/wt/iac/programs/local/scripts')).toBe('/wt');
   });
 });
 

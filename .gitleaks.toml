@@ -7,7 +7,10 @@ useDefault = true
 paths = [
   '''^.env''',
   '''^tmp/''',
+  # Dev TLS cert được commit có chủ ý cho local preview (rationale đầy đủ trong trivy-secret.yaml).
+  # Path cũ phải giữ vì gitleaks scan full git history; path mới cho các commit sau rename.
   '''^infras/iac/local/certs/''',
+  '''^iac/programs/local/certs/''',
   '''^.nx/''',
   '''.cache/''',
   '''^*/.cache/''',

@@ -28,7 +28,7 @@ describe('mapNxGraph node mapping', () => {
         { name: 'a-site', root: 'apps/webs/a-site' },
         { name: 'badge', root: 'libs/ui/primitives/badge' },
         { name: 'devtools', root: 'tools/cli/devtools' },
-        { name: 'postgres', root: 'infras/containers/postgresql' },
+        { name: 'postgres', root: 'iac/containers/postgresql' },
         { name: 'web-tests', root: 'e2e/web-tests' },
       ]),
     );

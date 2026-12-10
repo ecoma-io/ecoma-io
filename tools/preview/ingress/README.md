@@ -21,7 +21,7 @@ Xem `config.example.yaml` cho đầy đủ các trường listener, host routing
 ```sh
 cargo build --release
 ../../../target/release/preview-ingress config.yaml
-../../../target/release/loadgen --server-name fbi.com --ca ../../../infras/iac/local/certs/fbi.com.crt \
+../../../target/release/loadgen --server-name fbi.com --ca ../../../iac/programs/local/certs/fbi.com.crt \
   --host fbi.com --seconds 10 --concurrency 8 127.0.0.1:443
 ```
 
