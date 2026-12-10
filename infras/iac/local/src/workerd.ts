@@ -23,7 +23,13 @@ const O2_ROOT_EMAIL = 'root@example.com';
 const APP_PORT_BASE = 8100;
 
 const capnpText = (value: string): string =>
-  value.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+  value
+    .replaceAll('\\', '\\\\')
+    .replaceAll('"', '\\"')
+    .replaceAll('\n', '\\n')
+    .replaceAll('\r', '\\r')
+    .replaceAll('\t', '\\t')
+    .replaceAll('\0', '\\x00');
 
 export const appSocketPort = (index: number): number => APP_PORT_BASE + index;
 
@@ -40,7 +46,6 @@ const moduleEntries = (app: AppWorkerdSpec): string =>
 
 const appServices = (
   app: AppWorkerdSpec,
-  index: number,
   input: WorkerdConfigInput,
 ): string => {
   const dbJson = capnpText(
@@ -58,7 +63,7 @@ const appServices = (
     JSON.stringify({
       url: input.o2Url,
       org: 'default',
-      stream: capnpText(app.obsStream),
+      stream: app.obsStream,
       email: O2_ROOT_EMAIL,
       password: input.o2Password,
     }),
@@ -93,9 +98,7 @@ export const renderWorkerdConfig = (input: WorkerdConfigInput): string => {
       return `    (name = "${name}", address = "0.0.0.0:${appSocketPort(index)}", http = (), service = "${name}"),`;
     })
     .join('\n');
-  const services = input.apps
-    .map((app, index) => appServices(app, index, input))
-    .join('\n');
+  const services = input.apps.map((app) => appServices(app, input)).join('\n');
   return [
     'using Workerd = import "/workerd/workerd.capnp";',
     '',
