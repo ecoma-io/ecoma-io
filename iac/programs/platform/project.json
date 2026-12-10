@@ -1,7 +1,7 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "iac-platform",
-  "sourceRoot": "infras/iac/platform/src",
+  "sourceRoot": "iac/programs/platform/src",
   "projectType": "application",
   "tags": ["kind:infra"],
   "metadata": {
@@ -25,7 +25,7 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi up --yes --stack \"$PULUMI_STACK\"",
-        "cwd": "infras/iac/platform"
+        "cwd": "iac/programs/platform"
       },
       "cache": false
     },
@@ -33,7 +33,7 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi destroy --yes --stack \"$PULUMI_STACK\"",
-        "cwd": "infras/iac/platform"
+        "cwd": "iac/programs/platform"
       },
       "cache": false
     },
@@ -41,7 +41,7 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "PULUMI_STACK=\"${PULUMI_STACK:?PULUMI_STACK must be set}\" PULUMI_CONFIG_PASSPHRASE=\"${PULUMI_CONFIG_PASSPHRASE:?PULUMI_CONFIG_PASSPHRASE must be set}\" pulumi refresh --yes --stack \"$PULUMI_STACK\"",
-        "cwd": "infras/iac/platform"
+        "cwd": "iac/programs/platform"
       },
       "cache": false
     }

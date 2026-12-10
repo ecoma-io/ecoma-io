@@ -31,7 +31,7 @@ version comment suggests a trivial change.
 ## Container images
 
 - Dockerfiles live with their owning Nx project (currently one, under
-  `infras/containers/`); the owning project is also the commit scope.
+  `iac/containers/`); the owning project is also the commit scope.
 - Base image tags are dependencies: bumping a tag changes the OS, the
   engine, and every apt package in the image — gate before bumping, and
   bump BOTH stages in a multi-stage Dockerfile in the same change

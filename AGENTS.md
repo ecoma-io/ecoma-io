@@ -24,7 +24,7 @@ The project is a polyglot monorepo (Go, Rust, TypeScript) managed with Nx. The e
   - contexts: bounded contexts of the domain foundation, each split into the four
     layers `business`, `executor`, `infrastructure`, `application` as sibling Nx
     projects tagged `layer:*`; see the `domain-foundation` skill.
-- infras: infrastructure container images or IaC.
+- iac: infrastructure container images and IaC programs.
 - tools: internal tooling and plugins.
 - e2e: E2E test projects.
 

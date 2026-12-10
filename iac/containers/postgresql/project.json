@@ -2,7 +2,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "postgresql-container",
   "projectType": "application",
-  "tags": ["kind:infras"],
+  "tags": ["kind:infra"],
   "metadata": {
     "description": "PostgreSQL 18.7 image with TimescaleDB, pgvector, pgvectorscale, bloom and pg_fts (BM25) instaled and activated.",
     "purpose": "Produce a pinned PostgreSQL image with every platform extension activated in the default database at first boot.",

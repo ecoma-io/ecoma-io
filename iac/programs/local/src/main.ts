@@ -58,7 +58,7 @@ export const buildLocal = () => {
 
   const slug = deploymentSlug(cfg.schema);
   const runtimeDir = path.join(worktreePath, '.ecoma-local');
-  const certsDir = path.join(worktreePath, 'infras', 'iac', 'local', 'certs');
+  const certsDir = path.join(worktreePath, 'iac', 'programs', 'local', 'certs');
   const workerdDir = path.join(runtimeDir, 'workerd');
   const ports = pickLocalPorts(cfg.schema);
 

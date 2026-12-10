@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
-  cacheDir: '../../../.cache/vite/infras/iac/platform',
+  cacheDir: '../../../.cache/vite/iac/programs/local',
   resolve: {
     alias: {
       '@workspace/deployment-id': fileURLToPath(
@@ -19,7 +19,14 @@ export default defineConfig(() => ({
       enabled: true,
       provider: 'v8' as const,
       reportsDirectory: './coverage',
-      include: ['src/traefik.ts', 'src/db-admin-sql.ts'],
+      include: [
+        'src/ports.ts',
+        'src/ingress.ts',
+        'src/config.ts',
+        'src/paths.ts',
+        'src/apps.ts',
+        'src/workerd.ts',
+      ],
       thresholds: {
         branches: 80,
         functions: 80,
@@ -32,7 +39,7 @@ export default defineConfig(() => ({
     fsModuleCachePath: '../../../.cache/vitest',
     globals: true,
     include: ['{src,tests}/**/*.test.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    name: '@workspace/iac-platform',
+    name: '@workspace/iac-local',
     reporters: ['default'],
     testTimeout: 120_000,
     watch: false,
