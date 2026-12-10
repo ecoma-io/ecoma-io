@@ -1,6 +1,6 @@
 # Domain analysis
 
-Use for business/domain discovery and DDD strategic or tactical design.
+Use for business/domain discovery and DDD strategic or tactical design. For domain division, subdomain classification, bounded-context boundaries, and context maps, apply `ddd-strategic-design.md`.
 
 Challenge:
 

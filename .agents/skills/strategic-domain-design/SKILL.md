@@ -9,9 +9,11 @@ Strategic design decides where the business differentiates (subdomains) and
 where each model's language is valid (bounded contexts). It produces knowledge
 artifacts through the knowledge engine — it never writes `know/` files by
 hand, never approves anything, and never turns a boundary decision into a
-deployment decision. One engagement produces one strategic baseline for one
-area; run it before any `libs/contexts/<context>` project exists, because
-boundary mistakes here propagate into Nx tags and tooling.
+deployment decision. One engagement produces one area's strategic knowledge;
+a `know baseline` snapshot is workspace-wide, so creating it also freezes
+every other context's canonical knowledge. Run the engagement before any
+`libs/contexts/<context>` project exists, because boundary mistakes here
+propagate into Nx tags and tooling.
 
 Non-goals: this skill does not design aggregates (use tactical-domain-design),
 does not generate code, and does not treat generated artifacts as approved
@@ -23,21 +25,35 @@ Run every CLI command from the workspace root:
 
 ## Session record
 
-Keep a thin journal under `know/sessions/<engagement>/index.md` with one line
-per step: date, step, decision or open question, artifact ids touched. The
-journal is an index, not a knowledge source — artifact state under `know/`
-stays authoritative, and nothing in the journal enters the graph.
+Keep a journal under `know/sessions/<engagement>/index.md` with one entry per
+step: date, step, decision or open question, artifact ids touched. The
+journal is self-contained: it references committed paths only and writes
+distilled conclusions out in full (verbatim approved vision, ratified
+boundary decisions, open items) — discovery working state often lives
+outside git, and a journal that points there leaves no trace. Artifact state
+under `know/` stays authoritative, and nothing in the journal enters the
+graph.
 
 ## Step 1 — Frame the problem
 
-Entry: a named business area and a sponsor. Work:
+Entry: a named business area and a sponsor. When the area already has a
+discovery document (expert interviews, findings with their own identifiers),
+intake it instead of rediscovering: build a traceability matrix that maps
+every finding to the stage that consumes it, decide explicitly for each
+carried-in decision whether it is kept or re-derived, and tag every
+carried-in statement with its epistemic status — an attribute or decision
+that the matrix never reaches will silently fall out of the design. Work:
 
 1. Write the business outcome the model must change, in one paragraph. Ask:
    what decision changes, what breaks if the model is wrong, who pays for it.
    A feature list is not an outcome — reject the framing and re-ask.
 2. Map stakeholders by decision rights: who owns the outcome, who does the
    work, who must approve boundaries, who is only informed. Ask: if this
-   capability were deleted tomorrow, who would stop it?
+   capability were deleted tomorrow, who would stop it? The sponsor may
+   delegate contested analytical calls to the analyst: each delegated
+   decision is logged with status `delegated` (so the sponsor can object
+   later), and the next checkpoint ratifies the delegated set in one batch
+   instead of re-litigating each item.
 3. Record every answer's epistemic status: fact (with a concrete instance and
    date), assumption, or open question. Unknowns are first-class output, never
    smoothed into summaries.
@@ -75,9 +91,11 @@ the core domain and what the business will not build itself. Test: does the
 statement change what a team would work on next quarter? Marketing
 superlatives fail the test.
 
-Artifacts: one `domain-vision` per engagement, registered as a proposal.
-**Checkpoint 3 (human): vision approved** (and promoted through the
-knowledge engine).
+Artifacts: one `domain-vision` per engagement, registered as a proposal at
+Step 7 together with the rest of the engagement's drafts — approving the
+vision here does not promote it, so an amended vision before registration
+stays a draft rewrite instead of a supersession.
+**Checkpoint 3 (human): vision approved.**
 
 ## Step 4 — Classify subdomains
 
@@ -101,13 +119,20 @@ relation to the vision. Reclassification supersedes via a new artifact and a
 
 Calibration: present the whole classification vector to the expert at once —
 a distribution with more than ~40% core is presumptively miscalculated.
-Keep unresolved classifications unresolved (flag them; they block nothing).
-**Checkpoint 4 (human): full classification vector approved.**
+A slice you cannot classify with evidence stays out of `know/` as an open
+question in the session report: the schema requires a tier on every
+registered `subdomain`, so an unresolved slice cannot be registered without
+inventing an answer.
+**Checkpoint 4 (human): full classification vector approved.** Condition to
+pass the checkpoint: the approved vector (tier plus the three axes and their
+evidence per domain) is captured durably in the session report before moving
+on — classification evidence that exists only in conversation must be
+reconstructed later.
 
 ## Step 5 — Design bounded contexts
 
-Entry: approved classification. Work — boundary tests in
-`references/boundary-tests.md`:
+Entry: approved classification. Work — boundary tests and anti-patterns in
+`references/context-mapping.md`:
 
 1. Propose contexts from language clusters, policy differences, ownership,
    consistency needs and lifecycles — from Step 2 evidence, not from the
@@ -116,18 +141,44 @@ Entry: approved classification. Work — boundary tests in
    lifecycle, policy/behavior): a boundary that fails all four is not a
    boundary.
 3. Reject technical contexts (`shared`, `common`, `utils`) and check size
-   both ways: a context with exactly one aggregate is usually a split
-   mistake; a context whose summary needs "and" or a slash is usually
-   several models.
+   both ways, phrased prospectively because aggregates do not exist yet at
+   this stage: a context you cannot envision splitting into more than one
+   behavior cluster is usually a split mistake; a context whose summary
+   needs "and" or a slash is usually several models.
 4. Subdomains and contexts are not one-to-one in either direction: one
    subdomain may need several contexts (different language or consistency
    models), and a foreign system's context may span several of your
-   subdomains.
-5. Register per-context `term` artifacts for the language (homonyms across
+   subdomains. Name check: a bounded context never reuses its realizing
+   subdomain's name or slug — if a candidate has no language, policy,
+   consistency or lifecycle axis of its own beyond the slice's, it is the
+   slice's name masquerading as a model; reject it and split the subdomain
+   into real contexts instead.
+5. A context without story evidence for its own language is a candidate:
+   keep it out of registration (the same hold-out rule as Step 4's
+   unclassified slice) and record its merge or re-registration trigger in
+   the session report.
+6. Register per-context `term` artifacts for the language (homonyms across
    contexts are expected and visible as same-named terms in different
    contexts; a `names` relation links a term to the concept it names).
+   Before Checkpoint 5, sweep the final term set against the Step 2.3 mined
+   list: every homonym pair is declared with a per-context definition that
+   distinguishes it — an undeclared homonym surfaces later as a review
+   finding.
+7. Link every context to the subdomain it realizes with an `implements`
+   relation; a context with no realizing subdomain is an orphan — register
+   the subdomain it serves, reject the split, or hold both out as
+   candidates when the subdomain itself lacks classification evidence (do
+   not register an unevidenced subdomain to cure an orphan). Record the
+   owning team (or `unassigned`, which is itself a finding) in the context
+   summary.
 
-Artifacts: `bounded-context` per context, `term` per concept word.
+Artifacts: `bounded-context` per context (each with an `implements`
+relation to its realizing `subdomain`), `term` per concept word.
+Engagement-level artifacts (`domain-vision`, `subdomain`) use the
+engagement's area slug as their `context` segment — the workspace-level slug
+the sponsor names for the area (often the product or organization slug),
+recorded in the session report at Step 1; per-context artifacts
+use the context's slug.
 **Checkpoint 5 (human): context boundaries approved.**
 
 ## Step 6 — Map the contexts
@@ -138,20 +189,44 @@ Entry: approved boundaries. Work — pattern selection and failure modes in
 1. For every pair of contexts that exchanges data or events, author one
    `context-relationship` artifact owned by the downstream context, with the
    mandatory `relationship` spec: `pattern` (closed list), optional
-   `contractOwner`, `translation`, `coordination`.
-2. Greenfield defaults: internal seams → `customer-supplier` with
-   `open-host-service` + `published-language`; legacy or external edges →
-   `anticorruption-layer`; low-fidelity-tolerance exports → `conformist`. Open
-   host service without a published language is a half-pattern — record the
-   risk or add the language artifact.
+   `contractOwner`, `translation`, `coordination`. When the direction of an
+   edge or the pattern is not settled by Step 2 evidence, walk one scenario
+   across the boundary first (method in
+   `references/message-flow-modeling.md`). A platform-wide fan-out edge
+   (identity or audit reaching every context) registers one artifact per
+   evidenced consumption pair, never one per context on the map; where no
+   per-pair evidence exists, one representative artifact owned by the hub
+   may stand in, it then carries no `upstream-of` edges, and it declares
+   that loss in its `coordination` field.
+2. The `pattern` field is single-valued, so record the dominant pattern and
+   put the rest in the spec's free fields. Greenfield defaults: internal
+   seams → an open host service owned by the upstream (`pattern:
+open-host-service`, `contractOwner: upstream`, the customer-supplier
+   collaboration named in `coordination`; the published language is the
+   upstream's `term` set — an open host service without that shared term
+   set is a half-pattern: register the terms or record the risk); legacy or
+   external edges → `anticorruption-layer`; low-fidelity-tolerance exports
+   → `conformist`.
 3. Shared kernel is a budgeted exception: name the exact artifact inventory
    and the coordination mode; anything unlisted is out of the kernel.
-   Separate ways is a valid recorded decision (non-integration on purpose).
+   Separate ways is a valid recorded decision (non-integration on purpose)
+   and gets a `context-relationship` artifact with `pattern: separate-ways`
+   so the decision survives into the baseline instead of living only in the
+   session report.
 4. Link contexts with `upstream-of` edges (source serves target) and record
-   the map's review cadence — a map older than two quarters without review
-   is a finding.
+   the map's review cadence in each relationship's `coordination` field —
+   an unreviewed map past its recorded cadence is a finding to raise at the
+   next checkpoint. When a context is merged, dissolved or renamed, every
+   edge and term touching it is re-derived explicitly and a dropped edge is
+   a recorded decision — a restructure after the adversarial review re-opens
+   Step 7 for the affected surface.
+5. Before Checkpoint 6, run an edge-completeness sweep: every context has at
+   least one relationship artifact (an exchange or a separate-ways
+   decision) — a context with none is either a discovery gap or a missing
+   separate-ways decision, and a silent silo is a review finding.
 
-Artifacts: `context-relationship` per edge plus `upstream-of` relations
+Artifacts: `context-relationship` per evidenced edge (per pair; see item 1
+for fan-outs) plus `upstream-of` relations
 between the bounded contexts.
 **Checkpoint 6 (human): context map approved.**
 
@@ -164,12 +239,19 @@ Entry: all drafts exist. Work:
    test? Which boundary would merge if one team owned both sides? Which
    pattern was chosen by default rather than by evidence? Every finding
    amends a draft or is recorded as an accepted risk.
-2. Register every draft with `know propose`, then run `know validate` and
-   `know graph` — both must be clean.
+2. Register every approved draft with `know propose` — candidates held out
+   in Step 5 stay out — then run `know validate` and
+   `know graph` as a schema gate — proposals' relations are not resolved,
+   so a green pre-promotion run proves little about the final graph. At
+   engagement scale, register through the knowledge-engine's sanctioned
+   scripted loop (one `propose` per file, resumable by existing proposal
+   file); the gate stays this batch-level validate and graph.
 3. The human promotes approved artifacts (knowledge-engine promotion
    procedure), then creates the strategic snapshot with
    `know baseline create <name> --by <approver>` and adopts it:
-   `know baseline adopt <name> --by <approver>`.
+   `know baseline adopt <name> --by <approver>`. After promotion re-run
+   `know validate` and `know graph` — both must be clean over canonical
+   artifacts.
 
 Exit (completion criteria):
 
@@ -178,7 +260,8 @@ Exit (completion criteria):
    generic and a minority of core, or an explained exception.
 3. Every approved context has its term set; every integration edge has a
    context-relationship artifact.
-4. Every open question from Steps 1–2 is either resolved in an artifact or
+4. Every open question and assumption from Steps 1–6 is either resolved in
+   an artifact or
    still visible as unresolved — no unknown got silently dropped.
 5. `know baseline verify --adopted` exits 0.
 

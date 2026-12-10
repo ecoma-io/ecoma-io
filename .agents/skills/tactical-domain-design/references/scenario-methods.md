@@ -7,9 +7,11 @@ produces the scenario set; do not run all four.
 
 Three columns — rule, example, question. One rule per row; examples are
 concrete inputs and outcomes; questions become hot spots or new rules.
-Finishes when every rule has a green example, a counter-example, and no open
-questions. Best when the context is mostly business rules (entitlements,
-pricing, verification).
+(Wynne's original uses four card colors — story, rule, example, question;
+the three columns here are the working grid per rule, with the story level
+lived by the scenario set as a whole.) Finishes when every rule has a green
+example, a counter-example, and no open questions. Best when the context is
+mostly business rules (entitlements, pricing, verification).
 
 ## Event modeling (flow-heavy slices)
 
@@ -20,7 +22,9 @@ is mostly a pipeline (metering, sessions issuing and consuming).
 ## Domain storytelling (actor-heavy slices)
 
 Actors act on work objects; each activity is a candidate command and each
-work-object change a candidate event. Best when actors with different
+work-object change a candidate event. Number each sentence — numbering is
+what surfaces sequence conflicts — and walk the as-is flow before any to-be
+rearrangement. Best when actors with different
 permissions touch the same flow (provider vs consumer vs staff).
 
 ## Scenario shape

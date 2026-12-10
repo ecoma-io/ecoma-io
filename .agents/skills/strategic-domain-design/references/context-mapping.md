@@ -40,6 +40,11 @@ Both directions occur and both are legitimate:
   context from your landscape's perspective no matter how many of your
   subdomains it touches; consume it through an anticorruption layer.
 
+Name check: a bounded context never reuses its realizing subdomain's name or
+slug. A candidate whose only axis content is the slice's own evidence is the
+slice's name masquerading as a model — reject it before registration, because
+a mistaken proposal must then be retracted by hand.
+
 ## Pattern selection
 
 | Pattern                                | When                                               | Cost when misapplied                                             |
@@ -57,13 +62,39 @@ half-pattern; shared kernel without a named inventory is unbounded; separate
 ways is a decision to record, not an omission; relationships evolve
 (conformist → anticorruption-layer when the downstream starts caring;
 customer-supplier → conformist when the upstream stops negotiating), so the
-map gets reviewed on a cadence and at every roadmap shift.
+map gets reviewed on a cadence and at every roadmap shift. A context that is
+merged, dissolved or renamed re-opens the map around it: every edge and term
+touching that context is re-derived explicitly, a dropped edge is a recorded
+decision (never an omission), and a restructure that happens after the
+adversarial review re-opens the review for the affected surface.
 
 ## Recordkeeping
 
 One `context-relationship` artifact per exchanging pair, owned by the
 downstream context, with the `relationship` spec (`pattern`, optional
 `contractOwner`, `translation`, `coordination`) and `upstream-of` relations
-between the two bounded contexts. Translation code is mapped onto the
-relationship artifact via source mappings, so upstream drift flags the
+between the two bounded contexts. The registration unit stays the evidenced
+pair even for platform-wide fan-outs: identity or audit reaching every
+context registers one artifact per consumption pair with evidence, not one
+per context on the map. Where no per-pair evidence exists, one
+representative artifact owned by the hub may stand in — it then carries no
+`upstream-of` edges, and it declares that loss in its `coordination` field,
+because impact analysis over `upstream-of` cannot see a representative. A
+separate-ways pair exchanges nothing but still gets an artifact (owned by
+either side, `pattern: separate-ways`) so the non-integration decision
+survives into the baseline; before the map checkpoint, every context has at
+least one relationship artifact — exchange or separate-ways. `pattern` is
+single-valued: when an edge
+combines a team relationship (customer-supplier, partnership) with a
+contract posture (open host service), record the contract posture as the
+pattern and the team relationship plus the review cadence in `coordination`.
+The published language of an open host service is the upstream's `term` set
+— without a shared term set the pattern is a half-pattern; register the
+terms or record the risk in `coordination`. Translation code is mapped onto
+the relationship artifact via source mappings, so upstream drift flags the
 translator through impact analysis.
+
+Team ownership has two homes: the owning team (or `unassigned` — a finding)
+goes in the bounded-context summary, and the Team Topologies interaction
+mode of each edge goes in the relationship's `coordination` field. Team
+evidence that lives only in the session report never reaches the baseline.

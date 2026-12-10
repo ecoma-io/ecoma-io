@@ -1,6 +1,6 @@
 ---
 name: knowledge-engine
-description: 'Operate the Ecoma knowledge engine: discover and model a domain area, author approved artifacts, link them to real source, compute default-deny impact, record and check verification evidence, create and verify baselines, and reconcile code drift through proposals. USE WHEN exploring or modelling a domain area, adding or changing knowledge under know/, linking an artifact to source, checking evidence freshness, analysing the impact of a change, or reconciling drift. EXAMPLES: model a bounded context for the first time, add an invariant artifact, link an aggregate to its source file, check impact of a diff, record evidence for a verification artifact, verify a baseline, reconcile drift.'
+description: 'Operate the Ecoma knowledge engine: turn design-session outputs into typed artifacts, link them to real source, compute default-deny impact, record and check verification evidence, create and verify baselines, and reconcile code drift through proposals. USE WHEN adding or changing knowledge under know/, linking an artifact to source, checking evidence freshness, analysing the impact of a change, or reconciling drift. EXAMPLES: register a bounded-context artifact, add an invariant artifact, link an aggregate to its source file, check impact of a diff, record evidence for a verification artifact, verify a baseline, reconcile drift.'
 ---
 
 # Knowledge engine lifecycle
@@ -33,13 +33,14 @@ canonical files, so even the first artifact enters as a proposal (Step 2).
 
 ## Layout and ownership
 
-| Path                              | Contents                         | Who writes it                                                                     |
-| --------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- |
-| `know/artifacts/<context>/*.yaml` | Canonical approved artifacts     | A human, after review                                                             |
-| `know/proposals/**`               | Proposed artifacts and relations | The CLI (`propose`, `link`, `scan --propose`, `reconcile`), then a human promotes |
-| `know/evidence/*.yaml`            | Sealed verification evidence     | The CLI (`evidence record`) only                                                  |
-| `know/baselines/*.yaml`           | Immutable baseline snapshots     | The CLI (`baseline create`) only                                                  |
-| `know/adoption.yaml`              | Baseline adoption records        | The CLI (`baseline adopt`) only, on a human decision                              |
+| Path                              | Contents                         | Who writes it                                                                                                                                           |
+| --------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `know/artifacts/<context>/*.yaml` | Canonical approved artifacts     | A human, after review                                                                                                                                   |
+| `know/proposals/**`               | Proposed artifacts and relations | The CLI (`propose`, `link`, `source scan --propose`, `reconcile`), then a human promotes                                                                |
+| `know/evidence/*.yaml`            | Sealed verification evidence     | The CLI (`evidence record`) only                                                                                                                        |
+| `know/baselines/*.yaml`           | Immutable baseline snapshots     | The CLI (`baseline create`) only                                                                                                                        |
+| `know/adoption.yaml`              | Baseline adoption records        | The CLI (`baseline adopt`) only, on a human decision                                                                                                    |
+| `know/sessions/<engagement>/*.md` | Design-session journals          | The design skills' agents — self-contained: committed paths only, distilled conclusions written out in full (working state outside git leaves no trace) |
 
 An artifact is a typed node with a semantic id `context:kind:name`, a kind
 from the closed list (bounded-context, subdomain, module, aggregate, entity,
@@ -60,16 +61,16 @@ in `libs/engineering/knowledge-model/src/artifact.ts` (graph-level rules in
 `graph.ts`) — read them before authoring; the authoring procedure is this
 skill.
 
-## Step 0 — Discover the domain
+## Step 0 — Intake from design sessions
 
-A _discovery session_ is an adversarial-analysis run over a domain area using
-the method in `.agents/skills/adversarial-analysis/references/domain-analysis.md`
-(challenge questions, glossary conflicts, scenario construction). Its outputs
-are the raw material for knowledge: candidate boundaries, invariants, domain
-events, scenarios, context relationships and unresolved domain questions.
+Discovery methodology is owned by the design skills, not by this one:
+`strategic-domain-design` runs problem/solution-space discovery and
+`tactical-domain-design` runs modeling inside one approved context. This
+skill converts their session outputs into artifacts — a discovery run of its
+own would duplicate their work and compete with their decisions.
 
-Turn those outputs into artifacts in this order, never inferring business
-meaning from the AST alone:
+Turn the design-session outputs into artifacts in this order, never
+inferring business meaning from the AST alone:
 
 1. One `bounded-context` per context, plus `subdomain` (problem-space slice)
    or `module` (code-structure grouping) where the shape is clear.
@@ -105,10 +106,16 @@ design). Canonical artifacts must therefore never depend on a target that
 exists only as a proposal. Validation fails closed: a missing `know/artifacts`
 directory or an unreadable file is a finding, not an empty result.
 
-Once the first baseline exists, wire exactly these three checks into CI —
-`validate`, `impact --fail-on-impact` and `baseline verify` (`--latest`
-before the first adoption, `--adopted` after it); the gate
-catches corruption and staleness, it does not attest authorship. `baseline
+Once the first baseline exists, wire `validate` and `baseline verify`
+(`--latest` before the first adoption, `--adopted` after it) into CI as fail
+gates, and run `impact --diff <merge-base>` report-only on every pull
+request. Knowledge goes first and code follows: discovery is independent of
+implementation, so an `unknown` changed path is undiscovered backlog, not a
+violation — `--fail-on-impact` as-is denies everything outside the map and
+would fail every pull request, including knowledge-only ones. Impact becomes
+a fail gate only through a review-scoped mode (fail on `mustReview` and
+`mustReverify`, ignore `unknown`) once the CLI provides it. The gate catches
+corruption and staleness, it does not attest authorship. `baseline
 create` prints this reminder (`followUps`) every time it runs, so the trigger
 is the first baseline itself.
 
@@ -126,17 +133,26 @@ pnpm exec tsx tools/cli/knowledge/index.ts propose --file <draft.yaml> [--author
 
 `propose` validates the draft with the same schema and semantic checks as
 `validate` and refuses to write anything invalid. Re-running with an edited
-draft overwrites the proposal for the same id. Artifact rules:
+draft overwrites the proposal for the same id. There is no retract command:
+to discard a mistaken draft, delete every proposal file carrying that id
+under `know/proposals/**` — the canonical set is untouched and `validate`
+stays clean. At engagement scale (hundreds of drafts), a scripted loop of
+one `propose` per file is the sanctioned registration path: each call is
+independent and idempotent per id, a resumable run skips drafts whose
+proposal file already exists, and the gate stays the batch-level `validate`
+and `graph` after the loop completes. Artifact rules:
 
 - The id, `kind` and `context` must agree. `<context>:aggregate:<name>`
   must be `kind: aggregate` and `context: <context>`.
 - Every `sourceMappings` entry names a `role` (unique inside the artifact), a
   repository-relative `path` and a `symbol` that is a real declaration in that
   file — a top-level declaration or a qualified `Class.method` member. A
-  re-export is not a declaration — link the file that declares the symbol. The
-  CLI enforces this with a TypeScript AST for `.ts`, `.mts` and
-  `.cts`; for other extensions (including `.tsx`, Go, Rust) it falls back to
-  word-boundary matching, so verify the symbol by reading the file yourself.
+  re-export is not a declaration — link the file that declares the symbol.
+  `propose` trusts the draft here; `link` is what enforces it, with a
+  TypeScript AST for `.ts`, `.mts` and `.cts` and word-boundary matching for
+  other extensions (including `.tsx`, Go, Rust); `reconcile`, `evidence` and
+  `baseline create` re-check it later. Verify the symbol by reading the file
+  yourself.
 - Relations point at semantic ids and use a relation type from the closed
   list. Prefer `contains` for structural membership, `documents` for
   knowledge about a subject, `depends-on` for a runtime/logical dependency,
@@ -175,11 +191,21 @@ found (`source: canonical` or `source: proposal`).
 
 Promotion is a human decision executed as: copy the proposal file into
 `know/artifacts/<context>/`, set `status: approved` and fill
-`provenance.approval` (`approvedBy`, `approvedAt`), delete the proposal file,
-then re-run `validate` and follow the completion criteria. Never approve your
+`provenance.approval` (`approvedBy`, `approvedAt`), delete **every** proposal
+file carrying that artifact id under `know/proposals/**` (`authored/`,
+`links/`, `reconcile/` and `source-scan/` can each hold one; a leftover copy
+is a duplicate id and `validate` fails closed), then re-run `validate` and
+follow the completion criteria. Promote a closed dependency set — an artifact
+plus the peers its canonical relations target — before running `validate`:
+canonical relation resolution never reaches across into a proposal, so
+half-promoting a set produces unresolved-relation findings. Never approve your
 own proposal silently; approval is a human decision, and the record is a
 governance claim, not a signature — the human review is the diff plus the
 record, and an agent writing either without a human decision defeats the gate.
+Executing the decision is not the decision: once a human ratifies a named set
+of artifact ids (one recorded approval covers the batch), the mechanical steps
+above — copying, stamping the approval, deleting proposal copies — may be run
+by an agent or a script, with `validate` as the gate afterwards.
 
 ## Step 3 — Discover and link source
 
@@ -209,7 +235,8 @@ pnpm exec tsx tools/cli/knowledge/index.ts impact --diff origin/main
 pnpm exec tsx tools/cli/knowledge/index.ts impact --artifact <artifact-id> --fail-on-impact
 ```
 
-The report lists `changed` files, `affected` artifacts (direct mapping owners
+`--files` takes a comma-separated list of repository-relative paths. The
+report lists `changed` files, `affected` artifacts (direct mapping owners
 plus the reverse relation closure), `mustUpdate` (direct mapping owners — their
 source changed, so the knowledge must be re-read and updated),
 `mustReview` (affected invariants — the knowledge that must be re-read and
@@ -232,17 +259,26 @@ long-lived branch head.
 
 `notPropagated` is information, not a claim that those artifacts are unaffected
 — treat an unexplained entry as worth a manual read. `unknown` is a
-fail-closed signal: silence is not "no impact". Use `--fail-on-impact` in CI
-to fail when `unknown`, `mustReview` or `mustReverify` is non-empty.
+fail-closed signal: silence is not "no impact". In CI run impact
+report-only against a freshly fetched merge base (Step 1); reserve
+`--fail-on-impact` for surfaces where the map provably covers every changed
+path. Impact,
+like relation resolution, reads canonical artifacts only: proposals
+contribute nothing to the graph, so before the first promotion an impact run
+reports `unknown` for every changed path — clean output there proves
+nothing about proposal coverage.
 
 ## Step 5 — Record and check verification evidence
 
 A verification artifact declares a spec: `project` (Nx project name), `runner`
 (`vitest`), `config` (vitest config path) and `testNames` (the exact test
-titles, or full names). The CLI runs `vitest run --config <config>` at the
-workspace root — the scoping lives entirely in the config file; `project` is
-recorded as provenance, not used to scope the run. It confirms the named
-tests exist and passed, and seals the result.
+titles, or full names). `evidence record` requires the verification artifact to
+exist in `know/artifacts` with `status: approved` — propose, promote, then
+record; a proposal cannot carry evidence. The CLI runs
+`vitest run --config <config>` at the workspace root — the scoping lives
+entirely in the config file; `project` is recorded as provenance, not used to
+scope the run. It confirms the named tests exist and passed, and seals the
+result.
 
 ```bash
 pnpm exec tsx tools/cli/knowledge/index.ts evidence record <verification-id>
@@ -285,8 +321,9 @@ fingerprints and evidence state; `baseline create` refuses to overwrite an
 existing name and refuses to run while canonical knowledge has findings,
 duplicate ids, unresolved relations, graph semantic findings or stale
 evidence. The creator is recorded on the baseline (`--by`, default
-`agent`). `baseline verify` (reports added, removed, changed and unresolved
-artifacts plus stale evidence, exits non-zero on drift) also detects any
+`agent`). `baseline verify` reports added, removed and changed artifacts,
+stale evidence and a `problems` list (unresolved relations and graph
+semantic findings), and exits non-zero on drift; it also detects any
 hand-edited canonical artifact — its fingerprint no longer matches the
 recorded one — and `--latest` verifies the newest baseline by creation time.
 
@@ -296,11 +333,19 @@ baseline, requires an explicit `--by` adopter, and appends a record to
 `know/adoption.yaml`; the last record wins and `baseline status` shows it
 next to the latest baseline. `baseline verify --adopted` verifies the
 adopted baseline — once adoption exists, this is the CI gate (with
-`validate` and `impact --fail-on-impact`). The change flow on drift: fix the
+`validate`; impact stays report-only per Step 1). The change flow on drift: fix the
 code or propose knowledge corrections, get them approved, re-record
 evidence, `baseline create` a new snapshot and adopt it. Adopting a
 different baseline is how the active reference moves; baseline files
 themselves are never rewritten.
+
+Supersession is the sanctioned exception to "canonical files are never
+hand-edited": the old artifact is edited in place only to set `status:
+superseded` and `supersededBy`, the replacement is a new artifact with a
+`replaces` edge, and the old artifact's content is otherwise untouched.
+That edit immediately stales the adopted baseline, so the flow continues
+with `baseline create` and `baseline adopt` — a supersession that stops
+before the new baseline is unfinished.
 
 `reconcile` compares artifacts against
 the real tree and writes proposals for mapped files or symbols that no longer

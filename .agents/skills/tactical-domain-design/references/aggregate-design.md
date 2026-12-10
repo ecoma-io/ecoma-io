@@ -13,7 +13,8 @@ Reference for tactical-domain-design Step 4 and the Step 7 probe battery.
    needs another aggregate's data to decide, the decision is a domain
    service, a pre-commit port, or the boundary is wrong.
 4. Commit one aggregate per transaction; cross-aggregate rules are eventual
-   with detection, by design and not by accident.
+   with detection, by design and not by accident. The single sanctioned
+   exception is the same-context atomic transfer (consistency ladder below).
 
 ## Size tests
 
@@ -31,7 +32,12 @@ Reference for tactical-domain-design Step 4 and the Step 7 probe battery.
 Model only the states the business names in scenarios. Every `transitions`
 entry must use declared `states` (the schema enforces it). Flags that never
 appear in a scenario are not states. States that appear in scenarios but not
-in the model are missing behavior.
+in the model are missing behavior. A transition that fires on elapsed time
+(a deadline, a holding period) is modeled like any other transition: a timer
+policy (an external scheduler) issues the command, and the aggregate
+re-checks the deadline condition inside its own transaction — the scheduler
+never mutates state directly, and a probe covers the time-fired transition
+with a controlled clock.
 
 ## Consistency ladder (from Step 3)
 
@@ -40,7 +46,19 @@ invariant fits one aggregate; (2) pre-commit port check (synchronous adapter
 call inside the use case); (3) database constraint as a backstop; (4)
 eventual with detection — only for rules where temporary violation is
 business-tolerable, and then `detection` says exactly what finds the
-violation and what repairs it.
+violation and what repairs it. A pre-commit check that reads another
+aggregate's state is race-unsafe on its own (read then write leaves a
+check-then-act window): when rung 2 crosses an aggregate boundary, rung 3 is
+not optional — the database constraint is the guarantee, the port check is
+only the friendly error message.
+
+Named exception — atomic transfer: when the rule conserves a quantity across
+two aggregate roots of the same context (debit one root, credit another, one
+transaction), the sanctioned design is a domain service executing that
+transaction with a database constraint on each root, plus a conservation
+probe (the debited and credited amounts always match). This is a transfer,
+not a general cross-aggregate rule; everywhere else one-aggregate-per-
+transaction and eventual-with-detection still hold.
 
 ## Probe battery (Step 7)
 
@@ -60,6 +78,16 @@ Run each probe against code and artifacts; record the disposition:
 7. Untested invariants: every invariant artifact is reachable from a
    verification artifact; `know impact --artifact <invariant>` never reports
    must-reverify silence.
+8. Orphan policies: every `reacts-to` event exists and is emitted by the
+   aggregate named in the chain; every `issues` command has a use case and a
+   target aggregate. A policy whose event is never emitted is dead knowledge.
+   A chain whose producing event belongs to another context is satisfied by
+   the event contract artifact: the producer's `domain-event` artifact (its
+   published contract) is registered so the graph resolves, while the
+   producer aggregate's own tactical design may still be pending — the probe
+   verifies the contract artifact and the owning `context-relationship`
+   declaration, not the undesigned emitter, and the journal records the
+   producer as designed-later.
 
 ## Domain events
 

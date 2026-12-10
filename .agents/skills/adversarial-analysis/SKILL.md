@@ -29,6 +29,7 @@ Load only the references relevant to the question:
 - `references/failure-scenario.md` — premortem, what-if, inversion, and second-order adaptation scenarios.
 - `references/architecture-analysis.md` — system structure, technology choices, integration, and deployment direction.
 - `references/domain-analysis.md` — domain discovery and DDD strategic or tactical design.
+- `references/ddd-strategic-design.md` — domain division, subdomain classification (core/supporting/generic/foundational), bounded-context boundaries, and context maps.
 - `references/trade-off-analysis.md` — consequences that cannot all be optimized simultaneously.
 - `references/perspective-incentive.md` — omitted stakeholders, incentives, steelmanning, and analyst self-bias.
 - `references/questioning-method.md` — constructing and stress-testing adversarial question batteries.
