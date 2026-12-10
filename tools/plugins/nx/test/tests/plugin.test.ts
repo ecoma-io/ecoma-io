@@ -1,13 +1,8 @@
 import type { CreateNodesContext } from '@nx/devkit';
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { createTempFixture } from '@workspace/test-utils';
 import { createNodes } from '../src/plugin';
 
 const realWorkspaceRoot = join(import.meta.dirname, '../../../../..');
@@ -21,25 +16,16 @@ function createContext(workspaceRoot = realWorkspaceRoot): CreateNodesContext {
   };
 }
 
-// Fixture nằm trong plugin dir để `import 'vitest/config'` trong config resolve
-// được qua node_modules phía trên; afterEach dọn dẹp.
-const tempFixtures: string[] = [];
+const fixtures: { cleanup(): void }[] = [];
 
 function createFixtureWorkspace(): string {
-  const root = mkdtempSync(join(import.meta.dirname, '.fixture-'));
-  tempFixtures.push(root);
-  writeFileSync(
-    join(root, 'package.json'),
-    JSON.stringify({ name: 'fixture' }),
-  );
-  return root;
+  const fixture = createTempFixture({
+    files: { 'package.json': JSON.stringify({ name: 'fixture' }) },
+    prefix: 'nx-plugin-test-',
+  });
+  fixtures.push(fixture);
+  return fixture.dir;
 }
-
-afterEach(() => {
-  for (const dir of tempFixtures.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
 
 type Entry = [
   string,
