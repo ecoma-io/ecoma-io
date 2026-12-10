@@ -534,9 +534,10 @@ Các bước ngắn, theo thứ tự ưu tiên quan sát được; không mục 
   `research/w3-research-reports.md` (va/w3-impl), `research/w5-learning.md`
   (va/w5-impl), `research/w6-video.md` (va/w6-impl),
   `research/w7-design-ui.md` (va/w7-impl).
-- Draft SKILL của W1 (`research/skill-w1.md` trên `0514aef`) không commit vào
-  platform-core — nội dung đã hợp nhất vào `.agents/skills/visual-artifacts/
-SKILL.md` qua `eebb2b9`.
+- Draft SKILL của W1 vẫn tracked tại `research/skill-w1.md` (commit
+  `27aa18a`, cùng `research/w1-smoke-interpretation.json` là input của smoke
+  build); nội dung draft đã hợp nhất vào `.agents/skills/visual-artifacts/
+SKILL.md` qua `eebb2b9` — giữ lại làm bản ghi gốc của W1.
 - Code nền `2b80341`: `tools/cli/visual-artifacts/src/**` (đặc biệt
   `src/index.ts`, `src/domain/{registry,types,build,evidence,evidence-probe-fs,
 sidecar,artifact-storage,html,canonical,codes,engineering-report,
