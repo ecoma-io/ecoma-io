@@ -184,25 +184,30 @@ pnpm exec tsx tools/cli/knowledge/index.ts impact --artifact <artifact-id> --fai
 ```
 
 The report lists `changed` files, `affected` artifacts (direct mapping owners
-plus the reverse relation closure), `mustReview` (affected invariants — the
-knowledge that must be re-read and re-approved for the change),
-`notPropagated` (same-context artifacts outside the closure, excluding
-`bounded-context` roots) and `unmapped` (changed paths with no artifact
-mapping). Every relation type propagates in reverse and the traversal keeps a
-visited set, so the closure never depends on edge order and cycles terminate;
-`mustReview` is every reachable invariant.
+plus the reverse relation closure), `mustUpdate` (direct mapping owners — their
+source changed, so the knowledge must be re-read and updated),
+`mustReview` (affected invariants — the knowledge that must be re-read and
+re-approved for the change), `mustReverify` (affected verification artifacts —
+their evidence must be re-recorded), `notPropagated` (same-context artifacts
+outside the closure, excluding `bounded-context` roots), `unaffected`
+(artifacts in untouched contexts) and `unknown` (changed paths with no
+artifact mapping). Every artifact also gets an explicit `outcomes` entry
+(`must-update`, `must-review`, `must-reverify`, `affected`, `unreviewed`,
+`unaffected`). Every relation type propagates in reverse and the traversal
+keeps a visited set, so the closure never depends on edge order and cycles
+terminate; `mustReview` is every reachable invariant.
 
 `--diff <revision>` is a two-dot diff of `<revision>` against the current
 working tree, and untracked files are always included in `changed`. If the
 named revision is stale (other branches merged into it since), files that
-changed on the far side of the revision pollute `changed` and `unmapped` —
+changed on the far side of the revision pollute `changed` and `unknown` —
 in CI, diff against a freshly fetched merge base of the target branch, not a
 long-lived branch head.
 
 `notPropagated` is information, not a claim that those artifacts are unaffected
-— treat an unexplained entry as worth a manual read. `unmapped` is a
+— treat an unexplained entry as worth a manual read. `unknown` is a
 fail-closed signal: silence is not "no impact". Use `--fail-on-impact` in CI
-to fail when `mustReview` or `unmapped` is non-empty.
+to fail when `unknown`, `mustReview` or `mustReverify` is non-empty.
 
 ## Step 5 — Record and check verification evidence
 
@@ -283,7 +288,7 @@ A knowledge change is done when:
 2. `graph` resolves every relation and `inspect` shows the expected artifact
    from the expected source.
 3. `impact` for the changed files lists the artifacts you expect and no
-   unexpected `unmapped` path.
+   unexpected `unknown` path.
 4. Every touched verification artifact has fresh evidence from `evidence
 record` and `evidence check` exits 0.
 5. `baseline verify --latest` is clean, or the drift is explained by an

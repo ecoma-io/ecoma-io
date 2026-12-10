@@ -243,7 +243,9 @@ const impact = defineCommand({
     print(report);
     if (
       args['fail-on-impact'] &&
-      (report.mustReview.length > 0 || report.unmapped.length > 0)
+      (report.unknown.length > 0 ||
+        report.mustReview.length > 0 ||
+        report.mustReverify.length > 0)
     ) {
       process.exitCode = 1;
     }

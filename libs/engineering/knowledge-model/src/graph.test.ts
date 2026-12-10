@@ -112,22 +112,52 @@ describe('analyzeImpact', () => {
       'identity:invariant:single-use',
     ]);
     expect(report.mustReview).toEqual(['identity:invariant:single-use']);
-    expect(report.unmapped).toEqual([]);
+    expect(report.unknown).toEqual([]);
+    expect(report.outcomes).toEqual({
+      'identity:aggregate:otp-challenge': 'must-update',
+      'identity:command:verify-otp': 'affected',
+      'identity:invariant:single-use': 'must-review',
+      'identity:value-object:email': 'unreviewed',
+      'billing:aggregate:invoice': 'unaffected',
+    });
   });
 
-  it('lists same-context artifacts outside the closure as not propagated', () => {
+  it('lists same-context artifacts outside the closure as unreviewed', () => {
     const report = analyzeImpact(scenario(), [
       'contexts/identity/business/src/otp-challenge.ts',
     ]);
 
-    expect(report.notPropagated).toContain('identity:value-object:email');
-    expect(report.notPropagated).not.toContain('billing:aggregate:invoice');
+    expect(report.notPropagated).toEqual(['identity:value-object:email']);
+    expect(report.unaffected).toEqual(['billing:aggregate:invoice']);
   });
 
-  it('fails closed on unmapped paths instead of reporting no impact', () => {
+  it('flags reachable verification artifacts for reverification', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate', {
+        paths: ['contexts/identity/business/src/otp-challenge.ts'],
+      }),
+      artifact('identity:verification:otp-challenge-spec', 'verification', {
+        relations: [
+          { type: 'verifies', target: 'identity:aggregate:otp-challenge' },
+        ],
+      }),
+    ]);
+    const report = analyzeImpact(graph, [
+      'contexts/identity/business/src/otp-challenge.ts',
+    ]);
+
+    expect(report.mustReverify).toEqual([
+      'identity:verification:otp-challenge-spec',
+    ]);
+    expect(report.outcomes['identity:verification:otp-challenge-spec']).toBe(
+      'must-reverify',
+    );
+  });
+
+  it('fails closed on unknown paths instead of reporting no impact', () => {
     const report = analyzeImpact(scenario(), ['contexts/identity/unknown.ts']);
 
     expect(report.affected).toEqual([]);
-    expect(report.unmapped).toEqual(['contexts/identity/unknown.ts']);
+    expect(report.unknown).toEqual(['contexts/identity/unknown.ts']);
   });
 });

@@ -19,12 +19,24 @@ export interface KnowledgeGraph {
   readonly duplicateIds: readonly string[];
 }
 
+export type ImpactOutcome =
+  | 'must-update'
+  | 'must-review'
+  | 'must-reverify'
+  | 'affected'
+  | 'unreviewed'
+  | 'unaffected';
+
 export interface ImpactReport {
   readonly changed: readonly string[];
   readonly affected: readonly string[];
+  readonly mustUpdate: readonly string[];
   readonly mustReview: readonly string[];
+  readonly mustReverify: readonly string[];
   readonly notPropagated: readonly string[];
-  readonly unmapped: readonly string[];
+  readonly unaffected: readonly string[];
+  readonly unknown: readonly string[];
+  readonly outcomes: Readonly<Record<string, ImpactOutcome>>;
 }
 
 export function buildGraph(
@@ -73,13 +85,13 @@ export function analyzeImpact(
   changedPaths: readonly string[],
 ): ImpactReport {
   const direct = new Set<string>();
-  const unmapped: string[] = [];
+  const unknown: string[] = [];
   for (const path of changedPaths) {
     const owners = [...graph.artifacts.values()].filter((artifact) =>
       artifact.sourceMappings.some((mapping) => mapping.path === path),
     );
     if (owners.length === 0) {
-      unmapped.push(path);
+      unknown.push(path);
     }
     for (const owner of owners) {
       direct.add(owner.id);
@@ -100,9 +112,10 @@ export function analyzeImpact(
   }
 
   const affected = [...reachable].sort();
-  const mustReview = affected.filter(
-    (id) => graph.artifacts.get(id)?.kind === 'invariant',
-  );
+  const kindOf = (id: string) => graph.artifacts.get(id)?.kind;
+  const mustUpdate = [...direct].sort();
+  const mustReview = affected.filter((id) => kindOf(id) === 'invariant');
+  const mustReverify = affected.filter((id) => kindOf(id) === 'verification');
   const affectedContexts = new Set(
     affected.map((id) => graph.artifacts.get(id)?.context),
   );
@@ -115,12 +128,43 @@ export function analyzeImpact(
     )
     .map((artifact) => artifact.id)
     .sort();
+  const unaffected = [...graph.artifacts.values()]
+    .filter(
+      (artifact) =>
+        !affectedContexts.has(artifact.context) && !reachable.has(artifact.id),
+    )
+    .map((artifact) => artifact.id)
+    .sort();
+
+  const outcomes: Record<string, ImpactOutcome> = {};
+  for (const id of affected) {
+    outcomes[id] = 'affected';
+  }
+  for (const id of notPropagated) {
+    outcomes[id] = 'unreviewed';
+  }
+  for (const id of mustReverify) {
+    outcomes[id] = 'must-reverify';
+  }
+  for (const id of mustReview) {
+    outcomes[id] = 'must-review';
+  }
+  for (const id of mustUpdate) {
+    outcomes[id] = 'must-update';
+  }
+  for (const id of unaffected) {
+    outcomes[id] = 'unaffected';
+  }
 
   return {
     changed: [...changedPaths].sort(),
     affected,
+    mustUpdate,
     mustReview,
+    mustReverify,
     notPropagated,
-    unmapped,
+    unaffected,
+    unknown,
+    outcomes,
   };
 }
