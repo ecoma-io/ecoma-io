@@ -32,7 +32,7 @@ pnpm exec tsx tools/cli/visual-artifacts/index.ts <command> [args]
   ffprobe, so referenced audio files must be readable at build time.
 - Run `list --json` to see the registered artifact types, formats, renderer
   pairs and source types. Only what `list` reports is buildable; anything else
-  is out of scope (currently 24 types: `accessibility-review`,
+  is out of scope (types: `accessibility-review`,
   `architecture-assessment`, `architecture-map`, `audit-report`,
   `branching-scenario`, `code-quality-report`, `codebase-map`, `context-map`,
   `dependency-audit`, `design-tokens`, `domain-model`, `feature-design`,
