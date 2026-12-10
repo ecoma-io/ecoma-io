@@ -201,6 +201,7 @@ function describeRunFailure(
 
 export const nxArchitectureSourceAdapter: SourceAdapter = {
   sourceType: 'nx-architecture',
+  sourceArgument: 'none',
   artifactTypeIds: ['architecture-map'],
   async load(ref: SourceRef, context: AdapterContext) {
     const kind = sourceRefKind(ref);

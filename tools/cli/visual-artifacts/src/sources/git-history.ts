@@ -73,6 +73,7 @@ function describeRunFailure(result: RunResult, timeoutMs: number): string {
 
 export const gitHistorySourceAdapter: SourceAdapter = {
   sourceType: 'git-history',
+  sourceArgument: 'none',
   artifactTypeIds: ['timeline'],
   async load(ref: SourceRef, context: AdapterContext) {
     const kind = sourceRefKind(ref);

@@ -84,6 +84,7 @@ export function mapContextInventory(workspaceRoot: string): ContextMapPayload {
 
 export const contextInventorySourceAdapter: SourceAdapter = {
   sourceType: 'context-inventory',
+  sourceArgument: 'none',
   artifactTypeIds: ['context-map'],
   load(ref: SourceRef, context: AdapterContext): Promise<AdapterOutput> {
     const kind = sourceRefKind(ref);

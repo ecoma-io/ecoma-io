@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { fingerprint } from '../domain/canonical';
+import { ADR_UNPARSED } from '../domain/codes';
 import { ArtifactError } from '../domain/errors';
 import type {
   TimelineEvent,
@@ -26,8 +27,6 @@ export const ADR_STATUS_VALUES: readonly TimelineEventStatus[] = [
   'deprecated',
   'rejected',
 ];
-
-export const ADR_UNPARSED_CODE = 'VA-ADR-UNPARSED';
 
 export interface ParsedAdr {
   readonly id: string;
@@ -90,6 +89,7 @@ function buildPayload(events: readonly TimelineEvent[]): TimelinePayload {
 
 export const adrLogSourceAdapter: SourceAdapter = {
   sourceType: 'adr-log',
+  sourceArgument: 'file',
   artifactTypeIds: ['timeline'],
   load(ref: SourceRef, context: AdapterContext): Promise<AdapterOutput> {
     const kind = sourceRefKind(ref);
@@ -120,7 +120,7 @@ export const adrLogSourceAdapter: SourceAdapter = {
       const parsed = parseAdrMarkdown(fileName, content);
       if (parsed === undefined) {
         findings.push({
-          code: ADR_UNPARSED_CODE,
+          code: ADR_UNPARSED,
           severity: 'warning',
           path: fileName,
           message: `ADR file ${fileName} does not match the expected ADR headings (title, Status, Date); skipped`,

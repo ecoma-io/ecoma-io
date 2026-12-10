@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  ADR_STATUS_VALUES,
-  ADR_UNPARSED_CODE,
-  parseAdrMarkdown,
-} from './adr-log';
+import { ADR_UNPARSED } from '../domain/codes';
+import { ADR_STATUS_VALUES, parseAdrMarkdown } from './adr-log';
 
 describe('adr markdown parsing', () => {
   const CONTENT = [
@@ -64,6 +61,6 @@ describe('adr markdown parsing', () => {
   });
 
   it('declares the unparsed finding code', () => {
-    expect(ADR_UNPARSED_CODE).toBe('VA-ADR-UNPARSED');
+    expect(ADR_UNPARSED).toBe('VA-ADR-UNPARSED');
   });
 });

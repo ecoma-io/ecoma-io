@@ -145,6 +145,7 @@ export function mapPackageGraph(
 
 export const packageGraphSourceAdapter: SourceAdapter = {
   sourceType: 'package-graph',
+  sourceArgument: 'file',
   artifactTypeIds: ['codebase-map'],
   load(ref: SourceRef, context: AdapterContext): Promise<AdapterOutput> {
     const kind = sourceRefKind(ref);
