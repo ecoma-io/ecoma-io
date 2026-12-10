@@ -5,6 +5,7 @@ import {
   dockerExecPsqlCommand,
   renderPgbouncerIni,
   renderPgbouncerUserlist,
+  scramSalt,
   scramVerifier,
 } from '@workspace/deployment-id';
 
@@ -86,7 +87,10 @@ export const deployLocalPreviewStack = (input: LocalPreviewStackInput) => {
         {
           content: renderPgbouncerUserlist([
             { user: 'postgres', password: cfg.superuserPassword },
-            { user: cfg.role, password: scramVerifier(cfg.rolePassword) },
+            {
+              user: cfg.role,
+              password: scramVerifier(cfg.rolePassword, scramSalt(cfg.role)),
+            },
           ]),
           file: '/etc/pgbouncer/userlist.txt',
           permissions: '0644',

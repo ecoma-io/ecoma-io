@@ -3,17 +3,16 @@ import { createHash, createHmac, pbkdf2Sync, randomBytes } from 'node:crypto';
 const SCRAM_ITERATIONS = 4096;
 const SCRAM_KEY_LENGTH = 32;
 
-export const scramSalt = (password: string): string =>
-  createHash('sha256').update(`ecoma-scram:${password}`).digest('base64');
+export const scramSalt = (seed: string): string =>
+  createHash('sha256').update(`ecoma-scram:${seed}`).digest('base64');
 
 const hmacSha256 = (key: Buffer, value: string): Buffer =>
   createHmac('sha256', key).update(value).digest();
 
-export const scramVerifier = (password: string, salt?: string): string => {
-  const saltB64 = salt ?? scramSalt(password);
+export const scramVerifier = (password: string, salt: string): string => {
   const salted = pbkdf2Sync(
     password,
-    Buffer.from(saltB64, 'base64'),
+    Buffer.from(salt, 'base64'),
     SCRAM_ITERATIONS,
     SCRAM_KEY_LENGTH,
     'sha256',
@@ -21,7 +20,7 @@ export const scramVerifier = (password: string, salt?: string): string => {
   const clientKey = hmacSha256(salted, 'Client Key');
   const storedKey = createHash('sha256').update(clientKey).digest();
   const serverKey = hmacSha256(salted, 'Server Key');
-  return `SCRAM-SHA-256$${SCRAM_ITERATIONS}:${saltB64}$${storedKey.toString('base64')}:${serverKey.toString('base64')}`;
+  return `SCRAM-SHA-256$${SCRAM_ITERATIONS}:${salt}$${storedKey.toString('base64')}:${serverKey.toString('base64')}`;
 };
 
 export const isScramVerifier = (value: string): boolean =>
