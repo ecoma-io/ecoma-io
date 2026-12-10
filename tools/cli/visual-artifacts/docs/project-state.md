@@ -4,11 +4,11 @@ Bản tóm tắt trạng thái dự án Visual Artifacts — cập nhật sau m�
 
 ## Current phase
 
-Hoàn thành — toàn bộ Phase 0–6 Approved. Definition of Done đạt.
+Post-merge hardening (2026-12-10) — implement + docs + adversarial review round (toàn bộ finding đã adjudicate và fix) + battery xanh hoàn toàn; còn verify độc lập theo DoD checklist trước khi PR draft.
 
 ## Current objective
 
-Không có objective đang mở. Follow-up được ghi ở README Current limits và decisions (determinism cross-machine `--docker`, learning packages boundary, artifact types mới qua registry).
+Hardening bảo mật + toàn vẹn artifact sau khi PR #17 merge: HTML security boundary (3-layer contract), video execution trust model, storage publication integrity, content-based video fingerprint, MP4 validate độc lập. Follow-up dài hạn được ghi ở README Current limits và decisions (determinism cross-machine `--docker`, learning packages boundary, artifact types mới qua registry, isolated preview runtime).
 
 ## Completed work
 
@@ -22,6 +22,7 @@ Không có objective đang mở. Follow-up được ghi ở README Current limit
 - Phase 4 implementation (impl-cli): adapter `video-project`, renderer `(video, mp4)`, mp4 validator, sidecar `render` schema, CLI wiring. Adversarial review implementation: APPROVE WITH FIXES — I-1 project.json truthfulness + I-2 CI/browser provisioning (test-side self-provision `ensureRenderBrowser`), I-3 format pre-check trước engine work, I-4 test gaps, I-5 ffprobe spawn → ArtifactError, I-7 inline-nested roots, I-8 `VA_VIDEO_RENDER_TIMEOUT_MS`, I-9 env parity, I-10 nullable cleanup; 9 deviations accepted. Lead verify fix round: battery 3/3 (258 tests), wrong-format fast-fail exit 2, byte-identity giữ nguyên, nullable/PATH-fallback đã mất, project.json truthful. **Phase 4: Approved.**
 - Post-DoD increment (2026-12-09, yêu cầu của user): cơ chế lưu trữ chuẩn `build --slug` → `<artifacts-root>/<utc-timestamp>-<slug>/<slug>.<format>` (default `.visuals-artifacts`, env `VA_ARTIFACTS_DIR`); drift `--slug` so với sidecar mới nhất của cùng slug; contracts.md + README + SKILL.md cập nhật, mirrors re-synced byte-identical; deep review đối kháng 5 repo cảm hứng (bản deep trong `docs/inspiration-research.md` — 12/15 claim CONFIRMED, 11 adopt candidates: 0 adopt-now / 3 follow-up / 8 reject). Dogfood: map toàn workspace qua skill vào `.visuals-artifacts/20261209T082026Z-workspace-system-map/`, validate exit 0.
 - Payload v2 curation upgrade (2026-12-09, rút kinh nghiệm từ quá trình authoring map archify): payload schema `codebase-map` lên v2 additive — `boundaries` (vùng subsystem có nhãn, wrap ≥2 node, mỗi node tối đa một boundary), node `sublabel`/`tag`, edge `label`/`variant` (emphasis = primary path, async = non-blocking, control = configuration); `description` trở thành optional và adapter `nx-graph` enrich từ `project.json` metadata (bỏ qua khi thiếu); renderer vẽ boundary regions qua ELK hierarchical layout (`INCLUDE_CHILDREN`, spacing 24/56, padding `[top=32,left=18,bottom=18,right=18]`), sublabel dòng thứ hai, edge label tại midpoint, legend thêm ý nghĩa variant + boundary hint; v1 payload cũ vẫn render và validate như trước. SKILL.md thêm step "Choose what to depict" (slice-not-inventory, reader question, no padding, reader check), mirrors re-synced byte-identical; contracts.md có mục "Codebase-map payload schema (v2)".
+- Post-merge hardening (2026-12-10): (1) HTML gate mở rộng qua adversarial tests — CSP meta ngoài `<head>` (`VA-HTML-CSP-PLACEMENT`), navigation sinks (`window.open`, gán/navigate `location`), obfuscation (`String.fromCharCode`, `atob`, `unescape`, quoted-member mở rộng), `<base>`/`<portal>`, URL trong `speculationrules` (`VA-HTML-DATA-BLOCK-URL`), srcset token parsing, animate/set attributeName=href, CSS escape/comment normalization; residual được công khai tường minh (không runtime isolation). (2) Video trust model (DEC-0008): env allowlist đóng cho engine subprocess, process-group kill với grace, temp dirs registered + cleanup mọi đường thoát, SIGINT/SIGTERM handling (exit 130/143), `@workspace/process` mở rộng additive (`processGroup`/`killGraceMs`/`runGrouped`). (3) Storage integrity (DEC-0007): exclusive mkdir + millisecond fallback cho slug collision, staged publication temp→fsync→rename sidecar-last, `output_sha256` binding. (4) Content fingerprint video: sha256 canonical JSON của descriptor + file list, symlink không được theo (hash chuỗi target), `.hyperframes/` loại trừ, stat consistency check → `VA-VIDEO-SOURCE-CHANGED`. (5) MP4 validate độc lập: `validate` route theo extension qua validator registry, ffprobe so sidecar `render` block, `VA-SIDECAR-HASH-MISMATCH`. Generator `0.2.0`.
 
 ## Pending work
 
@@ -48,9 +49,9 @@ Xem `docs/architecture.md` + `docs/design/contracts.md` (normative cho implement
 
 ## Next actions
 
-1. Subagent C: scaffold + implement domain/commands/renderer/validator + tests.
-2. Lead: chạy lại nx lint/test/typecheck, verify ACs Phase 2+3.
-3. Adversarial review Phase 2+3 → resolve → phê duyệt.
+1. Lead: verification battery (nx lint/test/typecheck cho `visual-artifacts-cli` + `process`, run-many affected) — XONG 2026-12-10: suite 406/406, affected 28/28, lint/typecheck sạch.
+2. Adversarial review toàn bộ diff hardening → resolve findings — XONG: F1–F13 adjudicate, các fix (sink scan 3-variant, speculationrules JSON.parse, navigation sinks, SIGKILL escalation qua polling sweep, readlink fail-closed, fingerprint trên temp copy, symlinked html scan, dọn thư mục slug rác, normalize path separator, mp4 validator gate bởi sidecar) đã áp dụng và test lại.
+3. Verify độc lập theo DoD checklist → commit → PR draft → ready.
 
 ## Unmet acceptance criteria
 

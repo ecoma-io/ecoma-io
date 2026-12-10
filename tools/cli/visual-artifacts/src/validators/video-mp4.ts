@@ -1,6 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { errorMessage } from '@workspace/process';
@@ -10,6 +9,12 @@ import { VIDEO_OUTPUT_INVALID } from '../domain/codes';
 import { ArtifactError } from '../domain/errors';
 import type { Finding, OutputValidator, RenderedOutput } from '../domain/types';
 import { VIDEO_AUTHORING_REF, parseRenderPatch } from '../domain/types/video';
+import {
+  VIDEO_FFPROBE_MAX_BUFFER_BYTES,
+  allowlistedEnv,
+  createRegisteredTempDir,
+  releaseTempDir,
+} from '../video-process';
 import { staticFfprobePath } from '../video-hyperframes';
 
 export const VIDEO_FFPROBE_TIMEOUT_MS = 60_000;
@@ -169,9 +174,7 @@ export const videoMp4OutputValidator: OutputValidator = {
         ),
       ];
     }
-    const tempDir = mkdtempSync(
-      join(tmpdir(), 'visual-artifacts-video-probe-'),
-    );
+    const tempDir = createRegisteredTempDir('visual-artifacts-video-probe-');
     const probeFile = join(tempDir, 'artifact.mp4');
     try {
       writeFileSync(probeFile, output.bytes);
@@ -192,7 +195,12 @@ export const videoMp4OutputValidator: OutputValidator = {
           '-show_streams',
           probeFile,
         ],
-        { timeout: VIDEO_FFPROBE_TIMEOUT_MS, encoding: 'utf8' },
+        {
+          timeout: VIDEO_FFPROBE_TIMEOUT_MS,
+          maxBuffer: VIDEO_FFPROBE_MAX_BUFFER_BYTES,
+          env: allowlistedEnv(),
+          encoding: 'utf8',
+        },
       );
       if (probe.error !== undefined) {
         throw new ArtifactError(
@@ -217,7 +225,7 @@ export const videoMp4OutputValidator: OutputValidator = {
       }
       return probeFindings(parseProbe(parsed), expected);
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      releaseTempDir(tempDir);
     }
   },
 };

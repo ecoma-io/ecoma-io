@@ -115,11 +115,13 @@ Every artifact must be validated before you report it as usable:
 pnpm exec tsx tools/cli/visual-artifacts/index.ts validate map.html [--json]
 ```
 
-Exit 0 means the output passed the format validator (canonical CSP, external
-refs, restricted sinks, embedded metadata), the embedded and sidecar static
-metadata agree, and the sidecar exists. Validation is html-only today;
-`validate` on an `.mp4` exits 2 (MP4s are verified against their render
-metadata during build).
+Exit 0 means the output passed the format validator, the sidecar exists and its
+`output_sha256` matches the output bytes — for `.html` additionally the
+canonical CSP (placed in `<head>`), external refs, restricted sinks and
+embedded-metadata agreement. The format is selected by extension through the
+validator registry: `.html` and `.mp4` both validate (mp4 is probed with
+ffprobe and compared against the sidecar `render` block); any other extension
+exits 2.
 
 ## Step 5 — Inspect
 
@@ -136,11 +138,11 @@ engine version, format, fps, width, height, duration, composition id).
 
 ## Exit codes and error handling
 
-| Exit | Meaning                                     | What to do                                                                                                                                                                                                                       |
-| ---- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | Success, no error findings                  | Proceed to the next step.                                                                                                                                                                                                        |
-| `1`  | The command ran but reported error findings | Fix the SOURCE, then rebuild. Findings are content problems; never patch the output or the sidecar. The finding-code catalog and the narrow meaning of every code live in `tools/cli/visual-artifacts/docs/design/contracts.md`. |
-| `2`  | Usage error or infrastructure failure       | Fix the invocation: missing arguments, wrong `--format`, `--out` ending in `.va.json`, unreadable source, missing render browser or ffmpeg, renderer pair that does not exist, `validate` on an `.mp4`.                          |
+| Exit | Meaning                                     | What to do                                                                                                                                                                                                                              |
+| ---- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | Success, no error findings                  | Proceed to the next step.                                                                                                                                                                                                               |
+| `1`  | The command ran but reported error findings | Fix the SOURCE, then rebuild. Findings are content problems; never patch the output or the sidecar. The finding-code catalog and the narrow meaning of every code live in `tools/cli/visual-artifacts/docs/design/contracts.md`.        |
+| `2`  | Usage error or infrastructure failure       | Fix the invocation: missing arguments, wrong `--format`, `--out` ending in `.va.json`, unreadable source, missing render browser or ffmpeg, renderer pair that does not exist, `validate` on an extension with no registered validator. |
 
 ## Hard rules
 
@@ -150,9 +152,10 @@ engine version, format, fps, width, height, duration, composition id).
 - NEVER claim an artifact is safe or valid without actually running `validate`
   on it and seeing exit 0.
 - Treat built artifacts as untrusted content when opening them. HTML artifacts
-  embed AI-generated JavaScript and ship with a canonical CSP as the only
-  gate; open them only in an isolated browser profile, never inside a session
-  with access to credentials.
+  embed AI-generated JavaScript gated by static validation plus a canonical
+  CSP — there is no runtime isolation; navigation exfiltration and mXSS are
+  disclosed residual risks. Open them only in an isolated browser profile,
+  never inside a session with access to credentials.
 
 ## Completion criteria
 
@@ -161,8 +164,7 @@ The lifecycle is done when all of these hold:
 1. `build` reported `wrote <out>` (or you fixed the source after findings and
    rebuilt), and the output plus `<out>.va.json` sidecar exist.
 2. `validate` exited 0 — or exit 1 findings were read, fixed in the source,
-   and the rebuild validated clean. For `.mp4` outputs `validate` exits 2 by
-   design; the equivalent verification is `build` exit 0 plus `inspect`
-   showing the complete `render` block.
+   and the rebuild validated clean. This applies to `.mp4` outputs too
+   (mp4 validation compares the file against the sidecar `render` block).
 3. `inspect` shows the expected `artifact_type`, generator version and (for
    video) the `render` block matching the source composition.

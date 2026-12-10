@@ -222,6 +222,46 @@ describe('visual-artifacts CLI end to end', () => {
     expect(result.stderr).toContain('invalid --slug: Integration_Map');
   });
 
+  it('allocates distinct directories to concurrent same-slug builds', async () => {
+    const artifactsRoot = join(workspace, 'artifacts-concurrent');
+    const argv = [
+      'build',
+      sourcePath('source.json'),
+      '--slug',
+      'concurrent-map',
+      '--json',
+    ];
+    const spawnCli = (): Promise<{
+      status: number | null;
+      stdout: string;
+      stderr: string;
+    }> =>
+      run([TSX, CLI_ENTRY, ...argv], {
+        cwd: WORKSPACE_ROOT,
+        env: { ...process.env, VA_ARTIFACTS_DIR: artifactsRoot },
+        timeoutMs: 120_000,
+      });
+    const results = await Promise.all([spawnCli(), spawnCli()]);
+    const outputs = results.map((result, index) => {
+      expect(result.status, `concurrent build ${index} exit`).toBe(0);
+      const summary = JSON.parse(result.stdout) as {
+        written: boolean;
+        outputPath: string;
+      };
+      expect(summary.written, `concurrent build ${index} written`).toBe(true);
+      const relative = summary.outputPath.slice(artifactsRoot.length + 1);
+      expect(relative).toMatch(
+        /^\d{8}T\d{6}(\.\d{3})?Z-concurrent-map\/concurrent-map\.html$/u,
+      );
+      expect(existsSync(summary.outputPath)).toBe(true);
+      expect(existsSync(`${summary.outputPath}.va.json`)).toBe(true);
+      return summary.outputPath;
+    });
+    const [firstOutput, secondOutput] = outputs as [string, string];
+    expect(firstOutput).not.toBe(secondOutput);
+    expect(readFileSync(firstOutput)).toEqual(readFileSync(secondOutput));
+  });
+
   it('validates a freshly built output with exit 0 and no findings', () => {
     const result = runCli(['validate', outputPath('map.html')]);
     expect(result.status).toBe(0);
@@ -248,6 +288,7 @@ describe('visual-artifacts CLI end to end', () => {
     expect(report.valid).toBe(false);
     expect(report.findings.map((finding) => finding.code)).toEqual([
       'VA-HTML-CSP-MISMATCH',
+      'VA-SIDECAR-HASH-MISMATCH',
     ]);
     expect(report.findings[0]?.severity).toBe('error');
   });
@@ -323,7 +364,7 @@ describe('visual-artifacts CLI end to end', () => {
       schema_version: 1,
       artifact_type: 'codebase-map',
       generator: 'visual-artifacts',
-      generator_version: '0.1.0',
+      generator_version: '0.2.0',
       payload_schema_version: 2,
     });
     expect(report.sidecar.state).toBe('valid');
@@ -380,13 +421,13 @@ describe('visual-artifacts CLI end to end', () => {
   it('prints the generator version for a subcommand --version flag', () => {
     const result = runCli(['build', '--version']);
     expect(result.status).toBe(0);
-    expect(result.stdout).toBe('0.1.0\n');
+    expect(result.stdout).toBe('0.2.0\n');
   });
 
   it('prints the citty version banner for the root --version flag', () => {
     const result = runCli(['--version']);
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('0.1.0');
+    expect(result.stdout).toContain('0.2.0');
   });
 
   it('builds the live workspace graph via --source-type nx-graph and validates it', () => {
@@ -406,7 +447,7 @@ describe('visual-artifacts CLI end to end', () => {
     expect(payload.nodes.length).toBeGreaterThan(0);
   });
 
-  it('builds a video project into an mp4, inspects it and rejects validating it', () => {
+  it('builds a video project into an mp4, inspects it and validates it', () => {
     const out = outputPath('clip.mp4');
     const built = runCli([
       'build',
@@ -442,9 +483,37 @@ describe('visual-artifacts CLI end to end', () => {
       },
     });
     const validated = runCli(['validate', out]);
-    expect(validated.status).toBe(2);
-    expect(validated.stderr).toContain('unsupported format');
+    expect(validated.status).toBe(0);
+    expect(validated.stderr).toBe('');
+    const tampered = readFileSync(out);
+    writeFileSync(
+      out,
+      Buffer.concat([
+        tampered.subarray(0, 4096),
+        Buffer.alloc(8, 0xab),
+        tampered.subarray(4104),
+      ]),
+    );
+    const revalidated = runCli(['validate', out, '--json']);
+    expect(revalidated.status).toBe(1);
+    const revalidatedReport: unknown = JSON.parse(revalidated.stdout);
+    const findings = recordAt(revalidatedReport, 'validate report')
+      .findings as {
+      code: string;
+    }[];
+    expect(findings.map((finding) => finding.code)).toContain(
+      'VA-SIDECAR-HASH-MISMATCH',
+    );
   }, 120_000);
+
+  it('exits 2 for a validate output with an unsupported extension', () => {
+    const bogus = outputPath('artifact.txt');
+    writeFileSync(bogus, 'not an artifact');
+    const result = runCli(['validate', bogus]);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('unsupported format');
+    expect(result.stderr).toContain('supported formats: html, mp4');
+  });
 });
 
 describe('visual-artifacts CLI payload schema versions', () => {

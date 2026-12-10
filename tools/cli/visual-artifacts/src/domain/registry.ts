@@ -155,6 +155,10 @@ export function listRendererPairs(): { typeId: string; formatId: string }[] {
     );
 }
 
+export function listValidatorFormatIds(): string[] {
+  return [...validators.keys()].sort();
+}
+
 export function listFormats(): string[] {
   const formatIds = new Set<string>();
   for (const renderer of renderers.values()) {

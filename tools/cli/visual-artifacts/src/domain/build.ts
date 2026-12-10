@@ -8,7 +8,12 @@ import {
   rendererFormatIdsOf,
   validatePayload,
 } from './registry';
-import { buildSidecar, sidecarPathFor, writeArtifactFiles } from './sidecar';
+import {
+  buildSidecar,
+  sha256Hex,
+  sidecarPathFor,
+  writeArtifactFiles,
+} from './sidecar';
 import type {
   AdapterContext,
   EmbeddedMetadata,
@@ -95,6 +100,7 @@ export async function build(options: BuildOptions): Promise<BuildSummary> {
     schemaVersion: model.schema_version,
     payloadSchemaVersion: entry.payloadSchemaVersion,
     generatorVersion: GENERATOR_VERSION,
+    workspaceRoot: context.workspaceRoot,
   };
   const rendered = await renderer.render(model.payload, renderContext);
   if (rendered.formatId !== formatId) {
@@ -127,6 +133,7 @@ export async function build(options: BuildOptions): Promise<BuildSummary> {
     metadata: expectedMetadata,
     createdAtIso,
     outputPath,
+    outputSha256: sha256Hex(rendered.bytes),
     sourceFingerprints,
     sources: [
       { source_type: adapterOutput.provenance.sourceType, ref: sourceRef },

@@ -1,6 +1,54 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { buildSidecar, sidecarPathFor } from './sidecar';
+const fsMock = vi.hoisted(() => ({
+  calls: [] as string[],
+  existingPaths: new Set<string>(),
+  failRenameTarget: null as string | null,
+  failWriteOrdinal: null as number | null,
+  nextFd: 1,
+  writeCount: 0,
+}));
+
+vi.mock('node:fs', () => ({
+  closeSync: () => undefined,
+  existsSync: (path: string) => fsMock.existingPaths.has(path),
+  fsyncSync: () => undefined,
+  mkdirSync: (path: string) => {
+    fsMock.calls.push(`mkdir ${path}`);
+  },
+  openSync: () => fsMock.nextFd++,
+  renameSync: (from: string, to: string) => {
+    if (fsMock.failRenameTarget === to) {
+      throw new Error(`injected rename failure for ${to}`);
+    }
+    fsMock.calls.push(`rename ${from} -> ${to}`);
+    fsMock.existingPaths.add(to);
+  },
+  rmSync: (path: string) => {
+    fsMock.calls.push(`rm ${path}`);
+    fsMock.existingPaths.delete(path);
+  },
+  unlinkSync: (path: string) => {
+    fsMock.calls.push(`unlink ${path}`);
+    fsMock.existingPaths.delete(path);
+  },
+  writeFileSync: (path: string) => {
+    fsMock.writeCount++;
+    if (fsMock.failWriteOrdinal === fsMock.writeCount) {
+      throw new Error(`injected write failure for ${path}`);
+    }
+    fsMock.calls.push(`write ${path}`);
+    fsMock.existingPaths.add(path);
+  },
+}));
+
+import {
+  buildSidecar,
+  sha256Hex,
+  sidecarPathFor,
+  writeArtifactFiles,
+  type SidecarInput,
+} from './sidecar';
 import type { EmbeddedMetadata } from './types';
 
 const metadata: EmbeddedMetadata = {
@@ -11,6 +59,24 @@ const metadata: EmbeddedMetadata = {
   payload_schema_version: 1,
 };
 
+const OUTPUT_SHA256 = 'a'.repeat(64);
+
+function baseSidecarInput(): SidecarInput {
+  return {
+    metadata,
+    createdAtIso: '2026-12-09T00:00:00.000Z',
+    outputPath: 'dist/maps/codebase-map.html',
+    outputSha256: OUTPUT_SHA256,
+    sourceFingerprints: { inline: 'sha256:abc' },
+    sources: [
+      { source_type: 'inline', ref: { kind: 'inline', path: 'source.json' } },
+    ],
+    formatId: 'html',
+    findingsSummary: { errors: 0, warnings: 2 },
+    patch: {},
+  };
+}
+
 describe('sidecarPathFor', () => {
   it('appends the .va.json suffix to the output path', () => {
     expect(sidecarPathFor('dist/codebase-map.html')).toBe(
@@ -19,20 +85,17 @@ describe('sidecarPathFor', () => {
   });
 });
 
+describe('sha256Hex', () => {
+  it('hashes bytes to lowercase hex', () => {
+    expect(sha256Hex(new TextEncoder().encode('hello'))).toBe(
+      '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
+    );
+  });
+});
+
 describe('buildSidecar', () => {
   it('builds the sidecar from metadata plus volatile fields', () => {
-    const sidecar = buildSidecar({
-      metadata,
-      createdAtIso: '2026-12-09T00:00:00.000Z',
-      outputPath: 'dist/maps/codebase-map.html',
-      sourceFingerprints: { inline: 'sha256:abc' },
-      sources: [
-        { source_type: 'inline', ref: { kind: 'inline', path: 'source.json' } },
-      ],
-      formatId: 'html',
-      findingsSummary: { errors: 0, warnings: 2 },
-      patch: {},
-    });
+    const sidecar = buildSidecar(baseSidecarInput());
     expect(sidecar).toEqual({
       schema_version: 1,
       artifact_type: 'codebase-map',
@@ -41,6 +104,7 @@ describe('buildSidecar', () => {
       payload_schema_version: 1,
       created_at: '2026-12-09T00:00:00.000Z',
       output: 'codebase-map.html',
+      output_sha256: OUTPUT_SHA256,
       source_fingerprints: { inline: 'sha256:abc' },
       sources: [
         {
@@ -60,37 +124,133 @@ describe('buildSidecar', () => {
 
   it('lets the patch win on ordinary top-level keys', () => {
     const sidecar = buildSidecar({
-      metadata,
-      createdAtIso: '2026-12-09T00:00:00.000Z',
+      ...baseSidecarInput(),
       outputPath: 'out.html',
       sourceFingerprints: {},
       sources: [],
-      formatId: 'html',
       findingsSummary: { errors: 0, warnings: 0 },
       patch: { custom_note: 'kept' },
     });
     expect(sidecar).toMatchObject({ custom_note: 'kept' });
   });
 
-  it('never lets the patch override created_at, source_fingerprints or sources', () => {
-    const sidecar = buildSidecar({
-      metadata,
-      createdAtIso: '2026-12-09T00:00:00.000Z',
-      outputPath: 'out.html',
-      sourceFingerprints: { inline: 'sha256:keep' },
-      sources: [{ source_type: 'inline', ref: { kind: 'inline', path: 'p' } }],
-      formatId: 'html',
-      findingsSummary: { errors: 0, warnings: 0 },
-      patch: {
-        created_at: '1999-01-01T00:00:00.000Z',
-        source_fingerprints: { inline: 'sha256:evil' },
-        sources: [],
-      },
-    });
-    expect(sidecar.created_at).toBe('2026-12-09T00:00:00.000Z');
-    expect(sidecar.source_fingerprints).toEqual({ inline: 'sha256:keep' });
-    expect(sidecar.sources).toEqual([
-      { source_type: 'inline', ref: { kind: 'inline', path: 'p' } },
-    ]);
+  it('rejects a patch that overrides a domain-owned static field', () => {
+    for (const field of [
+      'schema_version',
+      'artifact_type',
+      'generator',
+      'generator_version',
+      'payload_schema_version',
+      'created_at',
+      'source_fingerprints',
+      'sources',
+      'output',
+      'output_sha256',
+      'formats',
+    ]) {
+      expect(() =>
+        buildSidecar({
+          ...baseSidecarInput(),
+          outputPath: 'out.html',
+          patch: { [field]: 'evil' },
+        }),
+      ).toThrow(
+        new RegExp(
+          `sidecar patch must not override the domain-owned field ${field}`,
+        ),
+      );
+    }
+  });
+
+  it('rejects a merged sidecar that does not match the sidecar schema', () => {
+    expect(() =>
+      buildSidecar({
+        ...baseSidecarInput(),
+        patch: { render: { engine: 'hyperframes' } },
+      }),
+    ).toThrow(
+      /merged sidecar does not match the visual artifacts sidecar schema/u,
+    );
+  });
+});
+
+describe('writeArtifactFiles', () => {
+  const outputPath = 'dist/maps/codebase-map.html';
+  const sidecarPath = sidecarPathFor(outputPath);
+  const bytes = new TextEncoder().encode('<html></html>');
+  const sidecar = buildSidecar(baseSidecarInput());
+
+  beforeEach(() => {
+    fsMock.calls = [];
+    fsMock.existingPaths = new Set();
+    fsMock.failRenameTarget = null;
+    fsMock.failWriteOrdinal = null;
+    fsMock.writeCount = 0;
+  });
+
+  function stagedTempPaths(): string[] {
+    return fsMock.calls
+      .filter((call) => call.startsWith('write '))
+      .map((call) => call.slice('write '.length))
+      .filter((path) => path.includes('/.tmp-'));
+  }
+
+  it('stages both files, removes the stale sidecar, then publishes output before sidecar', () => {
+    fsMock.existingPaths.add(sidecarPath);
+    writeArtifactFiles(outputPath, bytes, sidecar);
+    expect(stagedTempPaths()).toHaveLength(2);
+    const unlinkIndex = fsMock.calls.indexOf(`unlink ${sidecarPath}`);
+    const outputRenameIndex = fsMock.calls.indexOf(
+      `rename ${stagedTempPaths()[0]} -> ${outputPath}`,
+    );
+    const sidecarRenameIndex = fsMock.calls.indexOf(
+      `rename ${stagedTempPaths()[1]} -> ${sidecarPath}`,
+    );
+    expect(unlinkIndex).toBeGreaterThan(-1);
+    expect(outputRenameIndex).toBeGreaterThan(unlinkIndex);
+    expect(sidecarRenameIndex).toBe(fsMock.calls.length - 1);
+    expect(sidecarRenameIndex).toBeGreaterThan(outputRenameIndex);
+    expect(fsMock.calls.filter((call) => call.startsWith('rm '))).toEqual([]);
+  });
+
+  it('removes a stale sidecar and publishes without rollback when nothing fails', () => {
+    writeArtifactFiles(outputPath, bytes, sidecar);
+    expect(fsMock.calls.some((call) => call.startsWith('unlink '))).toBe(false);
+    expect(fsMock.calls.filter((call) => call.startsWith('rm '))).toEqual([]);
+  });
+
+  it('rolls back the published output and removes the temp files when the sidecar rename fails', () => {
+    fsMock.failRenameTarget = sidecarPath;
+    expect(() => {
+      writeArtifactFiles(outputPath, bytes, sidecar);
+    }).toThrow(/cannot publish sidecar file/u);
+    expect(fsMock.calls).toContain(`rm ${outputPath}`);
+    for (const tempPath of stagedTempPaths()) {
+      expect(fsMock.calls).toContain(`rm ${tempPath}`);
+    }
+    expect(
+      fsMock.calls.some((call) => call.includes(`-> ${sidecarPath}`)),
+    ).toBe(false);
+  });
+
+  it('keeps the previous pair and removes only the temp files when the output rename fails', () => {
+    fsMock.failRenameTarget = outputPath;
+    expect(() => {
+      writeArtifactFiles(outputPath, bytes, sidecar);
+    }).toThrow(/cannot publish output file/u);
+    expect(fsMock.calls).not.toContain(`rm ${outputPath}`);
+    for (const tempPath of stagedTempPaths()) {
+      expect(fsMock.calls).toContain(`rm ${tempPath}`);
+    }
+  });
+
+  it('wraps a staging failure into an ArtifactError and removes the temp files', () => {
+    fsMock.failWriteOrdinal = 2;
+    expect(() => {
+      writeArtifactFiles(outputPath, bytes, sidecar);
+    }).toThrow(/cannot write sidecar file/u);
+    const written = stagedTempPaths();
+    expect(written).toHaveLength(1);
+    expect(fsMock.calls).toContain(`rm ${written[0]}`);
   });
 });

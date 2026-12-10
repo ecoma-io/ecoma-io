@@ -2,6 +2,8 @@ import { JSDOM } from 'jsdom';
 
 import {
   HTML_CSP_MISMATCH,
+  HTML_CSP_PLACEMENT,
+  HTML_DATA_BLOCK_URL,
   HTML_EXTERNAL_REF,
   HTML_METADATA_MISMATCH,
   HTML_METADATA_MISSING,
@@ -29,6 +31,7 @@ const EXTERNAL_REF_ATTRIBUTES = [
   'xlink:href',
   'data',
   'background',
+  'formaction',
 ] as const;
 
 const NON_EXECUTABLE_SCRIPT_TYPES = new Set([
@@ -45,7 +48,13 @@ const RESTRICTED_ELEMENTS = new Set([
   'object',
   'embed',
   'applet',
+  'base',
+  'portal',
 ]);
+
+const ANIMATION_VALUE_ATTRIBUTES = ['to', 'from', 'values', 'by'] as const;
+const ANIMATION_HREF_TARGETS = new Set(['href', 'xlink:href']);
+const SPECULATIONRULES_TYPE = 'speculationrules';
 
 const INLINE_SCRIPT_SINK_PATTERNS: { label: string; pattern: RegExp }[] = [
   { label: 'fetch call', pattern: /\bfetch\s*\(/ },
@@ -54,10 +63,10 @@ const INLINE_SCRIPT_SINK_PATTERNS: { label: string; pattern: RegExp }[] = [
   { label: 'Worker construction', pattern: /\bWorker\b/ },
   { label: 'dynamic import call', pattern: /\bimport\s*\(/ },
   { label: 'eval call', pattern: /\beval\s*\(/ },
-  { label: 'Function constructor use', pattern: /\bnew\s+Function\b/ },
+  { label: 'Function constructor use', pattern: /\bFunction\s*\(/ },
   {
     label: 'string-argument timer',
-    pattern: /\b(?:setTimeout|setInterval)\s*\(\s*['"]/,
+    pattern: /\b(?:setTimeout|setInterval)\s*\(\s*['"`]/,
   },
   {
     label: 'document.write call',
@@ -68,8 +77,25 @@ const INLINE_SCRIPT_SINK_PATTERNS: { label: string; pattern: RegExp }[] = [
   {
     label: 'quoted member access',
     pattern:
-      /\[\s*['"`](?:fetch|eval|Function|location|write|sendBeacon|setTimeout|setInterval|import)['"`]\s*\]/i,
+      /\[\s*['"`](?:fetch|eval|Function|location|write|sendBeacon|setTimeout|setInterval|import|open|assign|replace|href)['"`]\s*\]/i,
   },
+  { label: 'window.open call', pattern: /\bwindow\s*\.\s*open\s*\(/ },
+  { label: 'open call', pattern: /(?<!\.)\bopen\s*\(/ },
+  { label: 'location assignment', pattern: /\blocation\s*=(?!=)/ },
+  {
+    label: 'location.href assignment',
+    pattern: /\blocation\s*\.\s*href\s*=(?!=)/,
+  },
+  {
+    label: 'location navigation call',
+    pattern: /\blocation\s*\.\s*(?:assign|replace)\s*\(/,
+  },
+  {
+    label: 'String.fromCharCode call',
+    pattern: /\bString\s*\.\s*fromCharCode\s*\(/,
+  },
+  { label: 'atob call', pattern: /\batob\s*\(/ },
+  { label: 'unescape call', pattern: /\bunescape\s*\(/ },
 ];
 
 const ON_HANDLER_PATTERN = /^on[a-z]+$/i;
@@ -77,6 +103,16 @@ const JAVASCRIPT_URL_PATTERN = /^\s*javascript\s*:/i;
 const DATA_URL_PATTERN = /^\s*data:/i;
 const CSS_URL_PATTERN = /url\s*\(\s*['"]?\s*([^'")]+?)\s*['"]?\s*\)/gi;
 const CSS_IMPORT_PATTERN = /@import\s+['"]([^'"]+)['"]/gi;
+const CSS_COMMENT_PATTERN = /\/\*[\s\S]*?\*\//gu;
+const CSS_HEX_ESCAPE_PATTERN = /\\([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?/gu;
+const CSS_LITERAL_ESCAPE_PATTERN = /\\([\s\S])/gu;
+const JS_ESCAPE_PATTERN =
+  /\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})/gu;
+const JS_BLOCK_COMMENT_PATTERN = /\/\*[\s\S]*?\*\//gu;
+const DATA_BLOCK_URL_PATTERNS: { label: string; pattern: RegExp }[] = [
+  { label: 'http URL', pattern: /https?:\/\//i },
+  { label: 'protocol-relative URL', pattern: /['"]\/\// },
+];
 
 function finding(code: string, message: string, path?: string): Finding {
   return path === undefined
@@ -109,6 +145,62 @@ function normalizeWhitespace(value: string): string {
   return value.replace(/\s+/gu, ' ').trim();
 }
 
+function decodeCssEscapes(css: string): string {
+  return css
+    .replace(CSS_HEX_ESCAPE_PATTERN, (_match, hex: string) => {
+      const codePoint = parseInt(hex, 16);
+      return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '';
+    })
+    .replace(CSS_LITERAL_ESCAPE_PATTERN, '$1');
+}
+
+function normalizeCss(css: string): string {
+  return decodeCssEscapes(css.replace(CSS_COMMENT_PATTERN, ''));
+}
+
+function decodeJsEscapes(text: string): string {
+  return text.replace(
+    JS_ESCAPE_PATTERN,
+    (
+      _match: string,
+      brace: string | undefined,
+      short: string | undefined,
+      hex: string | undefined,
+    ) => {
+      const code = Number.parseInt(brace ?? short ?? hex ?? '', 16);
+      return Number.isFinite(code) && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : '';
+    },
+  );
+}
+
+function scriptScanVariants(text: string): string[] {
+  const decoded = decodeJsEscapes(text);
+
+  return [text, decoded, decoded.replace(JS_BLOCK_COMMENT_PATTERN, '')];
+}
+
+function speculationrulesExternalUrlLabels(text: string): string[] {
+  const candidates = [text.replace(/\\/gu, '')];
+  try {
+    candidates.push(JSON.stringify(JSON.parse(text)));
+  } catch {
+    /* Empty */
+  }
+  candidates.push(decodeJsEscapes(text).replace(/\\/gu, ''));
+  const labels = new Set<string>();
+  for (const candidate of candidates) {
+    for (const entry of DATA_BLOCK_URL_PATTERNS) {
+      if (entry.pattern.test(candidate)) {
+        labels.add(entry.label);
+      }
+    }
+  }
+
+  return [...labels];
+}
+
 function isDataBlockScript(element: Element): boolean {
   const type = element.getAttribute('type');
   if (type === null || type.trim() === '') {
@@ -132,13 +224,14 @@ function collectElements(root: ParentNode): Element[] {
 
 function cssReferenceViolations(css: string): string[] {
   const violations: string[] = [];
-  for (const match of css.matchAll(CSS_URL_PATTERN)) {
+  const normalized = normalizeCss(css);
+  for (const match of normalized.matchAll(CSS_URL_PATTERN)) {
     const value = (match[1] ?? '').trim();
     if (value !== '' && !DATA_URL_PATTERN.test(value)) {
       violations.push(value);
     }
   }
-  for (const match of css.matchAll(CSS_IMPORT_PATTERN)) {
+  for (const match of normalized.matchAll(CSS_IMPORT_PATTERN)) {
     const value = (match[1] ?? '').trim();
     if (value !== '' && !DATA_URL_PATTERN.test(value)) {
       violations.push(value);
@@ -271,6 +364,15 @@ function validateDocument(
         ),
       );
     }
+    if (meta.closest('head') === null) {
+      findings.push(
+        finding(
+          HTML_CSP_PLACEMENT,
+          'Content-Security-Policy meta is only honored inside head',
+          pathFor(meta),
+        ),
+      );
+    }
   }
 
   for (const script of scripts) {
@@ -359,6 +461,28 @@ function validateDocument(
         );
       }
     }
+    if (
+      (localName === 'animate' || localName === 'set') &&
+      ANIMATION_HREF_TARGETS.has(
+        (element.getAttribute('attributeName') ?? '').trim(),
+      )
+    ) {
+      for (const name of ANIMATION_VALUE_ATTRIBUTES) {
+        const value = (element.getAttribute(name) ?? '').trim();
+        if (value === '' || JAVASCRIPT_URL_PATTERN.test(value)) {
+          continue;
+        }
+        if (!externalRefAllowed(localName, name, value)) {
+          findings.push(
+            finding(
+              HTML_EXTERNAL_REF,
+              `external reference is not allowed in ${localName} ${name}: ${value}`,
+              pathFor(element, name),
+            ),
+          );
+        }
+      }
+    }
     if (localName === 'style') {
       for (const violation of cssReferenceViolations(element.textContent)) {
         findings.push(
@@ -384,12 +508,30 @@ function validateDocument(
   }
 
   for (const script of scripts) {
+    if (
+      (script.getAttribute('type') ?? '').trim().toLowerCase() !==
+      SPECULATIONRULES_TYPE
+    ) {
+      continue;
+    }
+    for (const label of speculationrulesExternalUrlLabels(script.textContent)) {
+      findings.push(
+        finding(
+          HTML_DATA_BLOCK_URL,
+          `speculationrules data block must not contain an external URL (${label})`,
+          pathFor(script),
+        ),
+      );
+    }
+  }
+
+  for (const script of scripts) {
     if (isDataBlockScript(script)) {
       continue;
     }
-    const text = script.textContent;
+    const variants = scriptScanVariants(script.textContent);
     for (const sink of INLINE_SCRIPT_SINK_PATTERNS) {
-      if (sink.pattern.test(text)) {
+      if (variants.some((variant) => sink.pattern.test(variant))) {
         findings.push(
           finding(
             HTML_SINK,

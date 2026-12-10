@@ -22,6 +22,7 @@ const sidecarMetadata: SidecarMetadata = {
   ...embeddedMetadata,
   created_at: '2026-12-09T00:00:00.000Z',
   output: 'codebase-map.html',
+  output_sha256: 'a'.repeat(64),
   source_fingerprints: { 'nx-graph': 'sha256:abc' },
   sources: [{ source_type: 'nx-graph', ref: {} }],
   formats: [
@@ -118,6 +119,32 @@ describe('parseSidecarMetadata', () => {
         sources: [{ source_type: 'nx-graph' }],
       }),
     ).toBeUndefined();
+  });
+
+  it('accepts a legacy sidecar without output_sha256', () => {
+    const legacySidecar: Omit<SidecarMetadata, 'output_sha256'> = {
+      ...embeddedMetadata,
+      created_at: '2026-12-09T00:00:00.000Z',
+      output: 'codebase-map.html',
+      source_fingerprints: { 'nx-graph': 'sha256:abc' },
+      sources: [{ source_type: 'nx-graph', ref: {} }],
+      formats: [
+        {
+          format_id: 'html',
+          validated: true,
+          findings_summary: { errors: 0, warnings: 0 },
+        },
+      ],
+    };
+    expect(parseSidecarMetadata(legacySidecar)).toEqual(legacySidecar);
+  });
+
+  it('rejects a malformed output_sha256 when present', () => {
+    for (const hash of ['a'.repeat(63), 'a'.repeat(65), 'A'.repeat(64), '']) {
+      expect(
+        parseSidecarMetadata({ ...sidecarMetadata, output_sha256: hash }),
+      ).toBeUndefined();
+    }
   });
 });
 

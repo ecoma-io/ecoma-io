@@ -12,6 +12,7 @@ const RENDER_CONTEXT: RenderContext = {
   schemaVersion: 1,
   payloadSchemaVersion: 2,
   generatorVersion: '0.1.0',
+  workspaceRoot: '/workspace',
 };
 
 const PAYLOAD = {

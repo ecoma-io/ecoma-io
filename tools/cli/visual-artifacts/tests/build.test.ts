@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdtempSync,
@@ -255,6 +256,7 @@ describe('domain build success path', () => {
       payload_schema_version: number;
       created_at: string;
       output: string;
+      output_sha256: string;
       custom_note: string;
       source_fingerprints: { inline: string };
       sources: { source_type: string; ref: Record<string, unknown> }[];
@@ -285,6 +287,12 @@ describe('domain build success path', () => {
       ],
     });
     expect(sidecar.source_fingerprints.inline).toMatch(/^sha256:/u);
+    expect(sidecar.output_sha256).toMatch(/^[0-9a-f]{64}$/u);
+    expect(sidecar.output_sha256).toBe(
+      createHash('sha256')
+        .update(readFileSync(join(outDir, 'success.html')))
+        .digest('hex'),
+    );
   });
 
   it('fingerprints the canonicalized source wrapper', async () => {

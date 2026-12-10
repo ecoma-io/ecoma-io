@@ -18,7 +18,7 @@ Loại trừ có chủ đích: Markdown/PDF làm artifact output, document/slide
 
 ## CLI usage
 
-CLI cung cấp bốn lệnh: `build`, `validate`, `inspect`, `list`, kèm hai flag `--help` (in usage) và `--version` (in `0.1.0`) trên mọi lệnh. Chạy từ workspace root qua tsx:
+CLI cung cấp bốn lệnh: `build`, `validate`, `inspect`, `list`, kèm hai flag `--help` (in usage) và `--version` (in `0.2.0`) trên mọi lệnh. Chạy từ workspace root qua tsx:
 
 ```bash
 pnpm exec tsx tools/cli/visual-artifacts/index.ts <command> [args]
@@ -38,7 +38,7 @@ visual-artifacts build [<source>] [--source-type inline|nx-graph|video-project] 
 - `<source>`: path tới file JSON nguồn dạng Artifact Model wrapper, bắt buộc khi source type là `inline`; path tới thư mục hyperframes project, bắt buộc khi source type là `video-project`.
 - `--source-type nx-graph` không nhận `<source>`: adapter chạy `pnpm exec nx graph` từ workspace root (cwd của tiến trình), nên chạy lệnh từ repo root để build đúng workspace.
 - `--out`: path file output; kết thúc bằng `.va.json` sẽ bị từ chối vì path đó dành cho sidecar.
-- `--slug <name>`: thay cho `--out` — lưu artifact theo cấu trúc chuẩn `<artifacts-root>/<utc-timestamp>-<slug>/<slug>.<format>` (sidecar nằm cùng thư mục). `<artifacts-root>` mặc định `.visuals-artifacts` dưới cwd, override bằng env `VA_ARTIFACTS_DIR`; `<utc-timestamp>` dạng `YYYYMMDDTHHMMSSZ` (UTC); `<slug>` là kebab-case chữ thường (`[a-z0-9]+(-[a-z0-9]+)*`, sai → exit 2). `--out` và `--slug` không dùng cùng lúc (exit 2). Rebuild cùng slug tạo thư mục timestamped mới; drift được so với sidecar mới nhất của cùng slug trong các thư mục trước đó và báo như với `--out`.
+- `--slug <name>`: thay cho `--out` — lưu artifact theo cấu trúc chuẩn `<artifacts-root>/<utc-timestamp>-<slug>/<slug>.<format>` (sidecar nằm cùng thư mục). `<artifacts-root>` mặc định `.visuals-artifacts` dưới cwd, override bằng env `VA_ARTIFACTS_DIR`; `<utc-timestamp>` dạng `YYYYMMDDTHHMMSSZ` (UTC); `<slug>` là kebab-case chữ thường (`[a-z0-9]+(-[a-z0-9]+)*`, sai → exit 2). Thư mục được cấp phát loại trừ (exclusive `mkdir`): nếu thư mục giây đã tồn tại, timestamp fallback `YYYYMMDDTHHMMSS.mmmZ` — hai build cùng slug trong cùng giây không ghi đè nhau (chi tiết DEC-0007); build fail (error findings hoặc lỗi publication) không để lại thư mục trống. `--out` và `--slug` không dùng cùng lúc (exit 2). Rebuild cùng slug tạo thư mục timestamped mới; drift được so với sidecar mới nhất của cùng slug trong các thư mục trước đó và báo như với `--out`.
 - `--format`: format id, mặc định `html`; dùng `mp4` cho artifact type `video`.
 - `--json`: in một JSON document duy nhất ra stdout thay vì dòng text + từng finding.
 
@@ -80,8 +80,12 @@ Yêu cầu runtime:
 - Render browser: chạy một lần `pnpm exec hyperframes browser ensure` để tải chrome-headless-shell vào cache (`~/.cache/hyperframes`). Nếu thư mục cache là shared và group-writable, chrome từ chối chạy — chmod lại `go-w` hoặc đặt `HYPERFRAMES_CACHE_DIR` trỏ tới thư mục riêng của user. Suite integration tự chạy `hyperframes browser ensure` trước khi render (idempotent, có cache), nên CI chỉ cần giữ cache đó tồn tại giữa các lần chạy nếu muốn tránh tải lại; không có network/cache ghi được thì suite fail với message hướng dẫn provisioning.
 - Project nguồn cần đúng một root composition `[data-composition-id]` trong `index.html` (phần tử composition lồng nhau bên trong một composition khác không bị tính là root); 0 hoặc nhiều hơn một root composition sẽ bị báo `VA-VIDEO-SOURCE-MISSING`, composition fail engine check sẽ bị báo `VA-VIDEO-CHECK-FAILED` — cả hai đều là error findings, không file nào được ghi.
 - Env override timeout: `VA_VIDEO_CHECK_TIMEOUT_MS` cho `hyperframes info` (mặc định 60000) và `hyperframes check` (mặc định 120000); `VA_VIDEO_RENDER_TIMEOUT_MS` cho `hyperframes render` (mặc định 300000). Giá trị là số mili-giây nguyên dương, không hợp lệ thì dùng mặc định.
+- Môi trường subprocess: mọi tiến trình engine chỉ nhận biến môi trường trong allowlist đóng (PATH, HOME, TMPDIR, locale, display, proxy, CA, prefix `XDG_`/`LC_`/`HYPERFRAMES_` — chi tiết DEC-0008), nên secret của repository không rò vào subprocess trừ khi trùng tên allowlist.
+- Cảnh báo external reference: file `.html` trong project tham chiếu URL http(s) hoặc protocol-relative sẽ được báo warning `VA-VIDEO-EXTERNAL-REF` — build vẫn chạy vì render browser có network; video phụ thuộc khả năng truy cập của tham chiếu đó. Không có network isolation và tool không tuyên bố nó.
+- Cập nhật (Ctrl-C, SIGTERM): CLI kill các tiến trình engine còn chạy (SIGTERM cả process group, leo thang SIGKILL sau grace cho tiến trình nuốt SIGTERM), dọn temp dir rồi thoát với exit 130 (SIGINT) hoặc 143 (SIGTERM); publication bị ngắt giữa chừng để lại cặp nhất quán hoặc sidecar vắng mặt — không bao giờ cặp lệch trông giống hợp lệ (chi tiết DEC-0007).
+- File nguồn đổi giữa chừng (size/mtime lệch trước/sau khi fingerprint) → error `VA-VIDEO-SOURCE-CHANGED`, build abort thay vì ghi fingerprint sai.
 
-Metadata render (engine, version, format, fps, kích thước, duration, composition id) được ghi vào sidecar ở trường `render` và được kiểm chứng lại ngay trong lần build — `validate` không hỗ trợ MP4 (exit 2).
+Metadata render (engine, version, format, fps, kích thước, duration, composition id) được ghi vào sidecar ở trường `render`, kèm `output_sha256` (hash bytes output) và được kiểm chứng lại ngay trong lần build. `validate` hỗ trợ MP4: chạy ffprobe độc lập đối chiếu sidecar `render` block, kiểm `output_sha256` — output hoặc sidecar bị thay sau build sẽ bị báo `VA-SIDECAR-HASH-MISMATCH` (exit 1).
 
 Ví dụ với `--json`:
 
@@ -98,7 +102,7 @@ Ví dụ với `--json`:
 
 ### validate
 
-Chạy lại output validator trên một file đã build, gồm ba lớp kiểm tra: format validator (CSP canonical, external refs, restricted sinks, embedded metadata và payload), so khớp static metadata giữa embedded và sidecar trên các field `schema_version`, `artifact_type`, `generator_version`, `payload_schema_version`, và tồn tại của sidecar. Cờ:
+Chạy lại output validator trên một file đã build. Format được chọn theo extension qua validator registry — hiện hỗ trợ `.html` và `.mp4`; extension khác (không có validator) → exit 2 với danh sách format được hỗ trợ. Kiểm tra gồm: format validator (html: CSP canonical + vị trí trong `<head>`, external refs, restricted sinks/elements, embedded metadata và payload; mp4: ffprobe container/codec/duration/kích thước/fps so với sidecar `render` block), ràng buộc `output_sha256` giữa sidecar và bytes output (`VA-SIDECAR-HASH-MISMATCH` khi thiếu hoặc lệch), tồn tại của sidecar (`VA-SIDECAR-MISSING`) và — chỉ với html — so khớp static metadata giữa embedded và sidecar trên các field `schema_version`, `artifact_type`, `generator`, `generator_version`, `payload_schema_version`. Cờ:
 
 - `<output>`: path file output đã build, bắt buộc.
 - `--json`: in một JSON document duy nhất ra stdout.
@@ -132,7 +136,7 @@ In metadata nhúng và tóm tắt sidecar của một output, không validate. P
     "schema_version": 1,
     "artifact_type": "codebase-map",
     "generator": "visual-artifacts",
-    "generator_version": "0.1.0",
+    "generator_version": "0.2.0",
     "payload_schema_version": 2
   },
   "sidecar": {
@@ -169,7 +173,7 @@ In registry hiện tại: artifact types (kèm payload schema version và author
 
 - `0`: thành công, không error finding.
 - `1`: chạy xong nhưng có ít nhất một error finding (build, validate).
-- `2`: usage error hoặc lỗi IO/source — thiếu argument/option, `--out` kết thúc `.va.json`, source không đọc được hoặc JSON hỏng, payload vi phạm schema, output file không đọc được, cặp artifact type/format không có renderer, render video thất bại (thiếu browser/ffmpeg, exit khác 0, timeout), ffprobe không chạy được khi kiểm chứng MP4, `validate` trên file MP4 không được hỗ trợ.
+- `2`: usage error hoặc lỗi IO/source — thiếu argument/option, `--out` kết thúc `.va.json`, source không đọc được hoặc JSON hỏng, payload vi phạm schema, output file không đọc được, cặp artifact type/format không có renderer, `validate` trên extension không có validator, render video thất bại (thiếu browser/ffmpeg, exit khác 0, timeout), ffprobe không chạy được khi kiểm chứng MP4.
 
 ## Agent Skill usage
 
@@ -177,10 +181,13 @@ Skill `.agents/skills/visual-artifacts` điều phối agent qua CLI: trigger co
 
 ## Implementation status
 
-Phase 2 (CLI foundation), Phase 3 (HTML artifact vertical slice) và Phase 4 (video artifact) đã hoàn thành theo `docs/architecture.md`, `docs/design/contracts.md` và `docs/design/video.md`: domain layer (registry, schema validation draft 2020-12, canonicalization + fingerprint, embedded JSON serializer, canonical CSP, sidecar atomic write, version guard), source adapters `inline`, `nx-graph` (enrich `description` từ `project.json` metadata) và `video-project`, HTML renderer codebase-map (elkjs layout, boundary regions, sublabel, edge label/variant, pan/zoom, hover highlights, details drawer, tìm kiếm, legend filter), video renderer MP4 (hyperframes render + ffmpeg/ffprobe static), HTML output validator, MP4 output validator (ffprobe container facts), và bốn lệnh CLI trên. Payload `codebase-map` là schema v2 (curated semantics: `boundaries`, `sublabel`/`tag`, edge `label`/`variant` — chi tiết trong `docs/design/contracts.md`, mục payload schema v2; payload v1 cũ vẫn build/validate được). Kiểm thử: unit colocated trong `src/` và integration trong `tests/`.
+Phase 2 (CLI foundation), Phase 3 (HTML artifact vertical slice) và Phase 4 (video artifact) đã hoàn thành theo `docs/architecture.md`, `docs/design/contracts.md` và `docs/design/video.md`: domain layer (registry, schema validation draft 2020-12, canonicalization + fingerprint, embedded JSON serializer, canonical CSP, sidecar atomic write, version guard), source adapters `inline`, `nx-graph` (enrich `description` từ `project.json` metadata) và `video-project`, HTML renderer codebase-map (elkjs layout, boundary regions, sublabel, edge label/variant, pan/zoom, hover highlights, details drawer, tìm kiếm, legend filter), video renderer MP4 (hyperframes render + ffmpeg/ffprobe static), HTML output validator, MP4 output validator (ffprobe container facts), và bốn lệnh CLI trên. Payload `codebase-map` là schema v2 (curated semantics: `boundaries`, `sublabel`/`tag`, edge `label`/`variant` — chi tiết trong `docs/design/contracts.md`, mục payload schema v2; payload v1 cũ vẫn build/validate được). Kiểm thử: unit colocated trong `src/` và integration trong `tests/`. Increment hardening post-merge (generator `0.2.0`): cấp phát thư mục slug loại trừ + staged publication với `output_sha256` (DEC-0007), trust model video (env allowlist, process-group kill, temp cleanup, signal handling) + fingerprint nội dung source video (DEC-0008), validator MP4 độc lập ffprobe và `validate` hỗ trợ `.mp4`, HTML gate mở rộng (CSP placement, navigation/window.open sinks, CSS escape normalization, `base`/`portal`, speculationrules URL scan) — residual được công khai ở architecture.md.
 
 ## Current limits
 
 - Hai artifact type: `codebase-map` (payload schema v2) và `video` (payload schema v1), hai format: `html` và `mp4`.
-- `validate` chỉ kiểm tra format `html`; MP4 được kiểm chứng tại build time và `validate` trên MP4 bị từ chối (exit 2); chưa có cờ chọn format.
+- `validate` route theo extension (`.html`, `.mp4`); chưa có cờ chọn format.
 - Determinism video cùng máy; cross-machine (`--docker` pin) là follow-up.
+- HTML: không có runtime isolation — static validation + CSP là toàn bộ gate; navigation exfiltration và mXSS là residual risk được công khai (architecture.md Security model). Mở artifact trong browser profile cách ly.
+- Video: engine subprocess không có network isolation (browser render có network như tiến trình thường); trust model khai báo ở DEC-0008.
+- Sidecar schema cho phép `output_sha256` vắng mặt (không breaking với sidecar cũ) — sidecar thiếu field sẽ fail `validate` với `VA-SIDECAR-HASH-MISMATCH`; build từ version 0.2.0 luôn ghi field này.

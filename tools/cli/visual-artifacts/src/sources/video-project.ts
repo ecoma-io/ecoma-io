@@ -1,12 +1,16 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 
-import { errorMessage, run } from '@workspace/process';
+import { errorMessage } from '@workspace/process';
 import { JSDOM } from 'jsdom';
 
-import { isPlainObject, fingerprint } from '../domain/canonical';
-import { VIDEO_CHECK_FAILED, VIDEO_SOURCE_MISSING } from '../domain/codes';
+import { fingerprint, isPlainObject } from '../domain/canonical';
+import {
+  VIDEO_CHECK_FAILED,
+  VIDEO_EXTERNAL_REF,
+  VIDEO_SOURCE_CHANGED,
+  VIDEO_SOURCE_MISSING,
+} from '../domain/codes';
 import { ArtifactError } from '../domain/errors';
 import { SUPPORTED_SCHEMA_VERSION } from '../domain/versions';
 import type {
@@ -17,6 +21,17 @@ import type {
   SourceRef,
 } from '../domain/types';
 import { videoArtifactType } from '../domain/types/video';
+import {
+  VIDEO_CHECK_MAX_BUFFER_BYTES,
+  VIDEO_INFO_MAX_BUFFER_BYTES,
+  createRegisteredTempDir,
+  releaseTempDir,
+  runVideoEngine,
+} from '../video-process';
+import {
+  collectProjectFiles,
+  videoContentFingerprint,
+} from '../video-fingerprint';
 import {
   envTimeoutMs,
   hyperframesProcessEnv,
@@ -106,6 +121,69 @@ export function videoSubprocessTimeoutMs(defaultMs: number): number {
   return envTimeoutMs('VA_VIDEO_CHECK_TIMEOUT_MS', defaultMs);
 }
 
+const EXTERNAL_URL_PATTERN = /(?:(?:https?:)?\/\/[^\s"'<>`/])[^\s"'<>`]*/gi;
+
+export function findExternalUrls(html: string): string[] {
+  return [...html.matchAll(EXTERNAL_URL_PATTERN)].map((match) => match[0]);
+}
+
+function htmlFilesUnder(root: string): string[] {
+  const files: string[] = [];
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const path = join(current, entry.name);
+      if (entry.isSymbolicLink()) {
+        let target;
+        try {
+          target = statSync(path);
+        } catch {
+          continue;
+        }
+        if (target.isFile() && entry.name.endsWith('.html')) {
+          files.push(path);
+        }
+        continue;
+      }
+      if (entry.isDirectory()) {
+        if (entry.name === '.hyperframes') {
+          continue;
+        }
+        walk(path);
+      } else if (entry.isFile() && entry.name.endsWith('.html')) {
+        files.push(path);
+      }
+    }
+  };
+  walk(root);
+
+  return files;
+}
+
+function externalRefFindings(projectCopy: string): Finding[] {
+  const findings: Finding[] = [];
+  for (const htmlPath of htmlFilesUnder(projectCopy)) {
+    const rel = relative(projectCopy, htmlPath);
+    let html: string;
+    try {
+      html = readFileSync(htmlPath, 'utf8');
+    } catch (error) {
+      throw new ArtifactError(
+        `cannot scan ${rel} for external references: ${errorMessage(error)}`,
+      );
+    }
+    if (findExternalUrls(html).length > 0) {
+      findings.push({
+        code: VIDEO_EXTERNAL_REF,
+        severity: 'warning',
+        path: rel,
+        message: `${rel} references external http(s) or protocol-relative URL(s); builds are network-enabled, so renders depend on the reachability of those references`,
+      });
+    }
+  }
+
+  return findings;
+}
+
 function truncated(value: string): string {
   return value.length > 400 ? `${value.slice(0, 400)}…` : value;
 }
@@ -143,12 +221,15 @@ async function runHyperframes(
   args: readonly string[],
   cwd: string,
   timeoutMs: number,
+  maxBufferBytes: number,
 ): Promise<VideoSubprocessResult> {
-  const result = await run(hyperframesSpawnArgv(args), {
+  const result = await runVideoEngine(hyperframesSpawnArgv(args), {
     cwd,
     env: hyperframesProcessEnv(),
     timeoutMs,
+    maxBufferBytes,
   });
+
   return {
     timedOut: result.timedOut,
     spawnMessage: result.spawnError?.message,
@@ -162,10 +243,11 @@ function adapterOutput(
   ref: SourceRef,
   payload: unknown,
   findings: Finding[],
+  contentFingerprint?: string,
 ): AdapterOutput {
   return {
     payload,
-    fingerprint: fingerprint(payload),
+    fingerprint: contentFingerprint ?? fingerprint(payload),
     provenance: { sourceType: 'video-project', ref },
     findings,
   };
@@ -194,7 +276,7 @@ export const videoProjectSourceAdapter: SourceAdapter = {
         `video project source ${projectDir} is not a directory`,
       );
     }
-    const tempDir = mkdtempSync(join(tmpdir(), 'visual-artifacts-video-'));
+    const tempDir = createRegisteredTempDir('visual-artifacts-video-');
     const projectCopy = join(tempDir, basename(projectDir));
     const findings: Finding[] = [];
     const failWith = (payload: unknown): AdapterOutput =>
@@ -207,6 +289,7 @@ export const videoProjectSourceAdapter: SourceAdapter = {
           `cannot copy video project ${projectDir} to a temp directory: ${errorMessage(error)}`,
         );
       }
+      findings.push(...externalRefFindings(projectCopy));
       let indexHtml: string;
       try {
         indexHtml = readFileSync(join(projectCopy, 'index.html'), 'utf8');
@@ -239,6 +322,7 @@ export const videoProjectSourceAdapter: SourceAdapter = {
         infoArgs(),
         projectCopy,
         videoSubprocessTimeoutMs(VIDEO_INFO_TIMEOUT_MS),
+        VIDEO_INFO_MAX_BUFFER_BYTES,
       );
       if (
         infoResult.timedOut ||
@@ -267,6 +351,7 @@ export const videoProjectSourceAdapter: SourceAdapter = {
         checkArgs(),
         projectCopy,
         videoSubprocessTimeoutMs(VIDEO_CHECK_TIMEOUT_MS),
+        VIDEO_CHECK_MAX_BUFFER_BYTES,
       );
       if (
         checkResult.timedOut ||
@@ -290,6 +375,28 @@ export const videoProjectSourceAdapter: SourceAdapter = {
         fps: effectiveFps(root.dataFps),
         sourceDir: relative(context.workspaceRoot, projectDir),
       };
+      const walked = collectProjectFiles(projectCopy);
+      if (walked.changedDuringWalk !== undefined) {
+        findings.push({
+          code: VIDEO_SOURCE_CHANGED,
+          severity: 'error',
+          path: walked.changedDuringWalk,
+          message: `project file ${walked.changedDuringWalk} changed or could not be read while the content fingerprint was computed (size or mtime changed between the pre-read and post-read stat)`,
+        });
+        return failWith({});
+      }
+      const contentFingerprint = videoContentFingerprint(
+        {
+          title: descriptor.title,
+          compositionId: descriptor.compositionId,
+          duration_s: descriptor.duration_s,
+          width: descriptor.width,
+          height: descriptor.height,
+          fps: descriptor.fps,
+        },
+        walked.files,
+      );
+
       return adapterOutput(
         ref,
         {
@@ -298,9 +405,10 @@ export const videoProjectSourceAdapter: SourceAdapter = {
           payload: descriptor,
         },
         findings,
+        contentFingerprint,
       );
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      releaseTempDir(tempDir);
     }
   },
 };

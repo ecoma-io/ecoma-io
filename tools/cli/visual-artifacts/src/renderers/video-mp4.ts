@@ -1,12 +1,17 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
-import { errorMessage, run } from '@workspace/process';
+import { errorMessage } from '@workspace/process';
 
 import { ArtifactError } from '../domain/errors';
 import type { RenderContext, RenderedOutput } from '../domain/types';
 import { parseVideoDescriptor } from '../domain/types/video';
+import {
+  VIDEO_RENDER_MAX_BUFFER_BYTES,
+  createRegisteredTempDir,
+  releaseTempDir,
+  runVideoEngine,
+} from '../video-process';
 import {
   envTimeoutMs,
   hyperframesProcessEnv,
@@ -61,10 +66,10 @@ export const videoMp4Renderer = {
   formatId: 'mp4',
   async render(
     payload: unknown,
-    _context: RenderContext,
+    context: RenderContext,
   ): Promise<RenderedOutput> {
     const descriptor = parseVideoDescriptor(payload);
-    const sourceDir = resolve(process.cwd(), descriptor.sourceDir);
+    const sourceDir = resolve(context.workspaceRoot, descriptor.sourceDir);
     let sourceStat;
     try {
       sourceStat = statSync(sourceDir);
@@ -78,9 +83,7 @@ export const videoMp4Renderer = {
         `the video project source ${sourceDir} is not a directory`,
       );
     }
-    const tempDir = mkdtempSync(
-      join(tmpdir(), 'visual-artifacts-video-render-'),
-    );
+    const tempDir = createRegisteredTempDir('visual-artifacts-video-render-');
     const projectCopy = join(tempDir, basename(sourceDir));
     const outputPath = join(tempDir, 'artifact.mp4');
     try {
@@ -95,12 +98,13 @@ export const videoMp4Renderer = {
         'VA_VIDEO_RENDER_TIMEOUT_MS',
         VIDEO_RENDER_TIMEOUT_MS,
       );
-      const result = await run(
+      const result = await runVideoEngine(
         hyperframesSpawnArgv(renderArgs(descriptor.fps, outputPath)),
         {
           cwd: projectCopy,
           env: hyperframesProcessEnv(),
           timeoutMs: renderTimeoutMs,
+          maxBufferBytes: VIDEO_RENDER_MAX_BUFFER_BYTES,
         },
       );
       if (
@@ -135,7 +139,7 @@ export const videoMp4Renderer = {
         sidecarPatch: renderSidecarPatch(descriptor, hyperframesVersion()),
       };
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      releaseTempDir(tempDir);
     }
   },
 };
