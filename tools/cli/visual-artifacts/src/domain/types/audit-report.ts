@@ -351,7 +351,7 @@ export const auditReportArtifactType: ArtifactTypeEntry = defineArtifactType({
         'ASVS-scoped assessment of the visual artifacts pipeline: two controls satisfied with repository evidence, one partial, one not assessed.',
       subject: {
         commit:
-          '5a3836ec06aac5e5171b79cb96a2178be9ecdd65217476bc3f3d2fc37a52e8b3',
+          '5f15cd098777511263d7b77644d3d09d51b68984a93860959d28f69d39882d83',
         scope: 'tools/cli/visual-artifacts',
         projects: ['visual-artifacts-cli'],
       },
@@ -427,7 +427,7 @@ export const auditReportArtifactType: ArtifactTypeEntry = defineArtifactType({
             'Two pinned tools received minor updates without a fresh review; the gap is accepted until the next toolchain review.',
           approved_by: 'platform-team',
           expires_commit:
-            '5a3836ec06aac5e5171b79cb96a2178be9ecdd65217476bc3f3d2fc37a52e8b3',
+            '5f15cd098777511263d7b77644d3d09d51b68984a93860959d28f69d39882d83',
         },
       ],
       findings: [

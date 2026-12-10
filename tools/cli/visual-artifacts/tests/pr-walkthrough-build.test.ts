@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -160,6 +161,11 @@ beforeAll(() => {
   headOid = git(['rev-parse', 'HEAD']).trim();
   workspace = mkdtempSync(join(tmpdir(), 'visual-artifacts-walk-e2e-out-'));
   entryDir = mkdtempSync(join(tmpdir(), 'visual-artifacts-walk-entry-'));
+  symlinkSync(
+    join(WORKSPACE_ROOT, 'node_modules'),
+    join(entryDir, 'node_modules'),
+    'dir',
+  );
   entryPath = join(entryDir, 'walkthrough-cli-entry.mts');
   writeFileSync(
     entryPath,

@@ -401,7 +401,7 @@ export const architectureAssessmentArtifactType: ArtifactTypeEntry =
           'Assessment of the visual artifacts registry boundary: one accepted tech-debt finding about the centralized registration site and one follow-up recommendation.',
         subject: {
           commit:
-            '5a3836ec06aac5e5171b79cb96a2178be9ecdd65217476bc3f3d2fc37a52e8b3',
+            '5f15cd098777511263d7b77644d3d09d51b68984a93860959d28f69d39882d83',
           scope: 'tools/cli/visual-artifacts',
           projects: ['visual-artifacts-cli'],
         },

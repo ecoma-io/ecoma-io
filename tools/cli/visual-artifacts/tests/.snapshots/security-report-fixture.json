@@ -1,6 +1,6 @@
 {
   "case": "security-report-fixture",
-  "artifact": "/tmp/va-wqa-goldens-8G8lOY/security-report.html",
+  "artifact": "/tmp/tmp.1Vbj3c6DR5/security-report.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 67392,
-    "sha256": "9f691e5405588c246e2408a240344642b19bba4670ba8aee4cf13e2bfee20af2",
+    "bytes": 67783,
+    "sha256": "1aaaf32ff48f3aa9d4886d8924b80342a86dd9f371a6ef9fd013814abfd12cf8",
     "width": 1440,
     "height": 900
   },

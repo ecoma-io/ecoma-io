@@ -184,7 +184,7 @@ describe('audit report content gates', () => {
       {
         artifact_path: 'reports/absent.html',
         commit:
-          '5a3836ec06aac5e5171b79cb96a2178be9ecdd65217476bc3f3d2fc37a52e8b3',
+          '5f15cd098777511263d7b77644d3d09d51b68984a93860959d28f69d39882d83',
       },
     ];
     const findings = await runCheck('audit-semantics', payload);

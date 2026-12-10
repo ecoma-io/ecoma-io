@@ -482,7 +482,7 @@ export const dependencyAuditArtifactType: ArtifactTypeEntry =
           'Lockfile inventory and supply-chain posture for the pnpm workspace: one open finding about floating dev ranges, with the lockfile and pinned toolchain as compensating controls.',
         subject: {
           commit:
-            '5a3836ec06aac5e5171b79cb96a2178be9ecdd65217476bc3f3d2fc37a52e8b3',
+            '5f15cd098777511263d7b77644d3d09d51b68984a93860959d28f69d39882d83',
           scope: '.',
         },
         inventory: {
