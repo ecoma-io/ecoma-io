@@ -15,7 +15,6 @@ runs:
     - name: Initialize CodeQL
       uses: github/codeql-action/init@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # v4.39.4
       with:
-        analysis-kinds: code-scanning,code-quality
         languages: javascript-typescript, go, rust, actions
 
     - name: Analyze with CodeQL

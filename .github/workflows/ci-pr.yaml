@@ -28,41 +28,14 @@ jobs:
       contents: read
       security-events: write
     uses: $/.github/workflows/_scan.yaml
-
-  code-review:
-    name: code-review
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup Project
-        uses: $/.github/actions/setup-project
-        with:
-          go: true
-          node: false
-          node-deps: false
-
-      - name: AI code review
-        uses: $/.github/actions/ai-code-review
-        env:
-          CODE_REVIEW_BASE_URL: ${{ secrets.ECOMA_LLM_BASE_URL }}
-          CODE_REVIEW_API_KEY: ${{ secrets.ECOMA_LLM_API_KEY }}
-        with:
-          base: ${{ github.event.pull_request.base.sha }}
-          head: ${{ github.event.pull_request.head.sha }}
+    secrets:
+      ECOMA_LLM_BASE_URL: ${{ secrets.ECOMA_LLM_BASE_URL }}
+      ECOMA_LLM_API_KEY: ${{ secrets.ECOMA_LLM_API_KEY }}
 
   gate:
     name: gate
     if: always()
-    needs: [check, scan, code-review]
+    needs: [check, scan]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

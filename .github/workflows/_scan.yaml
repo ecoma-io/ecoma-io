@@ -2,12 +2,19 @@ name: Scan
 
 on:
   workflow_call:
+    secrets:
+      ECOMA_LLM_BASE_URL:
+        description: 'LLM endpoint for the PR code review; unused outside pull_request runs.'
+        required: false
+      ECOMA_LLM_API_KEY:
+        description: 'LLM API key for the PR code review; unused outside pull_request runs.'
+        required: false
 
 jobs:
   code-quality:
     name: code-quality
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     permissions:
       contents: read
       security-events: write
@@ -21,18 +28,32 @@ jobs:
 
       - name: Setup Project
         uses: $/.github/actions/setup-project
+        with:
+          go: true
+          node: true
+          node-deps: true
 
-      - parallel: 
-        - name: Scan with CodeQL        
+      - parallel:
+        - name: Scan with CodeQL
           uses: $/.github/actions/codeql-scan
           id: codeql
-        
+
         - name: Scan dependencies with osv-scan
           uses: $/.github/actions/osv-scan
           with:
             category: /osv-scanner
 
-        - name:  Scan dependencies with trivy
+        - name: Scan dependencies with trivy
           uses: $/.github/actions/trivy-fs-scan
           with:
             scanners: vuln
+
+        - name: AI code review
+          if: github.event_name == 'pull_request'
+          uses: $/.github/actions/ai-code-review
+          env:
+            CODE_REVIEW_BASE_URL: ${{ secrets.ECOMA_LLM_BASE_URL }}
+            CODE_REVIEW_API_KEY: ${{ secrets.ECOMA_LLM_API_KEY }}
+          with:
+            base: ${{ github.event.pull_request.base.sha }}
+            head: ${{ github.event.pull_request.head.sha }}
