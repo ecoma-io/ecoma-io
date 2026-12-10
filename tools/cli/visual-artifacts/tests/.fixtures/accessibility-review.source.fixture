@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "artifact_type": "accessibility-review",
+  "payload": {
+    "title": "Dialog primitive accessibility review",
+    "lang": "en",
+    "subject": "EcomaDialog (libs/ui/primitives/dialog)",
+    "summary": "Keyboard and focus behavior is delegated to reka-ui Dialog parts; contrast relies on ui-foundation token pairs.",
+    "criteria": ["2.1.1", "2.1.2", "2.4.3", "2.4.7", "1.4.3", "1.4.11", "4.1.2"],
+    "semantics": [
+      {
+        "id": "dialog-reka-parts",
+        "part": "Dialog implementation",
+        "claim": "Focus trap, Escape handling and aria wiring come from reka-ui Dialog primitives.",
+        "expect": ["reka-ui", "DialogContent", "aria-describedby"],
+        "source": {
+          "path": "libs/ui/primitives/dialog/src/lib/dialog.vue",
+          "lineRange": [1, 67]
+        }
+      },
+      {
+        "id": "dialog-description-wiring",
+        "part": "Description wiring",
+        "claim": "The content part forwards aria-describedby so screen readers announce the dialog description.",
+        "expect": ["aria-describedby"],
+        "source": {
+          "path": "libs/ui/primitives/dialog/src/lib/dialog.vue",
+          "lineRange": [1, 67]
+        }
+      }
+    ],
+    "verification": [
+      {
+        "id": "focus-order",
+        "aspect": "focus",
+        "method": "Source inspection of reka-ui DialogContent focus wiring.",
+        "result": "pass",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "libs/ui/primitives/dialog/src/lib/dialog.vue",
+            "path": "libs/ui/primitives/dialog/src/lib/dialog.vue",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "id": "keyboard-escape",
+        "aspect": "keyboard",
+        "method": "Source inspection of reka-ui Escape and tab semantics.",
+        "result": "pass",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "libs/ui/primitives/dialog/src/lib/dialog.vue",
+            "path": "libs/ui/primitives/dialog/src/lib/dialog.vue",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "id": "contrast-tokens",
+        "aspect": "contrast",
+        "method": "Foreground and background pairs come from token pairs reviewed in the design-token catalog.",
+        "result": "pass",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "libs/foundation/ui-foundation/src/styles/foundation.css",
+            "path": "libs/foundation/ui-foundation/src/styles/foundation.css",
+            "line": 1
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "id": "trigger-context-loss",
+        "title": "Initial focus can land without trigger context",
+        "criteria": ["2.4.3"],
+        "severity": "moderate",
+        "status": "potential",
+        "summary": "When the dialog opens from different triggers, focus lands on the content container first; screen-reader users may lose the triggering context unless the consumer moves focus deliberately.",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "libs/ui/primitives/dialog/src/lib/dialog.vue",
+            "path": "libs/ui/primitives/dialog/src/lib/dialog.vue",
+            "line": 1
+          }
+        ]
+      }
+    ]
+  }
+}

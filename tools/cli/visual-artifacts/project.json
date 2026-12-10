@@ -18,7 +18,13 @@
       "Render video to MP4 by delegating to the pinned hyperframes engine and validate the container with ffprobe.",
       "Validate HTML artifacts standalone: canonical CSP, external-ref and sink scans, metadata equality.",
       "Expose citty commands build, validate, inspect, list with exit contract 0 success, 1 findings, 2 usage error.",
-      "Emit machine-readable JSON for every command under --json with a single document on stdout."
+      "Emit machine-readable JSON for every command under --json with a single document on stdout.",
+      "Provide the ui-component source adapter: discovers UI primitives, compiles SFCs build-time and SSR-renders examples.",
+      "Provide the ui-catalog artifact type: component cells with real rendered markup, variant axes and source references.",
+      "Provide the feature-design artifact type: screen node trees with annotated component props and transition maps.",
+      "Provide the ui-prototype artifact type: dual-mode policy with static SSR default and opt-in live runtime bundle.",
+      "Provide the accessibility-review type: WCAG 2.2 claims grep-backed against primitive sources, evidence-gated.",
+      "Compile Tailwind CSS 4 and Vue SFCs at build time only under canonical runtime aliases; no eval-capable bundle."
     ],
     "nonResponsibilities": [
       "Does not open or run artifacts in a browser; the CLI only generates and validates files.",
@@ -27,7 +33,10 @@
       "Does not implement learning packages; they join via the registry in a later phase.",
       "Does not implement a custom video editor or render engine; video is thin orchestration of pinned hyperframes.",
       "Does not own the agent skill; the skill orchestrates the CLI without duplicating its logic.",
-      "Does not provide graph layout to artifacts at runtime; elkjs runs build-time only."
+      "Does not provide graph layout to artifacts at runtime; elkjs runs build-time only.",
+      "Does not ship a Vue runtime, component library or Tailwind runtime; all compilation is build-time, output standalone.",
+      "Does not judge accessibility compliance; it gates the shape and source-backing of claims, humans decide verdicts.",
+      "Does not modify UI primitives or foundation tokens; it reads them through the ui-component and ui-foundation adapters."
     ]
   }
 }

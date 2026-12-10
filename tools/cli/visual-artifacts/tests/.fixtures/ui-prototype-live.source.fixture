@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "artifact_type": "ui-prototype",
+  "payload": {
+    "title": "Dialog confirmation prototype",
+    "lang": "en",
+    "mode": "live",
+    "startScreen": "confirm",
+    "screens": [
+      {
+        "id": "confirm",
+        "title": "Confirm the action",
+        "render": {
+          "kind": "live",
+          "tree": {
+            "component": "EcomaButton",
+            "props": {
+              "variant": "default",
+              "size": "default",
+              "data-va-go": "done"
+            },
+            "slots": { "default": "Confirm and continue" }
+          }
+        }
+      },
+      {
+        "id": "done",
+        "title": "Action confirmed",
+        "render": {
+          "kind": "live",
+          "tree": {
+            "component": "EcomaBadge",
+            "props": { "variant": "secondary" },
+            "slots": { "default": "Confirmed" }
+          }
+        }
+      }
+    ],
+    "transitions": [{ "from": "confirm", "on": "confirm", "to": "done" }]
+  }
+}
