@@ -1,5 +1,5 @@
 {
-  "extends": "../../../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
     "declaration": true,
@@ -12,10 +12,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "index.ts"],
-  "exclude": ["vitest.config.mts", "src/**/*.test.ts", "src/**/*.spec.ts"],
-  "references": [
-    {
-      "path": "../english-validator/tsconfig.lib.json"
-    }
-  ]
+  "exclude": ["vitest.config.mts", "src/**/*.test.ts", "src/**/*.spec.ts"]
 }

@@ -38,7 +38,9 @@
       "@workspace/ui-ecoma-logo": [
         "./libs/ui/primitives/ecoma-logo/src/index.ts"
       ],
-      "@workspace/ui-foundation": ["./libs/ui/foundation/src/index.ts"],
+      "@workspace/ui-foundation": [
+        "./libs/foundation/ui-foundation/src/index.ts"
+      ],
       "@workspace/ui-input": ["./libs/ui/primitives/input/src/index.ts"],
       "@workspace/ui-label": ["./libs/ui/primitives/label/src/index.ts"],
       "@workspace/ui-textarea": ["./libs/ui/primitives/textarea/src/index.ts"],

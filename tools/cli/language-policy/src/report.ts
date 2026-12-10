@@ -1,5 +1,5 @@
-import type { Finding as EnglishFinding } from '../../../../libs/foundation/quality/english-validator/index';
-import type { Finding as ViEnFinding } from '../../../../libs/foundation/quality/vi-en-validator/index';
+import type { Finding as EnglishFinding } from '../../../../libs/engineering/english-validator/index';
+import type { Finding as ViEnFinding } from '../../../../libs/engineering/vi-en-validator/index';
 
 /** Nhãn ngôn ngữ nguồn mà finding được trích xuất từ đó. */
 export type SourceLanguage =

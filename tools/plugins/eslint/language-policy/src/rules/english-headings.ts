@@ -1,5 +1,5 @@
 import type { Rule } from 'eslint';
-import { validateEnglishOnly } from '../../../../../../libs/foundation/quality/english-validator/index';
+import { validateEnglishOnly } from '../../../../../../libs/engineering/english-validator/index';
 
 import { describeFindings } from './findings';
 

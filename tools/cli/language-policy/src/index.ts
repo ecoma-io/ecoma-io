@@ -26,8 +26,8 @@ import {
   type ReportedFinding,
   type SourceLanguage,
 } from './report';
-import { validateEnglishOnly } from '../../../../libs/foundation/quality/english-validator/index';
-import { validateViEn } from '../../../../libs/foundation/quality/vi-en-validator/index';
+import { validateEnglishOnly } from '../../../../libs/engineering/english-validator/index';
+import { validateViEn } from '../../../../libs/engineering/vi-en-validator/index';
 
 // Khởi động ở 0 để các session đang chạy không bị gãy loạt; tăng dần khi
 // repo đã dịch xong.

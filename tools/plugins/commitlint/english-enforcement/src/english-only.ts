@@ -3,7 +3,7 @@
 // message không chứa emoji. Chỉ verdict BLOCK mới fail (error); REVIEW chỉ
 // tồn tại trong API của thư viện, không bao giờ surface ở hook.
 
-import { validateEnglishOnly } from '../../../../../libs/foundation/quality/english-validator/index';
+import { validateEnglishOnly } from '../../../../../libs/engineering/english-validator/index';
 
 // Phần `parsed` của commitlint mà rule dùng; body/footer có thể null.
 export interface ParsedCommit {

@@ -28,7 +28,7 @@
       "path": "./tsconfig.lib.json"
     },
     {
-      "path": "../../../../libs/foundation/quality/english-validator/tsconfig.lib.json"
+      "path": "../../../../libs/engineering/english-validator/tsconfig.lib.json"
     }
   ]
 }

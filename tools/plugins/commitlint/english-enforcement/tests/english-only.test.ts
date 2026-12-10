@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateEnglishOnly } from '../../../../../libs/foundation/quality/english-validator/index';
+import { validateEnglishOnly } from '../../../../../libs/engineering/english-validator/index';
 import { asciiHeaderRule } from '../src/ascii-header';
 import { englishOnlyRule } from '../src/english-only';
 

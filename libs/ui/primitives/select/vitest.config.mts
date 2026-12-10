@@ -1,19 +1,12 @@
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vitest/config';
-import { fileURLToPath } from 'node:url';
 
 export default defineConfig(() => ({
   cacheDir: '../../../../.cache/vite/libs/ui/primitives/select',
   plugins: [vue()],
   root: import.meta.dirname,
   resolve: {
-    alias: {
-      // Vitest không đọc tsconfig paths: map bare specifier của ui-foundation
-      // về source, giống cách storybook resolve qua tsconfigPaths.
-      '@workspace/ui-foundation': fileURLToPath(
-        new URL('../../foundation/src/index.ts', import.meta.url),
-      ),
-    },
+    tsconfigPaths: true,
   },
   test: {
     coverage: {

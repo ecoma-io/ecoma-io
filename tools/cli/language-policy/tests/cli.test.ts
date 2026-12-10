@@ -29,7 +29,7 @@ const COPY_MAP: Readonly<Record<string, string>> = {
   'clean/clean.go.fixture': 'clean/clean.go',
   'exempt/skipped.test.ts.fixture': 'src/skipped.test.ts',
   'exempt/words/custom.ts.fixture':
-    'libs/foundation/quality/english-validator/src/words/custom.ts',
+    'libs/engineering/english-validator/src/words/custom.ts',
   'exempt/locales/app.vue.fixture': 'locales/app.vue',
   'exempt/snap/inner.go.fixture': '.snapshots/inner.go',
   'unknown/data.json': 'data.json',
@@ -275,7 +275,7 @@ describe('language-policy CLI end to end', () => {
   it('exits 0 with no output for exempted paths, unknown extensions and clean files', () => {
     const result = runCli([
       'src/skipped.test.ts',
-      'libs/foundation/quality/english-validator/src/words/custom.ts',
+      'libs/engineering/english-validator/src/words/custom.ts',
       'locales/app.vue',
       '.snapshots/inner.go',
       'data.json',
@@ -337,7 +337,7 @@ describe('language-policy CLI end to end', () => {
     expect(findings.some((f) => f.includes('skipped.test.ts'))).toBe(false);
     expect(
       findings.some((f) =>
-        f.startsWith('libs/foundation/quality/english-validator/src/words/'),
+        f.startsWith('libs/engineering/english-validator/src/words/'),
       ),
     ).toBe(false);
     expect(findings.some((f) => f.startsWith('locales/'))).toBe(false);

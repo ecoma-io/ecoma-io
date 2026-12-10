@@ -15,7 +15,7 @@
   "exclude": ["vitest.config.mts", "src/**/*.test.ts"],
   "references": [
     {
-      "path": "../../foundation/tsconfig.lib.json"
+      "path": "../../../foundation/ui-foundation/tsconfig.lib.json"
     },
     {
       "path": "../../primitives/label/tsconfig.lib.json"
