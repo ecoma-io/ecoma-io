@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "knowledge-cli",
+  "sourceRoot": "tools/cli/knowledge/src",
+  "tags": ["kind:tooling"],
+  "implicitDependencies": ["domain-model", "knowledge-model"],
+  "metadata": {
+    "description": "Knowledge engine CLI: validate, graph, inspect, link, scan, impact, evidence, baseline and reconcile.",
+    "purpose": "Keep domain knowledge tied to real source and verification evidence, with AI proposals that never self-approve.",
+    "responsibilities": [
+      "Load and schema-validate canonical artifacts and proposals from YAML.",
+      "Report semantic graph edges, duplicates and unresolved relations.",
+      "Scan TypeScript declarations for semantic ids and propose new artifacts on request.",
+      "Compute default-deny impact from files, artifacts or a git diff.",
+      "Execute verification runners itself and record fail-closed evidence with hashes.",
+      "Create immutable baselines and verify drift against them.",
+      "Reconcile code drift into proposals without ever touching approved artifacts."
+    ],
+    "nonResponsibilities": [
+      "No business meaning inference from AST; scanning only recovers declared semantic ids.",
+      "No automatic approval of artifacts, relations or baselines.",
+      "No edits to canonical artifacts during reconciliation.",
+      "No test execution inside this project's own test target; evidence runs use the declared runner."
+    ]
+  }
+}

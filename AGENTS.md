@@ -12,10 +12,18 @@ The project is a polyglot monorepo (Go, Rust, TypeScript) managed with Nx. The e
   - webs: web apps
   - services: microservices
   - jobs: jobs
+- know: knowledge engine artifacts — canonical artifacts, proposals, evidence,
+  baselines and research/design docs under `know/docs`; see the
+  `knowledge-engine` skill. The engine is context-agnostic, so the directory is
+  populated only by real knowledge.
 - libs: shared libraries.
   - enginnering: libraries for internal tools
   - ui: ui libraries using for build apps or internal tools
-  - foundation: sharing libraries for other projects
+  - foundation: sharing libraries for other projects, including the
+    `domain-model` and `use-case` kernels that every context builds on
+  - contexts: bounded contexts of the domain foundation, each split into the four
+    layers `business`, `executor`, `infrastructure`, `application` as sibling Nx
+    projects tagged `layer:*`; see the `domain-foundation` skill.
 - infras: infrastructure container images or IaC.
 - tools: internal tooling and plugins.
 - e2e: E2E test projects.

@@ -43,6 +43,57 @@ const configs: ConfigObject[] = defineConfig(
   ...(nxConfigs['flat/typescript'] as ConfigObject[]),
   // Cùng bệnh với flat/typescript phía trên.
   ...(nxConfigs['flat/javascript'] as ConfigObject[]),
+  {
+    files: [
+      'libs/contexts/**/src/**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}',
+      'libs/contexts/**/tests/**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}',
+      'libs/contexts/**/index.ts',
+      'libs/foundation/domain-model/**/src/**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}',
+      'libs/foundation/domain-model/**/tests/**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}',
+      'libs/foundation/domain-model/**/index.ts',
+      'libs/foundation/use-case/**/src/**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}',
+      'libs/foundation/use-case/**/tests/**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}',
+      'libs/foundation/use-case/**/index.ts',
+    ],
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          depConstraints: [
+            {
+              sourceTag: 'layer:business',
+              onlyDependOnLibsWithTags: ['layer:business'],
+            },
+            {
+              sourceTag: 'layer:executor',
+              onlyDependOnLibsWithTags: ['layer:business', 'layer:executor'],
+            },
+            {
+              sourceTag: 'layer:infrastructure',
+              onlyDependOnLibsWithTags: [
+                'layer:business',
+                'layer:executor',
+                'layer:infrastructure',
+              ],
+            },
+            {
+              sourceTag: 'layer:application',
+              onlyDependOnLibsWithTags: [
+                'layer:business',
+                'layer:executor',
+                'layer:infrastructure',
+                'layer:application',
+              ],
+            },
+            {
+              sourceTag: '*',
+              onlyDependOnLibsWithTags: ['*'],
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Phần additions của preset `strict` typescript-eslint (không nằm trong
   // recommended), áp dụng cho toàn bộ TS kể cả ngoài typed scope (root config
   // files…). Với typed scope thì strictTypeChecked đã chứa các rule này ở
@@ -152,14 +203,18 @@ const configs: ConfigObject[] = defineConfig(
   // Typed linting: strictTypeChecked + projectService (mỗi project có
   // tsconfig solution riêng). Scope theo thư mục gốc có tsconfig; apps/ được
   // config riêng (apps/webs/*/eslint.config.ts, nearest-config-wins nên root
-  // config không với tới được); mở rộng glob khi contexts/, kernels/
-  // xuất hiện. Root config files nằm ngoài glob nên chỉ nhận lint non-typed
+  // config không với tới được); mở rộng glob khi libs/contexts/, libs/foundation/
+  // mở rộng thêm project mới xuất hiện. Root config files nằm ngoài glob nên chỉ
+  // nhận lint non-typed
   // (projectService không resolve được file không thuộc tsconfig nào).
   ...defineConfig({
     files: [
       'tools/**/*.{ts,mts}',
       'libs/ui/**/*.{ts,mts}',
       'libs/foundation/ui-foundation/**/*.{ts,mts}',
+      'libs/contexts/**/*.{ts,mts}',
+      'libs/foundation/domain-model/**/*.{ts,mts}',
+      'libs/foundation/use-case/**/*.{ts,mts}',
     ],
     extends: tseslintConfigs.strictTypeChecked,
     languageOptions: {
@@ -228,6 +283,9 @@ const configs: ConfigObject[] = defineConfig(
       'tools/**/*.{test,spec}.?(c|m)[jt]s?(x)',
       'libs/ui/**/*.{test,spec}.?(c|m)[jt]s?(x)',
       'libs/foundation/ui-foundation/**/*.{test,spec}.?(c|m)[jt]s?(x)',
+      'libs/contexts/**/*.{test,spec}.?(c|m)[jt]s?(x)',
+      'libs/foundation/domain-model/**/*.{test,spec}.?(c|m)[jt]s?(x)',
+      'libs/foundation/use-case/**/*.{test,spec}.?(c|m)[jt]s?(x)',
     ],
     rules: {
       '@typescript-eslint/require-await': 'off',

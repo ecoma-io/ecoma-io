@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "knowledge-model",
+  "sourceRoot": "libs/engineering/knowledge-model/src",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Canonical knowledge artifact model, semantic graph, impact analysis and fingerprinting.",
+    "purpose": "Give the knowledge CLI one pure model for artifacts, relations, code mappings and evidence rules.",
+    "responsibilities": [
+      "Define artifact kinds, statuses, relations, provenance and verification specifications.",
+      "Validate artifact semantics that JSON Schema cannot express, such as id kind matching and approval.",
+      "Build the semantic graph and report duplicate ids and unresolved relation targets.",
+      "Compute default-deny impact from changed source paths and reverse relation closure.",
+      "Normalize source text and fingerprint it so whitespace and line-ending churn never changes identity."
+    ],
+    "nonResponsibilities": [
+      "No filesystem, YAML or command execution; the knowledge CLI owns I/O.",
+      "No TypeScript parsing or source scanning.",
+      "No approval decisions; approval is authored data, never inferred.",
+      "No test execution or evidence capture."
+    ]
+  }
+}
