@@ -348,6 +348,14 @@ unknown) — đã chứng minh bằng `impact --diff origin/main` trên branch n
   khi CLI có mode review-scoped); mirrors sync `devtools install`.
 - Verify: `nx lint github-configs` xanh (zizmor + jactionlint); smoke 3
   lệnh: validate 343/0 findings, baseline verify ok true, impact exit 0.
+- Rebase + re-seal 2026-12-11: prettier reflow toàn bộ know/** YAML khi
+  commit (double→single quote) làm mọi artifact fingerprint lệch
+  baseline/evidence → `evidence record` ×3 (vitest chạy thật, exit 0),
+  baseline `tactical-balance-management-2026-12-r2` tạo + adopt (John
+  Martin), `verify --adopted` ok. Seal của evidence file chịu được reflow
+  (check chỉ report artifact mismatch). Gotcha: citty cắt `--by` nhiều
+  từ nếu không quote → `createdBy: "John"` lần đầu, đã xoá file baseline
+  sai metadata và tạo lại.
 - Follow-up: CLI thêm mode review-scoped (fail `mustReview`/
   `mustReverify`, bỏ qua `unknown`) rồi flip impact thành gate; sửa
   followUps text của `baseline create`; CODEOWNERS cho know/.
