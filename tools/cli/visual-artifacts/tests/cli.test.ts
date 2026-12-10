@@ -481,7 +481,7 @@ describe('visual-artifacts CLI end to end', () => {
       }),
       expect.objectContaining({
         typeId: 'video',
-        payloadSchemaVersion: 1,
+        payloadSchemaVersion: 2,
       }),
     ]);
     expect(report.formats).toEqual(['html', 'mp4']);

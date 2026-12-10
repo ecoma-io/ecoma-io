@@ -214,7 +214,7 @@ describe('list command', () => {
       typeId: 'codebase-map',
       payloadSchemaVersion: 2,
     });
-    expect(video).toMatchObject({ typeId: 'video', payloadSchemaVersion: 1 });
+    expect(video).toMatchObject({ typeId: 'video', payloadSchemaVersion: 2 });
     expect(parsed.formats).toEqual(['html', 'mp4']);
     expect(parsed.rendererPairs).toEqual([
       expect.objectContaining({ typeId: 'codebase-map', formatId: 'html' }),
