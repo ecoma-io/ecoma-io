@@ -161,6 +161,60 @@ describe('workerd config rendering', () => {
     expect(capnp).not.toContain('pw"with');
     expect(capnp).not.toContain('o2"pass');
   });
+
+  const capnpUnescape = (value: string): string =>
+    value
+      .replaceAll('\\x00', '\0')
+      .replaceAll('\\n', '\n')
+      .replaceAll('\\r', '\r')
+      .replaceAll('\\t', '\t')
+      .replaceAll('\\"', '"')
+      .replaceAll('\\\\', '\\');
+
+  const obsBindingJson = (capnp: string): string => {
+    const [, json] =
+      /\(name = "OBS", json = "((?:[^"\\]|\\.)*)"\)/u.exec(capnp) ?? [];
+    if (json === undefined) throw new Error('OBS binding missing');
+    return capnpUnescape(json);
+  };
+
+  it('escapes control characters in capnp text fields', () => {
+    const capnp = renderWorkerdConfig({
+      apps: [
+        {
+          name: 'app',
+          embedPrefix: '../apps/app/.output/server',
+          modules: ['index.mjs'],
+          assetsPath: '/opt/app/new\nline\ttab\0nul',
+          obsStream: 'app',
+        },
+      ],
+      ...baseInput,
+    });
+
+    expect(capnp).toContain('/opt/app/new\\nline\\ttab\\x00nul');
+    expect(capnp).not.toContain('/opt/app/new\nline');
+  });
+
+  it('writes the obs stream name once so it reaches the binding json unchanged', () => {
+    const stream = 'app\\x"y';
+    const capnp = renderWorkerdConfig({
+      apps: [
+        {
+          name: 'app',
+          embedPrefix: '../apps/app/.output/server',
+          modules: ['index.mjs'],
+          assetsPath: '/opt/app/apps/app/.output/public',
+          obsStream: stream,
+        },
+      ],
+      ...baseInput,
+    });
+
+    expect(obsBindingJson(capnp)).toContain(
+      `"stream":${JSON.stringify(stream)}`,
+    );
+  });
 });
 
 describe('local config reading', () => {
