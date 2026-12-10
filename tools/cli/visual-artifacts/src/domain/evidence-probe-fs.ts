@@ -6,11 +6,27 @@ import type { EvidenceProbe } from './report-evidence';
 
 const LINE_COUNT_SIZE_LIMIT_BYTES = 5 * 1024 * 1024;
 
+const GIT_CONFIG_ENV_KEYS = new Set([
+  'GIT_CONFIG_GLOBAL',
+  'GIT_CONFIG_SYSTEM',
+  'GIT_CONFIG_NOSYSTEM',
+]);
+
+function gitEnv(): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([name, value]) =>
+        value !== undefined &&
+        (!name.startsWith('GIT_') || GIT_CONFIG_ENV_KEYS.has(name)),
+    ),
+  );
+}
+
 export interface EvidenceProbeOptions {
   readonly spawnGit?: (
     command: string,
     args: readonly string[],
-    options: { cwd: string },
+    options: { cwd: string; env: NodeJS.ProcessEnv },
   ) => Pick<SpawnSyncReturns<string>, 'status' | 'error'>;
 }
 
@@ -81,6 +97,7 @@ export function createEvidenceProbe(
     commitExists(ref: string): boolean | 'unknown' {
       const result = spawnGit('git', ['cat-file', '-e', `${ref}^{commit}`], {
         cwd: root,
+        env: gitEnv(),
       });
       if (result.error !== undefined) {
         return 'unknown';

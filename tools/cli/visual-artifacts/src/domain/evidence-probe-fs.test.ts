@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createEvidenceProbe } from './evidence-probe-fs';
 
 describe('evidence probe git verification', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it('reports an existing commit object', () => {
     const probe = createEvidenceProbe('/virtual/workspace', {
       spawnGit: () => ({ status: 0, error: undefined }),
@@ -46,5 +49,22 @@ describe('evidence probe git verification', () => {
         cwd: '/virtual/workspace',
       },
     ]);
+  });
+
+  it('spawns git without inherited repository state env', () => {
+    vi.stubEnv('GIT_DIR', '/elsewhere/.git');
+    vi.stubEnv('GIT_INDEX_FILE', '/elsewhere/.git/index');
+    vi.stubEnv('GIT_CONFIG_GLOBAL', '/kept/gitconfig');
+    const seen: NodeJS.ProcessEnv[] = [];
+    const probe = createEvidenceProbe('/virtual/workspace', {
+      spawnGit: (command, args, options) => {
+        seen.push(options.env);
+        return { status: 0, error: undefined };
+      },
+    });
+    probe.commitExists('deadbeef');
+    expect(seen[0]?.GIT_DIR).toBeUndefined();
+    expect(seen[0]?.GIT_INDEX_FILE).toBeUndefined();
+    expect(seen[0]?.GIT_CONFIG_GLOBAL).toBe('/kept/gitconfig');
   });
 });
