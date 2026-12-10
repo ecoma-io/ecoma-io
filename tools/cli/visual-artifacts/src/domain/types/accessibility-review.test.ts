@@ -1,15 +1,17 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { REPORT_EVIDENCE_FILE_MISSING } from '../codes';
 import {
-  accessibilityReviewArtifactType,
-  parseAccessibilityReviewPayload,
+  REPORT_EVIDENCE_FILE_MISSING,
   UI_A11Y_SEMANTICS_LINE_OUT_OF_RANGE,
   UI_A11Y_SEMANTICS_PATH_UNSAFE,
   UI_A11Y_SEMANTICS_SOURCE_MISSING,
   UI_A11Y_SEMANTICS_TOKEN_MISSING,
   UI_A11Y_VERIFICATION_NOT_EVIDENCED,
+} from '../codes';
+import {
+  accessibilityReviewArtifactType,
+  parseAccessibilityReviewPayload,
   wcagCriterion,
   type AccessibilityReviewPayload,
   type A11yVerification,

@@ -18,6 +18,11 @@ import { type Plugin, build as esbuildBuild } from 'esbuild';
 import { errorMessage } from '@workspace/process';
 import { compile as compileTailwind } from 'tailwindcss';
 
+import {
+  UI_COMPONENT_COMPILE_FAILED,
+  UI_COMPONENT_PROP_UNKNOWN,
+  UI_COMPONENT_UNKNOWN,
+} from './codes';
 import { ArtifactError } from './errors';
 import type { Finding } from './types';
 
@@ -27,9 +32,6 @@ export const FOUNDATION_CSS = join(
   UI_FOUNDATION_ROOT,
   'src/styles/foundation.css',
 );
-export const UI_COMPONENT_UNKNOWN = 'VA-UI-COMPONENT-UNKNOWN';
-export const UI_COMPONENT_PROP_UNKNOWN = 'VA-UI-COMPONENT-PROP-UNKNOWN';
-export const UI_COMPONENT_COMPILE_FAILED = 'VA-UI-COMPONENT-COMPILE-FAILED';
 const UI_COMPONENT_ROOTS = ['libs/ui/primitives', 'libs/ui/composites'];
 const DEFAULT_TAILWIND_ENTRY = 'tailwindcss/index.css';
 

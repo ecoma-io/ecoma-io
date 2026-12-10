@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import { ajv } from './schemas';
 import {
-  checkEngCommit,
-  checkEngFindingCommits,
-  checkEngFindingSemantics,
   ENG_COMMIT_UNKNOWN,
   ENG_COMMIT_UNVERIFIED,
   ENG_FINDING_ID_DUPLICATE,
   ENG_REFERENCE_ID_INVALID,
-  ENG_REFERENCE_PATTERNS,
   ENG_RESOLUTION_MISSING,
   ENG_STATUS_RATIONALE_MISSING,
   ENG_VERIFICATION_EVIDENCE_MISSING,
+} from './codes';
+import {
+  checkEngCommit,
+  checkEngFindingCommits,
+  checkEngFindingSemantics,
+  ENG_REFERENCE_PATTERNS,
   ENG_DISPOSITION_STATUSES,
   engFindingSchema,
   engPayloadSchema,

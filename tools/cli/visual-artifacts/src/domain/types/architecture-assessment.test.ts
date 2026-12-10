@@ -4,14 +4,16 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
-  architectureAssessmentArtifactType,
-  ARCHITECTURE_PAYLOAD_SCHEMA,
   ENG_ARCH_FINDING_UNKNOWN,
   ENG_ARCH_PROJECT_UNKNOWN,
   ENG_ARCH_RULE_MISSING,
   ENG_ARCH_RULE_UNKNOWN,
   ENG_ARCH_SNAPSHOT_HASH_MISMATCH,
   ENG_ARCH_SNAPSHOT_INVALID,
+} from '../codes';
+import {
+  architectureAssessmentArtifactType,
+  ARCHITECTURE_PAYLOAD_SCHEMA,
   parseArchitectureAssessmentPayload,
   type ArchitectureAssessmentPayload,
 } from './architecture-assessment';

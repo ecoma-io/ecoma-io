@@ -3,6 +3,13 @@ import type { SchemaObject } from 'ajv/dist/types';
 import { readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 
+import {
+  UI_A11Y_SEMANTICS_LINE_OUT_OF_RANGE,
+  UI_A11Y_SEMANTICS_PATH_UNSAFE,
+  UI_A11Y_SEMANTICS_SOURCE_MISSING,
+  UI_A11Y_SEMANTICS_TOKEN_MISSING,
+  UI_A11Y_VERIFICATION_NOT_EVIDENCED,
+} from '../codes';
 import { createEvidenceProbe } from '../evidence-probe-fs';
 import { ArtifactError } from '../errors';
 import { defineArtifactType } from '../registry';
@@ -10,16 +17,6 @@ import { checkEvidence, isSafeEvidencePath } from '../report-evidence';
 import { ajv, formatAjvErrors } from '../schemas';
 import type { EvidenceRef } from './report';
 import type { ArtifactTypeEntry, ContentCheck, Finding } from '../types';
-
-export const UI_A11Y_SEMANTICS_PATH_UNSAFE = 'VA-UI-A11Y-SEMANTICS-PATH-UNSAFE';
-export const UI_A11Y_SEMANTICS_SOURCE_MISSING =
-  'VA-UI-A11Y-SEMANTICS-SOURCE-MISSING';
-export const UI_A11Y_SEMANTICS_LINE_OUT_OF_RANGE =
-  'VA-UI-A11Y-SEMANTICS-LINE-OUT-OF-RANGE';
-export const UI_A11Y_SEMANTICS_TOKEN_MISSING =
-  'VA-UI-A11Y-SEMANTICS-TOKEN-MISSING';
-export const UI_A11Y_VERIFICATION_NOT_EVIDENCED =
-  'VA-UI-A11Y-VERIFICATION-NOT-EVIDENCED';
 
 export type WcagLevel = 'A' | 'AA';
 

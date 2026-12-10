@@ -2,8 +2,21 @@ import {
   checkClaimGraph,
   checkClaimProvenance,
   type ClaimRecord,
-  CLAIM_KIND_RULE,
 } from './claims';
+import {
+  INV_EXPERIMENT_HYPOTHESIS_UNKNOWN,
+  INV_EXPERIMENT_OUTCOME_MISMATCH,
+  INV_EXPERIMENT_UNPROBED,
+  INV_ROOTCAUSE_FACTOR_UNKNOWN,
+  INV_ROOTCAUSE_NOT_CONFIRMED,
+  INV_TIMELINE_ORDER,
+  RESEARCH_CLAIM_KIND_RULE,
+  RESEARCH_QUESTION_TARGET_KIND,
+  RESEARCH_QUESTION_TARGET_UNKNOWN,
+  RESEARCH_QUESTION_UNANSWERED,
+  RESEARCH_URL_PROBE_SKIPPED,
+  RESEARCH_URL_UNREACHABLE,
+} from './codes';
 import {
   checkEvidenceGroups,
   checkSourceRegistry,
@@ -14,21 +27,6 @@ import {
   type SourceRecord,
 } from './evidence';
 import type { Finding } from './types';
-
-export const RESEARCH_QUESTION_TARGET_UNKNOWN =
-  'VA-RESEARCH-QUESTION-TARGET-UNKNOWN';
-export const RESEARCH_QUESTION_TARGET_KIND = 'VA-RESEARCH-QUESTION-TARGET-KIND';
-export const RESEARCH_QUESTION_UNANSWERED = 'VA-RESEARCH-QUESTION-UNANSWERED';
-export const RESEARCH_URL_UNREACHABLE = 'VA-RESEARCH-URL-UNREACHABLE';
-export const RESEARCH_URL_PROBE_SKIPPED = 'VA-RESEARCH-URL-PROBE-SKIPPED';
-export const INV_EXPERIMENT_HYPOTHESIS_UNKNOWN =
-  'VA-INV-EXPERIMENT-HYPOTHESIS-UNKNOWN';
-export const INV_EXPERIMENT_OUTCOME_MISMATCH =
-  'VA-INV-EXPERIMENT-OUTCOME-MISMATCH';
-export const INV_EXPERIMENT_UNPROBED = 'VA-INV-EXPERIMENT-UNPROBED';
-export const INV_ROOTCAUSE_NOT_CONFIRMED = 'VA-INV-ROOTCAUSE-NOT-CONFIRMED';
-export const INV_ROOTCAUSE_FACTOR_UNKNOWN = 'VA-INV-ROOTCAUSE-FACTOR-UNKNOWN';
-export const INV_TIMELINE_ORDER = 'VA-INV-TIMELINE-ORDER';
 
 export const VERIFY_URLS_ENV = 'VA_VERIFY_URLS';
 export const URL_PROBE_LIMIT = 20;
@@ -208,7 +206,7 @@ export function checkExperiments(
     if (hypothesis.kind !== 'hypothesis') {
       findings.push(
         finding(
-          CLAIM_KIND_RULE,
+          RESEARCH_CLAIM_KIND_RULE,
           'error',
           path,
           `experiment "${experiment.id}" must target a hypothesis, not ${hypothesis.kind} "${experiment.hypothesisId}"`,

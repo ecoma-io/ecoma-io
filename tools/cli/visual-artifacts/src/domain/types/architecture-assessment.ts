@@ -5,6 +5,14 @@ import { resolve } from 'node:path';
 import type { SchemaObject } from 'ajv/dist/types';
 
 import {
+  ENG_ARCH_FINDING_UNKNOWN,
+  ENG_ARCH_PROJECT_UNKNOWN,
+  ENG_ARCH_RULE_MISSING,
+  ENG_ARCH_RULE_UNKNOWN,
+  ENG_ARCH_SNAPSHOT_HASH_MISMATCH,
+  ENG_ARCH_SNAPSHOT_INVALID,
+} from '../codes';
+import {
   engFindingEvidenceCheck,
   engFindingGateCheck,
   engFindingSchema,
@@ -90,14 +98,6 @@ export interface ArchitectureAssessmentPayload extends EngEnvelope {
   readonly recommendations?: readonly ArchitectureRecommendation[];
   readonly findings: readonly ArchitectureFinding[];
 }
-
-export const ENG_ARCH_RULE_MISSING = 'VA-ENG-ARCH-RULE-MISSING';
-export const ENG_ARCH_RULE_UNKNOWN = 'VA-ENG-ARCH-RULE-UNKNOWN';
-export const ENG_ARCH_FINDING_UNKNOWN = 'VA-ENG-ARCH-FINDING-UNKNOWN';
-export const ENG_ARCH_PROJECT_UNKNOWN = 'VA-ENG-ARCH-PROJECT-UNKNOWN';
-export const ENG_ARCH_SNAPSHOT_INVALID = 'VA-ENG-ARCH-SNAPSHOT-INVALID';
-export const ENG_ARCH_SNAPSHOT_HASH_MISMATCH =
-  'VA-ENG-ARCH-SNAPSHOT-HASH-MISMATCH';
 
 const ID_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
 

@@ -1,6 +1,12 @@
 import type { SchemaObject } from 'ajv/dist/types';
 
 import {
+  ENG_SECURITY_BOUNDARY_UNKNOWN,
+  ENG_SECURITY_CVSS_MISMATCH,
+  ENG_SECURITY_EXPLOIT_EVIDENCE_MISSING,
+  ENG_SECURITY_THREAT_FINDING_UNKNOWN,
+} from '../codes';
+import {
   engFindingEvidenceCheck,
   engFindingGateCheck,
   engFindingSchema,
@@ -125,13 +131,6 @@ export interface SecurityReportPayload extends EngEnvelope {
   readonly coverage: SecurityCoverage;
   readonly findings: readonly SecurityFinding[];
 }
-
-export const ENG_SECURITY_BOUNDARY_UNKNOWN = 'VA-ENG-SECURITY-BOUNDARY-UNKNOWN';
-export const ENG_SECURITY_THREAT_FINDING_UNKNOWN =
-  'VA-ENG-SECURITY-THREAT-FINDING-UNKNOWN';
-export const ENG_SECURITY_EXPLOIT_EVIDENCE_MISSING =
-  'VA-ENG-SECURITY-EXPLOIT-EVIDENCE-MISSING';
-export const ENG_SECURITY_CVSS_MISMATCH = 'VA-ENG-SECURITY-CVSS-MISMATCH';
 
 const ID_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
 const CWE_PATTERN = '^CWE-[0-9]+$';

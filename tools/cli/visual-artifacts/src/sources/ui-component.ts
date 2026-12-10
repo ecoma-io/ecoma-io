@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { errorMessage } from '@workspace/process';
 
 import { fingerprint } from '../domain/canonical';
+import { UI_CATALOG_RENDER_FAILED } from '../domain/codes';
 import {
   discoverUiComponents,
   extractVariantAxes,
@@ -30,7 +31,6 @@ import {
 import { SUPPORTED_SCHEMA_VERSION } from '../domain/versions';
 
 export const UI_COMPONENT_SOURCE_TYPE = 'ui-component';
-export const UI_CATALOG_RENDER_FAILED = 'VA-UI-CATALOG-RENDER-FAILED';
 
 function cellId(axis: VariantAxis, value: string): string {
   const slug = (input: string): string =>

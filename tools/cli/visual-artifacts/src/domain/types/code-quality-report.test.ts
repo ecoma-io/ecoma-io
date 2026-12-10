@@ -2,13 +2,15 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
-  CODE_QUALITY_PAYLOAD_SCHEMA,
-  codeQualityReportArtifactType,
   ENG_QUALITY_FINDING_UNKNOWN,
   ENG_QUALITY_MEASUREMENT_CONTRADICTION,
   ENG_QUALITY_MEASUREMENT_EVIDENCE_MISSING,
   ENG_QUALITY_TREND_BASELINE_MISSING,
   ENG_QUALITY_TREND_DIRECTION_MISMATCH,
+} from '../codes';
+import {
+  CODE_QUALITY_PAYLOAD_SCHEMA,
+  codeQualityReportArtifactType,
   parseCodeQualityReportPayload,
   type CodeQualityReportPayload,
 } from './code-quality-report';

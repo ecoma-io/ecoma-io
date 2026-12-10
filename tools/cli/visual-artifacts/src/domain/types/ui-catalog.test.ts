@@ -2,12 +2,14 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
-  parseUiCatalogPayload,
-  uiCatalogArtifactType,
   UI_CATALOG_LINE_OUT_OF_RANGE,
   UI_CATALOG_MARKUP_SCRIPT,
   UI_CATALOG_SOURCE_MISSING,
   UI_CATALOG_SOURCE_PATH_UNSAFE,
+} from '../codes';
+import {
+  parseUiCatalogPayload,
+  uiCatalogArtifactType,
   type UiCatalogCell,
   type UiCatalogComponent,
   type UiCatalogPayload,

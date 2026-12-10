@@ -1,16 +1,17 @@
 import type { SchemaObject } from 'ajv/dist/types';
 
+import {
+  UI_CATALOG_LINE_OUT_OF_RANGE,
+  UI_CATALOG_MARKUP_SCRIPT,
+  UI_CATALOG_SOURCE_MISSING,
+  UI_CATALOG_SOURCE_PATH_UNSAFE,
+} from '../codes';
 import { ArtifactError } from '../errors';
 import { createEvidenceProbe } from '../evidence-probe-fs';
 import { defineArtifactType } from '../registry';
 import { isSafeEvidencePath } from '../report-evidence';
 import { ajv, formatAjvErrors } from '../schemas';
 import type { ArtifactTypeEntry, ContentCheck, Finding } from '../types';
-
-export const UI_CATALOG_SOURCE_MISSING = 'VA-UI-CATALOG-SOURCE-MISSING';
-export const UI_CATALOG_SOURCE_PATH_UNSAFE = 'VA-UI-CATALOG-SOURCE-PATH-UNSAFE';
-export const UI_CATALOG_LINE_OUT_OF_RANGE = 'VA-UI-CATALOG-LINE-OUT-OF-RANGE';
-export const UI_CATALOG_MARKUP_SCRIPT = 'VA-UI-CATALOG-MARKUP-SCRIPT';
 
 export interface UiCatalogSourceRef {
   readonly path: string;

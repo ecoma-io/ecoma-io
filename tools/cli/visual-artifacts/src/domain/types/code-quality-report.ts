@@ -1,6 +1,13 @@
 import type { SchemaObject } from 'ajv/dist/types';
 
 import {
+  ENG_QUALITY_FINDING_UNKNOWN,
+  ENG_QUALITY_MEASUREMENT_CONTRADICTION,
+  ENG_QUALITY_MEASUREMENT_EVIDENCE_MISSING,
+  ENG_QUALITY_TREND_BASELINE_MISSING,
+  ENG_QUALITY_TREND_DIRECTION_MISMATCH,
+} from '../codes';
+import {
   engFindingEvidenceCheck,
   engFindingGateCheck,
   engFindingSchema,
@@ -84,16 +91,6 @@ export interface CodeQualityReportPayload extends EngEnvelope {
 }
 
 export type QualityFinding = EngFinding;
-
-export const ENG_QUALITY_MEASUREMENT_EVIDENCE_MISSING =
-  'VA-ENG-QUALITY-MEASUREMENT-EVIDENCE-MISSING';
-export const ENG_QUALITY_MEASUREMENT_CONTRADICTION =
-  'VA-ENG-QUALITY-MEASUREMENT-CONTRADICTION';
-export const ENG_QUALITY_TREND_BASELINE_MISSING =
-  'VA-ENG-QUALITY-TREND-BASELINE-MISSING';
-export const ENG_QUALITY_TREND_DIRECTION_MISMATCH =
-  'VA-ENG-QUALITY-TREND-DIRECTION-MISMATCH';
-export const ENG_QUALITY_FINDING_UNKNOWN = 'VA-ENG-QUALITY-FINDING-UNKNOWN';
 
 const METRIC_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';
 const ID_PATTERN = '^[a-z0-9]+(-[a-z0-9]+)*$';

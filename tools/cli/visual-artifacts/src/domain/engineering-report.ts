@@ -1,20 +1,20 @@
 import type { SchemaObject } from 'ajv/dist/types';
 
+import {
+  ENG_COMMIT_UNKNOWN,
+  ENG_COMMIT_UNVERIFIED,
+  ENG_FINDING_ID_DUPLICATE,
+  ENG_REFERENCE_ID_INVALID,
+  ENG_RESOLUTION_MISSING,
+  ENG_STATUS_RATIONALE_MISSING,
+  ENG_VERIFICATION_EVIDENCE_MISSING,
+} from './codes';
 import type { EvidenceProbe, EvidenceRef } from './evidence';
 import { checkEvidenceGroups } from './evidence';
 import { createEvidenceProbe } from './evidence-probe-fs';
 import type { ContentCheck, Finding } from './types';
 
 export const ENGINEERING_REPORT_KERNEL_VERSION = 1;
-
-export const ENG_FINDING_ID_DUPLICATE = 'VA-ENG-FINDING-ID-DUPLICATE';
-export const ENG_RESOLUTION_MISSING = 'VA-ENG-RESOLUTION-MISSING';
-export const ENG_STATUS_RATIONALE_MISSING = 'VA-ENG-STATUS-RATIONALE-MISSING';
-export const ENG_VERIFICATION_EVIDENCE_MISSING =
-  'VA-ENG-VERIFICATION-EVIDENCE-MISSING';
-export const ENG_REFERENCE_ID_INVALID = 'VA-ENG-REFERENCE-ID-INVALID';
-export const ENG_COMMIT_UNKNOWN = 'VA-ENG-COMMIT-UNKNOWN';
-export const ENG_COMMIT_UNVERIFIED = 'VA-ENG-COMMIT-UNVERIFIED';
 
 export const ENG_SEVERITIES = [
   'critical',

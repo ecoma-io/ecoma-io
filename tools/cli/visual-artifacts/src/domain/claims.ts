@@ -1,17 +1,18 @@
 import type { SchemaObject } from 'ajv/dist/types';
 
+import {
+  CLAIM_ID_DUPLICATE,
+  CLAIM_LINK_DUPLICATE,
+  CLAIM_LINK_REL_TARGET,
+  CLAIM_UNANCHORED,
+  RESEARCH_CLAIM_KIND_RULE,
+  RESEARCH_CLAIM_LINK_CYCLE,
+  RESEARCH_CLAIM_LINK_SELF,
+  RESEARCH_CLAIM_LINK_UNKNOWN,
+} from './codes';
 import { EVIDENCE_SCHEMA_V2 } from './evidence';
 import type { EvidenceRef } from './evidence';
 import type { Finding } from './types';
-
-export const CLAIM_ID_DUPLICATE = 'VA-RESEARCH-CLAIM-ID-DUPLICATE';
-export const CLAIM_LINK_SELF = 'VA-RESEARCH-CLAIM-LINK-SELF';
-export const CLAIM_LINK_UNKNOWN = 'VA-RESEARCH-CLAIM-LINK-UNKNOWN';
-export const CLAIM_LINK_DUPLICATE = 'VA-RESEARCH-CLAIM-LINK-DUPLICATE';
-export const CLAIM_LINK_REL_TARGET = 'VA-RESEARCH-CLAIM-LINK-REL-TARGET';
-export const CLAIM_KIND_RULE = 'VA-RESEARCH-CLAIM-KIND-RULE';
-export const CLAIM_LINK_CYCLE = 'VA-RESEARCH-CLAIM-LINK-CYCLE';
-export const CLAIM_UNANCHORED = 'VA-RESEARCH-CLAIM-UNANCHORED';
 
 export type ClaimKind =
   'fact' | 'assumption' | 'hypothesis' | 'decision' | 'recommendation';
@@ -298,7 +299,7 @@ export function checkClaimGraph(claims: readonly ClaimRecord[]): Finding[] {
       if (link.target === claim.id) {
         findings.push(
           finding(
-            CLAIM_LINK_SELF,
+            RESEARCH_CLAIM_LINK_SELF,
             'error',
             path,
             `claim "${claim.id}" links to itself via ${link.rel}`,
@@ -310,7 +311,7 @@ export function checkClaimGraph(claims: readonly ClaimRecord[]): Finding[] {
       if (target === undefined) {
         findings.push(
           finding(
-            CLAIM_LINK_UNKNOWN,
+            RESEARCH_CLAIM_LINK_UNKNOWN,
             'error',
             path,
             `claim "${claim.id}" links ${link.rel} to unknown claim "${link.target}"`,
@@ -338,7 +339,7 @@ export function checkClaimGraph(claims: readonly ClaimRecord[]): Finding[] {
     ) {
       findings.push(
         finding(
-          CLAIM_KIND_RULE,
+          RESEARCH_CLAIM_KIND_RULE,
           'error',
           `claims/${index}`,
           `superseded decision "${claim.id}" must declare a superseded_by link`,
@@ -352,7 +353,7 @@ export function checkClaimGraph(claims: readonly ClaimRecord[]): Finding[] {
     ) {
       findings.push(
         finding(
-          CLAIM_KIND_RULE,
+          RESEARCH_CLAIM_KIND_RULE,
           'error',
           `claims/${index}`,
           `hypothesis "${claim.id}" is ${claim.status} and needs at least 2 evidence entries`,
@@ -364,7 +365,7 @@ export function checkClaimGraph(claims: readonly ClaimRecord[]): Finding[] {
       if (!disputes) {
         findings.push(
           finding(
-            CLAIM_KIND_RULE,
+            RESEARCH_CLAIM_KIND_RULE,
             'error',
             `claims/${index}`,
             `disputed fact "${claim.id}" must declare a contradicts link to the competing claim`,
@@ -396,7 +397,7 @@ export function checkClaimGraph(claims: readonly ClaimRecord[]): Finding[] {
         cycle.push(id);
         findings.push(
           finding(
-            CLAIM_LINK_CYCLE,
+            RESEARCH_CLAIM_LINK_CYCLE,
             'error',
             `claims/${id}`,
             `depends_on links form a cycle: ${cycle.join(' -> ')}`,

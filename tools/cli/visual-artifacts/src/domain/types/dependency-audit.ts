@@ -5,6 +5,15 @@ import { resolve } from 'node:path';
 import type { SchemaObject } from 'ajv/dist/types';
 
 import {
+  ENG_DEP_ANALYSIS_RATIONALE_MISSING,
+  ENG_DEP_CVSS_MISSING,
+  ENG_DEP_FINDING_UNKNOWN,
+  ENG_DEP_LICENSE_RATIONALE_MISSING,
+  ENG_DEP_LOCKFILE_HASH_MISMATCH,
+  ENG_DEP_LOCKFILE_MISSING,
+  ENG_DEP_REACHABILITY_EVIDENCE_MISSING,
+} from '../codes';
+import {
   engFindingEvidenceCheck,
   engFindingGateCheck,
   engFindingSchema,
@@ -131,18 +140,6 @@ export interface DependencyAuditPayload extends EngEnvelope {
 }
 
 export type DependencyFinding = EngFinding;
-
-export const ENG_DEP_LOCKFILE_MISSING = 'VA-ENG-DEP-LOCKFILE-MISSING';
-export const ENG_DEP_LOCKFILE_HASH_MISMATCH =
-  'VA-ENG-DEP-LOCKFILE-HASH-MISMATCH';
-export const ENG_DEP_REACHABILITY_EVIDENCE_MISSING =
-  'VA-ENG-DEP-REACHABILITY-EVIDENCE-MISSING';
-export const ENG_DEP_ANALYSIS_RATIONALE_MISSING =
-  'VA-ENG-DEP-ANALYSIS-RATIONALE-MISSING';
-export const ENG_DEP_LICENSE_RATIONALE_MISSING =
-  'VA-ENG-DEP-LICENSE-RATIONALE-MISSING';
-export const ENG_DEP_CVSS_MISSING = 'VA-ENG-DEP-CVSS-MISSING';
-export const ENG_DEP_FINDING_UNKNOWN = 'VA-ENG-DEP-FINDING-UNKNOWN';
 
 const ADVISORY_ID_PATTERN =
   '^(CVE-[0-9]{4}-[0-9]{4,}|GHSA(-[0-9A-Za-z]{4}){3})$';

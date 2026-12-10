@@ -2,8 +2,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
-  dependencyAuditArtifactType,
-  DEPENDENCY_PAYLOAD_SCHEMA,
   ENG_DEP_ANALYSIS_RATIONALE_MISSING,
   ENG_DEP_CVSS_MISSING,
   ENG_DEP_FINDING_UNKNOWN,
@@ -11,6 +9,10 @@ import {
   ENG_DEP_LOCKFILE_HASH_MISMATCH,
   ENG_DEP_LOCKFILE_MISSING,
   ENG_DEP_REACHABILITY_EVIDENCE_MISSING,
+} from '../codes';
+import {
+  dependencyAuditArtifactType,
+  DEPENDENCY_PAYLOAD_SCHEMA,
   parseDependencyAuditPayload,
   type DependencyAuditPayload,
 } from './dependency-audit';
