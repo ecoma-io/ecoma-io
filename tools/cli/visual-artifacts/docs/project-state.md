@@ -4,7 +4,7 @@ Bản tóm tắt trạng thái dự án Visual Artifacts — cập nhật sau m�
 
 ## Current phase
 
-Post-merge hardening (2026-12-10) — implement + docs + adversarial review round (toàn bộ finding đã adjudicate và fix) + battery xanh hoàn toàn; còn verify độc lập theo DoD checklist trước khi PR draft.
+Post-merge hardening (2026-12-10) — HOÀN TẤT: PR #19 ready for review, CI green 9/9 (conformance, code-quality, code-review, gate, CodeQL, Trivy, gitleaks, osv-scanner, ecoma-code-review). Verify: Agent D re-check toàn bộ 10 fix CONFIRMED-FIXED không regression; Agent E verify 14/14 mục DoD PASS (434 tests uncached, zero suppressions mới, không test bị yếu đi).
 
 ## Current objective
 
@@ -51,7 +51,7 @@ Xem `docs/architecture.md` + `docs/design/contracts.md` (normative cho implement
 
 1. Lead: verification battery (nx lint/test/typecheck cho `visual-artifacts-cli` + `process`, run-many affected) — XONG 2026-12-10: suite 406/406, affected 28/28, lint/typecheck sạch.
 2. Adversarial review toàn bộ diff hardening → resolve findings — XONG: F1–F13 adjudicate, các fix (sink scan 3-variant, speculationrules JSON.parse, navigation sinks, SIGKILL escalation qua polling sweep, readlink fail-closed, fingerprint trên temp copy, symlinked html scan, dọn thư mục slug rác, normalize path separator, mp4 validator gate bởi sidecar) đã áp dụng và test lại.
-3. Verify độc lập theo DoD checklist → commit → PR draft → ready.
+3. Verify độc lập theo DoD checklist → commit → PR draft → ready — XONG: PR #19 (ecoma-io/ecoma-io), CI green, docs DEC-0008 được sửa khớp quyết định walk-on-temp-copy thực thi.
 
 ## Unmet acceptance criteria
 
