@@ -25,8 +25,10 @@ shared "common" layer for domain code — shared generic building blocks live in
 ## Step 1 — Place behaviour where the model owns it
 
 Derive the aggregate, value objects, invariants, events, commands and ports from
-the discovery session before writing code. Do not invent domain behaviour to
-fill a slice.
+the discovery session — the adversarial-analysis domain-analysis run routed
+into `know/` proposals by the `knowledge-engine` skill (its Step 0 defines the
+session and its artifacts) — before writing code. Do not invent domain
+behaviour to fill a slice.
 
 - Behaviour and invariants belong to the aggregate, value object or domain
   service that owns the state — never in a handler, adapter or service class.
@@ -119,6 +121,14 @@ pnpm exec nx affected -t lint,test,typecheck --base=main
 
 Read resolved targets with `nx show project <name> --json` — do not inspect
 `project.json` to discover targets, most are inferred by `tools/plugins/nx`.
+
+## Step 7 — Record the knowledge you built
+
+Route what this context now owns — aggregates, invariants, events, commands,
+queries, ports — into the knowledge engine as `know/` proposals via the
+`knowledge-engine` skill (Step 2, `know propose`), and link the declaring
+source symbols. Knowledge points at the code you just wrote; it is proposed,
+never auto-approved.
 
 ## Hard rules
 
