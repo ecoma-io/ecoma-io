@@ -5,7 +5,12 @@ import type {
   KnowledgeArtifact,
   SourceMapping,
 } from '@workspace/knowledge-model';
-import { knowledgePaths, loadCanonical, writeYaml } from './workspace.ts';
+import {
+  artifactIssues,
+  knowledgePaths,
+  loadCanonical,
+  writeYaml,
+} from './workspace.ts';
 import { fileDeclaresSymbol, scanSemanticIds } from './scan.ts';
 
 export interface ReconcileFinding {
@@ -37,6 +42,7 @@ function humanize(name: string): string {
 function proposalOf(
   artifact: KnowledgeArtifact,
   createdAt: Date,
+  keepCreatedAt?: string,
 ): KnowledgeArtifact {
   return {
     ...artifact,
@@ -44,7 +50,7 @@ function proposalOf(
     provenance: {
       origin: 'generated',
       author: 'knowledge-cli',
-      createdAt: createdAt.toISOString().slice(0, 10),
+      createdAt: keepCreatedAt ?? createdAt.toISOString().slice(0, 10),
       approval: null,
     },
   };
@@ -106,6 +112,57 @@ export function proposeFromScan(
   return { written, skipped };
 }
 
+export function proposeArtifact(
+  root: string,
+  draftFile: string,
+  author: string,
+  createdAt = new Date(),
+): string {
+  let parsed: unknown;
+  try {
+    parsed = parseYaml(readFileSync(draftFile, 'utf8'));
+  } catch (error) {
+    throw new Error(
+      `Draft YAML could not be parsed: ${(error as Error).message}`,
+      { cause: error },
+    );
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error('Draft must be a single artifact object.');
+  }
+  const envelope = {
+    ...(parsed as Record<string, unknown>),
+    status: 'proposed' as const,
+    provenance: {
+      origin: 'authored' as const,
+      author,
+      createdAt: createdAt.toISOString().slice(0, 10),
+      approval: null,
+    },
+  };
+  const issues = artifactIssues(envelope);
+  if (issues.length > 0) {
+    throw new Error(
+      `Draft artifact is invalid: ${issues
+        .map((issue) => `${issue.path}: ${issue.message}`)
+        .join('; ')}`,
+    );
+  }
+  const artifact = envelope as unknown as KnowledgeArtifact;
+  if (
+    loadCanonical(root).artifacts.some(
+      (candidate) => candidate.id === artifact.id,
+    )
+  ) {
+    throw new Error(
+      `Artifact "${artifact.id}" already exists in know/artifacts.`,
+    );
+  }
+  const file = proposalPath(root, 'authored', artifact.id);
+  writeYaml(file, artifact);
+  return file;
+}
+
 export function linkSource(
   root: string,
   artifactId: string,
@@ -130,17 +187,28 @@ export function linkSource(
   }
 
   const file = proposalPath(root, 'links', artifactId);
-  const base = existsSync(file)
+  const existed = existsSync(file);
+  const base = existed
     ? (parseYaml(readFileSync(file, 'utf8')) as KnowledgeArtifact)
     : artifact;
-  const mappings = base.sourceMappings.some(
+  const existing = base.sourceMappings.find(
     (candidate) =>
       candidate.path === mapping.path && candidate.symbol === mapping.symbol,
-  )
-    ? base.sourceMappings
-    : [...base.sourceMappings, mapping];
+  );
+  const mappings =
+    existing === undefined
+      ? [...base.sourceMappings, mapping]
+      : base.sourceMappings.map((candidate) =>
+          candidate === existing
+            ? { ...candidate, role: mapping.role }
+            : candidate,
+        );
   const proposal: KnowledgeArtifact = {
-    ...proposalOf(base, createdAt),
+    ...proposalOf(
+      base,
+      createdAt,
+      existed ? base.provenance.createdAt : undefined,
+    ),
     relations: withRefines(base, artifactId),
     sourceMappings: mappings,
   };

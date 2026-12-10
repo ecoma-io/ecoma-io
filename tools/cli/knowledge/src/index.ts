@@ -19,12 +19,18 @@ import {
   latestBaselineName,
   verifyBaseline,
 } from './baseline.ts';
-import { linkSource, proposeFromScan, reconcile } from './proposals.ts';
+import {
+  linkSource,
+  proposeArtifact,
+  proposeFromScan,
+  reconcile,
+} from './proposals.ts';
 import { scanSemanticIds } from './scan.ts';
 import {
   graphSummary,
   loadCanonical,
   loadProposals,
+  locateArtifact,
   resolveRoot,
 } from './workspace.ts';
 
@@ -90,7 +96,16 @@ const graph = defineCommand({
   meta: { name: 'graph', description: 'Print the semantic knowledge graph' },
   args: rootArg,
   run({ args }) {
-    print(graphSummary(loadCanonical(resolveRoot(args.root))));
+    const canonical = loadCanonical(resolveRoot(args.root));
+    const summary = graphSummary(canonical);
+    print(summary);
+    if (
+      canonical.findings.length > 0 ||
+      summary.unresolved.length > 0 ||
+      summary.duplicates.length > 0
+    ) {
+      process.exitCode = 1;
+    }
   },
 });
 
@@ -98,16 +113,32 @@ const inspect = defineCommand({
   meta: { name: 'inspect', description: 'Print one artifact' },
   args: { ...rootArg, id: { type: 'positional', required: true } },
   run({ args }) {
-    const root = resolveRoot(args.root);
-    const canonical = loadCanonical(root);
-    const proposal = loadProposals(root);
-    const artifact =
-      canonical.artifacts.find((item) => item.id === args.id) ??
-      proposal.artifacts.find((item) => item.id === args.id);
-    if (artifact === undefined) {
+    const located = locateArtifact(resolveRoot(args.root), args.id);
+    if (located === undefined) {
       throw new Error(`Artifact "${args.id}" was not found.`);
     }
-    print(artifact);
+    print(located);
+  },
+});
+
+const propose = defineCommand({
+  meta: {
+    name: 'propose',
+    description:
+      'Validate a draft artifact and write it as an authored proposal',
+  },
+  args: {
+    ...rootArg,
+    file: { type: 'string', required: true },
+    author: { type: 'string', default: 'agent' },
+  },
+  run({ args }) {
+    const output = proposeArtifact(
+      resolveRoot(args.root),
+      args.file,
+      args.author,
+    );
+    print({ proposal: output });
   },
 });
 
@@ -334,6 +365,7 @@ export const app = defineCommand({
     validate,
     graph,
     inspect,
+    propose,
     link,
     source,
     impact,
@@ -342,7 +374,7 @@ export const app = defineCommand({
     reconcile: reconcileCommand,
     summary: defineCommand({
       meta: { name: 'summary', description: 'Baseline and graph summary' },
-      args: { ...rootArg, name: { type: 'string', required: true } },
+      args: { ...rootArg, name: { type: 'positional', required: true } },
       run({ args }) {
         print(baselineSummary(resolveRoot(args.root), args.name));
       },

@@ -63,7 +63,8 @@ export function loadArtifacts(
     findings.push({
       file: relative(root, directory),
       path: '',
-      message: 'Knowledge directory does not exist.',
+      message:
+        'Knowledge directory does not exist. Create the know/ skeleton first (see the knowledge-engine skill, cold start).',
     });
     return { artifacts, files, findings };
   }
@@ -93,28 +94,14 @@ export function loadArtifacts(
       });
       continue;
     }
-    if (!validateShape(parsed)) {
-      for (const issue of validateShape.errors ?? []) {
-        findings.push({
-          file: relativeFile,
-          path: issue.instancePath,
-          message: issue.message ?? 'Schema validation failed.',
-        });
+    const artifactFindings = artifactIssues(parsed);
+    if (artifactFindings.length > 0) {
+      for (const issue of artifactFindings) {
+        findings.push({ file: relativeFile, ...issue });
       }
       continue;
     }
     const artifact = parsed as KnowledgeArtifact;
-    const semantic = validateArtifactSemantics(artifact);
-    if (semantic.length > 0) {
-      for (const issue of semantic) {
-        findings.push({
-          file: relativeFile,
-          path: issue.path,
-          message: issue.message,
-        });
-      }
-      continue;
-    }
     if (files.has(artifact.id)) {
       findings.push({
         file: relativeFile,
@@ -128,6 +115,42 @@ export function loadArtifacts(
   }
 
   return { artifacts, files, findings };
+}
+
+export function artifactIssues(
+  parsed: unknown,
+): readonly { path: string; message: string }[] {
+  if (!validateShape(parsed)) {
+    return (validateShape.errors ?? []).map((issue) => ({
+      path: issue.instancePath,
+      message: issue.message ?? 'Schema validation failed.',
+    }));
+  }
+  return validateArtifactSemantics(parsed as KnowledgeArtifact).map(
+    (issue) => ({ path: issue.path, message: issue.message }),
+  );
+}
+
+export interface LocatedArtifact {
+  readonly artifact: KnowledgeArtifact;
+  readonly source: 'canonical' | 'proposal';
+}
+
+export function locateArtifact(
+  root: string,
+  id: string,
+): LocatedArtifact | undefined {
+  const canonical = loadCanonical(root);
+  const artifact = canonical.artifacts.find((candidate) => candidate.id === id);
+  if (artifact !== undefined) {
+    const file = canonical.files.get(id);
+    return file === undefined ? undefined : { artifact, source: 'canonical' };
+  }
+  const proposals = loadProposals(root);
+  const proposal = proposals.artifacts.find((candidate) => candidate.id === id);
+  return proposal === undefined
+    ? undefined
+    : { artifact: proposal, source: 'proposal' };
 }
 
 export function loadCanonical(root: string): LoadedKnowledge {
@@ -171,6 +194,12 @@ export function artifactFingerprint(file: string): string {
 
 export function graphSummary(loaded: LoadedKnowledge) {
   const graph = buildGraph(loaded.artifacts);
+  const byKind: Record<string, number> = {};
+  const byContext: Record<string, number> = {};
+  for (const artifact of graph.artifacts.values()) {
+    byKind[artifact.kind] = (byKind[artifact.kind] ?? 0) + 1;
+    byContext[artifact.context] = (byContext[artifact.context] ?? 0) + 1;
+  }
   return {
     nodes: [...graph.artifacts.values()].map((artifact) => ({
       id: artifact.id,
@@ -181,6 +210,9 @@ export function graphSummary(loaded: LoadedKnowledge) {
     edges: graph.edges,
     unresolved: graph.unresolved,
     duplicates: graph.duplicateIds,
+    byKind,
+    byContext,
+    findings: loaded.findings,
   };
 }
 

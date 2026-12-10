@@ -39,6 +39,11 @@ export interface Baseline {
   readonly evidence: readonly BaselineEvidenceEntry[];
 }
 
+export const baselineFollowUps = [
+  'Wire validate, impact --fail-on-impact and baseline verify --latest into CI.',
+  'Add CODEOWNERS for know/ before relying on approval governance.',
+] as const;
+
 export interface BaselineVerification {
   readonly ok: boolean;
   readonly added: readonly string[];
@@ -90,7 +95,7 @@ export function createBaseline(
   root: string,
   name: string,
   createdAt = new Date(),
-): Baseline {
+): Baseline & { readonly followUps: readonly string[] } {
   const file = baselineFile(root, name);
   if (existsSync(file)) {
     throw new Error(`Baseline "${name}" already exists and is immutable.`);
@@ -149,7 +154,7 @@ export function createBaseline(
     evidence,
   };
   writeYaml(file, baseline);
-  return baseline;
+  return { ...baseline, followUps: baselineFollowUps };
 }
 
 export function verifyBaseline(

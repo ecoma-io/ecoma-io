@@ -22,13 +22,14 @@ import {
   latestBaselineName,
   verifyBaseline,
 } from '../src/baseline.ts';
-import { linkSource, reconcile } from '../src/proposals.ts';
+import { linkSource, proposeArtifact, reconcile } from '../src/proposals.ts';
 import {
   artifactFingerprint,
   graphSummary,
   knowledgePaths,
   loadCanonical,
   loadProposals,
+  locateArtifact,
   resolveRoot,
   yamlFiles,
   writeYaml,
@@ -311,6 +312,10 @@ describe('baseline', () => {
       'v1',
       new Date('2026-12-10T00:00:00.000Z'),
     );
+    expect(baseline.followUps).toEqual([
+      'Wire validate, impact --fail-on-impact and baseline verify --latest into CI.',
+      'Add CODEOWNERS for know/ before relying on approval governance.',
+    ]);
     expect(verifyBaseline(root, 'v1')).toEqual({
       ok: true,
       added: [],
@@ -714,7 +719,8 @@ describe('workspace loading', () => {
       {
         file: 'know/artifacts',
         path: '',
-        message: 'Knowledge directory does not exist.',
+        message:
+          'Knowledge directory does not exist. Create the know/ skeleton first (see the knowledge-engine skill, cold start).',
       },
     ]);
     expect(loadProposals(root).artifacts).toEqual([]);
@@ -775,5 +781,219 @@ describe('linkSource proposals', () => {
       { type: 'refines', target: 'identity:aggregate:otp-challenge' },
     ]);
     expect(proposal?.sourceMappings).toHaveLength(1);
+  });
+
+  it('updates the role when the same mapping is linked with a new role', () => {
+    const root = workspace();
+    writeSource(root);
+    writeCanonical(root, artifact());
+    const path = 'contexts/identity/business/src/otp-challenge.ts';
+    const symbol = 'OtpChallenge';
+    linkSource(root, 'identity:aggregate:otp-challenge', {
+      role: 'aggregate-root',
+      path,
+      symbol,
+    });
+
+    linkSource(root, 'identity:aggregate:otp-challenge', {
+      role: 'implementation',
+      path,
+      symbol,
+    });
+
+    const proposal = loadProposals(root).artifacts[0] as KnowledgeArtifact;
+    expect(proposal.sourceMappings).toEqual([
+      { role: 'implementation', path, symbol },
+    ]);
+  });
+
+  it('keeps the proposal creation date stable across repeated links', () => {
+    const root = workspace();
+    writeSource(root);
+    writeCanonical(root, artifact());
+    const mapping = {
+      role: 'implementation',
+      path: 'contexts/identity/business/src/otp-challenge.ts',
+      symbol: 'OtpChallenge',
+    };
+    linkSource(
+      root,
+      'identity:aggregate:otp-challenge',
+      mapping,
+      new Date('2026-12-10T00:00:00.000Z'),
+    );
+    const proposalFile = loadProposals(root).files.get(
+      'identity:aggregate:otp-challenge',
+    ) as string;
+    const before = readFileSync(proposalFile, 'utf8');
+
+    linkSource(
+      root,
+      'identity:aggregate:otp-challenge',
+      mapping,
+      new Date('2026-12-11T00:00:00.000Z'),
+    );
+
+    expect(readFileSync(proposalFile, 'utf8')).toBe(before);
+  });
+});
+
+describe('proposeArtifact', () => {
+  function draft(
+    overrides: Partial<KnowledgeArtifact> = {},
+  ): KnowledgeArtifact {
+    return artifact({
+      id: 'billing:aggregate:invoice',
+      title: 'Invoice',
+      context: 'billing',
+      sourceMappings: [],
+      status: 'approved',
+      provenance: {
+        origin: 'generated',
+        author: 'someone-else',
+        createdAt: '2020-01-01',
+        approval: { approvedBy: 'someone-else', approvedAt: '2020-01-01' },
+      },
+      ...overrides,
+    });
+  }
+
+  it('writes an authored proposal with a forced unapproved envelope', () => {
+    const root = workspace();
+    const draftFile = join(root, 'drafts', 'invoice.yaml');
+    writeYaml(draftFile, draft());
+
+    const written = proposeArtifact(
+      root,
+      draftFile,
+      'agent',
+      new Date('2026-12-10T00:00:00.000Z'),
+    );
+
+    expect(written).toBe(
+      join(
+        knowledgePaths(root).proposals,
+        'authored',
+        'billing-aggregate-invoice.yaml',
+      ),
+    );
+    const proposal = loadProposals(root).artifacts[0] as KnowledgeArtifact;
+    expect(proposal.status).toBe('proposed');
+    expect(proposal.provenance).toEqual({
+      origin: 'authored',
+      author: 'agent',
+      createdAt: '2026-12-10',
+      approval: null,
+    });
+    expect(loadProposals(root).findings).toEqual([]);
+  });
+
+  it('rejects an invalid artifact without writing a proposal', () => {
+    const root = workspace();
+    const draftFile = join(root, 'drafts', 'invalid.yaml');
+    writeYaml(draftFile, { id: 42 });
+
+    expect(() => proposeArtifact(root, draftFile, 'agent')).toThrow('invalid');
+
+    expect(yamlFiles(knowledgePaths(root).proposals)).toEqual([]);
+  });
+
+  it('rejects unparseable draft YAML', () => {
+    const root = workspace();
+    const draftFile = join(root, 'drafts', 'broken.yaml');
+    mkdirSync(join(root, 'drafts'), { recursive: true });
+    writeFileSync(draftFile, 'id: [unclosed', 'utf8');
+
+    expect(() => proposeArtifact(root, draftFile, 'agent')).toThrow(
+      'could not be parsed',
+    );
+    expect(yamlFiles(knowledgePaths(root).proposals)).toEqual([]);
+  });
+
+  it('rejects an id that already exists in canonical knowledge', () => {
+    const root = workspace();
+    writeSource(root);
+    writeCanonical(root, artifact());
+    const draftFile = join(root, 'drafts', 'otp-challenge.yaml');
+    writeYaml(
+      draftFile,
+      draft({ id: 'identity:aggregate:otp-challenge', context: 'identity' }),
+    );
+
+    expect(() => proposeArtifact(root, draftFile, 'agent')).toThrow(
+      'already exists in know/artifacts',
+    );
+  });
+
+  it('overwrites an existing authored proposal for the same id', () => {
+    const root = workspace();
+    const draftFile = join(root, 'drafts', 'invoice.yaml');
+    writeYaml(draftFile, draft());
+    proposeArtifact(root, draftFile, 'agent');
+    writeYaml(draftFile, draft({ title: 'Invoice v2' }));
+
+    proposeArtifact(
+      root,
+      draftFile,
+      'agent',
+      new Date('2026-12-11T00:00:00.000Z'),
+    );
+
+    const proposals = loadProposals(root).artifacts;
+    expect(proposals).toHaveLength(1);
+    expect(proposals[0]?.title).toBe('Invoice v2');
+    expect(proposals[0]?.provenance).toMatchObject({ createdAt: '2026-12-11' });
+  });
+});
+
+describe('graphSummary', () => {
+  it('aggregates counts and exposes canonical findings', () => {
+    const root = workspace();
+    writeCanonical(root, artifact());
+    writeCanonical(
+      root,
+      artifact({ id: 'identity:aggregate:session', title: 'Session' }),
+      'session.yaml',
+    );
+    const loaded = loadCanonical(root);
+
+    const summary = graphSummary(loaded);
+
+    expect(summary.byKind).toEqual({ aggregate: 2 });
+    expect(summary.byContext).toEqual({ identity: 2 });
+    expect(summary.findings).toEqual(loaded.findings);
+  });
+});
+
+describe('locateArtifact', () => {
+  it('marks canonical and proposal sources', () => {
+    const root = workspace();
+    writeCanonical(root, artifact());
+
+    expect(locateArtifact(root, 'identity:aggregate:otp-challenge')).toEqual({
+      artifact: artifact(),
+      source: 'canonical',
+    });
+    expect(locateArtifact(root, 'identity:aggregate:missing')).toBeUndefined();
+
+    writeYaml(
+      join(knowledgePaths(root).proposals, 'identity-value-object-email.yaml'),
+      artifact({
+        id: 'identity:value-object:email',
+        kind: 'value-object',
+        status: 'proposed',
+        provenance: {
+          origin: 'authored',
+          author: 'agent',
+          createdAt: '2026-12-10',
+          approval: null,
+        },
+      }),
+    );
+
+    expect(locateArtifact(root, 'identity:value-object:email')).toMatchObject({
+      artifact: { id: 'identity:value-object:email' },
+      source: 'proposal',
+    });
   });
 });
