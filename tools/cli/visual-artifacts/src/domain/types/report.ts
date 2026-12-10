@@ -219,9 +219,6 @@ export function parseReportPayload(value: unknown): ReportPayload {
   return value;
 }
 
-export const REPORT_AUTHORING_REF =
-  'tools/cli/visual-artifacts/docs/design/report.md';
-
 export const reportArtifactType: ArtifactTypeEntry = defineArtifactType({
   typeId: 'report',
   payloadSchema: REPORT_PAYLOAD_SCHEMA,
@@ -271,5 +268,4 @@ export const reportArtifactType: ArtifactTypeEntry = defineArtifactType({
       ],
     },
   ],
-  authoringRef: REPORT_AUTHORING_REF,
 });

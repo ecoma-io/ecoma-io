@@ -51,9 +51,6 @@ export function parseVideoDescriptor(value: unknown): VideoDescriptor {
   return value;
 }
 
-export const VIDEO_AUTHORING_REF =
-  'tools/cli/visual-artifacts/docs/design/video.md';
-
 export const videoArtifactType: ArtifactTypeEntry = defineArtifactType({
   typeId: 'video',
   payloadSchema: VIDEO_PAYLOAD_SCHEMA,
@@ -69,7 +66,6 @@ export const videoArtifactType: ArtifactTypeEntry = defineArtifactType({
       sourceDir: 'tools/cli/visual-artifacts/tests/.fixtures/video-mini',
     },
   ],
-  authoringRef: VIDEO_AUTHORING_REF,
 });
 
 function stringField(

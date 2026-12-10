@@ -8,7 +8,7 @@ import { isPlainObject } from '../domain/canonical';
 import { VIDEO_OUTPUT_INVALID } from '../domain/codes';
 import { ArtifactError } from '../domain/errors';
 import type { Finding, OutputValidator, RenderedOutput } from '../domain/types';
-import { VIDEO_AUTHORING_REF, parseRenderPatch } from '../domain/types/video';
+import { parseRenderPatch } from '../domain/types/video';
 import {
   VIDEO_FFPROBE_MAX_BUFFER_BYTES,
   allowlistedEnv,
@@ -116,7 +116,7 @@ export function probeFindings(
   if (probe === undefined) {
     return [
       finding(
-        `video output could not be probed for container facts (codec, dimensions, fps, duration); see ${VIDEO_AUTHORING_REF}`,
+        'video output could not be probed for container facts (codec, dimensions, fps, duration)',
       ),
     ];
   }

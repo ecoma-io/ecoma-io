@@ -27,7 +27,6 @@ export const listCommand = defineCommand({
         types: listArtifactTypes().map((entry) => ({
           typeId: entry.typeId,
           payloadSchemaVersion: entry.payloadSchemaVersion,
-          authoringRef: entry.authoringRef,
         })),
         formats: listFormats(),
         rendererPairs: listRendererPairs(),

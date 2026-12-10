@@ -45,7 +45,6 @@ registerArtifactType(
     payloadSchema: STUB_SCHEMA,
     payloadSchemaVersion: 1,
     fixtures: [],
-    authoringRef: 'tests/build.test.ts',
   }),
 );
 registerArtifactType(
@@ -54,7 +53,6 @@ registerArtifactType(
     payloadSchema: STUB_SCHEMA,
     payloadSchemaVersion: 1,
     fixtures: [],
-    authoringRef: 'tests/build.test.ts',
   }),
 );
 registerArtifactType(
@@ -63,7 +61,6 @@ registerArtifactType(
     payloadSchema: STUB_SCHEMA,
     payloadSchemaVersion: 1,
     fixtures: [],
-    authoringRef: 'tests/build.test.ts',
   }),
 );
 registerArtifactType(
@@ -72,7 +69,6 @@ registerArtifactType(
     payloadSchema: STUB_SCHEMA,
     payloadSchemaVersion: 1,
     fixtures: [],
-    authoringRef: 'tests/build.test.ts',
   }),
 );
 registerRenderer({

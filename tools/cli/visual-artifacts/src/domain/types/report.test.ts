@@ -4,7 +4,6 @@ import { ArtifactError } from '../errors';
 import type { EvidenceRef, ReportFinding, ReportPayload } from './report';
 import {
   parseReportPayload,
-  REPORT_AUTHORING_REF,
   REPORT_PAYLOAD_SCHEMA,
   reportArtifactType,
 } from './report';
@@ -82,10 +81,9 @@ describe('report payload schema', () => {
 });
 
 describe('report artifact type registration data', () => {
-  it('declares payload schema version 1 and the report authoring ref', () => {
+  it('declares payload schema version 1', () => {
     expect(reportArtifactType.typeId).toBe('report');
     expect(reportArtifactType.payloadSchemaVersion).toBe(1);
-    expect(reportArtifactType.authoringRef).toBe(REPORT_AUTHORING_REF);
   });
 
   it('ships a fixtures payload that passes its own schema', () => {

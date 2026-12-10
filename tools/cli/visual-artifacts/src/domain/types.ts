@@ -100,7 +100,6 @@ export interface ArtifactTypeEntry {
   readonly payloadSchema: SchemaObject;
   readonly payloadSchemaVersion: number;
   readonly fixtures: readonly unknown[];
-  readonly authoringRef: string;
   readonly contentChecks?: readonly ContentCheck[];
 }
 

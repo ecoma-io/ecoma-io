@@ -45,7 +45,6 @@ registerArtifactType(
     payloadSchema: STUB_SCHEMA,
     payloadSchemaVersion: 1,
     fixtures: [],
-    authoringRef: 'src/commands/commands.test.ts',
   }),
 );
 registerRenderer({
@@ -203,7 +202,6 @@ describe('list command', () => {
       types: {
         typeId: string;
         payloadSchemaVersion: number;
-        authoringRef: string;
       }[];
       formats: string[];
       rendererPairs: { typeId: string; formatId: string }[];
@@ -216,9 +214,7 @@ describe('list command', () => {
       typeId: 'codebase-map',
       payloadSchemaVersion: 2,
     });
-    expect(codebaseMap?.authoringRef).toContain('contracts.md');
     expect(video).toMatchObject({ typeId: 'video', payloadSchemaVersion: 1 });
-    expect(video?.authoringRef).toContain('video.md');
     expect(parsed.formats).toEqual(['html', 'mp4']);
     expect(parsed.rendererPairs).toEqual([
       expect.objectContaining({ typeId: 'codebase-map', formatId: 'html' }),

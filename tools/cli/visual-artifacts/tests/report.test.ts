@@ -19,10 +19,7 @@ import {
   registerValidator,
 } from '../src/domain/registry';
 import { sha256Hex } from '../src/domain/sidecar';
-import {
-  reportArtifactType,
-  REPORT_AUTHORING_REF,
-} from '../src/domain/types/report';
+import { reportArtifactType } from '../src/domain/types/report';
 import { reportHtmlRenderer } from '../src/renderers/report-html';
 import { inlineSourceAdapter } from '../src/sources/inline';
 import { htmlOutputValidator } from '../src/validators/html';
@@ -91,13 +88,6 @@ function firstFinding(source: ReturnType<typeof fixtureSource>) {
   if (!finding) throw new Error('fixture must contain at least one finding');
   return finding;
 }
-
-describe('report authoring reference', () => {
-  it('points at a document that exists in the workspace', () => {
-    const workspaceRoot = join(import.meta.dirname, '../../../..');
-    expect(existsSync(join(workspaceRoot, REPORT_AUTHORING_REF))).toBe(true);
-  });
-});
 
 describe('report artifact build', () => {
   it('builds and validates a standalone report artifact with a bound sidecar', async () => {

@@ -75,7 +75,6 @@ For a `report`, the artifact records verified findings rather than a picture:
   changed. `confidence` states how strongly the evidence supports the finding.
 - Never invent a finding, a file path, a commit, or a command result to make a
   report look complete. A short report with real evidence beats a long one.
-- Authoring reference: `tools/cli/visual-artifacts/docs/design/report.md`.
 
 For a `design-tokens` catalog there is nothing to author — the source adapter
 reads the real foundation tokens:
@@ -90,7 +89,6 @@ reads the real foundation tokens:
   a hand-written digest will not match the tokens file.
 - Brand tokens are intentionally outside the contrast matrix — they are
   product identity, not accessibility-verified component colors.
-- Authoring reference: `tools/cli/visual-artifacts/docs/design/design-tokens.md`.
 
 ## Step 3 — Build
 
@@ -99,8 +97,7 @@ Pick the source type, then build:
 - `inline` (default): `<source>` is a path to a JSON file shaped as an Artifact
   Model wrapper — a JSON object with three required top-level keys:
   `schema_version` (number, currently 1), `artifact_type` (registered type id
-  such as `codebase-map`), and `payload` (the type's payload object; full
-  schema in `tools/cli/visual-artifacts/docs/design/contracts.md`). Extra
+  such as `codebase-map`), and `payload` (the type's payload object). Extra
   top-level keys are ignored, not rejected.
 - `nx-graph`: no `<source>` argument; the adapter reads the live Nx workspace
   graph from the current directory — run from the repo root or the graph is
@@ -177,7 +174,7 @@ engine version, format, fps, width, height, duration, composition id).
 | Exit | Meaning                                     | What to do                                                                                                                                                                                                                              |
 | ---- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0`  | Success, no error findings                  | Proceed to the next step.                                                                                                                                                                                                               |
-| `1`  | The command ran but reported error findings | Fix the SOURCE, then rebuild. Findings are content problems; never patch the output or the sidecar. The finding-code catalog and the narrow meaning of every code live in `tools/cli/visual-artifacts/docs/design/contracts.md`.        |
+| `1`  | The command ran but reported error findings | Fix the SOURCE, then rebuild. Findings are content problems; never patch the output or the sidecar. Each finding message names the violated rule and the offending path.                                                                |
 | `2`  | Usage error or infrastructure failure       | Fix the invocation: missing arguments, wrong `--format`, `--out` ending in `.va.json`, unreadable source, missing render browser or ffmpeg, renderer pair that does not exist, `validate` on an extension with no registered validator. |
 
 ## Hard rules

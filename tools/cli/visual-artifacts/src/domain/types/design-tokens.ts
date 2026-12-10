@@ -34,8 +34,6 @@ export interface DesignTokensPayload {
   readonly contrast: readonly DesignTokenContrast[];
 }
 
-export const DESIGN_TOKENS_AUTHORING_REF = 'docs/design/design-tokens.md';
-
 const TOKEN_ENTRY_SCHEMA: SchemaObject = {
   type: 'object',
   properties: {
@@ -181,7 +179,6 @@ export const designTokensArtifactType: ArtifactTypeEntry = defineArtifactType({
   payloadSchema: DESIGN_TOKENS_PAYLOAD_SCHEMA,
   payloadSchemaVersion: 1,
   fixtures: [designTokensFixture()],
-  authoringRef: DESIGN_TOKENS_AUTHORING_REF,
 });
 
 function designTokensFixture(): DesignTokensPayload {
