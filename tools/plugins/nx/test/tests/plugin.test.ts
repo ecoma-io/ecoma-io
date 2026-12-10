@@ -178,8 +178,6 @@ export default defineConfig({
   });
 
   it('skips manifests at the workspace root when root has no project.json', async () => {
-    // Fixture root chỉ có package.json: isRootProject coi root không có
-    // project.json là không phải project, bất kể package.json.
     const results = (await createNodes[1](
       ['go.mod', 'Cargo.toml'],
       {},
@@ -188,6 +186,35 @@ export default defineConfig({
 
     expect(results[0]?.[1].projects).toEqual({});
     expect(results[1]?.[1].projects).toEqual({});
+  });
+
+  it('skips manifests at the workspace root even when the root is a declared project', async () => {
+    const fixtureRoot = createFixtureWorkspace();
+    writeFileSync(join(fixtureRoot, 'project.json'), '{}');
+    const results = (await createNodes[1](
+      ['go.mod', 'Cargo.toml'],
+      {},
+      createContext(fixtureRoot),
+    )) as Entry[];
+
+    expect(results[0]?.[1].projects).toEqual({});
+    expect(results[1]?.[1].projects).toEqual({});
+  });
+
+  it('infers a cargo test target for a workspace-member manifest outside declared projects', async () => {
+    const fixtureRoot = createFixtureWorkspace();
+    writeFileSync(join(fixtureRoot, 'project.json'), '{}');
+    mkdirSync(join(fixtureRoot, 'tools/preview/ingress'), { recursive: true });
+    const results = (await createNodes[1](
+      ['tools/preview/ingress/Cargo.toml'],
+      {},
+      createContext(fixtureRoot),
+    )) as Entry[];
+
+    const test = projectAt(results, 0, 'tools/preview/ingress').targets
+      .test as Record<string, unknown>;
+    expect(test.command).toBe('cargo test');
+    expect(test.options).toEqual({ cwd: 'tools/preview/ingress' });
   });
 
   it('infers an opengrep rule test target from the .opengrep project marker', async () => {
