@@ -22,7 +22,7 @@ export const UI_CHROME_CSS = `:root {
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: system-ui, sans-serif; color: var(--va-fg); background: var(--va-bg); line-height: 1.55; }
+body { font-family: Noto Sans, system-ui, sans-serif; color: var(--va-fg); background: var(--va-bg); line-height: 1.55; }
 .va-page { max-width: 1120px; margin: 0 auto; padding: 32px 24px 72px; }
 .va-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 0 0 24px; padding: 12px; background: var(--va-surface); border: 1px solid var(--va-border); border-radius: 10px; }
 .va-toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -31,7 +31,7 @@ body { font-family: system-ui, sans-serif; color: var(--va-fg); background: var(
 .va-h2 { margin: 36px 0 12px; font-size: 21px; }
 .va-h3 { margin: 22px 0 8px; font-size: 16px; }
 .va-lede { margin: 0 0 8px; font-size: 15px; color: var(--va-muted); max-width: 78ch; }
-.va-source { margin: 0 0 18px; font-size: 12px; color: var(--va-muted); font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.va-source { margin: 0 0 18px; font-size: 12px; color: var(--va-muted); font-family: DejaVu Sans Mono, ui-monospace, monospace; overflow-wrap: anywhere; }
 .va-button { appearance: none; border: 1px solid var(--va-border); background: var(--va-surface); color: var(--va-fg); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 .va-button:hover { border-color: var(--va-accent); }
 .va-button[aria-pressed="true"] { border-color: var(--va-accent); background: var(--va-bg); outline: 2px solid var(--va-accent); outline-offset: 1px; }
@@ -42,13 +42,13 @@ body { font-family: system-ui, sans-serif; color: var(--va-fg); background: var(
 .va-node { margin: 0 0 14px; }
 .va-card { padding: 14px; background: var(--va-surface); border: 1px solid var(--va-border); border-radius: 10px; }
 .va-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
-.va-chip { display: inline-block; padding: 1px 8px; border: 1px solid var(--va-border); border-radius: 999px; font-family: ui-monospace, monospace; font-size: 11px; color: var(--va-muted); }
+.va-chip { display: inline-block; padding: 1px 8px; border: 1px solid var(--va-border); border-radius: 999px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 11px; color: var(--va-muted); }
 .va-chip-level { border-color: var(--va-accent); color: var(--va-accent); font-weight: 700; }
 .va-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--va-surface); }
 .va-table caption { text-align: left; font-size: 12px; color: var(--va-muted); padding: 0 0 6px; }
 .va-table th, .va-table td { padding: 6px 10px; border-bottom: 1px solid var(--va-border); text-align: left; vertical-align: top; }
 .va-table thead th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--va-muted); }
-.va-table code { font-family: ui-monospace, monospace; font-size: 12px; }
+.va-table code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; }
 .va-muted { color: var(--va-muted); font-size: 13px; }
 .va-severity { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #ffffff; }
 .va-severity-critical { background: #b91c1c; }
@@ -58,11 +58,11 @@ body { font-family: system-ui, sans-serif; color: var(--va-fg); background: var(
 .va-pass { color: var(--va-pass); font-weight: 700; }
 .va-fail { color: var(--va-fail); font-weight: 700; }
 .va-quote { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--va-accent); background: var(--va-bg); font-size: 13px; overflow-wrap: anywhere; }
-.va-quote code { font-family: ui-monospace, monospace; font-size: 12px; }
+.va-quote code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; }
 .va-disclosure { margin: 8px 0 0; }
 .va-disclosure summary { cursor: pointer; font-size: 13px; color: var(--va-accent); }
 .va-annotations { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--va-muted); }
-.va-annotation-id { font-family: ui-monospace, monospace; font-size: 11px; color: var(--va-accent); }
+.va-annotation-id { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 11px; color: var(--va-accent); }
 .va-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .va-nav button { appearance: none; display: inline-block; padding: 5px 10px; border: 1px solid var(--va-border); border-radius: 8px; color: var(--va-accent); background: var(--va-surface); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
 .va-nav button:hover, .va-nav button:focus-visible { border-color: var(--va-accent); outline: 2px solid var(--va-accent); outline-offset: 1px; }
@@ -72,7 +72,7 @@ body { font-family: system-ui, sans-serif; color: var(--va-fg); background: var(
 .va-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
 .va-cell { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--va-surface); border: 1px solid var(--va-border); border-radius: 10px; }
 .va-cell-preview { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px; background: var(--va-bg); border-radius: 8px; }
-.va-cell-meta { font-family: ui-monospace, monospace; font-size: 11px; color: var(--va-muted); overflow-wrap: anywhere; }
+.va-cell-meta { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 11px; color: var(--va-muted); overflow-wrap: anywhere; }
 @media (max-width: 640px) { .va-page { padding: 18px 12px 48px; } .va-h1 { font-size: 24px; } }
 `;
 

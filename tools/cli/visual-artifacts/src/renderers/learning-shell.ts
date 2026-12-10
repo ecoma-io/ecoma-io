@@ -126,7 +126,7 @@ export const LEARNING_PROGRESS_STORE_FACTORY_JS =
 export const LEARNING_STYLE_CSS = `:root { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: system-ui, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.6; }
+body { font-family: Noto Sans, system-ui, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.6; }
 button, input, textarea { font: inherit; }
 .va-learning { max-width: 860px; margin: 0 auto; padding: 32px 24px 72px; }
 .va-header { margin-bottom: 20px; }
@@ -144,7 +144,7 @@ button, input, textarea { font: inherit; }
 .va-section-heading:focus-visible, .va-node-heading:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .va-block { margin: 0 0 20px; }
 .va-prose { margin: 0 0 16px; font-size: 16px; }
-.va-prose code, .va-callout code, .va-explanation code, .va-option-feedback code, .va-stimulus code { font-family: ui-monospace, monospace; font-size: 0.92em; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+.va-prose code, .va-callout code, .va-explanation code, .va-option-feedback code, .va-stimulus code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 0.92em; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
 .va-callout { padding: 14px 16px; background: #ffffff; border: 1px solid #e2e8f0; border-left-width: 4px; border-radius: 8px; }
 .va-callout-note { border-left-color: #475569; }
 .va-callout-tip { border-left-color: #2563eb; }
@@ -153,13 +153,13 @@ button, input, textarea { font: inherit; }
 .va-callout-text { margin: 0; font-size: 15px; }
 .va-code { margin: 0 0 20px; }
 .va-code pre { margin: 0; padding: 14px 16px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }
-.va-code code { font-family: ui-monospace, monospace; font-size: 13px; }
+.va-code code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 13px; }
 .va-caption { margin: 6px 0 0; font-size: 12px; color: #64748b; }
 .va-walkthrough, .va-terminal { margin: 0 0 24px; padding: 16px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
 .va-step-index { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: #1e40af; }
 .va-step-text { margin: 10px 0 0; font-size: 14px; color: #334155; }
 .va-code-pane { display: block; padding: 10px 0; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }
-.va-code-line { display: flex; gap: 12px; padding: 1px 12px; font-family: ui-monospace, monospace; font-size: 13px; white-space: pre; }
+.va-code-line { display: flex; gap: 12px; padding: 1px 12px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 13px; white-space: pre; }
 .va-code-number { width: 2.4ch; text-align: right; color: #475569; user-select: none; }
 .va-code-line-active { background: #dbeafe; }
 .va-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
@@ -172,8 +172,8 @@ button, input, textarea { font: inherit; }
 .va-terminal-title { margin: 0 0 4px; font-weight: 700; font-size: 14px; }
 .va-terminal-label { margin: 0 0 12px; padding: 6px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; }
 .va-terminal-step { margin-bottom: 12px; }
-.va-terminal-command { margin: 0; padding: 6px 10px; font-family: ui-monospace, monospace; font-size: 13px; color: #e2e8f0; background: #0f172a; border-radius: 6px 6px 0 0; overflow-wrap: anywhere; }
-.va-terminal-output { margin: 0; padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 13px; color: #e2e8f0; background: #1e293b; border-radius: 0 0 6px 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.va-terminal-command { margin: 0; padding: 6px 10px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 13px; color: #e2e8f0; background: #0f172a; border-radius: 6px 6px 0 0; overflow-wrap: anywhere; }
+.va-terminal-output { margin: 0; padding: 8px 10px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 13px; color: #e2e8f0; background: #1e293b; border-radius: 0 0 6px 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .va-terminal-note { margin: 6px 0 0; font-size: 13px; color: #475569; font-style: italic; }
 .va-reveal { margin: 0 0 20px; padding: 14px 16px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px; }
 .va-reveal-summary { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
@@ -185,7 +185,7 @@ button, input, textarea { font: inherit; }
 .va-question-prompt { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
 .va-stimulus { margin: 0 0 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
 .va-stimulus-code { margin: 0 0 10px; padding: 10px 12px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }
-.va-stimulus-code code { font-family: ui-monospace, monospace; font-size: 13px; }
+.va-stimulus-code code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 13px; }
 .va-option { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 6px; padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; cursor: pointer; }
 .va-option:focus-within { outline: 3px solid #2563eb; outline-offset: 1px; }
 .va-option input { margin-top: 4px; }
@@ -216,7 +216,7 @@ button, input, textarea { font: inherit; }
 .va-feedback-text { margin: 0 0 10px; font-size: 14px; color: #334155; }
 .va-scenario-score { margin: 16px 0 0; font-size: 16px; font-weight: 700; color: #1e40af; }
 .va-copy-panel { margin: 12px 0; padding: 12px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
-.va-copy-text { width: 100%; min-height: 140px; padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.va-copy-text { width: 100%; min-height: 140px; padding: 8px 10px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
 .va-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 720px) { .va-learning { padding: 20px 14px 56px; } .va-title { font-size: 24px; } .va-book { grid-template-columns: 1fr; } .va-toc { position: static; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }`;

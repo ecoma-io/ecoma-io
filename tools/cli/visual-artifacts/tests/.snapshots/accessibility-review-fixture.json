@@ -1,6 +1,6 @@
 {
   "case": "accessibility-review-fixture",
-  "artifact": "/tmp/va-fix-renderers/artifacts/accessibility-review.html",
+  "artifact": "/tmp/va-regen-CvB0PL/accessibility-review.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 111112,
-    "sha256": "2a9b9a43238da7ad0157ff58504188e22f0c7179b63831ebe96fb58e1b777020",
+    "bytes": 84829,
+    "sha256": "52edc9a2794f120d85505629b96f7d48beb117cca0e0618440bca0d65cb44606",
     "width": 1440,
     "height": 900
   },

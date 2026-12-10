@@ -1,6 +1,6 @@
 {
   "case": "feature-design-fixture",
-  "artifact": "/tmp/va-wqa-goldens-8G8lOY/feature-design.html",
+  "artifact": "/tmp/va-regen-CvB0PL/feature-design.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 62019,
-    "sha256": "7ace462b5c2a97974357a4e066ec20db39f9fe18e7e6fd620c0d4366333f9b3d",
+    "bytes": 50790,
+    "sha256": "f6acc55d0534b6c15d6d8afec9c38aefcb5a6854e81989bca30f1681a9f7f7b4",
     "width": 1440,
     "height": 900
   },

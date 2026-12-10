@@ -1,6 +1,6 @@
 {
   "case": "design-tokens-fixture",
-  "artifact": "/tmp/wqa-scratch/artifacts/tokens.html",
+  "artifact": "/tmp/va-regen-CvB0PL/tokens.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 88177,
-    "sha256": "1f54254fe01b7351e773a14f8fc94f163560120e216abd80185baa48b5b4c298",
+    "bytes": 64226,
+    "sha256": "d04e951473c4d68e78db43c42a7436b078f2b36f4aba68b7fe375725c0cdc243",
     "width": 1440,
     "height": 900
   },

@@ -1,6 +1,6 @@
 {
   "case": "codebase-map-fixture",
-  "artifact": "/tmp/va-fix-renderers/artifacts/map.html",
+  "artifact": "/tmp/va-regen-CvB0PL/map.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 14966,
-    "sha256": "0d9d4b0b7a90200c8b60680fcf902a358c58a7d3d4754793a1afae7c88e85a2d",
+    "bytes": 13937,
+    "sha256": "bd6f767d617f993cad5a77a1658fa52eaeab79c5e535eb3b695e28765cc79b56",
     "width": 1440,
     "height": 900
   },

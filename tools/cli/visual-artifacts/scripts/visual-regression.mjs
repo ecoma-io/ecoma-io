@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -44,6 +45,54 @@ const DETERMINISM_LAUNCH_ARGS = [
   '--hide-scrollbars',
   '--disable-lcd-text',
 ];
+const PINNED_FONTS_DIR = resolve(
+  import.meta.dirname,
+  '../tests/.fixtures/va-fonts',
+);
+const FONTCONFIG_STATE_DIR = join(tmpdir(), 'va-pinned-fontconfig');
+const PINNED_FONTS_CONF = join(FONTCONFIG_STATE_DIR, 'fonts.conf');
+const PINNED_FONTS_CACHE = join(FONTCONFIG_STATE_DIR, 'cache');
+const ISOLATED_XDG_CONFIG_DIR = join(FONTCONFIG_STATE_DIR, 'xdg-config');
+/**
+ * Sinh fonts.conf lúc chạy thay vì commit file tĩnh: fontconfig không mở rộng
+ * biến môi trường trong <dir> (DB font rỗng → chromium crash ở font lookup
+ * của form control), và renderer đã nêu tên font tường minh nên exact-family
+ * match không phụ thuộc rule vendor theo distro. XDG_CONFIG_HOME riêng chặn
+ * config fontconfig của user máy chạy.
+ */
+function ensurePinnedFontconfig() {
+  mkdirSync(PINNED_FONTS_CACHE, { recursive: true });
+  mkdirSync(ISOLATED_XDG_CONFIG_DIR, { recursive: true });
+  writeFileSync(
+    PINNED_FONTS_CONF,
+    `<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <dir>${PINNED_FONTS_DIR}</dir>
+  <cachedir>${PINNED_FONTS_CACHE}</cachedir>
+  <match target="pattern">
+    <test qual="any" name="family"><string>sans-serif</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>Noto Sans</string></edit>
+  </match>
+  <match target="pattern">
+    <test qual="any" name="family"><string>sans</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>Noto Sans</string></edit>
+  </match>
+  <match target="pattern">
+    <test qual="any" name="family"><string>monospace</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>DejaVu Sans Mono</string></edit>
+  </match>
+  <alias binding="strong"><family>system-ui</family><prefer><family>Noto Sans</family></prefer></alias>
+  <alias binding="strong"><family>ui-monospace</family><prefer><family>DejaVu Sans Mono</family></prefer></alias>
+  <alias binding="strong"><family>Arial</family><prefer><family>Noto Sans</family></prefer></alias>
+  <alias binding="strong"><family>Helvetica</family><prefer><family>Noto Sans</family></prefer></alias>
+  <alias binding="strong"><family>Times New Roman</family><prefer><family>Noto Sans</family></prefer></alias>
+  <alias binding="strong"><family>Courier New</family><prefer><family>DejaVu Sans Mono</family></prefer></alias>
+  <alias binding="strong"><family>Ubuntu</family><prefer><family>Noto Sans</family></prefer></alias>
+</fontconfig>
+`,
+  );
+}
 const DETERMINISM_CSS =
   '*, *::before, *::after { animation: none !important; transition: none !important; }';
 const CONTEXT_OPTIONS = {
@@ -368,11 +417,21 @@ export async function isBrowserAvailable() {
 
 /**
  * Khởi động chromium headless với bộ launch args phục vụ capture ổn định
- * (tắt hinting, LCD text, scrollbar, ép color profile srgb).
+ * (tắt hinting, LCD text, scrollbar, ép color profile srgb) cùng fontconfig
+ * pin về 6 font trong fixtures.
  * @returns Browser instance đã cấu hình deterministic, caller phải `close()`.
  */
 export function launchDeterministicBrowser() {
-  return chromium.launch({ headless: true, args: DETERMINISM_LAUNCH_ARGS });
+  ensurePinnedFontconfig();
+  return chromium.launch({
+    headless: true,
+    args: DETERMINISM_LAUNCH_ARGS,
+    env: {
+      ...process.env,
+      FONTCONFIG_FILE: PINNED_FONTS_CONF,
+      XDG_CONFIG_HOME: ISOLATED_XDG_CONFIG_DIR,
+    },
+  });
 }
 
 /**

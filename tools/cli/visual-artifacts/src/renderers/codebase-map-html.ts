@@ -415,9 +415,10 @@ const RUNTIME_BODY = `(function () {
     rect.setAttribute('height', String(node.height));
     rect.setAttribute('fill', colorFor(node.kind));
     rect.setAttribute('rx', '8');
+    var center = centerOf(node);
     var label = document.createElementNS(svgNamespace, 'text');
-    label.setAttribute('x', String(node.x + node.width / 2));
-    label.setAttribute('y', String(node.y + node.height / 2 + (node.sublabel === undefined ? 4 : -4)));
+    label.setAttribute('x', String(center.x));
+    label.setAttribute('y', String(center.y + (node.sublabel === undefined ? 4 : -4)));
     label.setAttribute('text-anchor', 'middle');
     label.textContent = node.label;
     var description = document.createElementNS(svgNamespace, 'title');
@@ -426,8 +427,8 @@ const RUNTIME_BODY = `(function () {
     group.appendChild(label);
     if (node.sublabel !== undefined) {
       var sublabel = document.createElementNS(svgNamespace, 'text');
-      sublabel.setAttribute('x', String(node.x + node.width / 2));
-      sublabel.setAttribute('y', String(node.y + node.height / 2 + 14));
+      sublabel.setAttribute('x', String(center.x));
+      sublabel.setAttribute('y', String(center.y + 14));
       sublabel.setAttribute('text-anchor', 'middle');
       sublabel.setAttribute('class', 'va-node-sublabel');
       sublabel.textContent = node.sublabel;

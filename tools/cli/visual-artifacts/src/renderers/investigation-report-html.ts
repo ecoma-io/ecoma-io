@@ -14,7 +14,7 @@ const STYLE_CSS = `${CLAIM_VIEW_CSS}
 .va-problem p:last-child { margin-bottom: 0; }
 .va-timeline { margin: 0; padding: 0; list-style: none; }
 .va-timeline-entry { position: relative; margin: 0 0 12px; padding: 12px 16px 12px 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; }
-.va-timeline-time { font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
+.va-timeline-time { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-timeline-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
 .va-timeline-entry h3 { margin: 4px 0; font-size: 15px; }
 .va-timeline-entry p { margin: 0; font-size: 14px; color: #334155; }
@@ -26,11 +26,11 @@ const STYLE_CSS = `${CLAIM_VIEW_CSS}
 .va-badge.va-phase-follow-up { background: #e2e8f0; color: #0f172a; }
 .va-observation { margin-bottom: 12px; padding: 12px 16px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; }
 .va-observation-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
-.va-observation-id { font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
+.va-observation-id { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-observation p { margin: 0 0 8px; font-size: 14px; }
 .va-experiment { margin-bottom: 12px; padding: 14px 18px; background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #6d28d9; border-radius: 8px; }
 .va-experiment-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
-.va-experiment-id { font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
+.va-experiment-id { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-badge.va-outcome-confirmed { background: #dcfce7; color: #14532d; }
 .va-badge.va-outcome-refuted { background: #fee2e2; color: #7f1d1d; }
 .va-badge.va-outcome-inconclusive { background: #fef3c7; color: #713f12; }

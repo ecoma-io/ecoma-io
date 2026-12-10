@@ -1,6 +1,6 @@
 {
   "case": "pr-walkthrough-fixture",
-  "artifact": "/tmp/va-walk-regen-XnVC/pr-walkthrough.html",
+  "artifact": "/tmp/va-regen-CvB0PL/pr-walkthrough.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 100121,
-    "sha256": "1d84c92c6f74ed2d5f864f5ad9797b6014d6e2194a222f5393b24b6da95e36a3",
+    "bytes": 71997,
+    "sha256": "3b3253a8301e634e6f81baf2506eedb8908eba1abe5f022661b71bb48bb5fc79",
     "width": 1440,
     "height": 900
   },

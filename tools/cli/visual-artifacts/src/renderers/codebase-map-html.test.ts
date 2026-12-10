@@ -621,7 +621,7 @@ describe('codebase-map html renderer byte identity gate', () => {
     });
     const hash = createHash('sha256').update(rendered.bytes).digest('hex');
     expect(hash).toBe(
-      '4edf9e838e67995fc365386787d94306cb00105a149f274543e94a75f3e42f90',
+      '9e4f8ec9bd95cc8c481bf84ee770f82494e4912b7fbb2f2806f54bfe28441e3a',
     );
   });
 });

@@ -11,7 +11,7 @@ import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 const STYLE_CSS = `${CLAIM_VIEW_CSS}
 .va-question { margin-bottom: 12px; padding: 14px 18px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; }
 .va-question-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.va-question-id { font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
+.va-question-id { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-badge.va-question-answered { background: #dcfce7; color: #14532d; }
 .va-badge.va-question-partial { background: #fef3c7; color: #713f12; }
 .va-badge.va-question-open { background: #fee2e2; color: #7f1d1d; }
@@ -24,7 +24,7 @@ const STYLE_CSS = `${CLAIM_VIEW_CSS}
 .va-compare-head { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #475569; }
 .va-compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .va-compare-cell { padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
-.va-compare-cell h3 { margin: 0 0 4px; font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
+.va-compare-cell h3 { margin: 0 0 4px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-compare-cell p { margin: 0; font-size: 14px; }
 .va-compare-meta { display: block; margin-top: 6px; font-size: 12px; color: #64748b; }
 .va-limitations { padding: 12px 16px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; }

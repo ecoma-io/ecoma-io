@@ -1,6 +1,6 @@
 {
   "case": "architecture-map-fixture",
-  "artifact": "/tmp/va-fix-renderers/artifacts/architecture-map.html",
+  "artifact": "/tmp/va-regen-CvB0PL/architecture-map.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 40698,
-    "sha256": "b4895ae9e7a270d334f32e5843880b5250540d10fc62e82f81639370125884a3",
+    "bytes": 34079,
+    "sha256": "24466e5b266250c4a3d177e5b4c2d7139e5eadaa282ebd9c783a9577e8481455",
     "width": 1440,
     "height": 900
   },

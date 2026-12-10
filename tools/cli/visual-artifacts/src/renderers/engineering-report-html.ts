@@ -457,11 +457,11 @@ function sourcesPanelHtml(sources: readonly EngSource[]): string {
 const STYLE_CSS = `:root { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: system-ui, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.55; }
+body { font-family: Noto Sans, system-ui, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.55; }
 .va-eng { max-width: 1000px; margin: 0 auto; padding: 32px 24px 64px; }
 .va-eng h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.2; }
 .va-meta, .va-verdict-aside, .va-counts, .va-note, .va-confidence, .va-finding-id { margin: 0 0 6px; font-size: 13px; color: #64748b; }
-.va-finding-id code, .va-ev-place, .va-evidence code, .va-sources-table code { font-family: ui-monospace, monospace; font-size: 12px; color: #475569; }
+.va-finding-id code, .va-ev-place, .va-evidence code, .va-sources-table code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #475569; }
 .va-verdict { margin: 8px 0 2px; font-size: 16px; font-weight: 600; color: #0f172a; }
 .va-bar { display: flex; height: 10px; margin: 12px 0 4px; border-radius: 5px; overflow: hidden; background: #e2e8f0; }
 .va-seg-critical { background: #b91c1c; }

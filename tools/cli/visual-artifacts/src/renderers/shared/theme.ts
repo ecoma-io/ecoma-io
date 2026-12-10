@@ -42,7 +42,7 @@ export function nodeFillFor(kind: string): string {
 export const BASE_CSS = `:root { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font-family: system-ui, sans-serif; color: #0f172a; background: #ffffff; }
+body { font-family: Noto Sans, system-ui, sans-serif; color: #0f172a; background: #ffffff; }
 #va-root { display: flex; flex-direction: column; height: 100vh; }
 .va-toolbar { display: flex; align-items: center; gap: 16px; padding: 8px 16px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
 .va-search { flex: 0 1 240px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
@@ -63,18 +63,18 @@ body { font-family: system-ui, sans-serif; color: #0f172a; background: #ffffff; 
 .va-viewport svg { width: 100%; height: 100%; display: block; }`;
 
 export const SCENE_CSS = `.va-boundary rect { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.5; }
-.va-boundary text { fill: #475569; font-size: 12px; font-weight: 600; font-family: system-ui, sans-serif; pointer-events: none; }
+.va-boundary text { fill: #475569; font-size: 12px; font-weight: 600; font-family: Noto Sans, system-ui, sans-serif; pointer-events: none; }
 .va-edge { fill: none; stroke: #64748b; stroke-width: 1.5; }
 .va-edge-implicit { stroke-dasharray: 6 4; }
 .va-edge-emphasis { stroke: #2563eb; stroke-width: 2.5; }
 .va-edge-async { stroke-dasharray: 8 4; }
 .va-edge-control { stroke-dasharray: 1.5 4; stroke-linecap: round; }
-.va-edge-label { fill: #334155; font-size: 11px; font-family: system-ui, sans-serif; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.va-edge-label { fill: #334155; font-size: 11px; font-family: Noto Sans, system-ui, sans-serif; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .va-edge-active, .va-edge-selected { stroke: #2563eb; stroke-width: 2.5; }
 .va-edge-dim, .va-node-dim { opacity: 0.12; }
 .va-node { cursor: pointer; }
 .va-node rect { stroke: #ffffff; stroke-width: 1.5; }
-.va-node text { fill: #ffffff; font-size: 13px; font-family: system-ui, sans-serif; pointer-events: none; }
+.va-node text { fill: #ffffff; font-size: 13px; font-family: Noto Sans, system-ui, sans-serif; pointer-events: none; }
 .va-node .va-node-sublabel { font-size: 11px; }
 .va-node:focus { outline: none; }
 .va-node:focus rect, .va-node-selected rect { stroke: #0f172a; stroke-width: 2.5; }
@@ -107,13 +107,13 @@ export const CONTENT_CSS = `body { height: auto; min-height: 100vh; }
 .va-events { list-style: none; margin: 0; padding: 0; }
 .va-event { position: relative; margin: 0 0 16px; padding: 12px 16px 12px 20px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; }
 .va-event-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
-.va-event-date { font-family: ui-monospace, monospace; font-size: 13px; color: #475569; }
+.va-event-date { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 13px; color: #475569; }
 .va-event h2, .va-event h3 { margin: 0; font-size: 16px; }
 .va-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; }
 .va-event-summary { margin: 4px 0; font-size: 14px; color: #334155; }
 .va-event-refs { margin: 6px 0 0; padding-left: 18px; }
 .va-event-refs li { margin-bottom: 4px; font-size: 13px; overflow-wrap: anywhere; }
-.va-event-refs code { font-family: ui-monospace, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+.va-event-refs code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
 .va-flow-steps { list-style: none; counter-reset: va-step; margin: 0; padding: 0; }
 .va-flow-step { counter-increment: va-step; margin-bottom: 16px; padding: 12px 16px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; }
 .va-flow-step::before { content: counter(va-step); display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 999px; background: #1d4ed8; color: #ffffff; font-size: 13px; font-weight: 700; }
@@ -121,6 +121,6 @@ export const CONTENT_CSS = `body { height: auto; min-height: 100vh; }
 .va-flow-route { margin: 6px 0; font-size: 14px; color: #334155; }
 .va-flow-route .va-arrow { color: #64748b; padding: 0 6px; }
 .va-flow-transfer { margin: 4px 0; font-size: 13px; color: #475569; }
-.va-flow-transfer code { font-family: ui-monospace, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+.va-flow-transfer code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
 .va-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #f1f5f9; font-size: 12px; color: #475569; }
 @media (max-width: 640px) { .va-list-shell { padding: 16px 14px 48px; } }`;

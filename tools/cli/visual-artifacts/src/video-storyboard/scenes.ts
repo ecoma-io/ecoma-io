@@ -38,7 +38,7 @@ const BASE_CSS = `:root {
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; width: 100%; height: 100%; }
-body { background: var(--va-bg); color: var(--va-text); font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+body { background: var(--va-bg); color: var(--va-text); font-family: Noto Sans, system-ui, -apple-system, sans-serif; overflow: hidden; }
 #root { position: relative; width: 100%; height: 100%; }
 .va-stage { position: absolute; inset: 0; background: radial-gradient(120% 120% at 20% 0%, #101a33 0%, var(--va-bg) 58%); }
 .va-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 6%; text-align: center; }
@@ -54,10 +54,10 @@ body { background: var(--va-bg); color: var(--va-text); font-family: system-ui, 
 .va-window { position: absolute; inset: 7% 6% 9%; display: flex; flex-direction: column; border: 1px solid var(--va-border); border-radius: 14px; background: var(--va-surface); overflow: hidden; box-shadow: 0 24px 80px rgba(2, 6, 18, 0.55); }
 .va-window-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--va-border); background: var(--va-surface-2); }
 .va-window-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--va-border); }
-.va-window-file { margin-left: 8px; font-size: 18px; color: var(--va-text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.va-window-file { margin-left: 8px; font-size: 18px; color: var(--va-text); font-family: DejaVu Sans Mono, ui-monospace, SFMono-Regular, Menlo, monospace; }
 .va-window-lang { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--va-muted); border: 1px solid var(--va-border); border-radius: 6px; padding: 2px 8px; }
 .va-window-body { position: relative; flex: 1; }
-.va-code { position: absolute; inset: 0; margin: 0; padding: 20px 24px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 19px; line-height: 1.55; white-space: pre; color: #c9d6ee; }
+.va-code { position: absolute; inset: 0; margin: 0; padding: 20px 24px; font-family: DejaVu Sans Mono, ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 19px; line-height: 1.55; white-space: pre; color: #c9d6ee; }
 .va-code .ln { display: block; }
 .va-code .ln.hl { background: rgba(79, 141, 255, 0.16); box-shadow: inset 3px 0 0 var(--va-accent); color: var(--va-text); }
 .va-code .ln.del { background: rgba(224, 108, 117, 0.13); box-shadow: inset 3px 0 0 var(--va-err); color: #f1b9bd; }
@@ -65,7 +65,7 @@ body { background: var(--va-bg); color: var(--va-text); font-family: system-ui, 
 .va-step-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 24px; font-size: 18px; color: var(--va-muted); border-top: 1px solid var(--va-border); background: rgba(11, 16, 32, 0.72); }
 .va-term { position: absolute; inset: 9% 8%; display: flex; flex-direction: column; border: 1px solid var(--va-border); border-radius: 14px; background: #0a0f1e; box-shadow: 0 24px 80px rgba(2, 6, 18, 0.55); }
 .va-term-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--va-border); background: var(--va-surface-2); border-radius: 14px 14px 0 0; }
-.va-term-body { flex: 1; padding: 20px 24px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; line-height: 1.7; }
+.va-term-body { flex: 1; padding: 20px 24px; font-family: DejaVu Sans Mono, ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; line-height: 1.7; }
 .va-termline { display: flex; gap: 12px; white-space: pre-wrap; }
 .va-termline .va-prompt { color: var(--va-accent-2); font-weight: 700; }
 .va-termline.kind-cmd .va-termtext { color: var(--va-text); }
@@ -76,13 +76,13 @@ body { background: var(--va-bg); color: var(--va-text); font-family: system-ui, 
 .va-diagram-title { margin: 0 0 12px; font-size: 30px; font-weight: 700; }
 .va-diagram-svg { flex: 1; width: 100%; min-height: 0; }
 .va-diagram-svg .va-boundary-rect { fill: rgba(18, 26, 47, 0.6); stroke: var(--va-border); stroke-width: 2; rx: 12; }
-.va-diagram-svg .va-boundary-label { fill: var(--va-muted); font-size: 20px; font-weight: 600; font-family: system-ui, sans-serif; }
+.va-diagram-svg .va-boundary-label { fill: var(--va-muted); font-size: 20px; font-weight: 600; font-family: Noto Sans, system-ui, sans-serif; }
 .va-diagram-svg .va-edge { fill: none; stroke: #67789c; stroke-width: 2; }
 .va-diagram-svg .va-edge-async { stroke-dasharray: 9 6; }
 .va-diagram-svg .va-edge-control { stroke-dasharray: 2 5; stroke-linecap: round; }
 .va-diagram-svg .va-edge-emphasis { stroke: var(--va-accent); stroke-width: 3; }
 .va-diagram-svg .va-node rect { rx: 9; stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; }
-.va-diagram-svg .va-node-label { fill: #ffffff; font-size: 16px; font-weight: 600; font-family: system-ui, sans-serif; text-anchor: middle; pointer-events: none; }
+.va-diagram-svg .va-node-label { fill: #ffffff; font-size: 16px; font-weight: 600; font-family: Noto Sans, system-ui, sans-serif; text-anchor: middle; pointer-events: none; }
 .va-diagram-svg .va-node { transform-box: fill-box; transform-origin: center; }
 .va-diagram-svg .va-boundary, .va-diagram-svg .va-edge, .va-diagram-svg .va-node { transform-box: fill-box; transform-origin: center; }
 .va-diagram-svg .va-node-rect-focus { stroke: var(--va-accent); stroke-width: 3; }
@@ -103,8 +103,8 @@ body { background: var(--va-bg); color: var(--va-text); font-family: system-ui, 
 .va-line-svg .va-line-path { fill: none; stroke: var(--va-accent); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .va-line-svg .va-line-dot { fill: var(--va-accent); }
 .va-line-svg .va-line-dot.va-line-dot-emphasis { fill: var(--va-accent-2); }
-.va-line-svg .va-line-label { fill: var(--va-muted); font-size: 17px; font-family: system-ui, sans-serif; text-anchor: middle; }
-.va-line-svg .va-line-value { fill: var(--va-text); font-size: 18px; font-weight: 600; font-family: system-ui, sans-serif; text-anchor: middle; }
+.va-line-svg .va-line-label { fill: var(--va-muted); font-size: 17px; font-family: Noto Sans, system-ui, sans-serif; text-anchor: middle; }
+.va-line-svg .va-line-value { fill: var(--va-text); font-size: 18px; font-weight: 600; font-family: Noto Sans, system-ui, sans-serif; text-anchor: middle; }
 .va-stat { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
 .va-stat-value { font-size: 128px; font-weight: 750; letter-spacing: -0.02em; color: var(--va-text); font-variant-numeric: tabular-nums; }
 .va-stat-value.va-stat-emphasis { color: var(--va-accent-2); }

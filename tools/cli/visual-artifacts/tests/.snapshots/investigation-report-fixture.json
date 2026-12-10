@@ -1,6 +1,6 @@
 {
   "case": "investigation-report-fixture",
-  "artifact": "/tmp/va-wqa-goldens-8G8lOY/investigation-report.html",
+  "artifact": "/tmp/va-regen-CvB0PL/investigation-report.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 98748,
-    "sha256": "3a2e31efbca32408c103ab79f8cbe2370edfeaea87d9d6c92672b18389f25879",
+    "bytes": 71503,
+    "sha256": "14f8080410f8b2a0be66285948e8b462dcd79ec3eec6ef3fe483f2dfebf69298",
     "width": 1440,
     "height": 900
   },

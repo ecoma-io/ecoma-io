@@ -1,6 +1,6 @@
 {
   "case": "research-report-fixture",
-  "artifact": "/tmp/va-wqa-goldens-8G8lOY/research-report.html",
+  "artifact": "/tmp/va-regen-CvB0PL/research-report.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 91347,
-    "sha256": "7a16addbd8d50de73e0c6cc44a5876e749d7c554e689215780ed49316ef56e68",
+    "bytes": 68062,
+    "sha256": "e544605f30bb3aec0bf387fc675298dc46ff4f431d2aceb004e0906e5b9e0a24",
     "width": 1440,
     "height": 900
   },

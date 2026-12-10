@@ -50,9 +50,9 @@ const STYLE_CSS = `:root {
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--va-bg); color: var(--va-fg); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; font-size: 16px; }
+body { margin: 0; background: var(--va-bg); color: var(--va-fg); font-family: Noto Sans, system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; font-size: 16px; }
 h1, h2, h3, h4 { line-height: 1.25; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; overflow-wrap: anywhere; }
+code { font-family: DejaVu Sans Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--va-accent); outline-offset: 2px; }
 .va-skip { position: absolute; left: 12px; top: -48px; z-index: 60; padding: 8px 14px; border: 1px solid var(--va-border); border-radius: var(--va-radius); background: var(--va-surface); color: var(--va-fg); font: inherit; cursor: pointer; }
 .va-skip:focus-visible { top: 12px; }
@@ -153,9 +153,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .va-files-table { font-size: 13px; }
 .va-diff-row td { background: var(--va-bg); }
 .va-diff { margin: 8px 0; }
-.va-hunk-header { margin: 10px 0 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--va-muted); }
+.va-hunk-header { margin: 10px 0 4px; font-family: DejaVu Sans Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--va-muted); }
 .va-hunk { border: 1px solid var(--va-border); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
-.va-diff-line { display: grid; grid-template-columns: 3.2em 3.2em 1.4em 1fr; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; }
+.va-diff-line { display: grid; grid-template-columns: 3.2em 3.2em 1.4em 1fr; font-family: DejaVu Sans Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; }
 .va-diff-line[data-t="add"] { background: var(--va-add-bg); }
 .va-diff-line[data-t="del"] { background: var(--va-del-bg); }
 .va-line-old, .va-line-new { padding: 0 6px; text-align: right; color: var(--va-faint); font-variant-numeric: tabular-nums; user-select: none; }

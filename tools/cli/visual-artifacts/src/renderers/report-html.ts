@@ -10,7 +10,7 @@ import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 const STYLE_CSS = `:root { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: system-ui, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.55; }
+body { font-family: Noto Sans, system-ui, sans-serif; color: #0f172a; background: #f8fafc; line-height: 1.55; }
 .va-report { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
 .va-report h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
 .va-summary { margin: 0 0 8px; font-size: 16px; color: #334155; }
@@ -39,13 +39,13 @@ body { font-family: system-ui, sans-serif; color: #0f172a; background: #f8fafc; 
 .va-severity-info { background: #475569; }
 .va-status { background: #e2e8f0; color: #0f172a; }
 .va-confidence { font-size: 12px; color: #64748b; }
-.va-finding-id { margin: 0 0 8px; font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
+.va-finding-id { margin: 0 0 8px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-finding p { margin: 0 0 8px; }
 .va-finding h4 { margin: 12px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
 .va-evidence { margin: 0; padding-left: 18px; }
 .va-evidence li { margin-bottom: 6px; font-size: 14px; }
-.va-evidence code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
-.va-evidence-place { margin-left: 8px; font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
+.va-evidence code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.va-evidence-place { margin-left: 8px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-evidence-detail { margin: 2px 0 0; font-size: 13px; color: #475569; }
 .va-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 .va-tags li { padding: 1px 8px; border-radius: 999px; background: #f1f5f9; font-size: 12px; color: #475569; }

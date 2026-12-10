@@ -1,6 +1,6 @@
 {
   "case": "lesson-fixture",
-  "artifact": "/tmp/va-wqa-goldens-8G8lOY/lesson.html",
+  "artifact": "/tmp/va-regen-CvB0PL/lesson.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 79343,
-    "sha256": "e9afb1960301599c2a5ab7bdfcefde8c3c6efc88c9f528b10ab5347e93e92a24",
+    "bytes": 61815,
+    "sha256": "a00ad287f3fef7ccb50fddb2251d5e3445011fe0cba6cf67a498ec49130baf78",
     "width": 1440,
     "height": 900
   },
