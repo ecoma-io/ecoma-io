@@ -17,6 +17,8 @@ COPY --from=ingress Cargo.toml ./
 COPY --from=ingress src ./src
 RUN cargo build --release --bin preview-ingress
 
+FROM ecoma-postgresql:pg18.7-ts2.32.2 AS pg-ext
+
 # Stage tập hợp binary từ nguồn chính thức đã pin: workerd từ npm registry,
 # openobserve từ image chính thức (binary nằm ở /openobserve, build trên trixie-slim).
 FROM openobserve/openobserve:v1.2.0 AS openobserve
@@ -30,6 +32,21 @@ COPY --from=pgbouncer-build /usr/local/bin/pgbouncer /usr/local/bin/pgbouncer
 COPY --from=tools /usr/local/bin/workerd /usr/local/bin/workerd
 COPY --from=tools /usr/local/bin/openobserve /usr/local/bin/openobserve
 COPY --from=ingress-build /build/target/release/preview-ingress /usr/local/bin/preview-ingress
+COPY --from=pg-ext /usr/lib/postgresql/18/lib/timescaledb.so /usr/lib/postgresql/18/lib/
+COPY --from=pg-ext /usr/lib/postgresql/18/lib/timescaledb-2.32.2.so /usr/lib/postgresql/18/lib/
+COPY --from=pg-ext /usr/lib/postgresql/18/lib/timescaledb-tsl-2.32.2.so /usr/lib/postgresql/18/lib/
+COPY --from=pg-ext /usr/lib/postgresql/18/lib/vector.so /usr/lib/postgresql/18/lib/
+COPY --from=pg-ext /usr/lib/postgresql/18/lib/vectorscale-0.9.1.so /usr/lib/postgresql/18/lib/
+COPY --from=pg-ext /usr/lib/postgresql/18/lib/pg_fts.so /usr/lib/postgresql/18/lib/
+COPY --from=pg-ext /usr/share/postgresql/18/extension/timescaledb.control /usr/share/postgresql/18/extension/
+COPY --from=pg-ext /usr/share/postgresql/18/extension/timescaledb--2.32.2.sql /usr/share/postgresql/18/extension/
+COPY --from=pg-ext /usr/share/postgresql/18/extension/vector.control /usr/share/postgresql/18/extension/
+COPY --from=pg-ext /usr/share/postgresql/18/extension/vector--0.8.7.sql /usr/share/postgresql/18/extension/
+COPY --from=pg-ext /usr/share/postgresql/18/extension/vectorscale.control /usr/share/postgresql/18/extension/
+COPY --from=pg-ext /usr/share/postgresql/18/extension/vectorscale--0.9.1.sql /usr/share/postgresql/18/extension/
+COPY --from=pg-ext /usr/share/postgresql/18/extension/pg_fts.control /usr/share/postgresql/18/extension/
+COPY --from=pg-ext /usr/share/postgresql/18/extension/pg_fts--1.18.4.sql /usr/share/postgresql/18/extension/
+COPY --from=pg-ext /docker-entrypoint-initdb.d/00-extensions.sql /etc/preview/extensions.sql
 COPY --chmod=0755 supervisor.sh /usr/local/bin/preview-supervisor
 COPY --chmod=0644 pgbouncer-default.ini /etc/preview/pgbouncer-default.ini
 COPY --chmod=0644 userlist-default.txt /etc/preview/userlist.txt

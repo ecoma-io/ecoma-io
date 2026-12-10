@@ -56,7 +56,7 @@ if [ ! -s "${PGDATA:?PGDATA must be set}/PG_VERSION" ]; then
   fi
 fi
 
-supervise pg INT postgres -D "$PGDATA" -c listen_addresses=127.0.0.1 &
+supervise pg INT postgres -D "$PGDATA" -c listen_addresses=127.0.0.1 -c shared_preload_libraries=timescaledb &
 pids+=("$!")
 
 until pg_isready -h 127.0.0.1 -p 5432 -q; do
@@ -69,6 +69,11 @@ if [ -n "${POSTGRES_DB:-}" ] && [ "$POSTGRES_DB" != "postgres" ]; then
   psql -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$POSTGRES_DB'" | grep -q 1 ||
     psql -U postgres -d postgres -c "CREATE DATABASE \"$POSTGRES_DB\""
 fi
+
+psql -U postgres -d "${POSTGRES_DB:-postgres}" -v ON_ERROR_STOP=1 -f /etc/preview/extensions.sql || {
+  printf '[supervisor] không tạo được extension bắt buộc\n' >&2
+  exit 1
+}
 
 supervise pgbouncer TERM pgbouncer "${PGBOUNCER_CONFIG:?PGBOUNCER_CONFIG must be set}" &
 pids+=("$!")
