@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
 import { CANONICAL_CSP } from '../domain/html';
 import { ArtifactError } from '../domain/errors';
 import type { RenderContext } from '../domain/types';
+import { GENERATOR_VERSION } from '../domain/versions';
 import { codebaseMapHtmlRenderer } from './codebase-map-html';
 
 const RENDER_CONTEXT: RenderContext = {
@@ -582,6 +584,45 @@ describe('codebase-map html renderer edge variants and labels', () => {
         Number(coordinates[3]),
       ),
     ).toBe(true);
+  });
+});
+
+const FIXTURE_PAYLOAD = {
+  title: 'Fixture Workspace Map',
+  nodes: [
+    {
+      id: 'app-a',
+      label: 'app-a',
+      kind: 'app',
+      group: 'apps',
+      description: 'An example application project.',
+    },
+    {
+      id: 'lib-b',
+      label: 'lib-b',
+      kind: 'lib',
+      group: 'libs',
+      description: 'An example library project.',
+    },
+  ],
+  edges: [{ from: 'app-a', to: 'lib-b', kind: 'static' }],
+  layout: {
+    algorithm: 'elk-layered',
+    options: { 'elk.direction': 'RIGHT' },
+  },
+};
+
+describe('codebase-map html renderer byte identity gate', () => {
+  it('matches the pinned sha256 for the CLI fixture document', async () => {
+    const rendered = await codebaseMapHtmlRenderer.render(FIXTURE_PAYLOAD, {
+      ...RENDER_CONTEXT,
+      artifactTitle: 'Fixture Workspace Map',
+      generatorVersion: GENERATOR_VERSION,
+    });
+    const hash = createHash('sha256').update(rendered.bytes).digest('hex');
+    expect(hash).toBe(
+      'b45a5132b5b8dd90a9c285148f6dbc4c1a072bbbdf1a263092b7e5915a3d1ab7',
+    );
   });
 });
 

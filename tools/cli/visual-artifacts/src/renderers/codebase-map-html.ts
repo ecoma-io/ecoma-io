@@ -1,38 +1,21 @@
-import ELK from 'elkjs/lib/elk.bundled.js';
-import type { ElkNode } from 'elkjs/lib/elk-api';
-
-import { errorMessage } from '@workspace/process';
-
 import { serializeEmbeddedJson } from '../domain/canonical';
 import { ArtifactError } from '../domain/errors';
-import { GENERATOR_NAME } from '../domain/versions';
 import type {
   CodebaseMapBoundary,
   CodebaseMapNode,
   CodebaseMapPayload,
 } from '../domain/types/codebase-map';
 import { parseCodebaseMapPayload } from '../domain/types/codebase-map';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
-import { renderStandaloneHtml } from './html-document';
-
-export const DEFAULT_ELK_LAYOUT_OPTIONS: Record<string, string> = {
-  'elk.direction': 'RIGHT',
-  'elk.spacing.nodeNode': '24',
-  'elk.layered.spacing.nodeNodeBetweenLayers': '56',
-  'elk.edgeRouting': 'ORTHOGONAL',
-  'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-};
-
-const BOUNDARY_ELK_PADDING = '[top=32,left=18,bottom=18,right=18]';
-
-export const ELK_ALGORITHM_BY_PAYLOAD_ALGORITHM: Record<string, string> = {
-  'elk-layered': 'layered',
-};
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
+import {
+  BOUNDARY_ELK_PADDING,
+  DEFAULT_ELK_LAYOUT_OPTIONS,
+  ELK_ALGORITHM_BY_PAYLOAD_ALGORITHM,
+  runElkLayout,
+  type LayoutRect,
+} from './shared/layout';
+import { renderArtifactDocument } from './shared/html-shell';
+import { GRAPH_SCENE_CSS } from './shared/theme';
 
 const KIND_COLORS: Record<string, string> = {
   app: '#2563eb',
@@ -50,17 +33,10 @@ const NODE_WIDTH_MAX = 320;
 const NODE_WIDTH_PER_CHAR = 7;
 const NODE_WIDTH_BASE = 48;
 
-interface PositionedRect {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-}
-
-interface PositionedCodebaseMapNode extends CodebaseMapNode, PositionedRect {}
+interface PositionedCodebaseMapNode extends CodebaseMapNode, LayoutRect {}
 
 interface PositionedCodebaseMapBoundary
-  extends CodebaseMapBoundary, PositionedRect {}
+  extends CodebaseMapBoundary, LayoutRect {}
 
 interface PayloadLayout {
   readonly nodes: PositionedCodebaseMapNode[];
@@ -88,19 +64,6 @@ interface ElkLayoutInputNode {
   height?: number;
   children?: ElkLayoutInputNode[];
   layoutOptions?: Record<string, string>;
-}
-
-interface ElkLayoutInputEdge {
-  readonly id: string;
-  readonly sources: string[];
-  readonly targets: string[];
-}
-
-interface ElkLayoutInputGraph {
-  readonly id: string;
-  readonly layoutOptions: Record<string, string>;
-  readonly children: ElkLayoutInputNode[];
-  readonly edges: ElkLayoutInputEdge[];
 }
 
 function elkChildren(payload: CodebaseMapPayload): ElkLayoutInputNode[] {
@@ -147,31 +110,6 @@ function elkChildren(payload: CodebaseMapPayload): ElkLayoutInputNode[] {
   ];
 }
 
-function collectRects(
-  children: readonly ElkNode[] | undefined,
-  offsetX: number,
-  offsetY: number,
-  rects: Map<string, PositionedRect>,
-): void {
-  for (const child of children ?? []) {
-    if (
-      child.x === undefined ||
-      child.y === undefined ||
-      child.width === undefined ||
-      child.height === undefined
-    ) {
-      throw new ArtifactError(`graph layout did not position node ${child.id}`);
-    }
-    rects.set(child.id, {
-      x: offsetX + child.x,
-      y: offsetY + child.y,
-      width: child.width,
-      height: child.height,
-    });
-    collectRects(child.children, offsetX + child.x, offsetY + child.y, rects);
-  }
-}
-
 async function layoutPayload(
   payload: CodebaseMapPayload,
 ): Promise<PayloadLayout> {
@@ -185,8 +123,7 @@ async function layoutPayload(
       `unsupported layout algorithm ${payload.layout.algorithm}`,
     );
   }
-  const elk = new ELK();
-  const graph: ElkLayoutInputGraph = {
+  const rects = await runElkLayout({
     id: 'va-graph',
     layoutOptions: {
       ...DEFAULT_ELK_LAYOUT_OPTIONS,
@@ -199,15 +136,7 @@ async function layoutPayload(
       sources: [edge.from],
       targets: [edge.to],
     })),
-  };
-  let positioned;
-  try {
-    positioned = await elk.layout(graph);
-  } catch (error) {
-    throw new ArtifactError(`graph layout failed: ${errorMessage(error)}`);
-  }
-  const rects = new Map<string, PositionedRect>();
-  collectRects(positioned.children, 0, 0, rects);
+  });
   return {
     nodes: payload.nodes.map((node) => {
       const rect = rects.get(node.id);
@@ -230,49 +159,7 @@ async function layoutPayload(
   };
 }
 
-const STYLE_CSS = `:root { color-scheme: light; }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body { font-family: system-ui, sans-serif; color: #0f172a; background: #ffffff; }
-#va-root { display: flex; flex-direction: column; height: 100vh; }
-.va-toolbar { display: flex; align-items: center; gap: 16px; padding: 8px 16px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
-.va-search { flex: 0 1 240px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
-.va-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.va-legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-.va-swatch { width: 12px; height: 12px; border-radius: 3px; }
-.va-legend-line { width: 18px; height: 0; border-top: 2px solid #94a3b8; }
-.va-legend-line-emphasis { border-top-color: #2563eb; border-top-width: 3px; }
-.va-legend-line-async { border-top-style: dashed; }
-.va-legend-line-control { border-top-style: dotted; }
-.va-legend-boundary { width: 12px; height: 12px; border: 1.5px solid #cbd5e1; background: #f1f5f9; border-radius: 3px; }
-.va-count { margin-left: auto; font-size: 13px; color: #64748b; }
-.va-zoom { display: inline-flex; gap: 4px; }
-.va-zoom button { min-width: 32px; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; font: inherit; font-size: 13px; cursor: pointer; }
-.va-zoom button:hover { background: #f1f5f9; }
-.va-viewport { position: relative; flex: 1; overflow: hidden; background: #f8fafc; cursor: grab; }
-.va-viewport.va-panning { cursor: grabbing; }
-.va-viewport svg { width: 100%; height: 100%; display: block; }
-.va-boundary rect { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.5; }
-.va-boundary text { fill: #475569; font-size: 12px; font-weight: 600; font-family: system-ui, sans-serif; pointer-events: none; }
-.va-edge { fill: none; stroke: #94a3b8; stroke-width: 1.5; }
-.va-edge-implicit { stroke-dasharray: 6 4; }
-.va-edge-emphasis { stroke: #2563eb; stroke-width: 2.5; }
-.va-edge-async { stroke-dasharray: 8 4; }
-.va-edge-control { stroke-dasharray: 1.5 4; stroke-linecap: round; }
-.va-edge-label { fill: #334155; font-size: 11px; font-family: system-ui, sans-serif; paint-order: stroke; stroke: #f8fafc; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
-.va-edge-active, .va-edge-selected { stroke: #2563eb; stroke-width: 2.5; }
-.va-edge-dim, .va-node-dim { opacity: 0.12; }
-.va-node { cursor: pointer; }
-.va-node rect { stroke: #ffffff; stroke-width: 1.5; }
-.va-node text { fill: #ffffff; font-size: 13px; font-family: system-ui, sans-serif; pointer-events: none; }
-.va-node .va-node-sublabel { font-size: 11px; }
-.va-node:focus { outline: none; }
-.va-node:focus rect, .va-node-selected rect { stroke: #0f172a; stroke-width: 2.5; }
-.va-drawer { position: absolute; top: 12px; right: 12px; width: 280px; max-height: calc(100% - 24px); overflow: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
-.va-drawer h2 { margin: 0 0 8px; font-size: 16px; }
-.va-drawer p { margin: 4px 0; font-size: 13px; color: #334155; overflow-wrap: anywhere; }
-.va-drawer-close { margin-top: 8px; padding: 4px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; font: inherit; cursor: pointer; }
-.va-empty { margin: auto; padding: 32px; text-align: center; color: #64748b; font-size: 15px; }`;
+const STYLE_CSS = GRAPH_SCENE_CSS;
 
 const RUNTIME_BODY = `(function () {
   'use strict';
@@ -800,13 +687,6 @@ function serializeDocument(
   positionedBoundaries: PositionedCodebaseMapBoundary[],
   context: RenderContext,
 ): string {
-  const metadata: EmbeddedMetadata = {
-    schema_version: context.schemaVersion,
-    artifact_type: context.artifactType,
-    generator: GENERATOR_NAME,
-    generator_version: context.generatorVersion,
-    payload_schema_version: context.payloadSchemaVersion,
-  };
   const runtimePayload: CodebaseMapPayload =
     positionedBoundaries.length === 0
       ? { ...payload, nodes: positionedNodes }
@@ -815,9 +695,8 @@ function serializeDocument(
           nodes: positionedNodes,
           boundaries: positionedBoundaries,
         };
-  return renderStandaloneHtml({
-    title: context.artifactTitle,
-    metadata,
+  return renderArtifactDocument({
+    context,
     payload: runtimePayload,
     styles: STYLE_CSS,
     runtimeScript: RUNTIME_JS,
