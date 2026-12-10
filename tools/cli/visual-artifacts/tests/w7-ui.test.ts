@@ -1,4 +1,10 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -140,6 +146,30 @@ describe('ui-catalog artifact build', () => {
     await expect(
       uiComponentSourceAdapter.load({ kind: 'inline', path: 'x' }, context()),
     ).rejects.toThrow(ArtifactError);
+  });
+
+  it('rejects a hand-written inline payload for the catalog type', async () => {
+    const sourcePath = join(outDir, 'catalog-inline.json');
+    writeFileSync(
+      sourcePath,
+      JSON.stringify({
+        schema_version: 1,
+        artifact_type: 'ui-catalog',
+        payload: {},
+      }),
+    );
+    const summary = await build({
+      sourceRef: { kind: 'inline', path: sourcePath },
+      outputPath: join(outDir, 'catalog-inline.html'),
+      formatId: 'html',
+      createdAtIso: CREATED_AT,
+      context: context(),
+    });
+    expect(summary.written).toBe(false);
+    expect(summary.findings.map((finding) => finding.code)).toEqual([
+      'VA-SOURCE-TYPE-DISALLOWED',
+    ]);
+    expect(existsSync(join(outDir, 'catalog-inline.html'))).toBe(false);
   });
 });
 

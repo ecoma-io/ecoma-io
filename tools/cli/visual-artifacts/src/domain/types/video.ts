@@ -185,6 +185,7 @@ export const videoArtifactType: ArtifactTypeEntry = defineArtifactType({
   typeId: 'video',
   payloadSchema: VIDEO_PAYLOAD_SCHEMA,
   payloadSchemaVersion: 2,
+  requiredSourceTypes: ['video-project', 'video-storyboard'],
   fixtures: [
     {
       title: 'video-mini',

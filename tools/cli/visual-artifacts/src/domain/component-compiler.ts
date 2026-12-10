@@ -24,6 +24,7 @@ import {
   UI_COMPONENT_UNKNOWN,
 } from './codes';
 import { ArtifactError } from './errors';
+import { PINNED_RUNTIME_MARK_LINE } from './html';
 import type { Finding } from './types';
 
 export const UI_FOUNDATION_ROOT = 'libs/foundation/ui-foundation';
@@ -225,6 +226,9 @@ function scopeIdFor(sfcPath: string): string {
   return `va${createHash('sha256').update(sfcPath).digest('hex').slice(0, 8)}`;
 }
 
+const DOM_HTML_INJECTION_PATTERN =
+  /\b(?:innerHTML|outerHTML)\s*[:=](?!=)|\binsertAdjacentHTML\s*\(/u;
+
 export function compileSfcModule(
   sfcPath: string,
   workspaceRoot: string,
@@ -259,6 +263,12 @@ export function compileSfcModule(
   } catch (error) {
     throw new ArtifactError(
       `cannot compile component ${sfcPath}: ${errorMessage(error)}`,
+    );
+  }
+  const injection = DOM_HTML_INJECTION_PATTERN.exec(compiled.content);
+  if (injection !== null) {
+    throw new ArtifactError(
+      `component ${basename(sfcPath, '.vue')} writes DOM HTML through ${injection[0].trim()}; the HTML validator treats innerHTML, outerHTML and insertAdjacentHTML as restricted sinks and v-html compiles to an innerHTML write`,
     );
   }
   return {
@@ -636,7 +646,7 @@ export async function buildLiveRuntimeScript(
     if (code === '') {
       throw new ArtifactError('live runtime bundle produced no output');
     }
-    return code;
+    return `${PINNED_RUNTIME_MARK_LINE}\n${code}`;
   } finally {
     rmSync(tempRoot, { recursive: true, force: true });
   }

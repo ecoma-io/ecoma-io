@@ -464,6 +464,47 @@ describe('git-pr gh collection', () => {
   );
 
   it(
+    'flags gh checks whose workflow name was clipped to the column cap',
+    withFakeGh(async () => {
+      setMode('ok');
+      writeJson('pr-view.json', viewRecord({}));
+      writeJson('pr-checks.json', [
+        { name: 'ci/unit', bucket: 'pass', workflow: 'w'.repeat(200) },
+      ]);
+      const output = await loadWithGh();
+      expect(output.findings).toEqual([]);
+      expect(output.payload.payload.facts.gh.checks?.rows).toEqual([
+        {
+          id: 'ci/unit',
+          name: 'ci/unit',
+          bucket: 'pass',
+          workflow: `${'w'.repeat(117)}...`,
+        },
+      ]);
+      expect(output.payload.payload.budget.truncated_sections).toContain(
+        'gh:checks',
+      );
+    }),
+  );
+
+  it(
+    'does not flag gh checks that carry no workflow name',
+    withFakeGh(async () => {
+      setMode('ok');
+      writeJson('pr-view.json', viewRecord({}));
+      writeJson('pr-checks.json', [{ name: 'ci/unit', bucket: 'pass' }]);
+      const output = await loadWithGh();
+      expect(output.findings).toEqual([]);
+      expect(output.payload.payload.facts.gh.checks?.rows).toEqual([
+        { id: 'ci/unit', name: 'ci/unit', bucket: 'pass' },
+      ]);
+      expect(output.payload.payload.budget.truncated_sections).not.toContain(
+        'gh:checks',
+      );
+    }),
+  );
+
+  it(
     'reports gh as unavailable when it is missing from PATH',
     withoutGh(async () => {
       const output = await loadWithGh();

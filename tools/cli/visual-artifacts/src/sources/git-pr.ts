@@ -627,13 +627,10 @@ function collectChecks(
         truncatedSections.add('gh:checks');
         return undefined;
       }
-      if (
-        name.length > 120 ||
-        stringOf(record.workflow)?.length === undefined
-      ) {
+      const workflow = stringOf(record.workflow);
+      if (name.length > 120 || (workflow?.length ?? 0) > 120) {
         truncatedSections.add('gh:checks');
       }
-      const workflow = stringOf(record.workflow);
       return {
         name,
         bucket: normalizeCheckBucket(stringOf(record.bucket)),
@@ -1012,11 +1009,15 @@ function buildFileRows(
   changes: readonly ChangeEntry[],
   numstats: readonly NumstatEntry[],
   embedded: ReadonlySet<string>,
+  truncatedSections: Set<string>,
 ): readonly WalkFileRow[] {
   const stats = new Map(numstats.map((entry) => [entry.path, entry] as const));
   const sorted = [...changes].sort((left, right) =>
     compareByPath(left.path, right.path),
   );
+  if (sorted.length > MAX_FILE_ROWS) {
+    truncatedSections.add('files');
+  }
   return sorted.slice(0, MAX_FILE_ROWS).map((entry) => {
     const stat = stats.get(entry.path);
     return {
@@ -1245,6 +1246,7 @@ export const gitPrSourceAdapter: SourceAdapter = {
       changeEntries,
       numstatEntries,
       embeddedPaths,
+      truncatedSections,
     );
     const gh = ghOutcome.gh;
     const facts: WalkFacts = {

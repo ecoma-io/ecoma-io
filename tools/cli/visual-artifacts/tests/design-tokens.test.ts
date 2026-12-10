@@ -1,4 +1,10 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -199,5 +205,29 @@ describe('design-tokens artifact build', () => {
       }),
     ).rejects.toThrow(/cannot read ui-foundation tokens file/);
     expect(existsSync(join(outDir, 'missing.html'))).toBe(false);
+  });
+
+  it('rejects a hand-written inline payload for the token catalog type', async () => {
+    const sourcePath = join(outDir, 'tokens-inline.json');
+    writeFileSync(
+      sourcePath,
+      JSON.stringify({
+        schema_version: 1,
+        artifact_type: 'design-tokens',
+        payload: {},
+      }),
+    );
+    const summary = await build({
+      sourceRef: { kind: 'inline', path: sourcePath },
+      outputPath: join(outDir, 'tokens-inline.html'),
+      formatId: 'html',
+      createdAtIso: CREATED_AT,
+      context: context(),
+    });
+    expect(summary.written).toBe(false);
+    expect(summary.findings.map((finding) => finding.code)).toEqual([
+      'VA-SOURCE-TYPE-DISALLOWED',
+    ]);
+    expect(existsSync(join(outDir, 'tokens-inline.html'))).toBe(false);
   });
 });

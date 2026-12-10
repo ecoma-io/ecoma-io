@@ -325,6 +325,7 @@ export const uiCatalogArtifactType: ArtifactTypeEntry = defineArtifactType({
   typeId: 'ui-catalog',
   payloadSchema: UI_CATALOG_PAYLOAD_SCHEMA,
   payloadSchemaVersion: 1,
+  requiredSourceTypes: ['ui-component'],
   contentChecks: [sourceCheck, markupCheck],
   fixtures: [uiCatalogFixture()],
 });

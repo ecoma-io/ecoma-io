@@ -7,6 +7,7 @@ import type { SchemaObject } from 'ajv/dist/types';
 
 import {
   WALK_EVIDENCE_ARTIFACT,
+  WALK_EVIDENCE_COMMAND,
   WALK_EVIDENCE_COMMIT,
   WALK_EVIDENCE_FILE,
   WALK_EVIDENCE_GH,
@@ -72,7 +73,7 @@ export interface WalkEvidenceCommand {
   readonly name: string;
   readonly exit_code: number;
   readonly output_sha256?: string;
-  readonly origin: 'agent' | 'adapter';
+  readonly origin: 'agent';
 }
 
 export interface WalkEvidenceGh {
@@ -459,7 +460,7 @@ const EVIDENCE_REF_SCHEMA: SchemaObject = {
         name: { type: 'string', minLength: 1, maxLength: 200 },
         exit_code: { type: 'integer' },
         output_sha256: { type: 'string', pattern: '^[0-9a-f]{64}$' },
-        origin: { type: 'string', enum: ['agent', 'adapter'] },
+        origin: { type: 'string', enum: ['agent'] },
       },
       required: ['kind', 'name', 'exit_code', 'origin'],
       additionalProperties: false,
@@ -1517,7 +1518,7 @@ function checkFileEvidence(
       ),
     );
   }
-  if (evidence.line_start !== undefined && evidence.line_end !== undefined) {
+  if (evidence.line_start !== undefined || evidence.line_end !== undefined) {
     findings.push(...checkLineRange(evidence, path, index));
   }
   return findings;
@@ -1555,6 +1556,30 @@ function checkLineRange(
     ];
   }
   return [];
+}
+
+function checkCommandEvidence(
+  evidence: WalkEvidenceCommand,
+  path: string,
+  payload: PrWalkthroughPayload,
+): Finding[] {
+  const recorded = payload.interpretation.verification?.commands?.some(
+    (command) =>
+      command.name === evidence.name &&
+      command.exit_code === evidence.exit_code &&
+      (evidence.output_sha256 === undefined ||
+        command.output_sha256 === evidence.output_sha256),
+  );
+  if (recorded === true) {
+    return [];
+  }
+  return [
+    warningFinding(
+      WALK_EVIDENCE_COMMAND,
+      path,
+      `command evidence "${evidence.name}" (exit ${String(evidence.exit_code)}) does not match any command recorded in interpretation.verification.commands`,
+    ),
+  ];
 }
 
 function checkEvidenceRef(
@@ -1616,6 +1641,9 @@ function checkEvidenceRef(
   }
   if (evidence.kind === 'artifact') {
     return checkArtifactEvidence(evidence, path, probe);
+  }
+  if (evidence.kind === 'command') {
+    return checkCommandEvidence(evidence, path, payload);
   }
   return [];
 }

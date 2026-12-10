@@ -998,3 +998,55 @@ describe('git-pr build gate', () => {
     expect(existsSync(join(outDir, 'inline.html'))).toBe(false);
   });
 });
+
+describe('git-pr file row truncation', () => {
+  it('registers truncated file rows in the budget and the collection notes', async () => {
+    const bulkRepo = createGitRepo({
+      prefix: 'visual-artifacts-walk-bulk-',
+      files: { 'seed.txt': 'seed\n' },
+      initialCommit: true,
+    });
+    try {
+      const bulkBase = bulkRepo.git(['rev-parse', 'HEAD']).trim();
+      const bulkDir = join(bulkRepo.dir, 'bulk');
+      mkdirSync(bulkDir);
+      for (let index = 0; index < 3001; index += 1) {
+        writeFileSync(
+          join(bulkDir, `file-${String(index).padStart(4, '0')}.txt`),
+          `${index}\n`,
+        );
+      }
+      bulkRepo.git(['add', '-A']);
+      bulkRepo.git(['commit', '-q', '-m', 'chore: bulk fixture']);
+      const bulkHead = bulkRepo.git(['rev-parse', 'HEAD']).trim();
+      const interpretationPath = join(bulkRepo.dir, 'interpretation.json');
+      writeFileSync(
+        interpretationPath,
+        JSON.stringify(minimalInterpretation()),
+      );
+      const output = (await gitPrSourceAdapter.load(
+        {
+          kind: 'git-pr',
+          base: bulkBase,
+          head: bulkHead,
+          interpretation: interpretationPath,
+        },
+        { workspaceRoot: bulkRepo.dir, log: () => undefined },
+      )) as unknown as AdapterSummary;
+      expect(
+        output.findings.some((finding) => finding.severity === 'error'),
+      ).toBe(false);
+      const payload = output.payload.payload;
+      expect(payload.facts.files.rows).toHaveLength(3000);
+      expect(payload.facts.files.rows[0]?.path).toBe('bulk/file-0000.txt');
+      expect(payload.budget.truncated_sections).toContain('files');
+      expect(
+        payload.collection.notes.some((note) =>
+          note.includes('facts were truncated in: files'),
+        ),
+      ).toBe(true);
+    } finally {
+      bulkRepo.cleanup();
+    }
+  }, 120_000);
+});

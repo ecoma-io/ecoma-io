@@ -1,4 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -12,6 +19,7 @@ import {
   extractVariantAxes,
 } from './component-compiler';
 import { ArtifactError } from './errors';
+import { PINNED_RUNTIME_MARK_LINE } from './html';
 
 const WORKSPACE_ROOT = join(import.meta.dirname, '../../../../..');
 const BUTTON_SFC = join(
@@ -50,6 +58,62 @@ describe('component SFC compilation', () => {
         WORKSPACE_ROOT,
       ),
     ).toThrow(/cannot read component source/u);
+  });
+});
+
+describe('component DOM HTML sink gate', () => {
+  function compileTempSfc(template: string, script: string): void {
+    const dir = mkdtempSync(join(tmpdir(), 'va-compile-gate-'));
+    try {
+      const sfcPath = join(dir, 'SinkProbe.vue');
+      writeFileSync(sfcPath, `${template}\n${script}\n`);
+      compileSfcModule(sfcPath, WORKSPACE_ROOT);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it('rejects a component whose template binds v-html', () => {
+    expect(() => {
+      compileTempSfc(
+        '<template><div v-html="markup"></div></template>',
+        [
+          '<script setup lang="ts">',
+          "const markup = '<b>x</b>';",
+          '</script>',
+        ].join('\n'),
+      );
+    }).toThrow(/innerHTML/u);
+  });
+
+  it('rejects a component whose script assigns innerHTML', () => {
+    expect(() => {
+      compileTempSfc(
+        '<template><div></div></template>',
+        [
+          '<script setup lang="ts">',
+          "const node = document.querySelector('#x');",
+          'if (node !== null) {',
+          "  node.innerHTML = '<b>x</b>';",
+          '}',
+          '</script>',
+        ].join('\n'),
+      );
+    }).toThrow(/innerHTML/u);
+  });
+
+  it('allows a component that only reads DOM HTML', () => {
+    expect(() => {
+      compileTempSfc(
+        '<template><div></div></template>',
+        [
+          '<script setup lang="ts">',
+          "const node = document.querySelector('#x');",
+          'const current = node?.innerHTML;',
+          '</script>',
+        ].join('\n'),
+      );
+    }).not.toThrow();
   });
 });
 
@@ -159,5 +223,12 @@ describe('live runtime bundle', () => {
     await expect(
       buildLiveRuntimeScript(WORKSPACE_ROOT, ['EcomaMissing']),
     ).rejects.toThrow(/unknown ui components/u);
+  });
+
+  it('marks the pinned runtime portion with the sentinel comment line', async () => {
+    const script = await buildLiveRuntimeScript(WORKSPACE_ROOT, [
+      'EcomaButton',
+    ]);
+    expect(script.startsWith(`${PINNED_RUNTIME_MARK_LINE}\n`)).toBe(true);
   });
 });

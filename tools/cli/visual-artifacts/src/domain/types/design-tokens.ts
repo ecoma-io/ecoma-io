@@ -178,6 +178,7 @@ export const designTokensArtifactType: ArtifactTypeEntry = defineArtifactType({
   typeId: 'design-tokens',
   payloadSchema: DESIGN_TOKENS_PAYLOAD_SCHEMA,
   payloadSchemaVersion: 1,
+  requiredSourceTypes: ['ui-foundation'],
   fixtures: [designTokensFixture()],
 });
 

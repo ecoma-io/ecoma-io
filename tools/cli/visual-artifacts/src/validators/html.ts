@@ -13,7 +13,7 @@ import {
   HTML_SCRIPT_EXTERNAL,
   HTML_SINK,
 } from '../domain/codes';
-import { CANONICAL_CSP } from '../domain/html';
+import { CANONICAL_CSP, PINNED_RUNTIME_MARK_LINE } from '../domain/html';
 import { parseEmbeddedMetadata } from '../domain/schemas';
 import type {
   EmbeddedMetadata,
@@ -56,7 +56,11 @@ const ANIMATION_VALUE_ATTRIBUTES = ['to', 'from', 'values', 'by'] as const;
 const ANIMATION_HREF_TARGETS = new Set(['href', 'xlink:href']);
 const SPECULATIONRULES_TYPE = 'speculationrules';
 
-const INLINE_SCRIPT_SINK_PATTERNS: { label: string; pattern: RegExp }[] = [
+const INLINE_SCRIPT_SINK_PATTERNS: {
+  label: string;
+  pattern: RegExp;
+  pinnedRuntimeExempt?: boolean;
+}[] = [
   { label: 'fetch call', pattern: /\bfetch\s*\(/ },
   { label: 'XMLHttpRequest use', pattern: /\bXMLHttpRequest\b/ },
   { label: 'WebSocket use', pattern: /\bWebSocket\b/ },
@@ -72,6 +76,13 @@ const INLINE_SCRIPT_SINK_PATTERNS: { label: string; pattern: RegExp }[] = [
     label: 'document.write call',
     pattern: /\bdocument\s*\.\s*write(?:ln)?\s*\(/,
   },
+  {
+    label: 'innerHTML write',
+    pattern: /\binnerHTML\s*[:=](?!=)/,
+    pinnedRuntimeExempt: true,
+  },
+  { label: 'outerHTML write', pattern: /\bouterHTML\s*[:=](?!=)/ },
+  { label: 'insertAdjacentHTML call', pattern: /\binsertAdjacentHTML\s*\(/ },
   { label: 'sendBeacon call', pattern: /\bsendBeacon\b/ },
   { label: 'javascript URL', pattern: /\bjavascript\s*:/i },
   {
@@ -179,6 +190,31 @@ function scriptScanVariants(text: string): string[] {
   const decoded = decodeJsEscapes(text);
 
   return [text, decoded, decoded.replace(JS_BLOCK_COMMENT_PATTERN, '')];
+}
+
+function scriptSinkLabels(text: string): string[] {
+  const labels = new Set<string>();
+  for (const variant of scriptScanVariants(text)) {
+    const markIndex = variant.indexOf(PINNED_RUNTIME_MARK_LINE);
+    const segments =
+      markIndex < 0
+        ? [{ content: variant, pinned: false }]
+        : [
+            { content: variant.slice(0, markIndex), pinned: false },
+            { content: variant.slice(markIndex), pinned: true },
+          ];
+    for (const segment of segments) {
+      for (const sink of INLINE_SCRIPT_SINK_PATTERNS) {
+        if (segment.pinned && sink.pinnedRuntimeExempt === true) {
+          continue;
+        }
+        if (sink.pattern.test(segment.content)) {
+          labels.add(sink.label);
+        }
+      }
+    }
+  }
+  return [...labels];
 }
 
 function speculationrulesExternalUrlLabels(text: string): string[] {
@@ -529,17 +565,14 @@ function validateDocument(
     if (isDataBlockScript(script)) {
       continue;
     }
-    const variants = scriptScanVariants(script.textContent);
-    for (const sink of INLINE_SCRIPT_SINK_PATTERNS) {
-      if (variants.some((variant) => sink.pattern.test(variant))) {
-        findings.push(
-          finding(
-            HTML_SINK,
-            `inline script uses a restricted browser API (${sink.label})`,
-            pathFor(script),
-          ),
-        );
-      }
+    for (const label of scriptSinkLabels(script.textContent)) {
+      findings.push(
+        finding(
+          HTML_SINK,
+          `inline script uses a restricted browser API (${label})`,
+          pathFor(script),
+        ),
+      );
     }
   }
 

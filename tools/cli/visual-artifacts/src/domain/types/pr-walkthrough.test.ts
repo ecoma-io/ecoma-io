@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   WALK_EVIDENCE_ARTIFACT,
+  WALK_EVIDENCE_COMMAND,
   WALK_EVIDENCE_COMMIT,
   WALK_EVIDENCE_FILE,
   WALK_EVIDENCE_GH,
@@ -153,6 +154,22 @@ describe('pr-walkthrough payload parsing', () => {
   it('rejects a commit oid that is neither sha-1 nor sha-256 length', () => {
     const payload = fixture();
     firstRow(payload.facts.commits.rows).oid = 'a'.repeat(50);
+    expect(() => parsePrWalkthroughPayload(payload)).toThrow(
+      /does not match its schema/u,
+    );
+  });
+
+  it('rejects adapter-origin command evidence', () => {
+    const payload = fixture();
+    const adapterCommand = {
+      kind: 'command',
+      name: 'pnpm exec nx test visual-artifacts-cli',
+      exit_code: 0,
+      origin: 'adapter',
+    };
+    payload.interpretation.executive_summary.evidence = [
+      adapterCommand,
+    ] as typeof payload.interpretation.executive_summary.evidence;
     expect(() => parsePrWalkthroughPayload(payload)).toThrow(
       /does not match its schema/u,
     );
@@ -373,6 +390,102 @@ describe('walkthrough evidence checks', () => {
     expect(codesOf(findings)).toEqual([WALK_EVIDENCE_LINE]);
     expect(findings[0]?.severity).toBe('warning');
     expect(findings[0]?.message).toContain('has no embedded hunks');
+  });
+
+  it('errors when file evidence cites a single line outside every embedded hunk', () => {
+    const payload = fixture();
+    payload.interpretation.executive_summary.evidence = [
+      {
+        kind: 'file',
+        path: REGISTRY_PATH,
+        revision: 'head',
+        oid: HEAD_OID,
+        line_start: 9,
+      },
+    ];
+    const findings = checkWalkthroughEvidence(payload, stubProbe());
+    expect(codesOf(findings)).toEqual([WALK_EVIDENCE_LINE]);
+    expect(findings[0]?.severity).toBe('error');
+    expect(findings[0]?.message).toContain('does not intersect');
+  });
+
+  it('probes a single cited line against the embedded hunks', () => {
+    const payload = fixture();
+    payload.interpretation.executive_summary.evidence = [
+      {
+        kind: 'file',
+        path: REGISTRY_PATH,
+        revision: 'head',
+        oid: HEAD_OID,
+        line_start: 2,
+      },
+    ];
+    expect(checkWalkthroughEvidence(payload, stubProbe())).toEqual([]);
+  });
+
+  it('warns when command evidence does not match any recorded verification command', () => {
+    const payload = fixture();
+    payload.interpretation.executive_summary.evidence = [
+      {
+        kind: 'command',
+        name: 'pnpm exec nx test visual-artifacts-cli',
+        exit_code: 0,
+        origin: 'agent',
+      },
+    ];
+    const findings = checkWalkthroughEvidence(payload, stubProbe());
+    expect(codesOf(findings)).toEqual([WALK_EVIDENCE_COMMAND]);
+    expect(findings[0]?.severity).toBe('warning');
+    expect(findings[0]?.message).toContain(
+      'does not match any command recorded',
+    );
+  });
+
+  it('accepts command evidence recorded in the verification commands', () => {
+    const payload = fixture();
+    payload.interpretation.verification = {
+      provenance: { kind: 'authored', method: 'agent-reasoning' },
+      commands: [
+        {
+          name: 'pnpm exec nx test visual-artifacts-cli',
+          exit_code: 0,
+        },
+      ],
+    };
+    payload.interpretation.executive_summary.evidence = [
+      {
+        kind: 'command',
+        name: 'pnpm exec nx test visual-artifacts-cli',
+        exit_code: 0,
+        origin: 'agent',
+      },
+    ];
+    expect(checkWalkthroughEvidence(payload, stubProbe())).toEqual([]);
+  });
+
+  it('warns when command evidence digest differs from the recorded verification command', () => {
+    const payload = fixture();
+    payload.interpretation.verification = {
+      provenance: { kind: 'authored', method: 'agent-reasoning' },
+      commands: [
+        {
+          name: 'pnpm exec nx test visual-artifacts-cli',
+          exit_code: 0,
+          output_sha256: 'b'.repeat(64),
+        },
+      ],
+    };
+    payload.interpretation.executive_summary.evidence = [
+      {
+        kind: 'command',
+        name: 'pnpm exec nx test visual-artifacts-cli',
+        exit_code: 0,
+        output_sha256: 'a'.repeat(64),
+        origin: 'agent',
+      },
+    ];
+    const findings = checkWalkthroughEvidence(payload, stubProbe());
+    expect(codesOf(findings)).toEqual([WALK_EVIDENCE_COMMAND]);
   });
 
   it('errors when diff hunk evidence cites an absent hunk index', () => {
