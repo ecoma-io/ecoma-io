@@ -339,7 +339,10 @@ export const HoverPausesDismiss: Story = {
     const toast = firstToast(canvasElement);
 
     // Giữ pointer trên toast: timer pause, sau 2.2x duration vẫn còn mở.
-    await realUserEvent.hover(toast);
+    // force bỏ actionability wait: toast hết hạn đúng 1.5s, dưới tải
+    // full-suite bước chờ ổn định thị giác có thể vượt mức đó và toast
+    // detach giữa hover, loop retry không bao giờ ăn lại.
+    await realUserEvent.hover(toast, { force: true });
     await new Promise((resolve) => {
       setTimeout(resolve, 2300);
     });
