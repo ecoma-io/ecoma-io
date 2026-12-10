@@ -13,11 +13,11 @@ description: >
 
 # UI/UX
 
-Knowledge router for the Ecoma UI platform: the design system foundation (`libs/ui/foundation`), primitives and composites (`libs/ui/**`), and the apps that compose them. Load only the references the current task needs — this file holds routing and platform invariants, not the knowledge itself.
+Knowledge router for the Ecoma UI platform: the design system foundation (`libs/foundation/ui-foundation`), primitives and composites (`libs/ui/**`), and the apps that compose them. Load only the references the current task needs — this file holds routing and platform invariants, not the knowledge itself.
 
 ## When to use
 
-- Designing, building, or changing UI components, tokens, themes, motion, or sound in `libs/ui/**`.
+- Designing, building, or changing UI components, tokens, themes, motion, or sound in `libs/ui/**` or `libs/foundation/ui-foundation`.
 - Building or changing app pages, layouts, navigation, forms, or flows (see the app's `AGENTS.md` for its duties).
 - Reviewing or verifying UI work (criteria come from here; the process belongs to `adversarial-review`; real-browser checks to `browser-use`).
 - Deciding a design direction (method belongs to `adversarial-analysis`; principles come from here).

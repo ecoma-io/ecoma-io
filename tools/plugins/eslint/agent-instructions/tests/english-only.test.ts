@@ -1,6 +1,6 @@
 import { RuleTester } from 'eslint';
 import markdown from '@eslint/markdown';
-import { validateEnglishOnly } from '../../../../../libs/foundation/quality/english-validator/index';
+import { validateEnglishOnly } from '../../../../../libs/engineering/english-validator/index';
 import rule from '../src/rules/english-only';
 import { describeFindings } from '../src/rules/findings';
 

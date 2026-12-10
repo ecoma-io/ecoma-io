@@ -1,7 +1,7 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "ui-foundation",
-  "sourceRoot": "libs/ui/foundation/src",
+  "sourceRoot": "libs/foundation/ui-foundation/src",
   "projectType": "library",
   "tags": ["kind:ui"],
   "metadata": {

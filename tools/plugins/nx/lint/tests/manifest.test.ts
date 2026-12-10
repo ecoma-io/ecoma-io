@@ -101,7 +101,7 @@ describe('real workspace manifest parity', () => {
       '.trivyignore',
       'eslint.config.*',
       'language-policy.json',
-      'libs/foundation/quality/english-validator/**',
+      'libs/engineering/english-validator/**',
       'prettier.config.*',
       'rust-toolchain*',
       'tools/cli/language-policy/**',

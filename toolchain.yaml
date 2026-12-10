@@ -44,7 +44,7 @@ tools:
     path: node_modules/.bin/eslint
     configs:
       - 'eslint.config.*'
-      - 'libs/foundation/quality/english-validator/**'
+      - 'libs/engineering/english-validator/**'
       - 'tsconfig*.json'
       - 'tools/plugins/eslint/**'
 

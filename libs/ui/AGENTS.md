@@ -1,6 +1,6 @@
 # UI Platform — Engineering Rules
 
-Governance for all UI packages under `libs/ui/` (foundation, primitives, composites). Deep UI/UX knowledge lives in the `ui-ux` skill (`.agents/skills/ui-ux/SKILL.md`): load the references relevant to the task instead of re-deriving rules from scratch. This file owns only the obligations an agent must obey when working here.
+Governance for all Ecoma UI packages: the design foundation at `libs/foundation/ui-foundation` plus the primitives and composites under `libs/ui/`. Deep UI/UX knowledge lives in the `ui-ux` skill (`.agents/skills/ui-ux/SKILL.md`): load the references relevant to the task instead of re-deriving rules from scratch. This file owns only the obligations an agent must obey when working here.
 
 ## Project boundaries
 

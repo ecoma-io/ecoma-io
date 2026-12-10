@@ -4,5 +4,5 @@
  * cho utilities. Cần khai báo tường minh vì scanner của Tailwind quét từ Vite
  * root (thư mục portal), không thấy class trong ui.
  */
-@import '../../../../libs/ui/foundation/src/styles/foundation.css';
+@import '../../../../libs/foundation/ui-foundation/src/styles/foundation.css';
 @source '../../../../libs/ui';

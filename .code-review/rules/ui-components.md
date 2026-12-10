@@ -1,6 +1,6 @@
 # UI Components Rules
 
-Review-emphasis additions for diffs under `libs/ui/**`. Binding sources: root `AGENTS.md` (language, test tiers), `libs/ui/AGENTS.md`, and the component contract `.agents/skills/ui-ux/references/component-engineering.md` — on any conflict those are normative; keep this file in sync with them, and fix a wrong rule at its owner.
+Review-emphasis additions for diffs under `libs/ui/**` or `libs/foundation/ui-foundation/**`. Binding sources: root `AGENTS.md` (language, test tiers), `libs/ui/AGENTS.md`, and the component contract `.agents/skills/ui-ux/references/component-engineering.md` — on any conflict those are normative; keep this file in sync with them, and fix a wrong rule at its owner.
 
 Precision: Favor precision over recall; report only violations you can point to in the diff.
 

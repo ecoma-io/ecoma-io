@@ -85,7 +85,7 @@ describe('uiComponentGenerator', () => {
       'DOM.Iterable',
     ]);
     expect(tsconfigLib.references).toEqual([
-      { path: '../foundation/tsconfig.lib.json' },
+      { path: '../../../foundation/ui-foundation/tsconfig.lib.json' },
     ]);
 
     const vitest =

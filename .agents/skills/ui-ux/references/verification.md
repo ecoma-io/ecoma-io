@@ -1,6 +1,6 @@
 # Verification and review
 
-How to verify UI work across the Ecoma platform (`libs/ui/**` packages and apps) and how to hand results to independent review. This file owns the workflow; domain criteria live in the sibling references. Pairs with the repository `browser-use` skill for real-browser verification.
+How to verify UI work across the Ecoma platform (`libs/ui/**` and `libs/foundation/ui-foundation` packages, and apps) and how to hand results to independent review. This file owns the workflow; domain criteria live in the sibling references. Pairs with the repository `browser-use` skill for real-browser verification.
 
 ## Evidence hierarchy
 

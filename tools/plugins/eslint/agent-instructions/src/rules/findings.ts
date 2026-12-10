@@ -1,4 +1,4 @@
-import type { Finding } from '../../../../../../libs/foundation/quality/english-validator/index';
+import type { Finding } from '../../../../../../libs/engineering/english-validator/index';
 
 // Chỉ những finding có token mới có token+ngôn ngữ để trích dẫn trong message
 // (BLOCK của validator luôn có token, filter này là loại trừ phòng vệ).

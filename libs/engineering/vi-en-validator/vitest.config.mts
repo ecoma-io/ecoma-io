@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
-  cacheDir: '../../../../.cache/vite/libs/foundation/quality/english-validator',
+  cacheDir: '../../../.cache/vite/libs/engineering/vi-en-validator',
   root: import.meta.dirname,
   test: {
     coverage: {
@@ -17,10 +17,10 @@ export default defineConfig(() => ({
     },
     environment: 'node',
     fsModuleCache: true,
-    fsModuleCachePath: '../../../../.cache/vitest',
+    fsModuleCachePath: '../../../.cache/vitest',
     globals: true,
     include: ['{src,tests}/**/*.test.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    name: '@workspace/english-validator',
+    name: '@workspace/vi-en-validator',
     reporters: ['default'],
     testTimeout: 120_000,
     watch: false,

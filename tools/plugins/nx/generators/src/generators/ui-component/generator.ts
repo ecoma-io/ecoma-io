@@ -41,7 +41,7 @@ export default async function uiComponentGenerator(
     environment: 'happy-dom',
     vue: true,
     domLib: true,
-    references: ['../foundation/tsconfig.lib.json'],
+    references: ['../../../foundation/ui-foundation/tsconfig.lib.json'],
     libInclude: ['src/**/*.ts', 'src/**/*.vue'],
     libExclude: ['vitest.config.mts', 'src/**/*.test.ts'],
   });

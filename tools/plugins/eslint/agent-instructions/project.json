@@ -14,7 +14,7 @@
       "Report at the offending mdast node so the message points at the paragraph, table cell or frontmatter that failed."
     ],
     "nonResponsibilities": [
-      "Does not own the wordlist or verdict logic; libs/foundation/quality/english-validator is the single source of truth.",
+      "Does not own the wordlist or verdict logic; libs/engineering/english-validator is the single source of truth.",
       "Does not own markdown links; that is eslint-plugin-markdown-integrity's job.",
       "Does not own headings or test titles; that is eslint-plugin-language-policy's job.",
       "Does not enforce the English policy on human-facing prose surfaces the policy allows in Vietnamese."

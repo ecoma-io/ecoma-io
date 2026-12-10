@@ -1,7 +1,7 @@
 {
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "english-validator",
-  "sourceRoot": "libs/foundation/quality/english-validator/src",
+  "sourceRoot": "libs/engineering/english-validator/src",
   "projectType": "library",
   "tags": ["kind:tooling"],
   "metadata": {

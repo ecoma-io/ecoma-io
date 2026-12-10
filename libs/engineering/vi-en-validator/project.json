@@ -1,7 +1,7 @@
 {
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "name": "vi-en-validator",
-  "sourceRoot": "libs/foundation/quality/vi-en-validator/src",
+  "sourceRoot": "libs/engineering/vi-en-validator/src",
   "projectType": "library",
   "tags": ["kind:tooling"],
   "implicitDependencies": ["english-validator"],

@@ -1,6 +1,6 @@
 # Sound standard
 
-Interaction sound effects for the Ecoma UI system, applying to all `libs/ui/**` packages (foundation, primitives, composites). The Ecoma-specific presets and the sound API referenced here are defined in the foundation package: the sound foundation lives in `libs/ui/foundation/src/sound/sound.ts` and synthesizes audio with the Web Audio API — no audio files, no new runtime dependency, no per-component audio context. Storybook is the centralized verification environment (stories colocated, run as browser tests through the `storybook` project).
+Interaction sound effects for the Ecoma UI system, applying to all Ecoma UI packages (`libs/ui/**` and `libs/foundation/ui-foundation`). The Ecoma-specific presets and the sound API referenced here are defined in the foundation package: the sound foundation lives in `libs/foundation/ui-foundation/src/sound/sound.ts` and synthesizes audio with the Web Audio API — no audio files, no new runtime dependency, no per-component audio context. Storybook is the centralized verification environment (stories colocated, run as browser tests through the `storybook` project).
 
 > Sound is feedback for a meaningful interaction, not decoration: it plays only in events caused by a real user (pointer click, Enter/Space on a focused control). Never on hover, focus, programmatic opens, or remote state changes.
 
@@ -24,7 +24,7 @@ Interaction sound effects for the Ecoma UI system, applying to all `libs/ui/**` 
 | `check`  | Downward sweep  | Checkbox, Radio-group item |
 | `select` | Ping (no sweep) | Select item                |
 
-Each tone stays under the 100ms band with a fast attack plus exponential decay envelope — repeated clicks stay unobtrusive, with no "pop". (Exact tone data — waveforms, frequencies, per-tone duration and gain — in the `soundPresetTones` table in `libs/ui/foundation/src/sound/sound.ts`.)
+Each tone stays under the 100ms band with a fast attack plus exponential decay envelope — repeated clicks stay unobtrusive, with no "pop". (Exact tone data — waveforms, frequencies, per-tone duration and gain — in the `soundPresetTones` table in `libs/foundation/ui-foundation/src/sound/sound.ts`.)
 
 ## AudioContext lifecycle
 

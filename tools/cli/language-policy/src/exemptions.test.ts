@@ -13,9 +13,7 @@ describe('createExemptionMatcher', () => {
   it('exempts the english-validator wordlist data by its workspace path', () => {
     const isExempt = createExemptionMatcher([]);
     expect(
-      isExempt(
-        'libs/foundation/quality/english-validator/src/words/vietnamese.ts',
-      ),
+      isExempt('libs/engineering/english-validator/src/words/vietnamese.ts'),
     ).toBe(true);
     expect(isExempt('english-validator/src/words/latin.ts')).toBe(true);
   });
@@ -23,7 +21,7 @@ describe('createExemptionMatcher', () => {
   it('does not exempt paths that merely contain similar segments', () => {
     const isExempt = createExemptionMatcher([]);
     expect(
-      isExempt('libs/foundation/quality/english-validator/src/validator.ts'),
+      isExempt('libs/engineering/english-validator/src/validator.ts'),
     ).toBe(false);
     expect(isExempt('tools/english-validator/src/words.ts')).toBe(false);
   });

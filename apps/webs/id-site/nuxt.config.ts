@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineNuxtConfig } from 'nuxt/config';
-import { resolveTextDirection } from '../../../libs/ui/foundation/src/localization/locale';
+import { resolveTextDirection } from '../../../libs/foundation/ui-foundation/src/localization/locale';
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-05',

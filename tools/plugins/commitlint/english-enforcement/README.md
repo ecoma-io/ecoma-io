@@ -3,7 +3,7 @@
 ## Description
 
 Plugin commitlint bắt buộc commit message thuần tiếng Anh, bọc thư viện
-`libs/foundation/quality/english-validator` thành rule `english-only`. Rule chạy
+`libs/engineering/english-validator` thành rule `english-only`. Rule chạy
 `validateEnglishOnly` trên toàn bộ message (header + body + footer, không
 exempt code block) và chỉ surface verdict **BLOCK** ở mức `error`.
 

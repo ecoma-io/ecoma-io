@@ -140,7 +140,7 @@ const configs: ConfigObject[] = defineConfig(
   // biến lạc. Nới allowUnknownVariables đúng scope file đó; phần còn lại của
   // workspace vẫn validate giá trị var chặt.
   {
-    files: ['libs/ui/foundation/src/styles/foundation.css'],
+    files: ['libs/foundation/ui-foundation/src/styles/foundation.css'],
     rules: {
       'css/no-invalid-properties': ['error', { allowUnknownVariables: true }],
     },
@@ -156,7 +156,11 @@ const configs: ConfigObject[] = defineConfig(
   // xuất hiện. Root config files nằm ngoài glob nên chỉ nhận lint non-typed
   // (projectService không resolve được file không thuộc tsconfig nào).
   ...defineConfig({
-    files: ['tools/**/*.{ts,mts}', 'libs/ui/**/*.{ts,mts}'],
+    files: [
+      'tools/**/*.{ts,mts}',
+      'libs/ui/**/*.{ts,mts}',
+      'libs/foundation/ui-foundation/**/*.{ts,mts}',
+    ],
     extends: tseslintConfigs.strictTypeChecked,
     languageOptions: {
       parserOptions: {
@@ -223,6 +227,7 @@ const configs: ConfigObject[] = defineConfig(
     files: [
       'tools/**/*.{test,spec}.?(c|m)[jt]s?(x)',
       'libs/ui/**/*.{test,spec}.?(c|m)[jt]s?(x)',
+      'libs/foundation/ui-foundation/**/*.{test,spec}.?(c|m)[jt]s?(x)',
     ],
     rules: {
       '@typescript-eslint/require-await': 'off',
@@ -234,7 +239,10 @@ const configs: ConfigObject[] = defineConfig(
   // no-floating-promises flag mọi assertion. Off có phạm vi cho stories;
   // promise thật (userEvent, fetch) ngoài expect vẫn phải await.
   {
-    files: ['libs/ui/**/*.stories.ts'],
+    files: [
+      'libs/ui/**/*.stories.ts',
+      'libs/foundation/ui-foundation/**/*.stories.ts',
+    ],
     rules: {
       '@typescript-eslint/no-floating-promises': 'off',
     },

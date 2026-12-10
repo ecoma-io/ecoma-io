@@ -1,6 +1,6 @@
 # Motion standard
 
-Motion standard for the Ecoma UI system, applying to all `libs/ui/**` packages (foundation, primitives, composites). The Ecoma-specific token names and animation presets referenced here are defined in the foundation package: motion tokens live in `libs/ui/foundation/src/styles/tokens.css`, map into Tailwind utilities via `libs/ui/foundation/src/styles/theme.css`, and keyframe presets live in `libs/ui/foundation/src/styles/foundation.css`. Storybook is the centralized verification environment (stories colocated in each UI library, run as browser tests through the `storybook` project).
+Motion standard for the Ecoma UI system, applying to all Ecoma UI packages (`libs/ui/**` and `libs/foundation/ui-foundation`). The Ecoma-specific token names and animation presets referenced here are defined in the foundation package: motion tokens live in `libs/foundation/ui-foundation/src/styles/tokens.css`, map into Tailwind utilities via `libs/foundation/ui-foundation/src/styles/theme.css`, and keyframe presets live in `libs/foundation/ui-foundation/src/styles/foundation.css`. Storybook is the centralized verification environment (stories colocated in each UI library, run as browser tests through the `storybook` project).
 
 > A theme color difference is never a reason for a motion difference: motion tokens are declared on `:root` and are light/dark independent. Motion must respond to a meaningful action or state change; never animate for decoration.
 
@@ -48,7 +48,7 @@ The slight zoom of overlay-in/out inherits the shadcn/ui overlay language (no bo
 
 Like the overlay presets, `ecoma-spring-in` declares only `from` (opacity 0, scale 0.92): the base styles never set opacity, so when the animation is off the element is fully visible immediately. Opacity clamps at 1, so the spring's overshoot phase cannot produce a visible glitch on the fade.
 
-The loader keyframes animate only `transform` on a self-drawn SVG (compositable, no layout work): an arc of roughly 90 degrees on a circular stroke rotating continuously. Its duration is the physical speed of the infinite loop and intentionally does not use the `duration-*` scale (micro/standard/deliberate are UI-transition timing, not spin speed). It is the only sanctioned infinite-loop animation in the system (busy-state feedback) and sits outside the overlay `motionPresetNames` list in `libs/ui/foundation/src/tokens/motion-tokens.ts`.
+The loader keyframes animate only `transform` on a self-drawn SVG (compositable, no layout work): an arc of roughly 90 degrees on a circular stroke rotating continuously. Its duration is the physical speed of the infinite loop and intentionally does not use the `duration-*` scale (micro/standard/deliberate are UI-transition timing, not spin speed). It is the only sanctioned infinite-loop animation in the system (busy-state feedback) and sits outside the overlay `motionPresetNames` list in `libs/foundation/ui-foundation/src/tokens/motion-tokens.ts`.
 
 ## Instrument press — `press-key`
 

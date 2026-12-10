@@ -14,7 +14,7 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
-      "path": "../../../libs/ui/foundation/tsconfig.lib.json"
+      "path": "../../../libs/foundation/ui-foundation/tsconfig.lib.json"
     }
   ]
 }
