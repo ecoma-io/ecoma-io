@@ -20,38 +20,17 @@ import {
 } from 'vitest';
 
 import app from '../src/index.ts';
-import { registerArtifactType, registerRenderer } from '../src/domain/registry';
 import { branchingScenarioArtifactType } from '../src/domain/types/branching-scenario';
 import { interactiveBookArtifactType } from '../src/domain/types/interactive-book';
 import { lessonArtifactType } from '../src/domain/types/lesson';
 import { quizArtifactType } from '../src/domain/types/quiz';
 import { LEARNING_RUNTIME_JS } from '../src/renderers/learning-shell';
-import { branchingScenarioHtmlRenderer } from '../src/renderers/branching-scenario-html';
-import { interactiveBookHtmlRenderer } from '../src/renderers/interactive-book-html';
-import { lessonHtmlRenderer } from '../src/renderers/lesson-html';
-import { quizHtmlRenderer } from '../src/renderers/quiz-html';
 
 const LEARNING_TYPES = [
-  {
-    typeId: 'lesson',
-    entry: lessonArtifactType,
-    renderer: lessonHtmlRenderer,
-  },
-  {
-    typeId: 'interactive-book',
-    entry: interactiveBookArtifactType,
-    renderer: interactiveBookHtmlRenderer,
-  },
-  {
-    typeId: 'branching-scenario',
-    entry: branchingScenarioArtifactType,
-    renderer: branchingScenarioHtmlRenderer,
-  },
-  {
-    typeId: 'quiz',
-    entry: quizArtifactType,
-    renderer: quizHtmlRenderer,
-  },
+  { typeId: 'lesson', entry: lessonArtifactType },
+  { typeId: 'interactive-book', entry: interactiveBookArtifactType },
+  { typeId: 'branching-scenario', entry: branchingScenarioArtifactType },
+  { typeId: 'quiz', entry: quizArtifactType },
 ] as const;
 
 let logs: string[];
@@ -64,10 +43,6 @@ describe('learning artifact family end-to-end', () => {
   let dir: string;
 
   beforeAll(() => {
-    for (const { entry, renderer } of LEARNING_TYPES) {
-      registerArtifactType(entry);
-      registerRenderer(renderer);
-    }
     dir = mkdtempSync(join(tmpdir(), 'visual-artifacts-learning-'));
   });
 

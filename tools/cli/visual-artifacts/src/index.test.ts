@@ -13,7 +13,7 @@ describe('visual-artifacts CLI entry', () => {
     const meta =
       typeof app.meta === 'function' ? await app.meta() : await app.meta;
     expect(meta?.name).toBe('visual-artifacts');
-    expect(meta?.version).toBe('0.4.0');
+    expect(meta?.version).toBe('0.5.0');
   });
 
   it('exposes the four commands as subcommands', async () => {
@@ -26,17 +26,38 @@ describe('visual-artifacts CLI entry', () => {
     ]);
   });
 
-  it('registers the codebase-map, report, design-tokens and video artifact types with their renderer pairs', () => {
-    expect(listArtifactTypes().map((entry) => entry.typeId)).toEqual([
+  it('registers every artifact type with an html renderer pair and video with mp4', () => {
+    const typeIds = listArtifactTypes().map((entry) => entry.typeId);
+    expect(typeIds).toEqual([
+      'accessibility-review',
+      'architecture-assessment',
+      'architecture-map',
+      'audit-report',
+      'branching-scenario',
+      'code-quality-report',
       'codebase-map',
+      'context-map',
+      'dependency-audit',
       'design-tokens',
+      'domain-model',
+      'feature-design',
+      'flow-map',
+      'interactive-book',
+      'investigation-report',
+      'lesson',
+      'quiz',
       'report',
+      'research-report',
+      'security-report',
+      'timeline',
+      'ui-catalog',
+      'ui-prototype',
       'video',
     ]);
     expect(listRendererPairs()).toEqual([
-      { typeId: 'codebase-map', formatId: 'html' },
-      { typeId: 'design-tokens', formatId: 'html' },
-      { typeId: 'report', formatId: 'html' },
+      ...typeIds
+        .filter((typeId) => typeId !== 'video')
+        .map((typeId) => ({ typeId, formatId: 'html' })),
       { typeId: 'video', formatId: 'mp4' },
     ]);
     expect(listFormats()).toEqual(['html', 'mp4']);

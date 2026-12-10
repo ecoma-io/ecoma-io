@@ -182,6 +182,7 @@ export async function buildUiCatalogPayload(
 
 export const uiComponentSourceAdapter: SourceAdapter = {
   sourceType: UI_COMPONENT_SOURCE_TYPE,
+  sourceArgument: 'none',
   artifactTypeIds: [uiCatalogArtifactType.typeId],
   async load(ref: SourceRef, context: AdapterContext): Promise<AdapterOutput> {
     const kind = (ref as { kind?: string }).kind;

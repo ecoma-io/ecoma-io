@@ -519,12 +519,16 @@ function evidenceFindings(
       });
     }
     for (const [index, evidence] of entry.evidence.entries()) {
-      findings.push(...checkEvidence(entry.id, index, evidence, probe));
+      findings.push(
+        ...checkEvidence('verification', entry.id, index, evidence, probe),
+      );
     }
   }
   for (const finding of payload.findings) {
     for (const [index, evidence] of finding.evidence.entries()) {
-      findings.push(...checkEvidence(finding.id, index, evidence, probe));
+      findings.push(
+        ...checkEvidence('findings', finding.id, index, evidence, probe),
+      );
     }
   }
   return findings;

@@ -235,6 +235,7 @@ function normalizedStoryboard(
 
 export const videoStoryboardSourceAdapter: SourceAdapter = {
   sourceType: 'video-storyboard',
+  sourceArgument: 'file',
   artifactTypeIds: ['video'],
   async load(ref: SourceRef, context: AdapterContext) {
     if (ref.kind !== 'video-storyboard') {

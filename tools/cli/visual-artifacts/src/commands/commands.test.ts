@@ -216,13 +216,17 @@ describe('list command', () => {
     });
     expect(video).toMatchObject({ typeId: 'video', payloadSchemaVersion: 2 });
     expect(parsed.formats).toEqual(['html', 'mp4']);
-    expect(parsed.rendererPairs).toEqual([
-      expect.objectContaining({ typeId: 'codebase-map', formatId: 'html' }),
-      expect.objectContaining({ typeId: 'design-tokens', formatId: 'html' }),
-      expect.objectContaining({ typeId: 'report', formatId: 'html' }),
-      expect.objectContaining({ typeId: 'test-cli-fail', formatId: 'html' }),
-      expect.objectContaining({ typeId: 'video', formatId: 'mp4' }),
-    ]);
+    expect(parsed.rendererPairs).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ typeId: 'codebase-map', formatId: 'html' }),
+        expect.objectContaining({ typeId: 'design-tokens', formatId: 'html' }),
+        expect.objectContaining({ typeId: 'report', formatId: 'html' }),
+        expect.objectContaining({ typeId: 'test-cli-fail', formatId: 'html' }),
+        expect.objectContaining({ typeId: 'video', formatId: 'mp4' }),
+      ]),
+    );
+    expect(parsed.rendererPairs).toHaveLength(25);
+    expect(parsed.types).toHaveLength(25);
   });
 
   it('prints compact JSON in --json mode', async () => {

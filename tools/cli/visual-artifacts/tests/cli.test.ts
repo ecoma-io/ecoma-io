@@ -466,31 +466,37 @@ describe('visual-artifacts CLI end to end', () => {
       formats: string[];
       rendererPairs: { typeId: string; formatId: string }[];
     };
-    expect(report.types).toEqual([
-      expect.objectContaining({
-        typeId: 'codebase-map',
-        payloadSchemaVersion: 2,
-      }),
-      expect.objectContaining({
-        typeId: 'design-tokens',
-        payloadSchemaVersion: 1,
-      }),
-      expect.objectContaining({
-        typeId: 'report',
-        payloadSchemaVersion: 1,
-      }),
-      expect.objectContaining({
-        typeId: 'video',
-        payloadSchemaVersion: 2,
-      }),
-    ]);
+    expect(report.types).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          typeId: 'codebase-map',
+          payloadSchemaVersion: 2,
+        }),
+        expect.objectContaining({
+          typeId: 'design-tokens',
+          payloadSchemaVersion: 1,
+        }),
+        expect.objectContaining({
+          typeId: 'report',
+          payloadSchemaVersion: 1,
+        }),
+        expect.objectContaining({
+          typeId: 'video',
+          payloadSchemaVersion: 2,
+        }),
+      ]),
+    );
+    expect(report.types).toHaveLength(24);
     expect(report.formats).toEqual(['html', 'mp4']);
-    expect(report.rendererPairs).toEqual([
-      { typeId: 'codebase-map', formatId: 'html' },
-      { typeId: 'design-tokens', formatId: 'html' },
-      { typeId: 'report', formatId: 'html' },
-      { typeId: 'video', formatId: 'mp4' },
-    ]);
+    expect(report.rendererPairs).toEqual(
+      expect.arrayContaining([
+        { typeId: 'codebase-map', formatId: 'html' },
+        { typeId: 'design-tokens', formatId: 'html' },
+        { typeId: 'report', formatId: 'html' },
+        { typeId: 'video', formatId: 'mp4' },
+      ]),
+    );
+    expect(report.rendererPairs).toHaveLength(24);
   });
 
   it('prints usage for --help on a subcommand', () => {
