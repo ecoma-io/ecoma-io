@@ -1,0 +1,24 @@
+id: dispute-decision:domain-event:claim-resolved
+kind: domain-event
+title: claim-resolved
+context: dispute-decision
+status: approved
+summary: 'Claim kết thúc binary: upheld hoặc rejected — xong nghĩa là một trong
+  hai bên phải thắng; hard <= ngày dùng + 14, hết hạn tự dismiss. Upheld ->
+  policy P5 issues settle-claim-adjustment; rejected -> release-lot-hold.
+  Published contract; producer designed-later.'
+relations:
+  - type: documents
+    target: dispute-decision:bounded-context:dispute-decision
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

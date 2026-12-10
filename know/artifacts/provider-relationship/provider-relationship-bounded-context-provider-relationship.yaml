@@ -1,0 +1,23 @@
+id: provider-relationship:bounded-context:provider-relationship
+kind: bounded-context
+title: Provider Relationship
+context: provider-relationship
+status: approved
+summary: 'Lifecycle quan hệ provider:
+  draft→documents-pending→active→suspended→terminated; KYC gate từ T&C (P-D17);
+  phản ứng theo Assessment Outcome.'
+relations:
+  - type: implements
+    target: ecoma:subdomain:provider-management
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

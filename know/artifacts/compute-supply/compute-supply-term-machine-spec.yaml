@@ -1,0 +1,15 @@
+id: compute-supply:term:machine-spec
+kind: term
+title: machine-spec
+context: compute-supply
+status: approved
+summary: Đặc tả máy (CPU/RAM/GPU model) — attribute của host/device (P-D25).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

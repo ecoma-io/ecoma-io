@@ -1,0 +1,15 @@
+id: payment:term:refund
+kind: term
+title: refund
+context: payment
+status: approved
+summary: Hoàn tiền không cash-out — chỉ về balance (F-35).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

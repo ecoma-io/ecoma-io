@@ -1,0 +1,15 @@
+id: organization:term:organization
+kind: term
+title: organization
+context: organization
+status: approved
+summary: ORG chung model cho Consumer + Provider (F-32/F-33).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

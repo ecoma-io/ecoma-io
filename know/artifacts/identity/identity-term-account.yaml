@@ -1,0 +1,15 @@
+id: identity:term:account
+kind: term
+title: account
+context: identity
+status: approved
+summary: Shared authn identity của một người (F-58); audit tham chiếu Account.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

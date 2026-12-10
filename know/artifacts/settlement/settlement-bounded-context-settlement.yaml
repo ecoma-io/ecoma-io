@@ -1,0 +1,23 @@
+id: settlement:bounded-context:settlement
+kind: bounded-context
+title: Settlement
+context: settlement
+status: approved
+summary: 'Ghi nhận doanh thu provider per-consumption: Earning = Revenue −
+  platform fee (một lần tại settlement, F-42); tiêu rated charges LLM/GPU qua
+  ACL (P-D07); commission + waiver inputs.'
+relations:
+  - type: implements
+    target: ecoma:subdomain:financial
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: dispute-investigation:term:investigation-file
+kind: term
+title: investigation-file
+context: dispute-investigation
+status: approved
+summary: Hồ sơ evidence case-scoped thu thập trong điều tra (F-26).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

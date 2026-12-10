@@ -1,0 +1,16 @@
+id: compliance-assessment:term:assessment-outcome
+kind: term
+title: assessment-outcome
+context: compliance-assessment
+status: approved
+summary: Kết quả assessment (KYC, offer approval input) tiêu thụ bởi Provider
+  Management + offering contexts.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

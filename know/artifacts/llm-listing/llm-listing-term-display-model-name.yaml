@@ -1,0 +1,16 @@
+id: llm-listing:term:display-model-name
+kind: term
+title: display-model-name
+context: llm-listing
+status: approved
+summary: Tên model hiển thị cho consumer; access path
+  `<provider-account-slug>/<display-model-name>` (F-45).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

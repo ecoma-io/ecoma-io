@@ -1,0 +1,28 @@
+id: ecoma:subdomain:financial
+kind: subdomain
+title: financial
+context: ecoma
+status: approved
+summary: Subdomain financial of Ecoma (tier supporting); vector 13/13 ratified
+  by domain expert (P-D35).
+relations:
+  - type: documents
+    target: ecoma:domain-vision:ecoma-marketplace-platform
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+classification:
+  tier: supporting
+  evidence: 'P-D20/P-D35: expert — financial không có và sẽ không bao giờ có quy
+    tắc đối thủ khó copy; cần thiết, tự xây, không khác biệt hóa; market impact
+    = mất margin, không mất khách.'
+  classifiedAt: 2026-12-11
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,23 @@
+id: identity:bounded-context:identity
+kind: bounded-context
+title: Identity
+context: identity
+status: approved
+summary: 'Account = shared authn identity: email↔≤1 Account, suspension đảo
+  ngược được với ownership cascade, email change giữ nguyên identity/history;
+  audit tham chiếu Account (F-58/F-61..F-64, P-D34).'
+relations:
+  - type: implements
+    target: ecoma:subdomain:iam
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

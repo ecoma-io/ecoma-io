@@ -1,0 +1,15 @@
+id: organization:term:role
+kind: term
+title: role
+context: organization
+status: approved
+summary: Vai trò quyền trong ORG.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

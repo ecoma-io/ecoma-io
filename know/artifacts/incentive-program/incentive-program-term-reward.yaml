@@ -1,0 +1,15 @@
+id: incentive-program:term:reward
+kind: term
+title: reward
+context: incentive-program
+status: approved
+summary: Thưởng ghi vào Balance qua Reward Credited.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

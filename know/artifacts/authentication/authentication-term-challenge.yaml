@@ -1,0 +1,16 @@
+id: authentication:term:challenge
+kind: term
+title: challenge
+context: authentication
+status: approved
+summary: 'Lượt xác thực passwordless: OTP/passkey; OTP chứng minh kiểm soát
+  email (F-60).'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

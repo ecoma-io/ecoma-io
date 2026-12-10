@@ -1,0 +1,20 @@
+id: usage-rating-llm:context-relationship:llm-listing
+kind: context-relationship
+title: llm-listing -> usage-rating-llm
+context: usage-rating-llm
+status: approved
+summary: Giá input của rating = giá offer; platform fee xử lý riêng ở Settlement
+  (AR-05).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: published-language
+  contractOwner: upstream
+  translation: Offer price terms (PPR/PPT, peak/off-peak, minimum fee) là PL input giá
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

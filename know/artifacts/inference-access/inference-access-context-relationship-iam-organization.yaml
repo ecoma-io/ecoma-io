@@ -1,0 +1,20 @@
+id: inference-access:context-relationship:iam-organization
+kind: context-relationship
+title: iam-organization -> inference-access
+context: inference-access
+status: approved
+summary: Workspace quota hierarchy org/workspace/api key (F-51, P-D27).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: open-host-service
+  contractOwner: upstream
+  translation: 'PL chung: org/workspace/quota model'
+  coordination: synchronous
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

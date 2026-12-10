@@ -1,0 +1,22 @@
+id: financial-reconciliation:bounded-context:financial-reconciliation
+kind: bounded-context
+title: Financial Reconciliation
+context: financial-reconciliation
+status: approved
+summary: Cross-check posting/payment/settlement streams theo run; phát hiện
+  Discrepancy (AR-06).
+relations:
+  - type: implements
+    target: ecoma:subdomain:financial
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

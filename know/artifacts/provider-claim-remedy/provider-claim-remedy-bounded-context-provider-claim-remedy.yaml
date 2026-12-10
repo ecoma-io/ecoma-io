@@ -1,0 +1,21 @@
+id: provider-claim-remedy:bounded-context:provider-claim-remedy
+kind: bounded-context
+title: Provider Claim & Remedy
+context: provider-claim-remedy
+status: approved
+summary: Claim từ provider và remedy execution (claim→remedy).
+relations:
+  - type: implements
+    target: ecoma:subdomain:dispute-resolution
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,16 @@
+id: llm-supply:term:upstream-selection-algorithm
+kind: term
+title: upstream-selection-algorithm
+context: llm-supply
+status: approved
+summary: Thuật toán chọn upstream khi phục vụ request (round-robin, fill-first,
+  fallback).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

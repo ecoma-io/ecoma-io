@@ -1,0 +1,21 @@
+id: dispute-investigation:bounded-context:dispute-investigation
+kind: bounded-context
+title: Dispute Investigation
+context: dispute-investigation
+status: approved
+summary: Thu thập evidence case-scoped (F-26) vào Investigation File.
+relations:
+  - type: implements
+    target: ecoma:subdomain:dispute-resolution
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

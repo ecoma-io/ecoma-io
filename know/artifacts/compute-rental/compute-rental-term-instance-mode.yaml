@@ -1,0 +1,16 @@
+id: compute-rental:term:instance-mode
+kind: term
+title: instance-mode
+context: compute-rental
+status: approved
+summary: on-demand hoặc interruptible (preempt được); Phase 1 persistent
+  instance (P-D32).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

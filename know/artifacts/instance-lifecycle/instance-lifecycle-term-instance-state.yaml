@@ -1,0 +1,16 @@
+id: instance-lifecycle:term:instance-state
+kind: term
+title: instance-state
+context: instance-lifecycle
+status: approved
+summary: Trạng thái instance trong state machine; gồm phản ứng depletion ($0 →
+  stop + delete, no debt).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

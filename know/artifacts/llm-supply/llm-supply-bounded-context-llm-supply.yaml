@@ -1,0 +1,23 @@
+id: llm-supply:bounded-context:llm-supply
+kind: bounded-context
+title: LLM Supply
+context: llm-supply
+status: approved
+summary: Sở hữu upstreams (endpoint pair url/apikey), protocol compat,
+  RPM/TPM/Concurrent limits, upstream selection algorithm, health states; kiểm
+  duyệt mọi thay đổi qua versioned pending-change (P-D28, P-D31).
+relations:
+  - type: implements
+    target: ecoma:subdomain:llm
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

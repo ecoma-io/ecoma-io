@@ -1,0 +1,23 @@
+id: model-routing:bounded-context:model-routing
+kind: bounded-context
+title: Model Routing
+context: model-routing
+status: approved
+summary: 'Consumer-managed: Model Alias + candidate offering list + routing
+  strategy (priority/round_robin/weighted/lowest customer price); độc lập với
+  provider (P-D11, F-46).'
+relations:
+  - type: implements
+    target: ecoma:subdomain:llm
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

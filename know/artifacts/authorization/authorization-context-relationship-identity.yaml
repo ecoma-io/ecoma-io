@@ -1,0 +1,19 @@
+id: authorization:context-relationship:identity
+kind: context-relationship
+title: identity -> authorization
+context: authorization
+status: approved
+summary: Suspension cascade tác động checks của chủ thể (F-63, P-D34).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

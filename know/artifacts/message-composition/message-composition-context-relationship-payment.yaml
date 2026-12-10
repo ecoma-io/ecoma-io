@@ -1,0 +1,19 @@
+id: message-composition:context-relationship:payment
+kind: context-relationship
+title: payment -> message-composition
+context: message-composition
+status: approved
+summary: Notification requests (Top-up Completed, Refund Credited) (AR-06).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

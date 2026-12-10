@@ -1,0 +1,18 @@
+id: settlement:context-relationship:pricing
+kind: context-relationship
+title: pricing -> settlement
+context: settlement
+status: approved
+summary: Fee Schedule / Waiver là input trừ phí tại settlement (P-D22).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

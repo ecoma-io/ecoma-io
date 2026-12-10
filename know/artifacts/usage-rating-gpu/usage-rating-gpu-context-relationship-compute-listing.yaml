@@ -1,0 +1,19 @@
+id: usage-rating-gpu:context-relationship:compute-listing
+kind: context-relationship
+title: compute-listing -> usage-rating-gpu
+context: usage-rating-gpu
+status: approved
+summary: Giá input của rating = giá offer (AR-05).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: published-language
+  contractOwner: upstream
+  translation: Offer price terms là PL input giá
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

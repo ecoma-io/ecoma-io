@@ -1,0 +1,16 @@
+id: provider-relationship:term:relationship-status
+kind: term
+title: relationship-status
+context: provider-relationship
+status: approved
+summary: 'Trạng thái quan hệ provider-side:
+  draft→documents-pending→active→suspended→terminated.'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

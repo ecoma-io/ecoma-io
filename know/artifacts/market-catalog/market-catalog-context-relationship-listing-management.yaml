@@ -1,0 +1,18 @@
+id: market-catalog:context-relationship:listing-management
+kind: context-relationship
+title: listing-management -> market-catalog
+context: market-catalog
+status: approved
+summary: Placement decisions là policy áp vào catalog (AR-09).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

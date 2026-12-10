@@ -1,0 +1,15 @@
+id: compute-rental:term:price-snapshot
+kind: term
+title: price-snapshot
+context: compute-rental
+status: approved
+summary: Giá đa thành phần chốt tại thời điểm thuê, giữ đến hết hạn (F-54).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

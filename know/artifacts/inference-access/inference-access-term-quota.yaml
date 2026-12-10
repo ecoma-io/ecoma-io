@@ -1,0 +1,15 @@
+id: inference-access:term:quota
+kind: term
+title: quota
+context: inference-access
+status: approved
+summary: Hạn mức theo org/workspace/api key (F-51, P-D27).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

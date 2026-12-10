@@ -1,0 +1,24 @@
+id: organization:bounded-context:organization
+kind: bounded-context
+title: Organization
+context: organization
+status: approved
+summary: 'Một model chung Consumer + Provider ORG: membership owner/member +
+  permission; Workspace cấp dưới ORG với Workspace Quota; invitation cố định
+  theo email đích, chấp nhận bởi chủ thể kiểm soát email lúc accept; chịu
+  cascade suspension theo ownership (F-32..F-34, F-51, F-62, P-D27).'
+relations:
+  - type: implements
+    target: ecoma:subdomain:iam
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

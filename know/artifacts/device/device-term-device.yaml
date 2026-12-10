@@ -1,0 +1,15 @@
+id: device:term:device
+kind: term
+title: device
+context: device
+status: approved
+summary: Thiết bị truy cập được gán trust.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

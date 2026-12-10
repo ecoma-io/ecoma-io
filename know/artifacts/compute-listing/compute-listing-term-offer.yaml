@@ -1,0 +1,16 @@
+id: compute-listing:term:offer
+kind: term
+title: offer
+context: compute-listing
+status: approved
+summary: Offer GPU đã duyệt và publish; thuộc tính khác Offer LLM — homonym có
+  chủ ý (F-30).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: compute-supply:term:offerable
+kind: term
+title: offerable
+context: compute-supply
+status: approved
+summary: Năng lực GPU có thể chào bán sinh từ host metrics.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

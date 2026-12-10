@@ -1,0 +1,15 @@
+id: usage-rating-gpu:term:rated-charge
+kind: term
+title: rated-charge
+context: usage-rating-gpu
+status: approved
+summary: Khoản charge áp theo thành phần giá (compute/storage/bandwidth).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

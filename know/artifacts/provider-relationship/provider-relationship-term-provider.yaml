@@ -1,0 +1,15 @@
+id: provider-relationship:term:provider
+kind: term
+title: provider
+context: provider-relationship
+status: approved
+summary: Bên cung ứng dịch vụ trên marketplace (cá nhân hoặc tổ chức qua Provider ORG).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

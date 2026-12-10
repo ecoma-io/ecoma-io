@@ -1,0 +1,15 @@
+id: llm-listing:term:pay-per-request
+kind: term
+title: pay-per-request
+context: llm-listing
+status: approved
+summary: Giá theo request (PPR).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

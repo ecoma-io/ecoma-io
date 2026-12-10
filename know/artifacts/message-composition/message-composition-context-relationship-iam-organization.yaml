@@ -1,0 +1,19 @@
+id: message-composition:context-relationship:iam-organization
+kind: context-relationship
+title: iam-organization -> message-composition
+context: message-composition
+status: approved
+summary: Notification requests (Member Invited) từ IAM Organization (F-62, edge 31).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

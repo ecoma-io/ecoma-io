@@ -1,0 +1,15 @@
+id: provider-performance:term:performance-record
+kind: term
+title: performance-record
+context: provider-performance
+status: approved
+summary: Ghi nhận performance provider liên tục; chưa có consumer (separate-ways).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: supply-agreement:term:supply-type
+kind: term
+title: supply-type
+context: supply-agreement
+status: approved
+summary: Loại hình cung ứng — attribute gán vào agreement (F-09).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: message-composition:term:message
+kind: term
+title: message
+context: message-composition
+status: approved
+summary: Thông điệp đã render từ template.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

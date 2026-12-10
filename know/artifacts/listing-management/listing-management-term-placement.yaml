@@ -1,0 +1,15 @@
+id: listing-management:term:placement
+kind: term
+title: placement
+context: listing-management
+status: approved
+summary: Quyết định vị trí/độ nổi bật của listing.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

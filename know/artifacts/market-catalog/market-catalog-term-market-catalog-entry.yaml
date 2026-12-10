@@ -1,0 +1,15 @@
+id: market-catalog:term:market-catalog-entry
+kind: term
+title: market-catalog-entry
+context: market-catalog
+status: approved
+summary: Bản ghi catalog cho một offer đã publish, tạo khi tiêu Offer Published.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

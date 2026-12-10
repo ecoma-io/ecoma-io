@@ -1,0 +1,21 @@
+id: consent-policy:bounded-context:consent-policy
+kind: bounded-context
+title: Consent Policy
+context: consent-policy
+status: approved
+summary: Policy Version versioning quy tắc consent.
+relations:
+  - type: implements
+    target: ecoma:subdomain:consent
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

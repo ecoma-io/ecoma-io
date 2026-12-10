@@ -1,0 +1,22 @@
+id: compliance-assessment:bounded-context:compliance-assessment
+kind: bounded-context
+title: Compliance Assessment
+context: compliance-assessment
+status: approved
+summary: 'Assessment per-subject: KYC kích hoạt provider (F-36), offer-approval
+  input; outcome tiêu thụ bởi Provider Management + offering contexts (P-D17).'
+relations:
+  - type: implements
+    target: ecoma:subdomain:trust-compliance
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

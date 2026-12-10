@@ -1,0 +1,23 @@
+id: instance-lifecycle:bounded-context:instance-lifecycle
+kind: bounded-context
+title: Instance Lifecycle
+context: instance-lifecycle
+status: approved
+summary: 'Instance state machine: transitions, preempt handling (interruptible),
+  depletion reaction — Balance Depleted → stop + delete instance/disk, không
+  phát sinh nợ (F-55, P-D32).'
+relations:
+  - type: implements
+    target: ecoma:subdomain:gpu
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

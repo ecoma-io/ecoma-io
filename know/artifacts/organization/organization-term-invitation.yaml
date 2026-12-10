@@ -1,0 +1,16 @@
+id: organization:term:invitation
+kind: term
+title: invitation
+context: organization
+status: approved
+summary: Lời mời cố định theo email đích; chấp nhận bởi chủ thể kiểm soát email
+  lúc accept (F-62).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

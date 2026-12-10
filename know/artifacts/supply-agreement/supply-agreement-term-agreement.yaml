@@ -1,0 +1,15 @@
+id: supply-agreement:term:agreement
+kind: term
+title: agreement
+context: supply-agreement
+status: approved
+summary: Hợp đồng cung ứng giữa provider và Ecoma.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

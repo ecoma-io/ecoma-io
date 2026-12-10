@@ -1,0 +1,15 @@
+id: consumer-case-management:term:case
+kind: term
+title: case
+context: consumer-case-management
+status: approved
+summary: Vụ dispute do consumer mở.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

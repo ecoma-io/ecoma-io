@@ -1,0 +1,15 @@
+id: provider-claim-remedy:term:remedy
+kind: term
+title: remedy
+context: provider-claim-remedy
+status: approved
+summary: Biện pháp bồi hoàn/thực thi theo claim.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

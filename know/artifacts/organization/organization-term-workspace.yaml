@@ -1,0 +1,15 @@
+id: organization:term:workspace
+kind: term
+title: workspace
+context: organization
+status: approved
+summary: Cấu trúc cấp dưới ORG để scoping tài nguyên (F-51, P-D27).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

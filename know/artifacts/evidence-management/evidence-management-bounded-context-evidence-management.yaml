@@ -1,0 +1,22 @@
+id: evidence-management:bounded-context:evidence-management
+kind: bounded-context
+title: Evidence Management
+context: evidence-management
+status: approved
+summary: Evidence Artifact append-only với retention policy; audit records →
+  retained artifacts (AR-06).
+relations:
+  - type: implements
+    target: ecoma:subdomain:audit
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

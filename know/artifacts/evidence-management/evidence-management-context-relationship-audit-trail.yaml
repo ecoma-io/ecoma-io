@@ -1,0 +1,18 @@
+id: evidence-management:context-relationship:audit-trail
+kind: context-relationship
+title: audit-trail -> evidence-management
+context: evidence-management
+status: approved
+summary: Audit records → retained evidence artifacts (AR-06).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,24 @@
+id: llm-listing:bounded-context:llm-listing
+kind: bounded-context
+title: LLM Listing
+context: llm-listing
+status: approved
+summary: 'Đại diện sản phẩm LLM bán ra: Display Model Name + upstream mapping,
+  PPR/PPT pricing, peak/off-peak, minimum fee, capabilities; versioned
+  moderation lifecycle — bản chờ duyệt không ảnh hưởng bản active (P-D28,
+  P-D31).'
+relations:
+  - type: implements
+    target: ecoma:subdomain:llm
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

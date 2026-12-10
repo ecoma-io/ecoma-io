@@ -1,0 +1,23 @@
+id: compute-supply:bounded-context:compute-supply
+kind: bounded-context
+title: Compute Supply
+context: compute-supply
+status: approved
+summary: Sở hữu host/device/agent/host metrics/offerable/machine spec;
+  platform-side agent cũng là measurement source; first-party accounts đi qua
+  context này như mọi provider (P-D12, P-D25, P-D30).
+relations:
+  - type: implements
+    target: ecoma:subdomain:gpu
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

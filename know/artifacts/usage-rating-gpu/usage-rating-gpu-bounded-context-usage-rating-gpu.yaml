@@ -1,0 +1,22 @@
+id: usage-rating-gpu:bounded-context:usage-rating-gpu
+kind: bounded-context
+title: Usage Rating (GPU)
+context: usage-rating-gpu
+status: approved
+summary: Áp giá theo thành phần (compute/storage/bandwidth) từ Compute Rental
+  snapshot → Rated Charge (GPU) (P-D07).
+relations:
+  - type: implements
+    target: ecoma:subdomain:gpu
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

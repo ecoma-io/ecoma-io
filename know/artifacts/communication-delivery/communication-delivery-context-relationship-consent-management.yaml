@@ -1,0 +1,19 @@
+id: communication-delivery:context-relationship:consent-management
+kind: context-relationship
+title: consent-management -> communication-delivery
+context: communication-delivery
+status: approved
+summary: Consent gates chặn delivery không có opt-in.
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: synchronous
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

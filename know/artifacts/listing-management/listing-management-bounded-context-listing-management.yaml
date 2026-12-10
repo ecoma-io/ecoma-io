@@ -1,0 +1,22 @@
+id: listing-management:bounded-context:listing-management
+kind: bounded-context
+title: Listing Management
+context: listing-management
+status: approved
+summary: Sở hữu policy vị thế thị trường (placement/curation), áp vào Market
+  Catalog; không phải publish approval (P-D08, AR-09).
+relations:
+  - type: implements
+    target: ecoma:subdomain:marketplace
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

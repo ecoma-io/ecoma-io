@@ -1,0 +1,15 @@
+id: llm-supply:term:upstream
+kind: term
+title: upstream
+context: llm-supply
+status: approved
+summary: Nguồn cung LLM phía provider mà Ecoma kết nối tới.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

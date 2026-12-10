@@ -1,0 +1,15 @@
+id: organization:term:workspace-quota
+kind: term
+title: workspace-quota
+context: organization
+status: approved
+summary: Hạn mức gắn workspace (quota hierarchy ORG→workspace→api key).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: identity:term:identity
+kind: term
+title: identity
+context: identity
+status: approved
+summary: Bản thể danh tính xuyên suốt email change/suspension.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

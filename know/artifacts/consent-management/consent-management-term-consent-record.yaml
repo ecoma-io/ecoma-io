@@ -1,0 +1,15 @@
+id: consent-management:term:consent-record
+kind: term
+title: consent-record
+context: consent-management
+status: approved
+summary: Bản ghi consent hiện hành của subject.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

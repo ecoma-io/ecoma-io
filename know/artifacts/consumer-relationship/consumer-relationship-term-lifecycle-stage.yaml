@@ -1,0 +1,15 @@
+id: consumer-relationship:term:lifecycle-stage
+kind: term
+title: lifecycle-stage
+context: consumer-relationship
+status: approved
+summary: Giai đoạn lifecycle của quan hệ consumer.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

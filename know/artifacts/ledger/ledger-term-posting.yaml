@@ -1,0 +1,15 @@
+id: ledger:term:posting
+kind: term
+title: posting
+context: ledger
+status: approved
+summary: Một nợ/có trong ledger entry.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

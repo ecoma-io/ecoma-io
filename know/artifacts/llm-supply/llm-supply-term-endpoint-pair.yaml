@@ -1,0 +1,15 @@
+id: llm-supply:term:endpoint-pair
+kind: term
+title: endpoint-pair
+context: llm-supply
+status: approved
+summary: Cặp url/apikey truy cập một upstream.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

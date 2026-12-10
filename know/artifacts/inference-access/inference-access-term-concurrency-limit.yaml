@@ -1,0 +1,16 @@
+id: inference-access:term:concurrency-limit
+kind: term
+title: concurrency-limit
+context: inference-access
+status: approved
+summary: Giới hạn request song song theo balance threshold; tiny negative
+  accepted (F-50).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

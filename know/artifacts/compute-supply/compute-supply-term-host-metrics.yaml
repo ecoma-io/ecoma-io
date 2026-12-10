@@ -1,0 +1,15 @@
+id: compute-supply:term:host-metrics
+kind: term
+title: host-metrics
+context: compute-supply
+status: approved
+summary: Số liệu host/device do agent báo.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

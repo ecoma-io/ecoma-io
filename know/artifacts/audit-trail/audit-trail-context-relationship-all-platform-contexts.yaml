@@ -1,0 +1,22 @@
+id: audit-trail:context-relationship:all-platform-contexts
+kind: context-relationship
+title: all-platform-contexts -> audit-trail
+context: audit-trail
+status: approved
+summary: 'Edge 23 dạng fan-out: mọi context phát action events; Audit Trail
+  conformist tiêu (F-26). Đăng ký một artifact đại diện fan-out; tách per-pair
+  khi tactical bộc lộ contract riêng.'
+relations: []
+sourceMappings: []
+relationship:
+  pattern: conformist
+  contractOwner: upstream
+  translation: Audit event stream theo contract chung của platform
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

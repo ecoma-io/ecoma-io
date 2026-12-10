@@ -1,0 +1,19 @@
+id: llm-listing:context-relationship:llm-supply
+kind: context-relationship
+title: llm-supply -> llm-listing
+context: llm-listing
+status: approved
+summary: Upstream mapping (upstream + upstream model name) của listing trỏ vào
+  supply (P-D28).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

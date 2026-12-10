@@ -1,0 +1,15 @@
+id: instance-lifecycle:term:instance
+kind: term
+title: instance
+context: instance-lifecycle
+status: approved
+summary: Persistent instance (VM/container) đang phục vụ rental.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'
