@@ -97,4 +97,26 @@ describe('nx architecture mapping', () => {
   it('produces a payload that satisfies its own parser', () => {
     expect(() => mapNxArchitecture(INPUT)).not.toThrow();
   });
+
+  it('disambiguates a container whose kebab id collides with a bucket id', () => {
+    const payload = mapNxArchitecture({
+      projects: [
+        { name: 'workspace', root: '.' },
+        { name: 'ui-badge', root: 'libs/ui/primitives/badge' },
+      ],
+      dependencies: [
+        { source: 'workspace', target: 'ui-badge', type: 'static' },
+      ],
+    });
+    const ids = payload.elements.map((element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const rootContainer = payload.elements.find(
+      (element) => element.name === 'workspace',
+    );
+    expect(rootContainer?.kind).toBe('container');
+    expect(rootContainer?.parent).toBe('workspace');
+    expect(payload.relationships).toEqual([
+      { from: 'workspace-2', to: 'ui-badge', interaction: 'sync' },
+    ]);
+  });
 });

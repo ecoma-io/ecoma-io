@@ -114,13 +114,11 @@ export function parseNxGraphDocument(value: unknown): NxArchitectureInput {
 export function mapNxArchitecture(
   input: NxArchitectureInput,
 ): ArchitectureMapPayload {
-  const idByProject = new Map<string, string>();
-  for (const project of input.projects) {
-    idByProject.set(project.name, toKebabId(project.name));
-  }
   const systemIds = [
     ...new Set(input.projects.map((project) => systemIdForRoot(project.root))),
   ].sort();
+  const usedIds = new Set<string>(systemIds);
+  const idByProject = new Map<string, string>();
   const elements: ArchitectureElement[] = systemIds.map((systemId) => ({
     id: systemId,
     name: SYSTEM_LABELS[systemId] ?? systemId,
@@ -130,10 +128,15 @@ export function mapNxArchitecture(
     left.name < right.name ? -1 : left.name > right.name ? 1 : 0,
   )) {
     const systemId = systemIdForRoot(project.root);
-    const projectId = idByProject.get(project.name);
-    if (projectId === undefined) {
-      continue;
+    const baseId = toKebabId(project.name);
+    let projectId = baseId;
+    let suffix = 2;
+    while (usedIds.has(projectId)) {
+      projectId = `${baseId}-${suffix}`;
+      suffix += 1;
     }
+    usedIds.add(projectId);
+    idByProject.set(project.name, projectId);
     elements.push({
       id: projectId,
       name: project.name,
