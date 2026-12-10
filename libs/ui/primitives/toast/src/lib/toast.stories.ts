@@ -327,7 +327,7 @@ export const HoverPausesDismiss: Story = {
     template: `
       <div class="bg-background text-foreground p-4">
         <ToastProvider>
-          <AddButton title="Paused while reading" :duration="1500" />
+          <AddButton title="Paused while reading" :duration="5000" />
         </ToastProvider>
       </div>
     `,
@@ -338,13 +338,12 @@ export const HoverPausesDismiss: Story = {
     await realUserEvent.click(canvas.getByTestId('add'));
     const toast = firstToast(canvasElement);
 
-    // Giữ pointer trên toast: timer pause, sau 2.2x duration vẫn còn mở.
-    // force bỏ actionability wait: toast hết hạn đúng 1.5s, dưới tải
-    // full-suite bước chờ ổn định thị giác có thể vượt mức đó và toast
-    // detach giữa hover, loop retry không bao giờ ăn lại.
-    await realUserEvent.hover(toast, { force: true });
+    // Hover chạy actionability thật (không force) — duration 5s cho quỹ
+    // thời gian dồi dào trước khi toast có cơ hội detach.
+    await realUserEvent.hover(toast);
+    // 5.5s vượt duration: chỉ timer pause giữ toast mở qua mốc này.
     await new Promise((resolve) => {
-      setTimeout(resolve, 2300);
+      setTimeout(resolve, 5500);
     });
     await expect(canvasElement.querySelectorAll('li').length >= 1).toBe(true);
 
