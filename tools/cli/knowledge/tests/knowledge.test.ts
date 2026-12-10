@@ -18,6 +18,9 @@ import {
   summarizeVitestReport,
 } from '../src/evidence.ts';
 import {
+  adoptBaseline,
+  adoptedBaselineName,
+  adoptionStatus,
   createBaseline,
   baselineSummary,
   latestBaselineName,
@@ -934,6 +937,61 @@ describe('linkSource proposals', () => {
 
     expect(readFileSync(proposalFile, 'utf8')).toBe(before);
   });
+
+  it('stamps copied relations while preserving asserted provenance', () => {
+    const root = workspace();
+    writeSource(root);
+    writeCanonical(
+      root,
+      artifact({
+        relations: [
+          { type: 'contains', target: 'identity:invariant:otp-single-use' },
+          {
+            type: 'documents',
+            target: 'identity:architecture-decision:otp-policy',
+            provenance: {
+              origin: 'authored',
+              author: 'john',
+              recordedAt: '2026-12-01',
+            },
+          },
+        ],
+      }),
+    );
+
+    linkSource(
+      root,
+      'identity:aggregate:otp-challenge',
+      {
+        role: 'implementation',
+        path: 'contexts/identity/business/src/otp-challenge.ts',
+        symbol: 'OtpChallenge',
+      },
+      new Date('2026-12-10T00:00:00.000Z'),
+    );
+
+    const proposal = loadProposals(root).artifacts[0] as KnowledgeArtifact;
+    expect(proposal.relations).toEqual([
+      {
+        type: 'contains',
+        target: 'identity:invariant:otp-single-use',
+        provenance: {
+          origin: 'generated',
+          author: 'knowledge-cli',
+          recordedAt: '2026-12-10',
+        },
+      },
+      {
+        type: 'documents',
+        target: 'identity:architecture-decision:otp-policy',
+        provenance: {
+          origin: 'authored',
+          author: 'john',
+          recordedAt: '2026-12-01',
+        },
+      },
+    ]);
+  });
 });
 
 describe('proposeArtifact', () => {
@@ -1041,6 +1099,139 @@ describe('proposeArtifact', () => {
     expect(proposals).toHaveLength(1);
     expect(proposals[0]?.title).toBe('Invoice v2');
     expect(proposals[0]?.provenance).toMatchObject({ createdAt: '2026-12-11' });
+  });
+
+  it('stamps draft relations with authored provenance', () => {
+    const root = workspace();
+    const draftFile = join(root, 'drafts', 'invoice.yaml');
+    writeYaml(
+      draftFile,
+      draft({
+        relations: [
+          {
+            type: 'contains',
+            target: 'billing:invariant:invoice-number-unique',
+          },
+        ],
+      }),
+    );
+
+    proposeArtifact(
+      root,
+      draftFile,
+      'john',
+      new Date('2026-12-10T00:00:00.000Z'),
+    );
+
+    const proposal = loadProposals(root).artifacts[0] as KnowledgeArtifact;
+    expect(proposal.relations).toEqual([
+      {
+        type: 'contains',
+        target: 'billing:invariant:invoice-number-unique',
+        provenance: {
+          origin: 'authored',
+          author: 'john',
+          recordedAt: '2026-12-10',
+        },
+      },
+    ]);
+  });
+});
+
+describe('baseline adoption', () => {
+  it('adopts a verified baseline and reports its status', () => {
+    const root = workspace();
+    writeSource(root);
+    writeCanonical(root, artifact());
+    const baseline = createBaseline(
+      root,
+      'v1',
+      new Date('2026-12-10T00:00:00.000Z'),
+      'john',
+    );
+    expect(baseline.createdBy).toBe('john');
+
+    const record = adoptBaseline(
+      root,
+      'v1',
+      'john',
+      new Date('2026-12-10T01:00:00.000Z'),
+    );
+
+    expect(record).toEqual({
+      baseline: 'v1',
+      adoptedBy: 'john',
+      adoptedAt: '2026-12-10T01:00:00.000Z',
+    });
+    expect(adoptedBaselineName(root)).toBe('v1');
+    expect(adoptionStatus(root)).toEqual({
+      adopted: record,
+      adoptedMissing: false,
+      adoptedVerification: {
+        ok: true,
+        added: [],
+        removed: [],
+        changed: [],
+        evidenceStale: [],
+        problems: [],
+      },
+      latest: 'v1',
+    });
+  });
+
+  it('refuses to adopt a baseline while verification fails', () => {
+    const root = workspace();
+    writeSource(root);
+    const file = writeCanonical(root, artifact());
+    createBaseline(root, 'v1', new Date('2026-12-10T00:00:00.000Z'));
+    writeFileSync(
+      file,
+      readFileSync(file, 'utf8').replace(
+        'Aggregate summary.',
+        'Changed summary.',
+      ),
+      'utf8',
+    );
+
+    expect(() => adoptBaseline(root, 'v1', 'john')).toThrow(
+      'cannot be adopted while verification fails',
+    );
+    expect(adoptedBaselineName(root)).toBeUndefined();
+  });
+
+  it('rejects adoption without an explicit adopter', () => {
+    const root = workspace();
+    writeSource(root);
+    writeCanonical(root, artifact());
+    createBaseline(root, 'v1');
+
+    expect(() => adoptBaseline(root, 'v1', '   ')).toThrow(
+      'requires an explicit adopter',
+    );
+  });
+
+  it('reports a missing adopted baseline and malformed records', () => {
+    const root = workspace();
+    writeYaml(knowledgePaths(root).adoption, {
+      records: [
+        {
+          baseline: 'ghost',
+          adoptedBy: 'john',
+          adoptedAt: '2026-12-10T00:00:00.000Z',
+        },
+      ],
+    });
+
+    const status = adoptionStatus(root);
+    expect(status.adoptedMissing).toBe(true);
+    expect(status.adoptedVerification).toBeUndefined();
+    expect(status.latest).toBeUndefined();
+    expect(() => verifyBaseline(root, 'ghost')).toThrow('does not exist');
+
+    writeYaml(knowledgePaths(root).adoption, {
+      records: [{ baseline: 'v1' }],
+    });
+    expect(() => adoptedBaselineName(root)).toThrow('is malformed');
   });
 });
 

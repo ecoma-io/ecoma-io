@@ -39,6 +39,7 @@ export function knowledgePaths(root: string) {
     proposals: join(root, 'know', 'proposals'),
     evidence: join(root, 'know', 'evidence'),
     baselines: join(root, 'know', 'baselines'),
+    adoption: join(root, 'know', 'adoption.yaml'),
   } as const;
 }
 

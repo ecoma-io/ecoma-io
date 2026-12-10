@@ -3,6 +3,7 @@ import { defineCommand } from 'citty';
 import {
   analyzeImpact,
   buildGraph,
+  validateGraphSemantics,
   type KnowledgeArtifact,
 } from '@workspace/knowledge-model';
 import {
@@ -13,6 +14,9 @@ import {
   type EvidenceRecord,
 } from './evidence.ts';
 import {
+  adoptBaseline,
+  adoptedBaselineName,
+  adoptionStatus,
   baselineFile,
   baselineSummary,
   createBaseline,
@@ -79,6 +83,11 @@ const validate = defineCommand({
         file: id,
         path: 'id',
         message: `Duplicate canonical artifact id "${id}".`,
+      })),
+      ...validateGraphSemantics(graph).map((finding) => ({
+        file: finding.artifactId,
+        path: finding.path,
+        message: finding.message,
       })),
     ];
     print({
@@ -308,10 +317,14 @@ const evidence = defineCommand({
 
 const baselineCreate = defineCommand({
   meta: { name: 'create', description: 'Create an immutable baseline' },
-  args: { ...rootArg, name: { type: 'positional', required: true } },
+  args: {
+    ...rootArg,
+    name: { type: 'positional', required: true },
+    by: { type: 'string', default: 'agent' },
+  },
   run({ args }) {
     const root = resolveRoot(args.root);
-    const baseline = createBaseline(root, args.name);
+    const baseline = createBaseline(root, args.name, new Date(), args.by);
     print({ baseline: baselineFile(root, args.name), record: baseline });
   },
 });
@@ -322,12 +335,21 @@ const baselineVerify = defineCommand({
     ...rootArg,
     name: { type: 'positional', required: false },
     latest: { type: 'boolean', default: false },
+    adopted: { type: 'boolean', default: false },
   },
   run({ args }) {
     const root = resolveRoot(args.root);
-    const name = args.latest ? latestBaselineName(root) : args.name;
+    const name = args.adopted
+      ? adoptedBaselineName(root)
+      : args.latest
+        ? latestBaselineName(root)
+        : args.name;
     if (name === undefined) {
-      throw new Error('Provide a baseline name or --latest.');
+      throw new Error(
+        args.adopted
+          ? 'No baseline has been adopted in know/adoption.yaml.'
+          : 'Provide a baseline name or --latest.',
+      );
     }
     const verification = verifyBaseline(root, name);
     print({ name, ...verification });
@@ -337,9 +359,38 @@ const baselineVerify = defineCommand({
   },
 });
 
+const baselineAdopt = defineCommand({
+  meta: {
+    name: 'adopt',
+    description: 'Adopt a verified baseline as the active reference',
+  },
+  args: {
+    ...rootArg,
+    name: { type: 'positional', required: true },
+    by: { type: 'string', required: true },
+  },
+  run({ args }) {
+    const record = adoptBaseline(resolveRoot(args.root), args.name, args.by);
+    print({ adoption: record });
+  },
+});
+
+const baselineStatus = defineCommand({
+  meta: { name: 'status', description: 'Show adopted and latest baselines' },
+  args: rootArg,
+  run({ args }) {
+    print(adoptionStatus(resolveRoot(args.root)));
+  },
+});
+
 const baseline = defineCommand({
   meta: { name: 'baseline', description: 'Create and verify baselines' },
-  subCommands: { create: baselineCreate, verify: baselineVerify },
+  subCommands: {
+    create: baselineCreate,
+    verify: baselineVerify,
+    adopt: baselineAdopt,
+    status: baselineStatus,
+  },
 });
 
 const reconcileCommand = defineCommand({

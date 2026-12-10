@@ -1,5 +1,5 @@
 import type { KnowledgeArtifact } from './artifact.ts';
-import { analyzeImpact, buildGraph } from './graph.ts';
+import { analyzeImpact, buildGraph, validateGraphSemantics } from './graph.ts';
 import { describe, expect, it } from 'vitest';
 
 function artifact(
@@ -9,6 +9,8 @@ function artifact(
     context?: string;
     relations?: KnowledgeArtifact['relations'];
     paths?: readonly string[];
+    status?: KnowledgeArtifact['status'];
+    supersededBy?: string;
   } = {},
 ): KnowledgeArtifact {
   return {
@@ -16,7 +18,7 @@ function artifact(
     kind,
     title: id,
     context: options.context ?? 'identity',
-    status: 'approved',
+    status: options.status ?? 'approved',
     summary: `${id} summary`,
     relations: options.relations ?? [],
     sourceMappings: (options.paths ?? []).map((path, index) => ({
@@ -24,6 +26,9 @@ function artifact(
       path,
       symbol: 'Symbol',
     })),
+    ...(options.supersededBy === undefined
+      ? {}
+      : { supersededBy: options.supersededBy }),
     provenance: {
       origin: 'authored',
       author: 'john',
@@ -159,5 +164,128 @@ describe('analyzeImpact', () => {
 
     expect(report.affected).toEqual([]);
     expect(report.unknown).toEqual(['contexts/identity/unknown.ts']);
+  });
+});
+
+describe('validateGraphSemantics', () => {
+  it('restricts verifies to verification artifacts', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate', {
+        relations: [
+          { type: 'verifies', target: 'identity:invariant:single-use' },
+        ],
+      }),
+      artifact('identity:invariant:single-use', 'invariant'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'identity:aggregate:otp-challenge',
+        path: 'relations',
+        message:
+          'Only verification artifacts may use "verifies" ("identity:aggregate:otp-challenge" is aggregate).',
+      },
+    ]);
+  });
+
+  it('restricts upstream-of to bounded context pairs', () => {
+    const graph = buildGraph([
+      artifact('identity:bounded-context:access', 'bounded-context', {
+        relations: [
+          {
+            type: 'upstream-of',
+            target: 'identity:aggregate:otp-challenge',
+          },
+        ],
+      }),
+      artifact('identity:aggregate:otp-challenge', 'aggregate'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'identity:bounded-context:access',
+        path: 'relations',
+        message:
+          '"upstream-of" must connect two bounded contexts ("identity:bounded-context:access" -> "identity:aggregate:otp-challenge").',
+      },
+    ]);
+  });
+
+  it('requires replaces edges to stay inside one kind and to be unique', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        relations: [
+          { type: 'replaces', target: 'identity:invariant:otp-v0' },
+          { type: 'replaces', target: 'identity:aggregate:otp-v2' },
+        ],
+      }),
+      artifact('identity:aggregate:otp-v2', 'aggregate'),
+      artifact('identity:invariant:otp-v0', 'invariant'),
+    ]);
+    const messages = validateGraphSemantics(graph).map(
+      (finding) => finding.message,
+    );
+
+    expect(messages).toContain(
+      '"replaces" must connect artifacts of the same kind ("identity:aggregate:otp-v1" is aggregate, "identity:invariant:otp-v0" is invariant).',
+    );
+    expect(messages).toContain(
+      '"identity:aggregate:otp-v1" replaces more than one artifact.',
+    );
+  });
+
+  it('detects cycles in supersession chains', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        relations: [{ type: 'replaces', target: 'identity:aggregate:otp-v2' }],
+      }),
+      artifact('identity:aggregate:otp-v2', 'aggregate', {
+        relations: [{ type: 'replaces', target: 'identity:aggregate:otp-v1' }],
+      }),
+    ]);
+
+    expect(
+      validateGraphSemantics(graph).map((finding) => finding.message),
+    ).toEqual([
+      'Supersession chain contains a cycle at "identity:aggregate:otp-v1".',
+    ]);
+  });
+
+  it('requires supersededBy to point back through a replaces edge', () => {
+    const withoutBackEdge = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        status: 'superseded',
+        supersededBy: 'identity:aggregate:otp-v2',
+      }),
+      artifact('identity:aggregate:otp-v2', 'aggregate'),
+    ]);
+    expect(
+      validateGraphSemantics(withoutBackEdge).map((finding) => finding.message),
+    ).toEqual([
+      '"identity:aggregate:otp-v2" must replace "identity:aggregate:otp-v1" to be named in supersededBy.',
+    ]);
+
+    const missingTarget = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        status: 'superseded',
+        supersededBy: 'identity:aggregate:otp-v9',
+      }),
+    ]);
+    expect(
+      validateGraphSemantics(missingTarget).map((finding) => finding.message),
+    ).toEqual([
+      'supersededBy target "identity:aggregate:otp-v9" does not exist.',
+    ]);
+
+    const consistent = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        status: 'superseded',
+        supersededBy: 'identity:aggregate:otp-v2',
+      }),
+      artifact('identity:aggregate:otp-v2', 'aggregate', {
+        relations: [{ type: 'replaces', target: 'identity:aggregate:otp-v1' }],
+      }),
+    ]);
+    expect(validateGraphSemantics(consistent)).toEqual([]);
   });
 });

@@ -1,7 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { buildGraph, sourceFingerprint } from '@workspace/knowledge-model';
+import {
+  buildGraph,
+  sourceFingerprint,
+  validateGraphSemantics,
+} from '@workspace/knowledge-model';
 import {
   artifactFingerprint,
   graphSummary,
@@ -33,11 +37,18 @@ export interface BaselineEvidenceEntry {
 
 export interface Baseline {
   readonly name: string;
+  readonly createdBy: string;
   readonly createdAt: string;
   readonly commit: string;
   readonly graphSha256: string;
   readonly artifacts: readonly BaselineEntry[];
   readonly evidence: readonly BaselineEvidenceEntry[];
+}
+
+export interface AdoptionRecord {
+  readonly baseline: string;
+  readonly adoptedBy: string;
+  readonly adoptedAt: string;
 }
 
 export const baselineFollowUps = [
@@ -96,10 +107,14 @@ export function createBaseline(
   root: string,
   name: string,
   createdAt = new Date(),
+  createdBy = 'agent',
 ): Baseline & { readonly followUps: readonly string[] } {
   const file = baselineFile(root, name);
   if (existsSync(file)) {
     throw new Error(`Baseline "${name}" already exists and is immutable.`);
+  }
+  if (createdBy.trim().length === 0) {
+    throw new Error('Baseline creation requires a non-empty creator.');
   }
   const canonical = loadCanonical(root);
   if (canonical.findings.length > 0) {
@@ -111,6 +126,9 @@ export function createBaseline(
   }
   if (graph.unresolved.length > 0) {
     throw new Error('Canonical knowledge has unresolved relations.');
+  }
+  if (validateGraphSemantics(graph).length > 0) {
+    throw new Error('Canonical knowledge has graph semantic findings.');
   }
 
   const artifacts: BaselineEntry[] = [];
@@ -146,6 +164,7 @@ export function createBaseline(
 
   const baseline: Baseline = {
     name,
+    createdBy: createdBy.trim(),
     createdAt: createdAt.toISOString(),
     commit: currentCommit(root),
     graphSha256: graphFingerprint(
@@ -215,6 +234,9 @@ export function verifyBaseline(
   if (graph.unresolved.length > 0) {
     problems.push('Canonical knowledge has unresolved relations.');
   }
+  if (validateGraphSemantics(graph).length > 0) {
+    problems.push('Canonical knowledge has graph semantic findings.');
+  }
   if (baseline.graphSha256 !== graphFingerprint([...current.entries()])) {
     problems.push(
       'Knowledge graph fingerprints changed since the baseline was created.',
@@ -266,4 +288,108 @@ export function baselineSummary(root: string, name: string) {
     ...verifyBaseline(root, name),
     graph: graphSummary(loadCanonical(root)),
   };
+}
+
+function readAdoptionRecords(root: string): readonly AdoptionRecord[] {
+  const file = knowledgePaths(root).adoption;
+  if (!existsSync(file)) {
+    return [];
+  }
+  const malformed = `Adoption record "${relative(root, file)}" is malformed.`;
+  const parsed = parseYaml(readFileSync(file, 'utf8')) as Record<
+    string,
+    unknown
+  > | null;
+  if (parsed === null) {
+    throw new Error(malformed);
+  }
+  const records = parsed.records;
+  if (!Array.isArray(records)) {
+    throw new Error(malformed);
+  }
+  const adoption: AdoptionRecord[] = [];
+  for (const entry of records) {
+    if (typeof entry !== 'object' || entry === null) {
+      throw new Error(malformed);
+    }
+    const { baseline, adoptedBy, adoptedAt } = entry as Partial<AdoptionRecord>;
+    if (
+      typeof baseline !== 'string' ||
+      baseline.length === 0 ||
+      typeof adoptedBy !== 'string' ||
+      adoptedBy.length === 0 ||
+      typeof adoptedAt !== 'string' ||
+      adoptedAt.length === 0
+    ) {
+      throw new Error(malformed);
+    }
+    adoption.push({ baseline, adoptedBy, adoptedAt });
+  }
+  return adoption;
+}
+
+export function adoptedBaselineName(root: string): string | undefined {
+  const records = readAdoptionRecords(root);
+  return records[records.length - 1]?.baseline;
+}
+
+export function adoptBaseline(
+  root: string,
+  name: string,
+  adoptedBy: string,
+  adoptedAt = new Date(),
+): AdoptionRecord {
+  if (adoptedBy.trim().length === 0) {
+    throw new Error('Adopting a baseline requires an explicit adopter.');
+  }
+  const verification = verifyBaseline(root, name);
+  if (!verification.ok) {
+    const drift = [
+      ...verification.added.map((id) => `added ${id}`),
+      ...verification.removed.map((id) => `removed ${id}`),
+      ...verification.changed.map((id) => `changed ${id}`),
+      ...verification.evidenceStale.map((id) => `stale evidence ${id}`),
+      ...verification.problems,
+    ];
+    throw new Error(
+      `Baseline "${name}" cannot be adopted while verification fails: ${drift.join('; ')}.`,
+    );
+  }
+  const record: AdoptionRecord = {
+    baseline: name,
+    adoptedBy: adoptedBy.trim(),
+    adoptedAt: adoptedAt.toISOString(),
+  };
+  writeYaml(knowledgePaths(root).adoption, {
+    records: [...readAdoptionRecords(root), record],
+  });
+  return record;
+}
+
+export interface AdoptionStatus {
+  readonly adopted: AdoptionRecord | undefined;
+  readonly adoptedMissing: boolean;
+  readonly adoptedVerification: BaselineVerification | undefined;
+  readonly latest: string | undefined;
+}
+
+export function adoptionStatus(root: string): AdoptionStatus {
+  const records = readAdoptionRecords(root);
+  const adopted = records[records.length - 1];
+  let adoptedMissing = false;
+  let adoptedVerification: BaselineVerification | undefined;
+  if (adopted !== undefined) {
+    if (existsSync(baselineFile(root, adopted.baseline))) {
+      adoptedVerification = verifyBaseline(root, adopted.baseline);
+    } else {
+      adoptedMissing = true;
+    }
+  }
+  let latest: string | undefined;
+  try {
+    latest = latestBaselineName(root);
+  } catch {
+    latest = undefined;
+  }
+  return { adopted, adoptedMissing, adoptedVerification, latest };
 }

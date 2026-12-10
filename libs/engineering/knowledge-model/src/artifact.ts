@@ -1,31 +1,22 @@
-import { isSemanticId, parseSemanticId } from '@workspace/domain-model';
+import {
+  isSemanticId,
+  parseSemanticId,
+  semanticIdKinds,
+  type SemanticIdKind,
+} from '@workspace/domain-model';
 
-export const artifactKinds = [
-  'bounded-context',
-  'subdomain',
-  'module',
-  'aggregate',
-  'entity',
-  'value-object',
-  'invariant',
-  'domain-event',
-  'domain-service',
-  'port',
-  'use-case',
-  'command',
-  'query',
-  'architecture-decision',
-  'layer-contract',
-  'verification',
-] as const;
+export const artifactKinds = semanticIdKinds;
 
-export type ArtifactKind = (typeof artifactKinds)[number];
+export type ArtifactKind = SemanticIdKind;
 
 export const artifactStatuses = [
   'draft',
   'proposed',
+  'reviewed',
   'approved',
   'deprecated',
+  'superseded',
+  'rejected',
 ] as const;
 
 export type ArtifactStatus = (typeof artifactStatuses)[number];
@@ -39,6 +30,16 @@ export const relationTypes = [
   'verifies',
   'refines',
   'replaces',
+  'upstream-of',
+  'enforces',
+  'emits',
+  'targets',
+  'reacts-to',
+  'issues',
+  'violates',
+  'exercises',
+  'names',
+  'handles',
 ] as const;
 
 export type RelationType = (typeof relationTypes)[number];
@@ -49,9 +50,16 @@ export interface SourceMapping {
   readonly symbol: string;
 }
 
+export interface RelationProvenance {
+  readonly origin: 'authored' | 'generated' | 'derived';
+  readonly author: string;
+  readonly recordedAt: string;
+}
+
 export interface ArtifactRelation {
   readonly type: RelationType;
   readonly target: string;
+  readonly provenance?: RelationProvenance;
 }
 
 export interface ArtifactApproval {
@@ -73,6 +81,47 @@ export interface VerificationSpec {
   readonly testNames: readonly string[];
 }
 
+export interface InvariantSpec {
+  readonly statement: string;
+  readonly scope: string;
+  readonly guarantee: 'transactional' | 'eventual';
+  readonly detection?: string;
+}
+
+export interface SubdomainClassification {
+  readonly tier: 'core' | 'supporting' | 'generic';
+  readonly evidence: string;
+  readonly classifiedAt: string;
+}
+
+export interface AggregateLifecycle {
+  readonly states: readonly string[];
+  readonly transitions?: readonly {
+    readonly from: string;
+    readonly to: string;
+  }[];
+}
+
+export const contextPatterns = [
+  'partnership',
+  'shared-kernel',
+  'customer-supplier',
+  'conformist',
+  'anticorruption-layer',
+  'open-host-service',
+  'published-language',
+  'separate-ways',
+] as const;
+
+export type ContextPattern = (typeof contextPatterns)[number];
+
+export interface ContextRelationshipSpec {
+  readonly pattern: ContextPattern;
+  readonly contractOwner?: 'upstream' | 'downstream' | 'joint';
+  readonly translation?: string;
+  readonly coordination?: string;
+}
+
 export interface KnowledgeArtifact {
   readonly id: string;
   readonly kind: ArtifactKind;
@@ -83,6 +132,11 @@ export interface KnowledgeArtifact {
   readonly relations: readonly ArtifactRelation[];
   readonly sourceMappings: readonly SourceMapping[];
   readonly verification?: VerificationSpec;
+  readonly invariant?: InvariantSpec;
+  readonly classification?: SubdomainClassification;
+  readonly lifecycle?: AggregateLifecycle;
+  readonly relationship?: ContextRelationshipSpec;
+  readonly supersededBy?: string;
   readonly provenance: ArtifactProvenance;
 }
 
@@ -146,6 +200,110 @@ export function validateArtifactSemantics(
       message: 'A verification spec must name at least one test.',
     });
   }
+  if (artifact.kind === 'invariant' && artifact.invariant === undefined) {
+    findings.push({
+      path: 'invariant',
+      message: 'Invariant artifacts must declare an invariant spec.',
+    });
+  }
+  if (artifact.kind !== 'invariant' && artifact.invariant !== undefined) {
+    findings.push({
+      path: 'invariant',
+      message: 'Only invariant artifacts may declare an invariant spec.',
+    });
+  }
+  if (
+    artifact.invariant?.guarantee === 'eventual' &&
+    artifact.invariant.detection === undefined
+  ) {
+    findings.push({
+      path: 'invariant.detection',
+      message:
+        'An eventually consistent invariant must declare how violations are detected.',
+    });
+  }
+  if (
+    artifact.invariant?.guarantee === 'transactional' &&
+    artifact.invariant.detection !== undefined
+  ) {
+    findings.push({
+      path: 'invariant.detection',
+      message:
+        'A transactionally enforced invariant must not declare violation detection.',
+    });
+  }
+  if (artifact.kind === 'subdomain' && artifact.classification === undefined) {
+    findings.push({
+      path: 'classification',
+      message: 'Subdomain artifacts must declare a classification.',
+    });
+  }
+  if (artifact.kind !== 'subdomain' && artifact.classification !== undefined) {
+    findings.push({
+      path: 'classification',
+      message: 'Only subdomain artifacts may declare a classification.',
+    });
+  }
+  if (artifact.kind === 'aggregate' && artifact.lifecycle !== undefined) {
+    const declared = new Set(artifact.lifecycle.states);
+    for (const transition of artifact.lifecycle.transitions ?? []) {
+      if (!declared.has(transition.from) || !declared.has(transition.to)) {
+        findings.push({
+          path: 'lifecycle.transitions',
+          message: `Lifecycle transition "${transition.from}" -> "${transition.to}" uses an undeclared state.`,
+        });
+        break;
+      }
+    }
+  }
+  if (artifact.kind !== 'aggregate' && artifact.lifecycle !== undefined) {
+    findings.push({
+      path: 'lifecycle',
+      message: 'Only aggregate artifacts may declare a lifecycle.',
+    });
+  }
+  if (
+    artifact.kind === 'context-relationship' &&
+    artifact.relationship === undefined
+  ) {
+    findings.push({
+      path: 'relationship',
+      message:
+        'Context relationship artifacts must declare a relationship spec.',
+    });
+  }
+  if (
+    artifact.kind !== 'context-relationship' &&
+    artifact.relationship !== undefined
+  ) {
+    findings.push({
+      path: 'relationship',
+      message:
+        'Only context relationship artifacts may declare a relationship spec.',
+    });
+  }
+  if (artifact.status === 'superseded' && artifact.supersededBy === undefined) {
+    findings.push({
+      path: 'supersededBy',
+      message: 'Superseded artifacts must name their replacing artifact.',
+    });
+  }
+  if (artifact.status !== 'superseded' && artifact.supersededBy !== undefined) {
+    findings.push({
+      path: 'supersededBy',
+      message: 'Only superseded artifacts may name a replacing artifact.',
+    });
+  }
+  if (
+    artifact.supersededBy !== undefined &&
+    (artifact.supersededBy === artifact.id ||
+      !isSemanticId(artifact.supersededBy))
+  ) {
+    findings.push({
+      path: 'supersededBy',
+      message: 'supersededBy must be the semantic id of a different artifact.',
+    });
+  }
   if (artifact.status === 'approved' && artifact.provenance.approval === null) {
     findings.push({
       path: 'provenance.approval',
@@ -187,6 +345,16 @@ export const knowledgeArtifactSchema = {
         properties: {
           type: { enum: [...relationTypes] },
           target: { type: 'string', minLength: 1 },
+          provenance: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['origin', 'author', 'recordedAt'],
+            properties: {
+              origin: { enum: ['authored', 'generated', 'derived'] },
+              author: { type: 'string', minLength: 1 },
+              recordedAt: { type: 'string', minLength: 1 },
+            },
+          },
         },
       },
     },
@@ -218,6 +386,63 @@ export const knowledgeArtifactSchema = {
         },
       },
     },
+    invariant: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['statement', 'scope', 'guarantee'],
+      properties: {
+        statement: { type: 'string', minLength: 1 },
+        scope: { type: 'string', minLength: 1 },
+        guarantee: { enum: ['transactional', 'eventual'] },
+        detection: { type: 'string', minLength: 1 },
+      },
+    },
+    classification: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['tier', 'evidence', 'classifiedAt'],
+      properties: {
+        tier: { enum: ['core', 'supporting', 'generic'] },
+        evidence: { type: 'string', minLength: 1 },
+        classifiedAt: { type: 'string', minLength: 1 },
+      },
+    },
+    lifecycle: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['states'],
+      properties: {
+        states: {
+          type: 'array',
+          minItems: 2,
+          items: { type: 'string', minLength: 1 },
+        },
+        transitions: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['from', 'to'],
+            properties: {
+              from: { type: 'string', minLength: 1 },
+              to: { type: 'string', minLength: 1 },
+            },
+          },
+        },
+      },
+    },
+    relationship: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['pattern'],
+      properties: {
+        pattern: { enum: [...contextPatterns] },
+        contractOwner: { enum: ['upstream', 'downstream', 'joint'] },
+        translation: { type: 'string', minLength: 1 },
+        coordination: { type: 'string', minLength: 1 },
+      },
+    },
+    supersededBy: { type: 'string', minLength: 1 },
     provenance: {
       type: 'object',
       additionalProperties: false,

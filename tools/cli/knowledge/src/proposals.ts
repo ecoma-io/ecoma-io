@@ -2,7 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import type {
+  ArtifactRelation,
   KnowledgeArtifact,
+  RelationProvenance,
   SourceMapping,
 } from '@workspace/knowledge-model';
 import {
@@ -40,18 +42,33 @@ function humanize(name: string): string {
     .join(' ');
 }
 
+function stampRelations(
+  relations: readonly ArtifactRelation[],
+  provenance: RelationProvenance,
+): ArtifactRelation[] {
+  return relations.map((relation) =>
+    relation.provenance === undefined ? { ...relation, provenance } : relation,
+  );
+}
+
 function proposalOf(
   artifact: KnowledgeArtifact,
   createdAt: Date,
   keepCreatedAt?: string,
 ): KnowledgeArtifact {
+  const date = keepCreatedAt ?? createdAt.toISOString().slice(0, 10);
   return {
     ...artifact,
     status: 'proposed',
+    relations: stampRelations(artifact.relations, {
+      origin: 'generated',
+      author: 'knowledge-cli',
+      recordedAt: date,
+    }),
     provenance: {
       origin: 'generated',
       author: 'knowledge-cli',
-      createdAt: keepCreatedAt ?? createdAt.toISOString().slice(0, 10),
+      createdAt: date,
       approval: null,
     },
   };
@@ -121,13 +138,22 @@ export function proposeArtifact(
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     throw new Error('Draft must be a single artifact object.');
   }
+  const draft = parsed as Record<string, unknown>;
+  const date = createdAt.toISOString().slice(0, 10);
   const envelope = {
-    ...(parsed as Record<string, unknown>),
+    ...draft,
+    relations: Array.isArray(draft.relations)
+      ? stampRelations(draft.relations as readonly ArtifactRelation[], {
+          origin: 'authored' as const,
+          author,
+          recordedAt: date,
+        })
+      : draft.relations,
     status: 'proposed' as const,
     provenance: {
       origin: 'authored' as const,
       author,
-      createdAt: createdAt.toISOString().slice(0, 10),
+      createdAt: date,
       approval: null,
     },
   };
@@ -197,7 +223,6 @@ export function linkSource(
       createdAt,
       existed ? base.provenance.createdAt : undefined,
     ),
-    relations: base.relations,
     sourceMappings: mappings,
   };
   writeYaml(file, proposal);
@@ -239,7 +264,6 @@ export function reconcile(
       const proposal: KnowledgeArtifact = {
         ...proposalOf(artifact, createdAt),
         summary: `Reconciliation detected ${problem} for ${mapping.path} (${mapping.symbol}).`,
-        relations: artifact.relations,
       };
       writeYaml(file, proposal);
       proposals.push(file);

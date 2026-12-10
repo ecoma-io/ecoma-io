@@ -80,6 +80,116 @@ export function buildGraph(
   };
 }
 
+export interface GraphFinding {
+  readonly artifactId: string;
+  readonly path: string;
+  readonly message: string;
+}
+
+export function validateGraphSemantics(
+  graph: KnowledgeGraph,
+): readonly GraphFinding[] {
+  const findings: GraphFinding[] = [];
+  const replaces = new Map<string, string>();
+  for (const [id, artifact] of graph.artifacts) {
+    for (const relation of artifact.relations) {
+      const target = graph.artifacts.get(relation.target);
+      if (target === undefined) {
+        continue;
+      }
+      if (relation.type === 'verifies' && artifact.kind !== 'verification') {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `Only verification artifacts may use "verifies" ("${id}" is ${artifact.kind}).`,
+        });
+      }
+      if (
+        relation.type === 'upstream-of' &&
+        (artifact.kind !== 'bounded-context' ||
+          target.kind !== 'bounded-context')
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"upstream-of" must connect two bounded contexts ("${id}" -> "${target.id}").`,
+        });
+      }
+      if (relation.type === 'replaces') {
+        if (target.kind !== artifact.kind) {
+          findings.push({
+            artifactId: id,
+            path: 'relations',
+            message: `"replaces" must connect artifacts of the same kind ("${id}" is ${artifact.kind}, "${target.id}" is ${target.kind}).`,
+          });
+        }
+        if (replaces.has(id)) {
+          findings.push({
+            artifactId: id,
+            path: 'relations',
+            message: `"${id}" replaces more than one artifact.`,
+          });
+        } else {
+          replaces.set(id, target.id);
+        }
+      }
+    }
+  }
+
+  for (const [id, artifact] of graph.artifacts) {
+    if (artifact.supersededBy === undefined) {
+      continue;
+    }
+    const successor = graph.artifacts.get(artifact.supersededBy);
+    if (successor === undefined) {
+      findings.push({
+        artifactId: id,
+        path: 'supersededBy',
+        message: `supersededBy target "${artifact.supersededBy}" does not exist.`,
+      });
+      continue;
+    }
+    const back = successor.relations.some(
+      (relation) => relation.type === 'replaces' && relation.target === id,
+    );
+    if (!back) {
+      findings.push({
+        artifactId: id,
+        path: 'supersededBy',
+        message: `"${successor.id}" must replace "${id}" to be named in supersededBy.`,
+      });
+    }
+  }
+
+  const walked = new Set<string>();
+  for (const start of replaces.keys()) {
+    if (walked.has(start)) {
+      continue;
+    }
+    const chain: string[] = [];
+    const visiting = new Set<string>();
+    let current: string | undefined = start;
+    while (current !== undefined && !walked.has(current)) {
+      if (visiting.has(current)) {
+        findings.push({
+          artifactId: current,
+          path: 'relations',
+          message: `Supersession chain contains a cycle at "${current}".`,
+        });
+        break;
+      }
+      visiting.add(current);
+      chain.push(current);
+      current = replaces.get(current);
+    }
+    for (const id of chain) {
+      walked.add(id);
+    }
+  }
+
+  return findings;
+}
+
 export function analyzeImpact(
   graph: KnowledgeGraph,
   changedPaths: readonly string[],

@@ -19,6 +19,11 @@ export const semanticIdKinds = [
   'architecture-decision',
   'layer-contract',
   'verification',
+  'domain-vision',
+  'context-relationship',
+  'term',
+  'scenario',
+  'business-rule',
 ] as const;
 
 export type SemanticIdKind = (typeof semanticIdKinds)[number];
