@@ -92,7 +92,9 @@ reads the real foundation tokens:
   root and generates the payload itself, including a SHA-256 digest of the
   tokens file and WCAG 2.2 contrast ratios computed through the foundation's
   own color math.
-- Do not hand-write a `design-tokens` payload: schema and semantic gates
+- Do not hand-write a `design-tokens` payload: the source-type gate rejects
+  an inline wrapper with `VA-SOURCE-TYPE-DISALLOWED` (at build and again
+  from the sidecar at validate), schema and semantic gates
   reject contrast entries referencing tokens the payload does not carry, and
   a hand-written digest will not match the tokens file.
 - Brand tokens are intentionally outside the contrast matrix — they are
@@ -331,8 +333,10 @@ reads the real primitives:
   cell per declared variant combination, so every cell shows real rendered
   markup, never hand-written approximations. A component that fails to
   render is left out with a warning finding — read it, do not silence it.
-- Do not hand-write a `ui-catalog` payload: component names must reference
-  real primitives and rendered cells are produced by the adapter only.
+- Do not hand-write a `ui-catalog` payload: the source-type gate rejects an
+  inline wrapper with `VA-SOURCE-TYPE-DISALLOWED`, component names must
+  reference real primitives and rendered cells are produced by the adapter
+  only.
 
 For a `feature-design`, author the payload from the design intent:
 
@@ -403,6 +407,10 @@ project to author — the document is the raw payload passed to
   track must fit inside its scene slot plus a 0.1s tolerance.
 - Nothing in the document may reference external http(s) URLs. Error findings
   abort the build before rendering — nothing is written.
+- `video` has no inline path either: the source-type gate rejects an inline
+  wrapper with `artifact_type: "video"` (`VA-SOURCE-TYPE-DISALLOWED`, at
+  build and again from the sidecar at validate) — build only from
+  `--source-type video-project` or `--source-type video-storyboard`.
 
 For a `pr-walkthrough`, the artifact is an evidence-backed walkthrough of a
 real git commit range. The payload splits into provenance blocks the adapter
@@ -419,18 +427,27 @@ first, then interpret:
   `interpretation_schema_version: 1` and only the sections you actually have
   content for — `title`, `executive_summary` (`text`, optional `risk_level`,
   `evidence`, `fact_refs`), `narrative` (entries tied to `commit_oids` with
-  an optional verbatim `quote`), `walkthrough` (ordered steps whose `paths`
-  exist in the change set), `findings` (each with `id`, `title`, `detail`,
-  `severity`, `confidence`, `status`, `evidence`), and optional
-  `focus_requests` (paths to embed as hunks). The file must stay inside the
-  workspace.
+  an optional verbatim `quote`), `file_intents` (a `path` and its `intent`),
+  `walkthrough` (ordered steps whose `paths` exist in the change set),
+  `findings` (each with `id`, `title`, `detail`, `severity`, `confidence`,
+  `status`, `evidence`), `risk` (an `overall` level with optional per-area
+  rows, `regression_analysis`, `rollback_notes`), `verification` (the
+  commands you actually ran, each with `name`, `exit_code` and optional
+  `output_sha256`, plus `coverage_notes`/`not_reviewed`), `open_questions`,
+  and optional `focus_requests` (paths to embed as hunks). The file must
+  stay inside the workspace.
 - Honesty rules: `quote` must be a verbatim substring of the cited source —
   paraphrase goes in `text`, never in `quote`. Every `fact_ref` names a fact
   the payload carries (`f:<path>` for a changed file, `c:<oid>` for a commit,
   or a gh row id `rev-NNN`/`cmt-NNN`). Evidence must resolve: commit oids
   exist in the range's repository, `file` evidence names a file present at
   the cited revision, and a cited line range intersects the embedded hunks
-  for that file. `focus_requests` paths outside the change set are downgraded
+  for that file — one endpoint alone does not dodge the check: the missing
+  endpoint is defaulted (start 1, or end = start) and the range is probed
+  all the same. `command` evidence must match a command you recorded in
+  `interpretation.verification.commands` — same `name` and `exit_code`, and
+  `output_sha256` too when cited (`origin` is always `agent`); a mismatch is
+  a `WALK_EVIDENCE_COMMAND` warning. `focus_requests` paths outside the change set are downgraded
   with a warning and dropped from focus — list only files that matter to the
   story. Findings need at least one resolvable evidence entry; `confidence`
   states what the evidence actually supports.
@@ -440,6 +457,11 @@ first, then interpret:
   gh-recorded oids diverging from the local range, or a payload above the
   byte cap — raise `VA_WALK_MAX_PAYLOAD_BYTES` for a genuinely large range,
   or better, narrow `focus_requests`.
+- Oversized collected facts are clipped, never silently: long gh bodies,
+  check names over 120 characters, file or commit rows past their caps and
+  focus hunks past their byte limits all land in the payload's
+  `budget.truncated_sections` and the build appends a warning naming them —
+  read it before presenting counts as complete.
 - Inline sources are forbidden: the type requires the `git-pr` source
   adapter. An inline wrapper with `artifact_type: "pr-walkthrough"` is
   rejected with `VA-SOURCE-TYPE-DISALLOWED` at build time, and `validate`
