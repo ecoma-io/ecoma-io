@@ -289,6 +289,37 @@ func TestRunReportsJobFailureToStderr(t *testing.T) {
 	}
 }
 
+func TestRunJobsSpawnWithoutGitExportedEnv(t *testing.T) {
+	repo := setup(t)
+	script := filepath.Join(repo.Dir, "dump-env.sh")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\nenv > env-dump.txt\n"), 0o600); err != nil { // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: ghi test data tự dựng. Scope: một dòng test.
+		t.Fatal(err)
+	}
+	// Git export GIT_DIR/GIT_WORK_TREE cho hook; job không phải git không được
+	// thấy chúng, nếu không lệnh git bên trong job đọc nhầm repo của commit.
+	// Con trỏ config của developer phải được giữ lại.
+	t.Setenv("GIT_DIR", filepath.Join(repo.Dir, ".git"))
+	t.Setenv("GIT_WORK_TREE", repo.Dir)
+	t.Setenv("GIT_CONFIG_GLOBAL", "/tmp/devtools-githook-test-gitconfig")
+
+	def := hookDef(manifest.HookJob{Name: "dump", Run: "sh dump-env.sh"})
+	if code := run(t, def, repo.Dir); code != 0 {
+		t.Fatalf("exit = %d, want 0", code)
+	}
+	raw, err := os.ReadFile(filepath.Join(repo.Dir, "env-dump.txt")) // #nosec G304 -- Why: đường dẫn trong t.TempDir do fixture tạo. Safety: đọc-only test data tự dựng. Scope: một dòng test.
+	if err != nil {
+		t.Fatalf("read env dump: %v", err)
+	}
+	for line := range strings.SplitSeq(string(raw), "\n") {
+		if strings.HasPrefix(line, "GIT_DIR=") || strings.HasPrefix(line, "GIT_WORK_TREE=") {
+			t.Fatalf("job env must not inherit git-exported repo state, got %q", line)
+		}
+	}
+	if !strings.Contains(string(raw), "GIT_CONFIG_GLOBAL=/tmp/devtools-githook-test-gitconfig") {
+		t.Fatalf("job env must keep the developer config pointer, got:\n%s", string(raw))
+	}
+}
+
 func TestRunFailsFastOnCancelledContext(t *testing.T) {
 	repo := setup(t)
 	ctx, cancel := context.WithCancel(context.Background())

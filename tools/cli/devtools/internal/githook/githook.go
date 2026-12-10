@@ -204,6 +204,11 @@ func spawn(ctx context.Context, dir string, argv []string) error {
 	// bao giờ bị diễn giải lại. Scope: một helper spawn duy nhất của package.
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Dir = dir
+	// Job của hook không phải lệnh git của devtools (git thật của hook chạy qua
+	// gitrun.RunInherited ở trên), nên env GIT_* do git export cho hook phải bị
+	// scrub: kế thừa nguyên bản sẽ trỏ mọi lệnh git trong process con (test
+	// runner, fixture) về repo của commit đang chạy thay vì repo của chúng.
+	cmd.Env = gitrun.Env()
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	// Git truyền dữ liệu cho hook qua stdin (pre-push: dòng ref update); job
