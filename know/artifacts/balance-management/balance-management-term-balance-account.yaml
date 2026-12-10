@@ -1,0 +1,15 @@
+id: balance-management:term:balance-account
+kind: term
+title: balance-account
+context: balance-management
+status: approved
+summary: Tài khoản số dư gắn theo một ORG (F-35).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

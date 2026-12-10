@@ -1,0 +1,16 @@
+id: listing-management:term:listing
+kind: term
+title: listing
+context: listing-management
+status: approved
+summary: Vị thế của một offer trên thị trường (khác "Listing" của Compute
+  Listing — homonym có chủ ý).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

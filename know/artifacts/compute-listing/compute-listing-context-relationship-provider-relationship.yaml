@@ -1,0 +1,19 @@
+id: compute-listing:context-relationship:provider-relationship
+kind: context-relationship
+title: provider-relationship -> compute-listing
+context: compute-listing
+status: approved
+summary: Provider Activated/Suspended gate việc bán offer GPU (supply gate).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,20 @@
+id: balance-management:context-relationship:iam-organization
+kind: context-relationship
+title: iam-organization -> balance-management
+context: balance-management
+status: approved
+summary: Balance account scoping theo ORG — balance thuộc Consumer/Provider ORG
+  (F-35, edge 1).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: open-host-service
+  contractOwner: upstream
+  translation: 'PL chung: org/membership/role model của IAM Organization'
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

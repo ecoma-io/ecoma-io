@@ -1,0 +1,29 @@
+id: ecoma:subdomain:provider-management
+kind: subdomain
+title: provider-management
+context: ecoma
+status: approved
+summary: Subdomain provider-management of Ecoma (tier core); vector 13/13
+  ratified by domain expert (P-D35).
+relations:
+  - type: documents
+    target: ecoma:domain-vision:ecoma-marketplace-platform
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+classification:
+  tier: core
+  evidence:
+    'P-D06/P-D35: thu hút, kích hoạt và giữ quan hệ provider là cạnh tranh
+    trực tiếp về supply; KYC gate và lifecycle quan hệ là surface quản trị
+    provider.'
+  classifiedAt: 2026-12-11
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

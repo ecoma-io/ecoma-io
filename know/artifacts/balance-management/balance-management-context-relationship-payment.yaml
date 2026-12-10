@@ -1,0 +1,20 @@
+id: balance-management:context-relationship:payment
+kind: context-relationship
+title: payment -> balance-management
+context: balance-management
+status: approved
+summary: Top-up Completed tăng Usage Balance; Refund Credited hoàn về balance,
+  không cash-out (F-35).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

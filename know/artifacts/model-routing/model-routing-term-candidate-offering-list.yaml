@@ -1,0 +1,15 @@
+id: model-routing:term:candidate-offering-list
+kind: term
+title: candidate-offering-list
+context: model-routing
+status: approved
+summary: Danh sách offering của alias.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: supply-agreement:term:commission-terms
+kind: term
+title: commission-terms
+context: supply-agreement
+status: approved
+summary: Tỷ lệ/điều khoản commission cung cho Settlement (P-D26).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

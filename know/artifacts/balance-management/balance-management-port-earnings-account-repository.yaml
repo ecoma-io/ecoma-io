@@ -1,0 +1,18 @@
+id: balance-management:port:earnings-account-repository
+kind: port
+title: Earnings Account Repository
+context: balance-management
+status: approved
+summary: Load/save EarningsAccount theo providerOrgId kèm optimistic version.
+relations: []
+sourceMappings:
+  - role: repository
+    path: libs/contexts/balance-management/business/src/repository.ts
+    symbol: EarningsAccountRepository
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

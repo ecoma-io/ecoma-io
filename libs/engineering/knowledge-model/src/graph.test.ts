@@ -1,0 +1,291 @@
+import type { KnowledgeArtifact } from './artifact.ts';
+import { analyzeImpact, buildGraph, validateGraphSemantics } from './graph.ts';
+import { describe, expect, it } from 'vitest';
+
+function artifact(
+  id: string,
+  kind: KnowledgeArtifact['kind'],
+  options: {
+    context?: string;
+    relations?: KnowledgeArtifact['relations'];
+    paths?: readonly string[];
+    status?: KnowledgeArtifact['status'];
+    supersededBy?: string;
+  } = {},
+): KnowledgeArtifact {
+  return {
+    id,
+    kind,
+    title: id,
+    context: options.context ?? 'identity',
+    status: options.status ?? 'approved',
+    summary: `${id} summary`,
+    relations: options.relations ?? [],
+    sourceMappings: (options.paths ?? []).map((path, index) => ({
+      role: `role-${index}`,
+      path,
+      symbol: 'Symbol',
+    })),
+    ...(options.supersededBy === undefined
+      ? {}
+      : { supersededBy: options.supersededBy }),
+    provenance: {
+      origin: 'authored',
+      author: 'john',
+      createdAt: '2026-12-10',
+      approval: { approvedBy: 'john', approvedAt: '2026-12-10' },
+    },
+  };
+}
+
+describe('buildGraph', () => {
+  it('connects resolved relations and reports unresolved targets', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate', {
+        relations: [
+          { type: 'contains', target: 'identity:invariant:single-use' },
+          { type: 'references', target: 'identity:value-object:missing' },
+        ],
+      }),
+      artifact('identity:invariant:single-use', 'invariant'),
+    ]);
+
+    expect(graph.edges).toEqual([
+      {
+        from: 'identity:aggregate:otp-challenge',
+        to: 'identity:invariant:single-use',
+        type: 'contains',
+      },
+    ]);
+    expect(graph.unresolved).toEqual([
+      {
+        from: 'identity:aggregate:otp-challenge',
+        target: 'identity:value-object:missing',
+        type: 'references',
+      },
+    ]);
+  });
+
+  it('reports duplicate ids', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate'),
+      artifact('identity:aggregate:otp-challenge', 'aggregate'),
+    ]);
+
+    expect(graph.duplicateIds).toEqual(['identity:aggregate:otp-challenge']);
+    expect(graph.artifacts.size).toBe(1);
+  });
+});
+
+describe('analyzeImpact', () => {
+  function scenario() {
+    return buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate', {
+        paths: ['contexts/identity/business/src/otp-challenge.ts'],
+      }),
+      artifact('identity:invariant:single-use', 'invariant', {
+        relations: [
+          { type: 'documents', target: 'identity:aggregate:otp-challenge' },
+        ],
+      }),
+      artifact('identity:command:verify-otp', 'command', {
+        relations: [
+          { type: 'depends-on', target: 'identity:aggregate:otp-challenge' },
+        ],
+      }),
+      artifact('identity:value-object:email', 'value-object', {
+        paths: ['contexts/identity/business/src/email.ts'],
+      }),
+      artifact('billing:aggregate:invoice', 'aggregate', {
+        context: 'billing',
+        paths: ['contexts/billing/business/src/invoice.ts'],
+      }),
+    ]);
+  }
+
+  it('propagates impact backwards through relations to invariants', () => {
+    const report = analyzeImpact(scenario(), [
+      'contexts/identity/business/src/otp-challenge.ts',
+    ]);
+
+    expect(report.changed).toEqual([
+      'contexts/identity/business/src/otp-challenge.ts',
+    ]);
+    expect(report.affected).toEqual([
+      'identity:aggregate:otp-challenge',
+      'identity:command:verify-otp',
+      'identity:invariant:single-use',
+    ]);
+    expect(report.mustReview).toEqual(['identity:invariant:single-use']);
+    expect(report.unknown).toEqual([]);
+    expect(report.outcomes).toEqual({
+      'identity:aggregate:otp-challenge': 'must-update',
+      'identity:command:verify-otp': 'affected',
+      'identity:invariant:single-use': 'must-review',
+      'identity:value-object:email': 'unreviewed',
+      'billing:aggregate:invoice': 'unaffected',
+    });
+  });
+
+  it('lists same-context artifacts outside the closure as unreviewed', () => {
+    const report = analyzeImpact(scenario(), [
+      'contexts/identity/business/src/otp-challenge.ts',
+    ]);
+
+    expect(report.notPropagated).toEqual(['identity:value-object:email']);
+    expect(report.unaffected).toEqual(['billing:aggregate:invoice']);
+  });
+
+  it('flags reachable verification artifacts for reverification', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate', {
+        paths: ['contexts/identity/business/src/otp-challenge.ts'],
+      }),
+      artifact('identity:verification:otp-challenge-spec', 'verification', {
+        relations: [
+          { type: 'verifies', target: 'identity:aggregate:otp-challenge' },
+        ],
+      }),
+    ]);
+    const report = analyzeImpact(graph, [
+      'contexts/identity/business/src/otp-challenge.ts',
+    ]);
+
+    expect(report.mustReverify).toEqual([
+      'identity:verification:otp-challenge-spec',
+    ]);
+    expect(report.outcomes['identity:verification:otp-challenge-spec']).toBe(
+      'must-reverify',
+    );
+  });
+
+  it('fails closed on unknown paths instead of reporting no impact', () => {
+    const report = analyzeImpact(scenario(), ['contexts/identity/unknown.ts']);
+
+    expect(report.affected).toEqual([]);
+    expect(report.unknown).toEqual(['contexts/identity/unknown.ts']);
+  });
+});
+
+describe('validateGraphSemantics', () => {
+  it('restricts verifies to verification artifacts', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate', {
+        relations: [
+          { type: 'verifies', target: 'identity:invariant:single-use' },
+        ],
+      }),
+      artifact('identity:invariant:single-use', 'invariant'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'identity:aggregate:otp-challenge',
+        path: 'relations',
+        message:
+          'Only verification artifacts may use "verifies" ("identity:aggregate:otp-challenge" is aggregate).',
+      },
+    ]);
+  });
+
+  it('restricts upstream-of to bounded context pairs', () => {
+    const graph = buildGraph([
+      artifact('identity:bounded-context:access', 'bounded-context', {
+        relations: [
+          {
+            type: 'upstream-of',
+            target: 'identity:aggregate:otp-challenge',
+          },
+        ],
+      }),
+      artifact('identity:aggregate:otp-challenge', 'aggregate'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'identity:bounded-context:access',
+        path: 'relations',
+        message:
+          '"upstream-of" must connect two bounded contexts ("identity:bounded-context:access" -> "identity:aggregate:otp-challenge").',
+      },
+    ]);
+  });
+
+  it('requires replaces edges to stay inside one kind and to be unique', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        relations: [
+          { type: 'replaces', target: 'identity:invariant:otp-v0' },
+          { type: 'replaces', target: 'identity:aggregate:otp-v2' },
+        ],
+      }),
+      artifact('identity:aggregate:otp-v2', 'aggregate'),
+      artifact('identity:invariant:otp-v0', 'invariant'),
+    ]);
+    const messages = validateGraphSemantics(graph).map(
+      (finding) => finding.message,
+    );
+
+    expect(messages).toContain(
+      '"replaces" must connect artifacts of the same kind ("identity:aggregate:otp-v1" is aggregate, "identity:invariant:otp-v0" is invariant).',
+    );
+    expect(messages).toContain(
+      '"identity:aggregate:otp-v1" replaces more than one artifact.',
+    );
+  });
+
+  it('detects cycles in supersession chains', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        relations: [{ type: 'replaces', target: 'identity:aggregate:otp-v2' }],
+      }),
+      artifact('identity:aggregate:otp-v2', 'aggregate', {
+        relations: [{ type: 'replaces', target: 'identity:aggregate:otp-v1' }],
+      }),
+    ]);
+
+    expect(
+      validateGraphSemantics(graph).map((finding) => finding.message),
+    ).toEqual([
+      'Supersession chain contains a cycle at "identity:aggregate:otp-v1".',
+    ]);
+  });
+
+  it('requires supersededBy to point back through a replaces edge', () => {
+    const withoutBackEdge = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        status: 'superseded',
+        supersededBy: 'identity:aggregate:otp-v2',
+      }),
+      artifact('identity:aggregate:otp-v2', 'aggregate'),
+    ]);
+    expect(
+      validateGraphSemantics(withoutBackEdge).map((finding) => finding.message),
+    ).toEqual([
+      '"identity:aggregate:otp-v2" must replace "identity:aggregate:otp-v1" to be named in supersededBy.',
+    ]);
+
+    const missingTarget = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        status: 'superseded',
+        supersededBy: 'identity:aggregate:otp-v9',
+      }),
+    ]);
+    expect(
+      validateGraphSemantics(missingTarget).map((finding) => finding.message),
+    ).toEqual([
+      'supersededBy target "identity:aggregate:otp-v9" does not exist.',
+    ]);
+
+    const consistent = buildGraph([
+      artifact('identity:aggregate:otp-v1', 'aggregate', {
+        status: 'superseded',
+        supersededBy: 'identity:aggregate:otp-v2',
+      }),
+      artifact('identity:aggregate:otp-v2', 'aggregate', {
+        relations: [{ type: 'replaces', target: 'identity:aggregate:otp-v1' }],
+      }),
+    ]);
+    expect(validateGraphSemantics(consistent)).toEqual([]);
+  });
+});

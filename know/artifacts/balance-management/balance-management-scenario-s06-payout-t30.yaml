@@ -1,0 +1,27 @@
+id: balance-management:scenario:s06-payout-t30
+kind: scenario
+title: s06-payout-t30
+context: balance-management
+status: approved
+summary: Payout trước settlement+30 trả rỗng; đúng hạn xuất một lot, payable về 0.
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc08-pay-out-due-earnings
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: exercises
+    target: balance-management:invariant:c2-maturity-gates
+    provenance: *a1
+  - type: exercises
+    target: balance-management:invariant:c4-payout-once
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

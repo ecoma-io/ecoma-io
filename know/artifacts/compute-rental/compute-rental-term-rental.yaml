@@ -1,0 +1,15 @@
+id: compute-rental:term:rental
+kind: term
+title: rental
+context: compute-rental
+status: approved
+summary: Hợp đồng thuê GPU giữa consumer và platform.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

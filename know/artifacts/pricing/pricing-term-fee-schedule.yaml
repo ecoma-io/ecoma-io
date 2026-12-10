@@ -1,0 +1,15 @@
+id: pricing:term:fee-schedule
+kind: term
+title: fee-schedule
+context: pricing
+status: approved
+summary: Lịch phí versioned áp tại thời điểm settlement.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

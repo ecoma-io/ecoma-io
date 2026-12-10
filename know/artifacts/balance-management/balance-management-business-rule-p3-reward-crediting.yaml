@@ -1,0 +1,24 @@
+id: balance-management:business-rule:p3-reward-crediting
+kind: business-rule
+title: p3-reward-crediting
+context: balance-management
+status: approved
+summary: 'Policy P3: RewardCredited -> credit-reward.'
+relations:
+  - type: reacts-to
+    target: incentive-program:domain-event:reward-credited
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: issues
+    target: balance-management:command:credit-reward
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

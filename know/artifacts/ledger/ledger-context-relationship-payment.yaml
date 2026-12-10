@@ -1,0 +1,19 @@
+id: ledger:context-relationship:payment
+kind: context-relationship
+title: payment -> ledger
+context: ledger
+status: approved
+summary: Postings từ payment vào ledger (AR-06).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

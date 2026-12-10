@@ -1,0 +1,17 @@
+id: balance-management:term:balance-freeze
+kind: term
+title: balance-freeze
+context: balance-management
+status: approved
+summary: ORG suspended -> mọi command lên balance account bị chặn tại boundary
+  bằng check trạng thái ORG tại thời điểm lệnh; account không có lifecycle
+  riêng.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

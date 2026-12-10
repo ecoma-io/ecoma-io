@@ -1,0 +1,15 @@
+id: balance-management:domain-event:consumption-debited
+kind: domain-event
+title: consumption-debited
+context: balance-management
+status: approved
+summary: Rated charge trừ Usage Balance; âm = Usage Debt; depleted flag khi <= 0.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

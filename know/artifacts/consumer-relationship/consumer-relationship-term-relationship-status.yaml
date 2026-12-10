@@ -1,0 +1,16 @@
+id: consumer-relationship:term:relationship-status
+kind: term
+title: relationship-status
+context: consumer-relationship
+status: approved
+summary: 'Trạng thái quan hệ consumer-side:
+  onboarded→active→suspended→offboarded (homonym với provider-side).'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

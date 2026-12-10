@@ -1,0 +1,20 @@
+id: usage-measurement-llm:context-relationship:inference-access
+kind: context-relationship
+title: inference-access -> usage-measurement-llm
+context: usage-measurement-llm
+status: approved
+summary: Usage events (tokens/requests) phát ra từ request đi qua Inference
+  Access (P-D07).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

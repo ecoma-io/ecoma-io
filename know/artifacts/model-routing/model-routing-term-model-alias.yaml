@@ -1,0 +1,15 @@
+id: model-routing:term:model-alias
+kind: term
+title: model-alias
+context: model-routing
+status: approved
+summary: Tên do consumer đặt, ánh xạ tới danh sách candidate.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

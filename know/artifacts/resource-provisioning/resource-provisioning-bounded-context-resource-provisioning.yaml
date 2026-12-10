@@ -1,0 +1,22 @@
+id: resource-provisioning:bounded-context:resource-provisioning
+kind: bounded-context
+title: Resource Provisioning
+context: resource-provisioning
+status: approved
+summary: Quyết định placement/allocation khi cấp tài nguyên; merge candidate với
+  Instance Lifecycle — probe ở tactical.
+relations:
+  - type: implements
+    target: ecoma:subdomain:gpu
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

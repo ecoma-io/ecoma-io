@@ -1,0 +1,15 @@
+id: usage-measurement-llm:term:reported-usage
+kind: term
+title: reported-usage
+context: usage-measurement-llm
+status: approved
+summary: Usage provider tự báo trong response theo chuẩn; platform validate (F-49).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

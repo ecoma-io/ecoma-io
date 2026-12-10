@@ -1,0 +1,15 @@
+id: settlement:term:platform-fee
+kind: term
+title: platform-fee
+context: settlement
+status: approved
+summary: Phí sàn trừ theo Pricing fee schedule — một lần tại settlement (F-42).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

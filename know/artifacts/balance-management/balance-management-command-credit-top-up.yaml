@@ -1,0 +1,25 @@
+id: balance-management:command:credit-top-up
+kind: command
+title: credit-top-up
+context: balance-management
+status: approved
+summary: Nạp tiền vào Usage Balance (policy P2 từ payment-succeeded); idempotent
+  theo eventId.
+relations:
+  - type: targets
+    target: balance-management:aggregate:usage-account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+    symbol: createCreditTopUpHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

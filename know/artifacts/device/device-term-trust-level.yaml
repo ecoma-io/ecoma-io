@@ -1,0 +1,15 @@
+id: device:term:trust-level
+kind: term
+title: trust-level
+context: device
+status: approved
+summary: Mức tin của device.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

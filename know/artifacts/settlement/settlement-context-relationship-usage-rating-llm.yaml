@@ -1,0 +1,20 @@
+id: settlement:context-relationship:usage-rating-llm
+kind: context-relationship
+title: usage-rating-llm -> settlement
+context: settlement
+status: approved
+summary: ACL phía Financial tiêu rated charges per domain (P-D07).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: anticorruption-layer
+  contractOwner: upstream
+  translation: Rated Charge LLM được dịch sang ngôn ngữ Financial; homonym Usage
+    không rò rỉ vào Settlement
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

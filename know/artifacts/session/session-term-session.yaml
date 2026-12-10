@@ -1,0 +1,15 @@
+id: session:term:session
+kind: term
+title: session
+context: session
+status: approved
+summary: Phiên đăng nhập có thể revoke tức thời.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

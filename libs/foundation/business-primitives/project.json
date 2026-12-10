@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "business-primitives",
+  "sourceRoot": "libs/foundation/business-primitives/src",
+  "projectType": "library",
+  "tags": ["context:kernel", "kind:foundation", "layer:business"],
+  "metadata": {
+    "description": "Rich domain model kernel: semantic identity, value objects, entities, aggregates and domain events.",
+    "purpose": "Supply the dependency-free Business-layer primitives every Ecoma bounded context builds on.",
+    "responsibilities": [
+      "Provide stable semantic identities and branded domain identifiers.",
+      "Provide immutable value objects with structural equality.",
+      "Provide identity-based entities and aggregate roots that record domain events.",
+      "Provide Result and DomainError contracts for expected outcomes.",
+      "Provide composable specifications."
+    ],
+    "nonResponsibilities": [
+      "No I/O, persistence, framework, infrastructure or application concerns.",
+      "No command, query, handler or transaction contracts; those live in the executor-primitives kernel.",
+      "No knowledge engine, source scanning or artifact model.",
+      "No generic repository or behaviour-bearing base classes beyond the primitives."
+    ]
+  }
+}

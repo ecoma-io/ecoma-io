@@ -1,0 +1,15 @@
+id: provider-claim-remedy:term:claim
+kind: term
+title: claim
+context: provider-claim-remedy
+status: approved
+summary: Khiếu nại của provider.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

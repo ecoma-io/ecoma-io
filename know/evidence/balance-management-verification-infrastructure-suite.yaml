@@ -1,0 +1,153 @@
+artifactId: balance-management:verification:infrastructure-suite
+project: balance-management-infrastructure
+commit: f9c4ffb153fed1b8f7ce0298c2bd542d3b5ac81f50a59636da7217b0963196ab
+recordedAt: 2026-12-10T21:17:30.656Z
+command: pnpm exec vitest run --config
+  libs/contexts/balance-management/infrastructure/vitest.config.mts
+  --reporter=json --outputFile=/tmp/knowledge-evidence-gELRqQ/vitest.json
+exitCode: 0
+artifactSha256: 111b94239fba983c99af9ce9b6c71ae231838e148162a7087e936aa00fca93bb
+outputSha256: 2bf2f0573d8a4fa1a78aae069fd14ecf963134fb093dbb40e135c1905951dc8e
+sources:
+  - path: libs/contexts/balance-management/infrastructure/src/earnings-account-store.ts
+    sha256: eb31b45fb7327c7f7c19878d9c32900fb3f79f649da93584222466eaab41e347
+  - path: libs/contexts/balance-management/infrastructure/src/org-directory.ts
+    sha256: 8a723690b5ba677cd1db2ec8c485c5ee6affefd2059acc9d518ba6d78103ccdf
+  - path: libs/contexts/balance-management/infrastructure/src/transaction-log.ts
+    sha256: 25ec91aa7eb024ba71222cbf2f1c73448b940557368a3b7d85b8a5df0206c9bc
+  - path: libs/contexts/balance-management/infrastructure/src/usage-account-store.ts
+    sha256: 06ed99025d20c3a3f5ee036d761785c6121e53222a8ecefc3513cd06c8012f6e
+  - path: libs/contexts/balance-management/infrastructure/tests/balance-scenarios.test.ts
+    sha256: 63af283ec867c425a9fb76f27a743559b15b905b7c50d9e8878cfeab6bf7a6b8
+evidenceSha256: ac3a4cd1c27121769b212e3aef23876f1da68b9444e75c3117838dbaeefb374d
+tests:
+  - name: createEarningsAccountRepository round-trips lots, holds and version
+      through the store
+    status: passed
+  - name: round-trips lots, holds and version through the store
+    status: passed
+  - name: createEarningsAccountRepository rejects a stale expected version as a
+      conflict
+    status: passed
+  - name: rejects a stale expected version as a conflict
+    status: passed
+  - name: createInMemoryOrgDirectory reports status, identity and role from fixtures
+    status: passed
+  - name: reports status, identity and role from fixtures
+    status: passed
+  - name: createInMemoryOrgDirectory treats an unknown org as active without identity
+    status: passed
+  - name: treats an unknown org as active without identity
+    status: passed
+  - name: createInMemoryKycStatus defaults to unverified and reports fixtures
+    status: passed
+  - name: defaults to unverified and reports fixtures
+    status: passed
+  - name: createTransactionLog maps usage credits and debits to in and out entries
+    status: passed
+  - name: maps usage credits and debits to in and out entries
+    status: passed
+  - name: createTransactionLog maps earnings lot flows onto the provider org
+    status: passed
+  - name: maps earnings lot flows onto the provider org
+    status: passed
+  - name: createTransactionLog filters the statement by direction and time window
+    status: passed
+  - name: filters the statement by direction and time window
+    status: passed
+  - name: createTransactionLog ignores events without a money payload
+    status: passed
+  - name: ignores events without a money payload
+    status: passed
+  - name: createUsageAccountRepository round-trips state and version through the
+      store
+    status: passed
+  - name: round-trips state and version through the store
+    status: passed
+  - name: createUsageAccountRepository returns undefined for an unknown account
+    status: passed
+  - name: returns undefined for an unknown account
+    status: passed
+  - name: createUsageAccountRepository rejects a stale expected version as a conflict
+    status: passed
+  - name: rejects a stale expected version as a conflict
+    status: passed
+  - name:
+      createUsageAccountRepository rejects the first save of an existing record
+      at version 0
+    status: passed
+  - name: rejects the first save of an existing record at version 0
+    status: passed
+  - name:
+      usage balance journeys tops up, consumes into debt, then repays through
+      the next top-up
+    status: passed
+  - name: tops up, consumes into debt, then repays through the next top-up
+    status: passed
+  - name: usage balance journeys rewards and refunds flow into the usage balance
+    status: passed
+  - name: rewards and refunds flow into the usage balance
+    status: passed
+  - name:
+      usage balance journeys charges off the remaining debt when the consumer
+      walks away
+    status: passed
+  - name: charges off the remaining debt when the consumer walks away
+    status: passed
+  - name: usage balance journeys replays the same top-up idempotently
+    status: passed
+  - name: replays the same top-up idempotently
+    status: passed
+  - name: earnings journeys records a settlement lot and exposes its maturity state
+    status: passed
+  - name: records a settlement lot and exposes its maturity state
+    status: passed
+  - name: earnings journeys pays out due lots only after T+30 with verified KYC
+    status: passed
+  - name: pays out due lots only after T+30 with verified KYC
+    status: passed
+  - name: earnings journeys blocks payout while KYC is unverified
+    status: passed
+  - name: blocks payout while KYC is unverified
+    status: passed
+  - name:
+      conversion journeys converts a matured lot into the owner usage balance
+      atomically
+    status: passed
+  - name: converts a matured lot into the owner usage balance atomically
+    status: passed
+  - name: conversion journeys rejects conversion before the lot is fifteen days
+      mature
+    status: passed
+  - name: rejects conversion before the lot is fifteen days mature
+    status: passed
+  - name: conversion journeys rejects conversion across different ultimate identities
+    status: passed
+  - name: rejects conversion across different ultimate identities
+    status: passed
+  - name: conversion journeys replays the same conversion idempotently
+    status: passed
+  - name: replays the same conversion idempotently
+    status: passed
+  - name: conversion journeys blocks conversion of the portion held by an open claim
+    status: passed
+  - name: blocks conversion of the portion held by an open claim
+    status: passed
+  - name:
+      claim journeys settles an upheld claim by moving the upheld amount back to
+      the consumer
+    status: passed
+  - name: settles an upheld claim by moving the upheld amount back to the consumer
+    status: passed
+  - name: claim journeys releases the hold when the claim is rejected
+    status: passed
+  - name: releases the hold when the claim is rejected
+    status: passed
+  - name: boundary freeze blocks every balance command for a suspended org
+    status: passed
+  - name: blocks every balance command for a suspended org
+    status: passed
+  - name: statements returns the org statement sorted by time with filters applied
+    status: passed
+  - name: returns the org statement sorted by time with filters applied
+    status: passed

@@ -1,0 +1,15 @@
+id: provider-relationship:term:provider-profile
+kind: term
+title: provider-profile
+context: provider-relationship
+status: approved
+summary: 'Hồ sơ provider: Provider Type, Integration Profile (B-D03).'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: compute-supply:term:host
+kind: term
+title: host
+context: compute-supply
+status: approved
+summary: Máy chủ provider tham gia supply GPU.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

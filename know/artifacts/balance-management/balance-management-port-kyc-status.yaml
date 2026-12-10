@@ -1,0 +1,18 @@
+id: balance-management:port:kyc-status
+kind: port
+title: KYC Status
+context: balance-management
+status: approved
+summary: Hỏi trạng thái KYC của provider ORG để gác cổng payout.
+relations: []
+sourceMappings:
+  - role: port
+    path: libs/contexts/balance-management/executor/src/ports.ts
+    symbol: KycStatusPort
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

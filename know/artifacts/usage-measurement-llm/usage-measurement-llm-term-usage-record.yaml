@@ -1,0 +1,15 @@
+id: usage-measurement-llm:term:usage-record
+kind: term
+title: usage-record
+context: usage-measurement-llm
+status: approved
+summary: Bản ghi usage per-request (tokens/requests).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -130,6 +130,16 @@ jobs:
         with:
           scanners: secret
 
+      - name: Validate knowledge artifacts
+        id: knowledge-validate
+        background: true
+        run: pnpm exec tsx tools/cli/knowledge/index.ts validate
+
+      - name: Verify adopted knowledge baseline
+        id: knowledge-baseline-verify
+        background: true
+        run: pnpm exec tsx tools/cli/knowledge/index.ts baseline verify --adopted
+
       - name: Wait for SHA derivation
         id: wait-shas
         wait: [nx-shas]
@@ -144,6 +154,14 @@ jobs:
           base: ${{ steps.nx-shas.outputs.base }}
           head: ${{ steps.nx-shas.outputs.head }}
           debug: ${{ inputs.debug }}
+
+      - name: Report knowledge impact
+        id: knowledge-impact
+        if: ${{ inputs.affected }}
+        background: true
+        env:
+          KNOW_IMPACT_BASE: ${{ steps.nx-shas.outputs.base }}
+        run: pnpm exec tsx tools/cli/knowledge/index.ts impact --diff "$KNOW_IMPACT_BASE"
 
       - name: Wait for Playwright
         id: wait-playwright

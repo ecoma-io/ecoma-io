@@ -1,0 +1,15 @@
+id: communication-delivery:term:delivery-attempt
+kind: term
+title: delivery-attempt
+context: communication-delivery
+status: approved
+summary: Một lượt gửi qua channel, có retry.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: discovery:term:result-set
+kind: term
+title: result-set
+context: discovery
+status: approved
+summary: Tập kết quả trả về cho một search query.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

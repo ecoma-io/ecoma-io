@@ -1,0 +1,27 @@
+id: balance-management:invariant:c3-claim-hold
+kind: invariant
+title: Claim hold
+context: balance-management
+status: approved
+summary: Claim hold giữ phần lot tranh chấp ở local flag; phần hold chặn
+  conversion và giữ tiền lại khỏi payout.
+relations: []
+sourceMappings:
+  - role: hold
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount.holdLotPortion
+invariant:
+  statement: heldAmount giảm convert-only remainder và payDueLots bỏ qua lot còn
+    hold; hold local là flag của context này, trạng thái tranh chấp thật thuộc
+    Dispute.
+  scope: 'Một EarningsAccount instance: holds và heldAmount trên từng lot.'
+  guarantee: eventual
+  detection: Đối chiếu định kỳ open claims (Dispute) với holds; Financial
+    Reconciliation nhặt lot quá settlement+30 còn hold để xử lý.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

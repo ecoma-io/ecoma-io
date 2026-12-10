@@ -1,0 +1,16 @@
+id: balance-management:domain-event:lot-held
+kind: domain-event
+title: lot-held
+context: balance-management
+status: approved
+summary: Claim hold giữ phần lot; không map vào transaction log (không phải di
+  chuyển tiền).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

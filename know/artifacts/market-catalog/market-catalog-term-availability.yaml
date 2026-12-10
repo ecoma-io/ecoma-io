@@ -1,0 +1,15 @@
+id: market-catalog:term:availability
+kind: term
+title: availability
+context: market-catalog
+status: approved
+summary: Trạng thái còn nhận consumer của một entry trên catalog.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

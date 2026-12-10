@@ -1,0 +1,22 @@
+id: consent-evidence:bounded-context:consent-evidence
+kind: bounded-context
+title: Consent Evidence
+context: consent-evidence
+status: approved
+summary: 'Consent Artifact append-only: bằng chứng chủ thể consent vào một
+  policy version (F-26).'
+relations:
+  - type: implements
+    target: ecoma:subdomain:consent
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

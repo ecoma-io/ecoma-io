@@ -1,0 +1,21 @@
+id: consumer-case-management:bounded-context:consumer-case-management
+kind: bounded-context
+title: Consumer Case Management
+context: consumer-case-management
+status: approved
+summary: Intake và lifecycle case của consumer dispute.
+relations:
+  - type: implements
+    target: ecoma:subdomain:dispute-resolution
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

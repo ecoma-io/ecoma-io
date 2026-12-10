@@ -1,0 +1,16 @@
+id: balance-management:domain-event:lot-paid-out
+kind: domain-event
+title: lot-paid-out
+context: balance-management
+status: approved
+summary: 'Payout batch: các lot mature, không hold, chưa paid xuất khoản;
+  entries từng lot.'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

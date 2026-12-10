@@ -1,0 +1,25 @@
+id: balance-management:command:hold-lot-for-claim
+kind: command
+title: hold-lot-for-claim
+context: balance-management
+status: approved
+summary: Giữ phần lot cho claim mới (policy P4 từ claim-opened); phần hold chặn
+  convert và payout.
+relations:
+  - type: targets
+    target: balance-management:aggregate:earnings-account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+    symbol: createHoldLotForClaimHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

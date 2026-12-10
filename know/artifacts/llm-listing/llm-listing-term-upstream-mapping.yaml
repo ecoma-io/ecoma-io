@@ -1,0 +1,15 @@
+id: llm-listing:term:upstream-mapping
+kind: term
+title: upstream-mapping
+context: llm-listing
+status: approved
+summary: Ánh xạ display model → upstream + tên model phía upstream (P-D28).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

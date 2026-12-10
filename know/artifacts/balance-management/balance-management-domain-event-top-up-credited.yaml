@@ -1,0 +1,15 @@
+id: balance-management:domain-event:top-up-credited
+kind: domain-event
+title: top-up-credited
+context: balance-management
+status: approved
+summary: Top-up vào Usage Balance; event id = payment eventId.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

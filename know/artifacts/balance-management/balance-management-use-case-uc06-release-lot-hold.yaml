@@ -1,0 +1,24 @@
+id: balance-management:use-case:uc06-release-lot-hold
+kind: use-case
+title: uc06-release-lot-hold
+context: balance-management
+status: approved
+summary: Use case xử lý lệnh release-lot-hold.
+relations:
+  - type: handles
+    target: balance-management:command:release-lot-hold
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+    symbol: createReleaseLotHoldHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

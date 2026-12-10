@@ -1,0 +1,16 @@
+id: balance-management:term:conversion
+kind: term
+title: conversion
+context: balance-management
+status: approved
+summary: Chuyển Earning → Usage 1:1 bất cứ lúc nào, cross-ORG role-gated; từ bỏ
+  quyền rút (F-38, F-42).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

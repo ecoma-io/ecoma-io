@@ -1,0 +1,146 @@
+id: balance-management:verification:business-suite
+kind: verification
+title: Balance Management business suite
+context: balance-management
+status: approved
+summary: 'Suite unit của business layer: 2 aggregate + conservation transfer, 50
+  test (vitest).'
+relations:
+  - type: verifies
+    target: balance-management:aggregate:earnings-account
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: verifies
+    target: balance-management:aggregate:usage-account
+    provenance: *a1
+  - type: verifies
+    target: balance-management:domain-service:conservation-transfer
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c1-conservation-transfer
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c2-maturity-gates
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c3-claim-hold
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c4-payout-once
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c5-flow-direction
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c6-credit-repays-debt
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c7-charge-off-isolation
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c8-event-idempotency
+    provenance: *a1
+  - type: verifies
+    target: balance-management:invariant:c9-identity-owner-gate
+    provenance: *a1
+sourceMappings:
+  - role: earnings
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount
+  - role: usage
+    path: libs/contexts/balance-management/business/src/usage-account.ts
+    symbol: UsageAccount
+  - role: transfer
+    path: libs/contexts/balance-management/business/src/conservation-transfer.ts
+    symbol: convertToUsage
+  - role: settle
+    path: libs/contexts/balance-management/business/src/conservation-transfer.ts
+    symbol: settleClaimAdjustment
+verification:
+  project: balance-management-business
+  runner: vitest
+  config: libs/contexts/balance-management/business/vitest.config.mts
+  testNames:
+    - UsageAccount.open starts at zero balance and version 0
+    - UsageAccount.creditTopUp credits the balance and records a top-up event
+    - UsageAccount.creditTopUp rejects non-positive and non-integer amounts
+    - UsageAccount.creditTopUp is idempotent on a repeated event id
+    - UsageAccount reward, refund and conversion credits records the matching
+      event name for each credit kind
+    - UsageAccount.debitConsumption debits the balance and flags depletion at
+      zero
+    - UsageAccount.debitConsumption goes negative without rejection and flags
+      depletion
+    - UsageAccount.debitConsumption rejects invalid amounts without mutation
+    - UsageAccount.debitConsumption is idempotent on a repeated event id
+    - UsageAccount.chargeOffDebt absorbs the negative balance into absorbedTotal
+    - UsageAccount.chargeOffDebt rejects a charge-off when there is no debt
+    - UsageAccount.chargeOffDebt is idempotent on a repeated event id
+    - UsageAccount state round trip reconstitutes state and version with dedupe
+      memory
+    - EarningsAccount.recordLot records a settlement lot and raises the earning
+      balance
+    - EarningsAccount.recordLot rejects a duplicate lot id
+    - EarningsAccount.recordLot is idempotent on a repeated event id
+    - EarningsAccount.recordLot rejects non-positive and non-integer amounts
+    - EarningsAccount.holdLotPortion holds a portion of a lot and records the
+      claim hold
+    - EarningsAccount.holdLotPortion caps the hold at the unconverted remainder
+    - EarningsAccount.holdLotPortion is idempotent per claim id
+    - EarningsAccount.holdLotPortion rejects a hold on an unknown or
+      already-paid lot
+    - EarningsAccount.holdLotPortion replays a hold idempotently even after the
+      lot was paid out
+    - EarningsAccount.releaseLotHold releases the hold and frees the held portion
+    - EarningsAccount.releaseLotHold rejects a release when no open hold exists
+    - EarningsAccount.convertLot refuses conversion before the lot is fifteen
+      days mature
+    - EarningsAccount.convertLot converts a mature lot remainder and records the
+      conversion
+    - EarningsAccount.convertLot excludes held portions from the convertible
+      remainder
+    - EarningsAccount.convertLot is idempotent on a repeated transfer id
+    - EarningsAccount.convertLot refuses a conversion on an unknown or paid lot
+    - EarningsAccount.convertLot replays a conversion idempotently even after
+      the lot was paid out
+    - EarningsAccount.adjustLotForClaim removes the upheld amount from the lot
+      and the hold
+    - EarningsAccount.adjustLotForClaim drops the hold once fully consumed
+    - EarningsAccount.adjustLotForClaim rejects an adjustment above the held
+      amount
+    - EarningsAccount.adjustLotForClaim rejects an adjustment when the claim
+      hold is missing
+    - EarningsAccount.adjustLotForClaim is idempotent on a repeated adjustment id
+    - EarningsAccount.adjustLotForClaim rejects an adjustment on an already-paid
+      lot
+    - EarningsAccount.payDueLots pays all mature lots in one event and marks
+      them paid
+    - EarningsAccount.payDueLots leaves immature lots unpaid and reports nothing
+      to pay
+    - EarningsAccount.payDueLots leaves contested lots for a later payout batch
+    - EarningsAccount.payDueLots pays only the unconverted remainder of a
+      partially converted lot
+    - EarningsAccount.payDueLots is idempotent on a repeated payout batch id
+    - EarningsAccount state round trip reconstitutes lots, holds and dedupe
+      memory
+    - convertToUsage moves the amount from the lot into the usage balance in one
+      step
+    - convertToUsage replays idempotently without changing either side
+    - convertToUsage fails on an immature lot and leaves the usage balance
+      untouched
+    - convertToUsage throws an integrity error when exactly one side already
+      applied
+    - settleClaimAdjustment moves the upheld amount from the provider lot to the
+      consumer balance
+    - settleClaimAdjustment fails when the claim hold is missing
+    - settleClaimAdjustment fails when the upheld amount exceeds the hold
+    - settleClaimAdjustment replays idempotently without changing either side
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

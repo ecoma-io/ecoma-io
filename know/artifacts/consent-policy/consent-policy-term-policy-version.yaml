@@ -1,0 +1,15 @@
+id: consent-policy:term:policy-version
+kind: term
+title: policy-version
+context: consent-policy
+status: approved
+summary: Phiên bản quy tắc consent (homonym với Compliance Policy Version).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,19 @@
+id: session:context-relationship:identity
+kind: context-relationship
+title: identity -> session
+context: session
+status: approved
+summary: Account Suspended/Restored → revocation tức thời session (F-63, P-D34).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,19 @@
+id: usage-measurement-gpu:context-relationship:compute-rental
+kind: context-relationship
+title: compute-rental -> usage-measurement-gpu
+context: usage-measurement-gpu
+status: approved
+summary: Rental lifecycle định cửa sổ đo duration (P-D07).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

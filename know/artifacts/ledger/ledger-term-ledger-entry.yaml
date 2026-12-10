@@ -1,0 +1,15 @@
+id: ledger:term:ledger-entry
+kind: term
+title: ledger-entry
+context: ledger
+status: approved
+summary: Bản ghi sổ cái double-entry.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

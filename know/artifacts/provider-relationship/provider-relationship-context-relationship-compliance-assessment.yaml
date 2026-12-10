@@ -1,0 +1,20 @@
+id: provider-relationship:context-relationship:compliance-assessment
+kind: context-relationship
+title: compliance-assessment -> provider-relationship
+context: provider-relationship
+status: approved
+summary: 'Assessment Outcome events; Provider Management phản ứng: KYC pass →
+  active, fail → documents-pending (P-D17, F-36).'
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: risk-assessment:term:risk-assessment
+kind: term
+title: risk-assessment
+context: risk-assessment
+status: approved
+summary: Một lượt chấm điểm rủi ro cho subject.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

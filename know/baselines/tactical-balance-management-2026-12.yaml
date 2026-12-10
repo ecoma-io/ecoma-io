@@ -1,0 +1,1158 @@
+name: tactical-balance-management-2026-12
+createdBy: John Martin
+createdAt: 2026-12-10T20:37:53.089Z
+commit: 384aba1194acb3de87d8c5af9cbdaab09b984c09a744f01d9016b858993f48a9
+graphSha256: ee16761e94145f91db8788db037f5420d540c66ecf5d1ef1dd99b0d0b04667d8
+artifacts:
+  - id: audit-trail:bounded-context:audit-trail
+    sha256: da3a3c2943228e82154e63c303c6fe047a43efc1de9b70bf81f5c1ccd63cffb6
+    sources: []
+  - id: audit-trail:context-relationship:all-platform-contexts
+    sha256: 79fc276aab4088d811452e7ea9cbd335bf1b1d33910dfe1c72e950cb5a395a08
+    sources: []
+  - id: audit-trail:term:audit-record
+    sha256: 69b436d8a54c9becb2abb9be2dd66bd259ee66d1dc40b0f232aa306036c87c9e
+    sources: []
+  - id: authentication:bounded-context:authentication
+    sha256: d5bea0ba407ed8ceac80afd6a83fbdd601cc6b2a7f2d63cfe9f79ac84d4151d1
+    sources: []
+  - id: authentication:term:challenge
+    sha256: 6a334821c044e5505cf8f7a0114b5fbda0e2e579d1f9244b6f5290ffa812a756
+    sources: []
+  - id: authorization:bounded-context:authorization
+    sha256: c2a2712bc64b0e85fe3b4165fb175364b20322233d28c750b3d94a7140cf8d4b
+    sources: []
+  - id: authorization:context-relationship:identity
+    sha256: 278e9821ebbcaf35cdfa06adeb7715192fcaa66ac98a017d4defb1978ecab8c1
+    sources: []
+  - id: authorization:term:permission
+    sha256: bcc87bedbff12e645a1f623add1ea61be6768156cec9ea781351192936ec692e
+    sources: []
+  - id: authorization:term:relation-tuple
+    sha256: ec7881c97f749d944e3929995d2c807b7fd0dda6ac1c3447803d979662975f58
+    sources: []
+  - id: balance-management:aggregate:earnings-account
+    sha256: 2ab72faa6aaabeb42376a783625413592ca966c4c2e4c54a27e93dfe265cad5f
+    sources:
+      - path: libs/contexts/balance-management/business/src/earnings-account.ts
+        sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
+  - id: balance-management:aggregate:usage-account
+    sha256: 6e0ac20246caa238ac403d68be71e5400380c23efc1735b1a7d6348da5e2e371
+    sources:
+      - path: libs/contexts/balance-management/business/src/usage-account.ts
+        sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
+  - id: balance-management:bounded-context:balance-management
+    sha256: 9947e7ed50c3d3ec942d0a5ded2adfa34ec26fbcf5543002b7e4351ddd1acce4
+    sources: []
+  - id: balance-management:business-rule:p1-settlement-lot-recording
+    sha256: 5162e36cbc5750872b0f550afb924ecf33c83b4a134ffe0561ccd8ff932865c0
+    sources: []
+  - id: balance-management:business-rule:p2-top-up-crediting
+    sha256: ed3c1c4f9855d90c42e909ad1c74682dc8302a2c3a695596176f4b623d1c2221
+    sources: []
+  - id: balance-management:business-rule:p3-reward-crediting
+    sha256: a0da44eae9c1671cf7842e2fbd6f22b2d43ebd08f30e64c1199ace22ab19f782
+    sources: []
+  - id: balance-management:business-rule:p4-claim-hold
+    sha256: 3dcb489aca67265a92b96c6a7adc05ffd492916f3204580ff5d9b67683d588a6
+    sources: []
+  - id: balance-management:business-rule:p5-claim-resolution
+    sha256: da34e0f9bd3496947acb6564bdc394b1fd69a97c37c1ebe9623c9b106b1c5bae
+    sources: []
+  - id: balance-management:business-rule:p6-payout-scheduling
+    sha256: 07422dd5879ffe2a72312b6a0ac6e6004c9265a1eb43ef1cf88ea0d41192f6e7
+    sources: []
+  - id: balance-management:business-rule:p7-debt-charge-off
+    sha256: fff657381c520cca99bb33d09302891ff529bf752c28123673279a2e759231b8
+    sources: []
+  - id: balance-management:business-rule:p8-consumption-debit
+    sha256: beeaf7bbd73cb5f874e50dfc9ae9179fe57d6a0e45c49c762cb884c26714ee51
+    sources: []
+  - id: balance-management:command:charge-off-debt
+    sha256: fd804f63dd2d82521f067ae15b2ab03644d382362e240b2645e674541ab149dd
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:command:convert-earning
+    sha256: 233147e1147086a4e3a9d9682723e020bda2fd1c724d82bb26475fbf4f21b839
+    sources:
+      - path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+        sha256: 85c14f1a604e353b573356351d053836e0d9c88942c70d2ce2cb75347989bfb5
+  - id: balance-management:command:credit-refund
+    sha256: fed87d2a36ad7c21452ff83f4044c493fc932be529990f2466efc372eaf98d2f
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:command:credit-reward
+    sha256: df8698aaca901d82187bf904478a6f9882248b16454c3da36433aaac24e21042
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:command:credit-top-up
+    sha256: 80dbdf077f172ccdccdcb1c9ee241efd075f787e13e11d67dfb73ec6de6c4779
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:command:debit-consumption
+    sha256: 31aae18def9d3ae23c80a7260b44261fa2aa890f80465bc1ef06e1fff147a71f
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:command:hold-lot-for-claim
+    sha256: b0375fcef86b471fa4c6db1a1e48cd38264fa8cef03bd01ebc645e9e3e89f82d
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+  - id: balance-management:command:pay-out-due-earnings
+    sha256: e8cb1172c5fe6176bfeed2e61b51dca75bd18b71b76e7fde68645e81bd1987ed
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+  - id: balance-management:command:record-settlement-lot
+    sha256: c36e7e1713b339fa94150ec09bbd33c7423c3640d14e491bb22645cf7ce7cf2e
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+  - id: balance-management:command:release-lot-hold
+    sha256: c280c301ff455788cbaaa9062821023d3c0a256cd7fb493ded8d9ce27799f040
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+  - id: balance-management:command:settle-claim-adjustment
+    sha256: b1546539d5dff66a362d243cc15e70d4140f1388a009d6a99a70c5bd28346f69
+    sources:
+      - path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+        sha256: 85c14f1a604e353b573356351d053836e0d9c88942c70d2ce2cb75347989bfb5
+  - id: balance-management:context-relationship:dispute-decision
+    sha256: e8450b0370cc25d32a40b9dd84b99f1d0484cbc121719895286d554b842287d0
+    sources: []
+  - id: balance-management:context-relationship:iam-organization
+    sha256: 3293bb35bf37ed102ceef675584ff56eb3c2b0548fbb7d6503d2389203c24ec6
+    sources: []
+  - id: balance-management:context-relationship:incentive-program
+    sha256: aca1d4a8cd29459f3a3b40e77bf3a830fd59b2928cbbd1d5e74a542575deee31
+    sources: []
+  - id: balance-management:context-relationship:payment
+    sha256: 56add9c599d420fb5d1a21fdd1a0c4d45e0db7090cd68d2c7338481cd212d6ae
+    sources: []
+  - id: balance-management:context-relationship:settlement
+    sha256: 559d16ebea029d9198711c2b65612c66be5839fb38289477506f41db6aac3912
+    sources: []
+  - id: balance-management:context-relationship:usage-rating-gpu
+    sha256: 670d432baee9b6bfa38dcd72b3fab23c5cedf8508e3731524e9e0837e91ff4c3
+    sources: []
+  - id: balance-management:context-relationship:usage-rating-llm
+    sha256: 9728347246f3e6432e606bbfde6248336985b5612ede4c3ace3a27e0ab6d3e37
+    sources: []
+  - id: balance-management:domain-event:consumption-debited
+    sha256: 3c02a03ff227a5a18f424788fadbf2ce81283f39da6cd8f38a3c56809c99d248
+    sources: []
+  - id: balance-management:domain-event:conversion-credited
+    sha256: b91c324f9d0a16803c8c086dbaeb81254988373bdc43b484af4cb9c6c45dafaa
+    sources: []
+  - id: balance-management:domain-event:debt-charged-off
+    sha256: be29f361ae29d37185c930500b3172d21eade20ca111984c99e5d6afc7c806ec
+    sources: []
+  - id: balance-management:domain-event:earning-converted
+    sha256: 452c4fb9a356bf6579a95f0374786e224e6ccc10b650c39c52a20e5f1f880b14
+    sources: []
+  - id: balance-management:domain-event:lot-adjusted
+    sha256: 69fcde95bf37ff90bf1574cf16ec6df3f6451bf935a426e0aa3f24213af2dfd7
+    sources: []
+  - id: balance-management:domain-event:lot-held
+    sha256: eebc70483311ca8d723a219f90b2b538269a643f229732590c124ac6c2970d2c
+    sources: []
+  - id: balance-management:domain-event:lot-hold-released
+    sha256: e0349c029fcb12973cb9219212cd5ad88a9dbb43f340e0c2a9fac1fcd6996f5b
+    sources: []
+  - id: balance-management:domain-event:lot-paid-out
+    sha256: 234a70429828f5fb0f420f58129c34e81750f1e777646e8fabd39df1f679aa1f
+    sources: []
+  - id: balance-management:domain-event:lot-recorded
+    sha256: 4b7b725e2abd918f3585b40171d07795755e9ebe2d012a629edf6ff66c1001bf
+    sources: []
+  - id: balance-management:domain-event:refund-credited
+    sha256: 0557348b9a4177f29d0c2effd1625e15d3d84f8810d784e0c1c66e5a6c9423ed
+    sources: []
+  - id: balance-management:domain-event:reward-credited
+    sha256: 2ec78c85dccf21de053182953455763b1d4b6b11e59d19e6aebee35cf86bdf22
+    sources: []
+  - id: balance-management:domain-event:top-up-credited
+    sha256: e65c62ec031b18e25e163274d34890cd897215ee6c6f34f6f1cbeb8d332924fa
+    sources: []
+  - id: balance-management:domain-event:usage-depleted
+    sha256: 895cf6d6acbe003d81ff619aee5beb46dc52aa0755986a575b07c1b9af71939f
+    sources: []
+  - id: balance-management:domain-service:conservation-transfer
+    sha256: 95c97341bf6139839384bb5d441a4a346fe819b00f572c355847c12130384eb8
+    sources:
+      - path: libs/contexts/balance-management/business/src/conservation-transfer.ts
+        sha256: 8bf300f41e2c574f07ee6a9a41dcf41bff09de104999a00155a39708c0b6da18
+  - id: balance-management:invariant:c1-conservation-transfer
+    sha256: bd092e3dcec94ede5a8b86160719a30419703477216fefc32367eca7c6a0bfa8
+    sources:
+      - path: libs/contexts/balance-management/business/src/conservation-transfer.ts
+        sha256: 8bf300f41e2c574f07ee6a9a41dcf41bff09de104999a00155a39708c0b6da18
+  - id: balance-management:invariant:c2-maturity-gates
+    sha256: 2ccfb580796be3371e9d11158c4d64ad52aceb8f504a55cc3f5329bc6508d660
+    sources:
+      - path: libs/contexts/balance-management/business/src/earnings-account.ts
+        sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
+  - id: balance-management:invariant:c3-claim-hold
+    sha256: 46062e7ad66e43e8dacf75fa5da95a6e8570beb0195db14186a2ef57f7c75704
+    sources:
+      - path: libs/contexts/balance-management/business/src/earnings-account.ts
+        sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
+  - id: balance-management:invariant:c4-payout-once
+    sha256: 614ca94ffce0294cc83424bf09e655a9d32dae3d404cc42872ef99d4e55313c9
+    sources:
+      - path: libs/contexts/balance-management/business/src/earnings-account.ts
+        sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
+  - id: balance-management:invariant:c5-flow-direction
+    sha256: 1ce919356d6cdb616fbca57b75f7b9a44b385a0562151bc1217b7c10459678fc
+    sources:
+      - path: libs/contexts/balance-management/business/src/earnings-account.ts
+        sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
+      - path: libs/contexts/balance-management/business/src/usage-account.ts
+        sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
+  - id: balance-management:invariant:c6-credit-repays-debt
+    sha256: 0fac35d842081f8c4b54a8c8b8937d21ee205627b68b59f91e891860dbfefd1b
+    sources:
+      - path: libs/contexts/balance-management/business/src/usage-account.ts
+        sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
+  - id: balance-management:invariant:c7-charge-off-isolation
+    sha256: a2068fc43644c578403edc104054a3339b9f6ed2112424a313e56a54bda2eacd
+    sources:
+      - path: libs/contexts/balance-management/business/src/usage-account.ts
+        sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
+  - id: balance-management:invariant:c8-event-idempotency
+    sha256: 6c57812a3ace3db7ae3eda9cd4acec4ddc6003c5038d69ffc7050ee9cc6ffc48
+    sources:
+      - path: libs/contexts/balance-management/business/src/earnings-account.ts
+        sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
+      - path: libs/contexts/balance-management/business/src/usage-account.ts
+        sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
+  - id: balance-management:invariant:c9-identity-owner-gate
+    sha256: b40e7bed5c6810111cd5c6b907e2a99219a31d6967800e2771a5b568bbdac355
+    sources:
+      - path: libs/contexts/balance-management/executor/src/ports.ts
+        sha256: 0a3f4bed045a58a4146cbcc2ffe856e5e18c5161140e26de5336a6f737a6e551
+  - id: balance-management:port:earnings-account-repository
+    sha256: e668c5f4ed931cd7e22510cfa6e9eafee87cfc382ac379438b100f829160e657
+    sources:
+      - path: libs/contexts/balance-management/business/src/repository.ts
+        sha256: 3922eac1f81391a0115daafad2c72b96227d554d0962bd245f8f512b1c15958c
+  - id: balance-management:port:kyc-status
+    sha256: 0cef51f0d2b8c7b807db40844a9b7df2587708f33c81c3dfd7ff65f9241387fd
+    sources:
+      - path: libs/contexts/balance-management/executor/src/ports.ts
+        sha256: 0a3f4bed045a58a4146cbcc2ffe856e5e18c5161140e26de5336a6f737a6e551
+  - id: balance-management:port:org-directory
+    sha256: 4afb6e9e8dd509415d28c01e396949bc120b152e966f53b9f0b43a75575b3b83
+    sources:
+      - path: libs/contexts/balance-management/executor/src/ports.ts
+        sha256: 0a3f4bed045a58a4146cbcc2ffe856e5e18c5161140e26de5336a6f737a6e551
+  - id: balance-management:port:transaction-log
+    sha256: 52a3936d5a35c0d553f8f35feffdce9c07f66accaa01ea60bd40b987a6cb5d47
+    sources:
+      - path: libs/contexts/balance-management/executor/src/ports.ts
+        sha256: 0a3f4bed045a58a4146cbcc2ffe856e5e18c5161140e26de5336a6f737a6e551
+  - id: balance-management:port:usage-account-repository
+    sha256: fdf08dcd26755dad44e627d0fb0ad4ddac76be7c30ddc58c766d7b1f2a8ce5ec
+    sources:
+      - path: libs/contexts/balance-management/business/src/repository.ts
+        sha256: 3922eac1f81391a0115daafad2c72b96227d554d0962bd245f8f512b1c15958c
+  - id: balance-management:query:balances-by-org
+    sha256: 66abe8723654786bf4b02e810a6262bf1f8415dc05b2478c5d6207cd574bf96d
+    sources:
+      - path: libs/contexts/balance-management/executor/src/query-handlers.ts
+        sha256: d01cce525cf1fe08dff92d95ebbffc82406da62827e10e5a7b4a66516ddea689
+  - id: balance-management:query:lots-by-org
+    sha256: 1a099cec4b664fd805eee134187aff67aa6ea3e405de58e2890682d9e45da7e2
+    sources:
+      - path: libs/contexts/balance-management/executor/src/query-handlers.ts
+        sha256: d01cce525cf1fe08dff92d95ebbffc82406da62827e10e5a7b4a66516ddea689
+  - id: balance-management:query:transactions-by-org
+    sha256: a5ce6f5a806638d22551343053c67122e4a5ed78907bc34d708c359c87bac4a1
+    sources:
+      - path: libs/contexts/balance-management/executor/src/query-handlers.ts
+        sha256: d01cce525cf1fe08dff92d95ebbffc82406da62827e10e5a7b4a66516ddea689
+  - id: balance-management:scenario:s01-usage-debt-repay
+    sha256: 9d5625659b722a5d4c4ae8af53ba6c307d0d5d60a4a0b59ffe9d287eed78e549
+    sources: []
+  - id: balance-management:scenario:s02-reward-refund-credit
+    sha256: 729227ee3ab3e38ad7fb3fe311da455d8c97357c1d580bff3e711b51cac47e7d
+    sources: []
+  - id: balance-management:scenario:s03-debt-charge-off-walkaway
+    sha256: 768abbf62fbaeff1442337d4b0ffcb011a147b8021d90cba219be00fed995c28
+    sources: []
+  - id: balance-management:scenario:s04-top-up-replay
+    sha256: 274dc45dfb268bae2defe4875a5d78872a4cdb8e367487d75c7dfc6441acadc1
+    sources: []
+  - id: balance-management:scenario:s05-lot-maturity-view
+    sha256: fac0c77a5728927a9c7212aca1f90ab2f45ae2fc2426726485b6541a375a9aa0
+    sources: []
+  - id: balance-management:scenario:s06-payout-t30
+    sha256: 1cac851a72feb08bca9b847c665514f36be1696dedc1f8080a9e70a6e978030c
+    sources: []
+  - id: balance-management:scenario:s07-payout-kyc-gate
+    sha256: 8579cce6deabac19303966590555c4df589d69da91a4d1ebc64aedf3a556424a
+    sources: []
+  - id: balance-management:scenario:s08-atomic-conversion
+    sha256: 2db13a52b654dc21bcf1203ec5395f9d2bbf369f242527e03a7628b71a274dae
+    sources: []
+  - id: balance-management:scenario:s09-conversion-maturity-rejection
+    sha256: af5bed2f1e6621ec8275db08406344e12eaaca35fec6c913cb9d53882075b7b1
+    sources: []
+  - id: balance-management:scenario:s10-conversion-identity-gate
+    sha256: 93e1f1f332c65ef237585e1f3cfaa7930f4109c40bce98e2e00bf33d65d3c637
+    sources: []
+  - id: balance-management:scenario:s11-conversion-replay
+    sha256: a3063fc98d1449469f277c5c6ab0fbb22d1082220dc76f98dbe1e44dce90b10f
+    sources: []
+  - id: balance-management:scenario:s12-hold-blocks-conversion
+    sha256: 76c27c52ff6cba4735b3e806eb8dee8898a6848689fb060a73c91e56bab0761c
+    sources: []
+  - id: balance-management:scenario:s13-upheld-claim-settlement
+    sha256: 4e71eb49f16daa90770898962a5c7c4e46ab29ed98658d544d28ce9f4691506e
+    sources: []
+  - id: balance-management:scenario:s14-rejected-claim-release
+    sha256: 2dd0da24e41668f590145a8c288cc8fc282599b0b32f8ea1626ef0f6f5dfb79b
+    sources: []
+  - id: balance-management:scenario:s15-suspended-org-freeze
+    sha256: 9f2dedb2189ad4c59fb2db63deb3b798910e3835d64a86ec06389fb9ffa3cfd2
+    sources: []
+  - id: balance-management:scenario:s16-statement-sorted
+    sha256: f9ce740fd3afe6f75acd1d6a8369033adea8eaac40017c4aad6ebf7b9bd8fdbe
+    sources: []
+  - id: balance-management:term:balance-account
+    sha256: f554e581d5bfebbf8f7008a4f8c2321be86881da161cc250610c89fc96606b47
+    sources: []
+  - id: balance-management:term:balance-freeze
+    sha256: 1745934fd5f5135e8ae51d47b04299043a4ba4cb4992fbb28f0ed487007cf746
+    sources: []
+  - id: balance-management:term:claim-window
+    sha256: 5b468a4ccc667f75f1f12746c5863d08eab48638b16abe363d195da9992d82b3
+    sources: []
+  - id: balance-management:term:conversion
+    sha256: 281f992742b79dd2dcdd918beea93b5f0cf5c105f85801e6873f9196f1b688fd
+    sources: []
+  - id: balance-management:term:depletion
+    sha256: b35ce12b7ad64371ea3fb160862f8b2e388ee93fbc1ce54b5bd2323a844ab4ec
+    sources: []
+  - id: balance-management:term:earning-balance
+    sha256: bf5bca1b79b57bea2e62403191a483769828b6691a945b7dcebc9ec5ac227bbc
+    sources: []
+  - id: balance-management:term:earnings-account
+    sha256: b8b1535903491111fc5adec276425c35b6363117725f87bfc12c689c99bf015c
+    sources: []
+  - id: balance-management:term:payable-balance
+    sha256: b1701e117d81eeed1aab2014134008aaa53795a156338ee1cf7779815cb86ca6
+    sources: []
+  - id: balance-management:term:settlement-lot
+    sha256: f9a442eee2f89fc749fc31848a197002e74c86550526f4a3af8e53b51cdcc3b4
+    sources: []
+  - id: balance-management:term:usage-account
+    sha256: 92a49b0c8da57d1c0857d5bdd371389b19bfee8d5a4e22595b228a072a864104
+    sources: []
+  - id: balance-management:term:usage-balance
+    sha256: 9c9975e4af97caf5f6d78fcf18fe77722e2e4e04749a87c158d5239e73710243
+    sources: []
+  - id: balance-management:term:usage-debt
+    sha256: a1f4c59ea88776d0a1b86e35a9ab4c64205eae620830a1849a8a112e493b8b67
+    sources: []
+  - id: balance-management:use-case:uc01-top-up
+    sha256: 6482324d33b1112bc55d7826386382451d5eb90f1bf541890948b4d594c42f4c
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:use-case:uc02-credit-reward
+    sha256: 9e60b9f502b7464322bfe6d753dc7b528705d48e4bef8483f1bdc36f1c190e98
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:use-case:uc03-credit-refund
+    sha256: a11902eac7d436d315da4fe93f927b1690126fe5038b4e5cdad4fa6e5a671154
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:use-case:uc04-record-settlement-lot
+    sha256: 121527f0e7c69b1046b222800dbfcd8d9fca4280944003eedaf1e53ccf0b6391
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+  - id: balance-management:use-case:uc05-hold-lot-for-claim
+    sha256: 4e3ad2506f8acc47fd15b822e08adab146dcadb11f74aadf82467fdc7e08d5e5
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+  - id: balance-management:use-case:uc06-release-lot-hold
+    sha256: 3248723b12eda85aee8af502a6fa2fb014e87440d7b46b79e459514879941d50
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+  - id: balance-management:use-case:uc07-settle-claim-adjustment
+    sha256: a6778c5eed1102acd888a469080a76fec24ef53d594d91c0a820461a05b09c9b
+    sources:
+      - path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+        sha256: 85c14f1a604e353b573356351d053836e0d9c88942c70d2ce2cb75347989bfb5
+  - id: balance-management:use-case:uc08-pay-out-due-earnings
+    sha256: 8db1de83ca75ef7880209d85c0c8e9cf83f878a6501ad3acf8a639c076804af9
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+  - id: balance-management:use-case:uc09-charge-off-debt
+    sha256: 4be9ef348effb65d22251209a4e447089ab583a8132eb76fda1a7bbbb725b273
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:use-case:uc10-charge-consumption
+    sha256: 07ab0814f1946cdafb8391aed79e2515bd74e00baa0a944b41c742b47652917d
+    sources:
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:use-case:uc11-convert-earning
+    sha256: 1518275c0b1596604d08982531a189deff05a34df37244bf80acbe201d2dc210
+    sources:
+      - path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+        sha256: 85c14f1a604e353b573356351d053836e0d9c88942c70d2ce2cb75347989bfb5
+  - id: balance-management:verification:business-suite
+    sha256: 236c7e0b70bd514c5cc8e08091046c80300077d53b2352b917187c422767b0f5
+    sources:
+      - path: libs/contexts/balance-management/business/src/conservation-transfer.ts
+        sha256: 8bf300f41e2c574f07ee6a9a41dcf41bff09de104999a00155a39708c0b6da18
+      - path: libs/contexts/balance-management/business/src/earnings-account.ts
+        sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
+      - path: libs/contexts/balance-management/business/src/usage-account.ts
+        sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
+  - id: balance-management:verification:executor-suite
+    sha256: f768dca18c8afe4f0234ab6a8c24a091da25f41bcc85825a78db0e943ba3079c
+    sources:
+      - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+        sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
+      - path: libs/contexts/balance-management/executor/src/ports.ts
+        sha256: 0a3f4bed045a58a4146cbcc2ffe856e5e18c5161140e26de5336a6f737a6e551
+      - path: libs/contexts/balance-management/executor/src/query-handlers.ts
+        sha256: d01cce525cf1fe08dff92d95ebbffc82406da62827e10e5a7b4a66516ddea689
+      - path: libs/contexts/balance-management/executor/src/transaction.ts
+        sha256: 104df9d27ed30887876828bff0e409d3447528dfc889ae51bcbfdeca37e84bc0
+      - path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+        sha256: 85c14f1a604e353b573356351d053836e0d9c88942c70d2ce2cb75347989bfb5
+      - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+        sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
+  - id: balance-management:verification:infrastructure-suite
+    sha256: f28e8b3e694497520f0a9d659fb057e21ed651012d4e8fd0c61b021667ecc270
+    sources:
+      - path: libs/contexts/balance-management/infrastructure/src/earnings-account-store.ts
+        sha256: eb31b45fb7327c7f7c19878d9c32900fb3f79f649da93584222466eaab41e347
+      - path: libs/contexts/balance-management/infrastructure/src/org-directory.ts
+        sha256: 8a723690b5ba677cd1db2ec8c485c5ee6affefd2059acc9d518ba6d78103ccdf
+      - path: libs/contexts/balance-management/infrastructure/src/transaction-log.ts
+        sha256: 25ec91aa7eb024ba71222cbf2f1c73448b940557368a3b7d85b8a5df0206c9bc
+      - path: libs/contexts/balance-management/infrastructure/src/usage-account-store.ts
+        sha256: 06ed99025d20c3a3f5ee036d761785c6121e53222a8ecefc3513cd06c8012f6e
+      - path: libs/contexts/balance-management/infrastructure/tests/balance-scenarios.test.ts
+        sha256: 63af283ec867c425a9fb76f27a743559b15b905b7c50d9e8878cfeab6bf7a6b8
+  - id: communication-delivery:bounded-context:communication-delivery
+    sha256: 9242a036b2ca066243a530e497e8c77dc6486e60741f112ae084413911504117
+    sources: []
+  - id: communication-delivery:context-relationship:communication-preferences
+    sha256: 0e503850bbbae4cf0f0abf988612fd85129c3e911d94e36796360874143d8fb5
+    sources: []
+  - id: communication-delivery:context-relationship:consent-management
+    sha256: 0b78e8a828fcb8f9fc88da602f187e9a8dcbc16e30445dc05b2609778efb05ac
+    sources: []
+  - id: communication-delivery:context-relationship:message-composition
+    sha256: 11911c0920f49dea02fdcd8c72a10695ec69fa176e06104b2e0bf3f95393beff
+    sources: []
+  - id: communication-delivery:term:channel
+    sha256: 4c495565974fc8f3fc64ea62cd750253552042ecf01b05d2378cad72e5bbcefc
+    sources: []
+  - id: communication-delivery:term:delivery-attempt
+    sha256: a5ccf81be9b95934fd84351fafff5e4214b9d372e3071585bfcd601418606fdd
+    sources: []
+  - id: communication-preferences:bounded-context:communication-preferences
+    sha256: cae26980e1e744261680b262c74646ca2fe7f2224a92259cac46bed3cb9dd57b
+    sources: []
+  - id: communication-preferences:term:preference
+    sha256: c98a4011ad3d1a3165a7d065f2582d783a81b652930d4c780f7ea7df70d51a81
+    sources: []
+  - id: compliance-assessment:bounded-context:compliance-assessment
+    sha256: bb382720e5efcd8a6de630ab84f5cb33bd22f0ac94566de8cc4ab0362a1587ab
+    sources: []
+  - id: compliance-assessment:context-relationship:risk-assessment
+    sha256: 5e9af032d5fd624ae3772adfe66ecde08696281b70b8915d1247435a5236820d
+    sources: []
+  - id: compliance-assessment:term:assessment-outcome
+    sha256: b523e098f696e0f18ae837f60a14b5c36f3127b76589ed6addcabb9a4db7e1d0
+    sources: []
+  - id: compliance-policy:bounded-context:compliance-policy
+    sha256: b31cae514ba7a9c4a1cf46d943055473a3ded83f2a693e35aa8bf268d937431d
+    sources: []
+  - id: compliance-policy:term:policy-rule
+    sha256: 9ced6097520e0385dd1245e66d023aff593fbf457598efe5b10273d9befdf229
+    sources: []
+  - id: compliance-policy:term:policy-version
+    sha256: b20f566f50d53fe32bf69f9da51f6a3135adba39400be881eae22a34db19bc81
+    sources: []
+  - id: compute-listing:bounded-context:compute-listing
+    sha256: 7e3c9a1af31be5efbb90627b0fd336d6d9b16807ec19b97bd5947fe8ea9a0f4f
+    sources: []
+  - id: compute-listing:context-relationship:compliance-assessment
+    sha256: ae8b8d739b28e817a05990068b8870703e8fa40846bb47bc88ab28c14406127d
+    sources: []
+  - id: compute-listing:context-relationship:compute-supply
+    sha256: 07f2b47d662f88c2418a5a7a33f5d4c93381fe3d09c1d10964c46474f9d65317
+    sources: []
+  - id: compute-listing:context-relationship:provider-relationship
+    sha256: f5b8b9dab8bb0743680c1c1cfb3f5d16d11d557195412343ee90550cbcb7413e
+    sources: []
+  - id: compute-listing:term:offer
+    sha256: 5099c35d1f8071ebf50ec83a47194d76dc38e942f332f8e11ce67d1a7e3e7414
+    sources: []
+  - id: compute-rental:bounded-context:compute-rental
+    sha256: a5635bf81354bd5d30fb51cde811ec9cca548ee211bd9a195575084355f61c60
+    sources: []
+  - id: compute-rental:term:instance-mode
+    sha256: a58e0680c8bc9d435f3cc0d5d85ab5146b92b4f78ebbfc182a4e9798e73b6d1c
+    sources: []
+  - id: compute-rental:term:price-snapshot
+    sha256: a40939095752302c96ae9f5ce107e101fea9b26cb5702b12719e846cccfb1cf2
+    sources: []
+  - id: compute-rental:term:rental
+    sha256: 64380e7ae4c74c4c916b851ec75a55bacdabf209f5d26cd5e49c3e49729c7fe5
+    sources: []
+  - id: compute-supply:bounded-context:compute-supply
+    sha256: 6a24fab64e2ff882b359eef402c3a3fc5c8b59ee4539b082c44f344463066169
+    sources: []
+  - id: compute-supply:context-relationship:provider-relationship
+    sha256: 04b4d9175bdf8bb977d8edaf284878d95fd55fa4e63e5b3d2d304c8cb4de2fe7
+    sources: []
+  - id: compute-supply:term:agent
+    sha256: 401030f31622048ab34e4700faa71530e0cbdfd708585239ee3128b903813d0d
+    sources: []
+  - id: compute-supply:term:device
+    sha256: 97a19ebd089c91aed2df9c3bbbdf433c6475e825f0032bab0285578d83adbfd5
+    sources: []
+  - id: compute-supply:term:host
+    sha256: 5d48c71cdd5c2a165827d18773c643a1a0c45f6e0cf4133c9acd0dd561a0c5d0
+    sources: []
+  - id: compute-supply:term:host-metrics
+    sha256: 305a695b176a957020556792dc3bf7fa90af6661d5fef3c19605d7427f3c15fe
+    sources: []
+  - id: compute-supply:term:machine-spec
+    sha256: 21c8df4a3c0ce1b3dee870c4e904f2ae005ff4001afc4e99c780500661ca4f91
+    sources: []
+  - id: compute-supply:term:offerable
+    sha256: cd8ddfe57db8b43ea74af5ae92c3c0107d2a30e1997ab2167d0973cd94f5d93a
+    sources: []
+  - id: consent-evidence:bounded-context:consent-evidence
+    sha256: abe2e40cbd14d654b30250ad165f30f0aafb268eddbbb8b55b142418a622fa41
+    sources: []
+  - id: consent-evidence:term:consent-artifact
+    sha256: 0d5d8bc9d57b951a43932e4e245336707a85682e7f95a3bcd1aeb481598e112f
+    sources: []
+  - id: consent-management:bounded-context:consent-management
+    sha256: 8b0e8d30af21ea7f3c69c2150983dcfcef6105b8529de435f0193cfdeee3efa1
+    sources: []
+  - id: consent-management:term:consent-record
+    sha256: 1e6e153effc9e05b0d2c0b6a0dbe92561bcd00b9cf11c69e2241411d8a0eaaca
+    sources: []
+  - id: consent-policy:bounded-context:consent-policy
+    sha256: ce4e5d4c0de83030e5726ba67187315c158a8dea86275907f13ae688670830b5
+    sources: []
+  - id: consent-policy:term:policy-version
+    sha256: c90c5aa39e07125bbea3ba6c49f23aba77c914f5a89e48f83a4aa0128b4fad09
+    sources: []
+  - id: consumer-case-management:bounded-context:consumer-case-management
+    sha256: 9164bf8de731b7afe744096c01a49a60b36b1cf761030d3e26b6752052a624c0
+    sources: []
+  - id: consumer-case-management:term:case
+    sha256: d4699b19670396fb7d62186880be5a0ab68a5fc7bd1050c5b8578c99bb407bdf
+    sources: []
+  - id: consumer-relationship:bounded-context:consumer-relationship
+    sha256: e9796873e04bcdcdbbf01d0591858b284e45ffb956a7e5816fcd166b0016031a
+    sources: []
+  - id: consumer-relationship:term:consumer
+    sha256: 74f0670a5e258dc1db5f011557e7a334db825e57d317a72cb9d16043f59f0549
+    sources: []
+  - id: consumer-relationship:term:lifecycle-stage
+    sha256: b6ecebc48073586bc942c1ea7b02580bdc6b57df00751d08bac24183f54350ad
+    sources: []
+  - id: consumer-relationship:term:relationship-status
+    sha256: 1e80f0469a9bfa6784ff6f70e2cd1f0e7f7cfcfa03a413ac26cebfd8d51c6a6c
+    sources: []
+  - id: credential:bounded-context:credential
+    sha256: 3940e372b84a5f73600028343fd6cbb1acc8d35bc3b56e321425093b8241ecb6
+    sources: []
+  - id: credential:context-relationship:identity
+    sha256: 18541e7f43f7d122102d2b069118d14df3f59c44341ce36860daa63e261b1874
+    sources: []
+  - id: credential:term:api-key
+    sha256: dc26d85882aa618a314614cd85961936cfb1fc3d002931f59f523a35a03e3d9d
+    sources: []
+  - id: credential:term:credential
+    sha256: c5608c5643c1fd78add59dfc7ab960370fdf8b4178ad02736df5cc37a30c4dec
+    sources: []
+  - id: credential:term:vault-entry
+    sha256: e4063a9204cf92f498f5a94471a12a19eda48be1b09594cbdf0ded31f40916f6
+    sources: []
+  - id: device:bounded-context:device
+    sha256: 924784376f8f44ccefe1d2366885f088671b527be1375ec3a1a2bf8d286d33f0
+    sources: []
+  - id: device:term:device
+    sha256: 9adc6f6ad21a305ae99cdacbfa571b479490d7f0a5674186a21223a1672c554f
+    sources: []
+  - id: device:term:trust-level
+    sha256: 3c2a7ba9010ff6534c26b10d08f89b1bc8ec66e76070aa4e928977d26416df90
+    sources: []
+  - id: discovery:bounded-context:discovery
+    sha256: 1bd3e80e11f9e3eeea7052096b5ce2625aa8dbd0d64cb6293b947d69ee29f76f
+    sources: []
+  - id: discovery:context-relationship:market-catalog
+    sha256: 4ecd4f6c8ec5aae960af730e9cef1e3f603886fb8570361b3b1b93b342821c29
+    sources: []
+  - id: discovery:term:ranking
+    sha256: 2216c2909f8a6438b18c1fcb2f574bf83d3eca242dc657a40b6c62c08b0230b3
+    sources: []
+  - id: discovery:term:result-set
+    sha256: 3963e22eabd9e58ac49e1093d491879c641dd43e0fcbc5022711861eec079297
+    sources: []
+  - id: discovery:term:search-query
+    sha256: c6cfe1a5688e1673947e708ff9a99af0975eeb438a8867f5f3672b901ec0bfb0
+    sources: []
+  - id: dispute-decision:bounded-context:dispute-decision
+    sha256: fe6e7c6c409f23f898193dde1b7c8c3b073d0d32b44629722a7a5e7bbfc2d798
+    sources: []
+  - id: dispute-decision:domain-event:claim-opened
+    sha256: 3ea82d1d060a0c241b5bd2fcc3e62412b91daa8cca45deb9042ba522b079980a
+    sources: []
+  - id: dispute-decision:domain-event:claim-resolved
+    sha256: 13672bc1044b4de25a7d3e901260bb3ffd24ef11c4cb5be4b8d0f7a05407e1cf
+    sources: []
+  - id: dispute-decision:term:decision
+    sha256: 8f09c7640d41a84fd5e6d4f42f1c47bd3bcafbc2990f8b45ce45c89b0448d6cf
+    sources: []
+  - id: dispute-investigation:bounded-context:dispute-investigation
+    sha256: e98cafa012812048fbaa601816997dd5342d8cb4ba1e43fa858ed820e92323d6
+    sources: []
+  - id: dispute-investigation:term:investigation-file
+    sha256: d370575597b05290988efe44be39f540d8c335f5d90e616f9da58e9d67e4c47d
+    sources: []
+  - id: ecoma:domain-vision:ecoma-marketplace-platform
+    sha256: 1a43bb926d65a9e858ba5b7c1cd3c6c5a58b876ee07bc7972f58ac8cde6bc793
+    sources: []
+  - id: ecoma:subdomain:audit
+    sha256: 5db720b5e61fa69359bc8cb9b363c9b5dbeda6fb579cd6cb8c28adabdc082650
+    sources: []
+  - id: ecoma:subdomain:communication
+    sha256: 16275d339a6a4593ed8b398e68bfcb37ce903882e3c766aba636497dce54259c
+    sources: []
+  - id: ecoma:subdomain:consent
+    sha256: dcd4db6b08a5e469d7a1355bce15a75a0db1d1fbaa1fb26358031b6ec99c6d5f
+    sources: []
+  - id: ecoma:subdomain:consumer-management
+    sha256: 5c4d85a37620b3c61b442804eeab87cebd6a64c964cc216375244cad37a4210d
+    sources: []
+  - id: ecoma:subdomain:dispute-resolution
+    sha256: 5e937ad86d09de75e6c47037f97c1f854fee838d64bc3721a74013b0856378fe
+    sources: []
+  - id: ecoma:subdomain:financial
+    sha256: 568656516d026eecc3b228ae4840e46201d01ff59fb7312c59db0c4fec6bea25
+    sources: []
+  - id: ecoma:subdomain:gpu
+    sha256: 918de1876d4c5328885a6923f85d96a6feda5740c6d8b91b26f053d4e01f6c7c
+    sources: []
+  - id: ecoma:subdomain:iam
+    sha256: f41152d810085ce7b6d41278614b3e231f77bb8637fb09be2e62cd64ed93f31c
+    sources: []
+  - id: ecoma:subdomain:llm
+    sha256: 4b1bc56c96f6c7d5251e2bffde30660b7984f7e39ce49f69a67b6047e620d4b4
+    sources: []
+  - id: ecoma:subdomain:marketplace
+    sha256: 9833067a81a456ac2cad987ec62cd9abd3ff3d0e71fd2d047dc531926013a684
+    sources: []
+  - id: ecoma:subdomain:provider-management
+    sha256: 4e1b2ce878296397237e15953030102aed1324befe75d7e723ddb1c2252ca9bb
+    sources: []
+  - id: ecoma:subdomain:trust-compliance
+    sha256: 61d3e16e65e04bd7bdfdf964feb554fe981bbf7e791f34282d251e3aac1a0cde
+    sources: []
+  - id: evidence-management:bounded-context:evidence-management
+    sha256: 9caa10340653b5de30e43ae218790eee151a485e997da1c1aad19c5195d3d222
+    sources: []
+  - id: evidence-management:context-relationship:audit-trail
+    sha256: 46eb7023385f3909b4b149e0fcd9588ebf25e34873f786789a33099dedf27dca
+    sources: []
+  - id: evidence-management:term:evidence-artifact
+    sha256: b1b13be5eff8d8bb3dc1a68336e706b95137fd5184d3889023e6fd9ad7a8f362
+    sources: []
+  - id: federation:bounded-context:federation
+    sha256: 59c1f74df777bde75571e5e4168aa649afa27532e223fbc5637f83de0ae9326a
+    sources: []
+  - id: federation:term:federation-link
+    sha256: 69c1a0ff22018980aa8090121fb49bf444dae06332c1cfa1c8a4e0eb189df5be
+    sources: []
+  - id: financial-reconciliation:bounded-context:financial-reconciliation
+    sha256: 6ae0a09d1645b71a2da0d418f07150539b0caa1679f7d8486b79a2e1a0a722dc
+    sources: []
+  - id: financial-reconciliation:context-relationship:ledger
+    sha256: 594a7a224d02c35b8d3f1b12591225302ea560af460aaceb352f666b33aa3c5b
+    sources: []
+  - id: financial-reconciliation:context-relationship:payment
+    sha256: 2ee1d0e55a26aca4afd566a2153b739630ac591973d532911ee275965f4042fa
+    sources: []
+  - id: financial-reconciliation:context-relationship:settlement
+    sha256: 21f9a57371bb6635eac4f5115da41e943e933a910e1fb69e66d7d603b987a3cc
+    sources: []
+  - id: financial-reconciliation:term:discrepancy
+    sha256: f5e81a84cf0a83931a51d749047d52c6a0a5e2e96f6fd92891e67a42eb322bf8
+    sources: []
+  - id: financial-reconciliation:term:reconciliation-run
+    sha256: afb7cb023d3ca5a6ba54c2046bd73ef4bcd3d884555cd106f3197fe81ece8323
+    sources: []
+  - id: identity:bounded-context:identity
+    sha256: 6ec1dad49bd5230507f37cbe74fe37b94e216635577c01eec3b291e0b16bfde2
+    sources: []
+  - id: identity:domain-event:account-closed
+    sha256: e753db83aaa8f70156250c13da5bb64eda35d4ca5f0fe20ef70d965bebc98be4
+    sources: []
+  - id: identity:term:account
+    sha256: ffd0b3f1a933cd57752f80e7a77c2f47ca07f963c80a82300298c0e90981006b
+    sources: []
+  - id: identity:term:email-binding
+    sha256: 04519d069ba5885b6f3788836e041dabf3226b59370167fd3da6ef63c606f6bd
+    sources: []
+  - id: identity:term:identity
+    sha256: 6bc7c66e8c23a46fc515503684d056049f8f229674a4c91e159a8bac89cee4e9
+    sources: []
+  - id: identity:term:profile
+    sha256: 48372a0fef584e63afd2bf21675bc9644a8582b51835f79f5183111d819ec9f1
+    sources: []
+  - id: identity:term:suspension
+    sha256: a87c2f17f4d0d20b771e5cbbc0e60de5543a5f2a6e96ea1e65b70bfa3cefa9e2
+    sources: []
+  - id: incentive-program:bounded-context:incentive-program
+    sha256: ab0b69bc0065a7fcae7af405025414b43aa1105105c12b6d5468a8a23903c07b
+    sources: []
+  - id: incentive-program:domain-event:reward-credited
+    sha256: 9d9ea9185c8f8bf6865e359cc404ae7918a4fcd00b96a58129e5fe30dc7f415c
+    sources: []
+  - id: incentive-program:term:incentive-program
+    sha256: ae002cbfcd2b85681d560f5edafdd0dee5bd69e10980b5f6e13aaaf9ff9c3857
+    sources: []
+  - id: incentive-program:term:reward
+    sha256: 9c3e69a6f448d7c02e34bf3ca7712a0594c1100fc3a6faef6b7b599d519a1de9
+    sources: []
+  - id: incentive-program:term:task
+    sha256: 8f326a7df61f7487bf8d20e95969bd761062d1143aaf05db5800daa7807698c1
+    sources: []
+  - id: inference-access:bounded-context:inference-access
+    sha256: 882eb640f3182c9340d95283268dcf1bc923043444b8e0c759b360ca1bbc0f34
+    sources: []
+  - id: inference-access:context-relationship:balance-management
+    sha256: 4a12bfe7972d69e99c61b18f4fe2544c9c40e16731ce9591ff945c4b55fe1a6d
+    sources: []
+  - id: inference-access:context-relationship:iam-credential
+    sha256: f6ac26f4db496c27008fedafb64cba554f32ee960e2b88d54abefd467c5cb715
+    sources: []
+  - id: inference-access:context-relationship:iam-organization
+    sha256: a36cc117f7bab2dac61110a1db73544e157d47f1717828ec2f0fd35c917ca574
+    sources: []
+  - id: inference-access:context-relationship:llm-supply
+    sha256: c8e0e5b8248a4e514f283c56d8533ab5f5255cceb80c76bf95abcb8bf91bfc99
+    sources: []
+  - id: inference-access:context-relationship:model-routing
+    sha256: 426479b86a760f7d9432af334c9cb7adc98ad49daa8ee08933d024dd6d537c20
+    sources: []
+  - id: inference-access:term:access-endpoint
+    sha256: ff0e586e09245a52ed3005edc19650c9b07c5a923bb0f47c016ec362ad43c400
+    sources: []
+  - id: inference-access:term:concurrency-limit
+    sha256: 0df7f9bba87550a6af3e489c4d7f3c980d577706158a760ccc8a96f80a8042ac
+    sources: []
+  - id: inference-access:term:quota
+    sha256: b065749e06ad74f7b50c6d7c71bdd47702875247e43ee27f2cfdc5bee5deadf8
+    sources: []
+  - id: instance-lifecycle:bounded-context:instance-lifecycle
+    sha256: 6c900a1cfaf3ea5eba8b03f7e463de1b1cefe2225c59321220d7397c7bb6dcda
+    sources: []
+  - id: instance-lifecycle:context-relationship:balance-management
+    sha256: d140b204f0af2e8e415d5afe9f525676ec0795e04e8580d3b74eabff25d4e2fa
+    sources: []
+  - id: instance-lifecycle:term:instance
+    sha256: aaa7986b7badeae2e7093670078941c5c98c1d48e2d49bcd928522b8ab3c07f8
+    sources: []
+  - id: instance-lifecycle:term:instance-state
+    sha256: d1708f3f8145fd0bf12cc962005ed38d9b688899c60ba96c79134602d842d7b4
+    sources: []
+  - id: ledger:bounded-context:ledger
+    sha256: a140af91a098f18b286b8d28d0846db65a617efb566ae6da80b76294481554ce
+    sources: []
+  - id: ledger:context-relationship:payment
+    sha256: afebeaed0c8805f91b8667db5e7f2985cf6dfa057b3f3774f20d5cf133ba0536
+    sources: []
+  - id: ledger:context-relationship:provider-payout
+    sha256: fac6012c8c910510620982593456cf67224c671368bde9a7bc6e997f6fb7a5bc
+    sources: []
+  - id: ledger:context-relationship:settlement
+    sha256: 280e9f99b60eedf5099067071d1f89f2f646dd132e1e85ce118f1b3c83ecf257
+    sources: []
+  - id: ledger:term:ledger-entry
+    sha256: 2ec8710e4700449683252797c6e3f92bba1a58660464f52e3ec558c26da4936d
+    sources: []
+  - id: ledger:term:posting
+    sha256: a478a0c3cb91a13ca617c4982858edf9546bcfe7cd37e25475163bd34ad3ba89
+    sources: []
+  - id: listing-management:bounded-context:listing-management
+    sha256: d05ea1aea58bafad9dcc7597d9650cff69a278b97a794ac753078f52eaaac1fa
+    sources: []
+  - id: listing-management:term:curation-state
+    sha256: 5f12cd289798f8fb60e3d609f2ff1f817ab9dc23f44ffbd310d0206bda42378f
+    sources: []
+  - id: listing-management:term:listing
+    sha256: a3fa76a658f9588b86322140e404491c4b60d1b6e8c8c6c5a7fa58f6203a6a14
+    sources: []
+  - id: listing-management:term:placement
+    sha256: 9382ef9510a04df2790797e7328fa5200ab30d89bc2ad029b7011630ac02368d
+    sources: []
+  - id: llm-listing:bounded-context:llm-listing
+    sha256: fddfa0d25b95282d08b0e4c998b203b78b391adbd7e799ca30077eb9db18f346
+    sources: []
+  - id: llm-listing:context-relationship:compliance-assessment
+    sha256: 97a0d9a4b05bebbeffa54e43addcf6f573be6a69f283ff4061d18c4e47ae9932
+    sources: []
+  - id: llm-listing:context-relationship:llm-supply
+    sha256: ef2a95a4c3865436c812b3a8fd162fc47433e018ba9c2ae24d29252e2fd1dd3f
+    sources: []
+  - id: llm-listing:context-relationship:provider-relationship
+    sha256: ba32a4cc0e1f30d28aa87665b7586b8a7f813eb84b62a8039df08f019fa30f10
+    sources: []
+  - id: llm-listing:term:display-model-name
+    sha256: ffcd08935f22fb70be5d50cf09414dc190e6daf758bb03208147f6a16eefaafb
+    sources: []
+  - id: llm-listing:term:minimum-fee
+    sha256: ff83c3ca7acc907b31634b5760c4e14cb255bf86bfe9abb9d4a189449fcfe503
+    sources: []
+  - id: llm-listing:term:model-capability
+    sha256: 19b2f6f4b3486f8fc23a4c51a11f7391847625732127337e98bb5607820aa4de
+    sources: []
+  - id: llm-listing:term:pay-per-request
+    sha256: 9561aa86ac82b67a2b81f718d8c460d96939a0dde1637147c1b193e941f491d3
+    sources: []
+  - id: llm-listing:term:pay-per-tokens
+    sha256: 1c33850c0fb5eeba45bc1bb8350693669e5dac58cb11cf73f1b1ab3214c77fc4
+    sources: []
+  - id: llm-listing:term:peak-off-peak-pricing
+    sha256: c6975a014219ac6ce9e72e31d455de115d36e73777cf1f53205435d82ab74cf0
+    sources: []
+  - id: llm-listing:term:upstream-mapping
+    sha256: 83bc5da06485e2e44db93ad9181f6682e4bb25a62932e5b7ba58f98a6ee7b2cd
+    sources: []
+  - id: llm-supply:bounded-context:llm-supply
+    sha256: ce394ce941ed98dea932e47b157384d0748ffeba7f58ed7c25ae9f239070614c
+    sources: []
+  - id: llm-supply:term:endpoint-pair
+    sha256: 8ee55fcc529341cb9ac8334ffaa55821d6b74cfd545239964e9efe88c08473e7
+    sources: []
+  - id: llm-supply:term:protocol-compatibility
+    sha256: 0d7674b5379e5ca2fed89ed4b76148d5d33c475bab5dde0d5c52fc4fb09b2aa7
+    sources: []
+  - id: llm-supply:term:rpm-tpm-concurrent-limit
+    sha256: 88ec074482661e3cb9e806d03fa544b73e1d663fc63965c5cf86fec3a0a9e1d0
+    sources: []
+  - id: llm-supply:term:upstream
+    sha256: 1213d8c0bef963d62975a144fc2af7be088952e1e2cff462398f5bfb428cff1f
+    sources: []
+  - id: llm-supply:term:upstream-selection-algorithm
+    sha256: 0eca65c33670e9d7485c3570a5d2f19c4b2d3977a489ef5ae99f34bc814e8386
+    sources: []
+  - id: llm-supply:term:upstream-status
+    sha256: 48cf62ffeae4e8666c5f4f4af3975156e2c291d011b1bf745f5216f3b5b8fd34
+    sources: []
+  - id: market-catalog:bounded-context:market-catalog
+    sha256: d6004ffaf01986b6bd098bd0cda3f4121be380b55d2f13566377ad7ef9ae08dc
+    sources: []
+  - id: market-catalog:context-relationship:compute-listing
+    sha256: eb9b14c8011c315e7ce426f6e07f8178a4fd6c82c850595199500155426ae114
+    sources: []
+  - id: market-catalog:context-relationship:listing-management
+    sha256: ef4ba0a93a5d0951aca05b050f62e35c25802805d69075e024a008f50e60e488
+    sources: []
+  - id: market-catalog:context-relationship:llm-listing
+    sha256: 5f410dd2083eb02064f0938cad636f812235793bcab2f44dc3484a16c9c6a79e
+    sources: []
+  - id: market-catalog:term:availability
+    sha256: 294b36380e079d9ea66705fad3b6c97e01927de5882aeede23d964b01833f9d3
+    sources: []
+  - id: market-catalog:term:market-catalog-entry
+    sha256: 175619695b10828133f4a4227065a4341d2e4ab54984d14231ccb33f5d92fd28
+    sources: []
+  - id: message-composition:bounded-context:message-composition
+    sha256: f717d61db597cd5aa4e9f8179cb5ebd9f67001e7c7dfab22b1ed3d966cd0749b
+    sources: []
+  - id: message-composition:context-relationship:dispute-decision
+    sha256: 0e3194fec05c6145bb619727b4b6ebfb946ef64096bd50b43c156fe0f4e4e937
+    sources: []
+  - id: message-composition:context-relationship:iam-organization
+    sha256: 3088dfa8109b264cd499bb86df1ccff126a31d5f86e5dee249f652705e96bc53
+    sources: []
+  - id: message-composition:context-relationship:llm-listing
+    sha256: 281bad0cea0e2653621d6895a4a75d9dc3cd6b7b4d2a947f151bc9a6ede15252
+    sources: []
+  - id: message-composition:context-relationship:payment
+    sha256: 70e837f6f59476f3ac8d1c1c36311a258b2e70d277d214a17d815fcd320dcc6d
+    sources: []
+  - id: message-composition:context-relationship:provider-payout
+    sha256: bddf3751eea4c7449d9ce32dd8c3174fb2d2641df7d54c79cda21e90d3125804
+    sources: []
+  - id: message-composition:term:message
+    sha256: 92f9a85ba1d1674e28bc0c428a8529c6b79578f15179cce45810e2caa059efb6
+    sources: []
+  - id: message-composition:term:template
+    sha256: 667c7d9299f5157780a5f939520a2e5be52690f56d1bbd57642c376601116d41
+    sources: []
+  - id: model-routing:bounded-context:model-routing
+    sha256: b02efc72470bc70b03f5a65fe5dd36978694cdfd6c03fce54a76716f3cd07df2
+    sources: []
+  - id: model-routing:term:candidate-offering-list
+    sha256: 5b9cf4ae857d359c852ddfff27f1a80629d9194e63c93f103a42b3ad913bbeb0
+    sources: []
+  - id: model-routing:term:model-alias
+    sha256: 7b1ddc48810ff75a8930dbfefefed9b77345f318b468a0d24d579a741f53fbd7
+    sources: []
+  - id: model-routing:term:routing-strategy
+    sha256: e0ccad01771d91896d3e4983ba80fa0d22d122ca403a5b0ae935eaa15ee6fb9a
+    sources: []
+  - id: organization:bounded-context:organization
+    sha256: cf5f99ad2e7a4703bc0b7eb55b21067f3f9668e3bb7711a7dd891010281cba26
+    sources: []
+  - id: organization:context-relationship:identity
+    sha256: 8d4f932e215941b66e5151d50b60875a8481dfdcedd632bd2371aecf4caf8bb6
+    sources: []
+  - id: organization:term:invitation
+    sha256: de7f4c18eb748b05cb20399edf4d616c76126aa5d4267023d6be6c3c0ffadd6e
+    sources: []
+  - id: organization:term:membership
+    sha256: 9a42b67b0d3f82af9d0784233aca58a7cebd68576ea5665ff511857ede145796
+    sources: []
+  - id: organization:term:organization
+    sha256: 6521b95d2d14e62ba97a0a4e5b1c5e3297b3afc0795344d128a5d79e2a5b3f58
+    sources: []
+  - id: organization:term:role
+    sha256: 706d84edde7e24c9229576ac0b523feac03ccfa9f0cb9069aa9aff040de792ed
+    sources: []
+  - id: organization:term:workspace
+    sha256: 9a2ba6f3edb225f761cf9ad34d264934be21fd7bba216806515d2dad3b271fe9
+    sources: []
+  - id: organization:term:workspace-quota
+    sha256: 555dfd52d993cfaa711a820106a515f82831d066bbe304894015ba760afd132c
+    sources: []
+  - id: payment:bounded-context:payment
+    sha256: bbb0415fcfdce7ed63a81ba431d8d750557bc04d460c44a850179422dc8ea0fd
+    sources: []
+  - id: payment:context-relationship:dispute-decision
+    sha256: c5228d216b4af0be757ee50f53231fe69808797fbd6eabc9f2f75343461a8af3
+    sources: []
+  - id: payment:domain-event:payment-succeeded
+    sha256: a9748e841138340842cfeeb53c383cfa17581da62192ca180ea88bea7ed737f0
+    sources: []
+  - id: payment:term:refund
+    sha256: e7f0a31a2a744287393e813ddcb2b3a4f0749ecad44fcec3135a9792106f5415
+    sources: []
+  - id: payment:term:top-up
+    sha256: 32bd71fb5a0dba130a72df35417ccfbbb866f39b11cc45aa8ee52705e2a1d0eb
+    sources: []
+  - id: pricing:bounded-context:pricing
+    sha256: 20f12a43f995302f82249cce8f67d6b651df1ed626c6c4e7ecd753b28c219b46
+    sources: []
+  - id: pricing:context-relationship:incentive-program
+    sha256: 21aac4732885b9b6af937762e56ceaaef61c17cdbb0f6ef6e5a5957e329b40e3
+    sources: []
+  - id: pricing:term:fee-schedule
+    sha256: aa8fd19ce942831a0cacbdf4acc25c972d3849c6735b75fbab3d41e706bd219e
+    sources: []
+  - id: pricing:term:fee-type
+    sha256: 9bdf865d26ad2f7cfc8f6d589768c4d9d0d69d43c1c313b310a5a1e283482dce
+    sources: []
+  - id: pricing:term:waiver
+    sha256: b51ba8f9de46f6d9d7ddabed8eec0a17f0b0f60604ab121f45f3d5267d85b4de
+    sources: []
+  - id: provider-claim-remedy:bounded-context:provider-claim-remedy
+    sha256: 8fba5e5dbe12f1f8135f8e0a8197756a89babeb4439e3b2bbe1cb05cbc5a910b
+    sources: []
+  - id: provider-claim-remedy:term:claim
+    sha256: 60e103194c1da6ff621ff127c1d7f27186888153fb62dd501d61127521b8887b
+    sources: []
+  - id: provider-claim-remedy:term:remedy
+    sha256: 4ca6209ac6c97b4f0913612886627bd25c95e9855e5a589f822f96ee378c315c
+    sources: []
+  - id: provider-payout:bounded-context:provider-payout
+    sha256: c799b2054843057749f7ff97c9847d765b55ccf87ce3913fd77f5bbfd0230f73
+    sources: []
+  - id: provider-payout:context-relationship:balance-management
+    sha256: 91a2aa9b58091201c2da76739532f0dabb5701a548beecefbbe4fa0a1db5b40c
+    sources: []
+  - id: provider-payout:context-relationship:compliance-assessment
+    sha256: ded751370a42acf22aa21bc6975a642f705304e5a1d78ab0b29f99f5d6ac8c95
+    sources: []
+  - id: provider-payout:term:bank-account
+    sha256: 9aded94608fe021f5dbe4827296c953c2d6d60242094da8a0d3a853f036de366
+    sources: []
+  - id: provider-payout:term:withdrawal-request
+    sha256: e400e77166434a080d5312a2d95ac8d7f3c040ad515c6cad300bf6275ba26a66
+    sources: []
+  - id: provider-performance:bounded-context:provider-performance
+    sha256: 886775b24d072cafc1e6c7ccffe0d284beb50bdcab969e064a65c5a4cd4c94c4
+    sources: []
+  - id: provider-performance:term:performance-record
+    sha256: 3c9faaeb940949e5be813f117e6f519002a6f385164805abfdd25517cb4ac10d
+    sources: []
+  - id: provider-relationship:bounded-context:provider-relationship
+    sha256: 2a0dff380f4a45fd0521366971f967c00025b1d6a586c72715a611cb1c641f97
+    sources: []
+  - id: provider-relationship:context-relationship:compliance-assessment
+    sha256: 86a22e29062fa861671eaf11912feafda9fdc6b3671c0e12885ba2680cc4a122
+    sources: []
+  - id: provider-relationship:context-relationship:iam-credential
+    sha256: 42c09bb52b2c3100123fb038d26281f990cd30d952f3543d703a07361bdd6717
+    sources: []
+  - id: provider-relationship:context-relationship:iam-organization
+    sha256: 0dce350f23f63d1e1c53ac44e522a90aa409cf066b7f5d4ea522d1a8c981449a
+    sources: []
+  - id: provider-relationship:term:provider
+    sha256: 1d9de3f73a6e9225a61bee4740b13e8396ce5de8c44040b60c547dd316f9f8c9
+    sources: []
+  - id: provider-relationship:term:provider-profile
+    sha256: a5cb32128bfc1a6ec0e86a925edab09016bbdd7aeb9ff3d66e9119352376bae5
+    sources: []
+  - id: provider-relationship:term:relationship-status
+    sha256: b4e7a017b94af5e00c43fd0b7c45c220227521c2aa709a9e9a6ee37310ef07b5
+    sources: []
+  - id: resource-provisioning:bounded-context:resource-provisioning
+    sha256: 7217f9a20c5344a414cde7941eaf052f6ae8f440b8f90ed0510af2cb49bf808b
+    sources: []
+  - id: resource-provisioning:term:allocation
+    sha256: c522b5ec7fa81e2af51ed31ddc434e45f2fe3f11eb2a3c9f57b25216f6ca57ca
+    sources: []
+  - id: risk-assessment:bounded-context:risk-assessment
+    sha256: 4e686366e79c329a298974ad2620adf4108f2c4fc5de84d75e912ab15d34deda
+    sources: []
+  - id: risk-assessment:term:risk-assessment
+    sha256: efa4bb1c688e1db981fc611349251a867e4133d1e01d9f0d180972bfa3021642
+    sources: []
+  - id: risk-assessment:term:risk-score
+    sha256: f170ee67ff11252e2a6a66fcc99685f169e82d45191d6b97a535fd2d68736844
+    sources: []
+  - id: session:bounded-context:session
+    sha256: 5e7be5f2017dc993c507d0ce5469adaf38142bcadfba5f191fedcc834bb30b92
+    sources: []
+  - id: session:context-relationship:identity
+    sha256: f8d7cb340c8d571334fc20d2191870d9c6582f1717051fdb7ba7283ad193af5d
+    sources: []
+  - id: session:term:session
+    sha256: 3d4402a4de2f86a71723cb66fde200a6685196e9e4de2f5da25127bc3f6c9f03
+    sources: []
+  - id: settlement:bounded-context:settlement
+    sha256: 1d6f5a3716e1c1a560caf7f58fed1169260033b87552bb811145c69829103a01
+    sources: []
+  - id: settlement:context-relationship:incentive-program
+    sha256: 04622de5f2b777e8bb34c5094ec53186920b343f5b25ed741fb6e60a01ff6ec8
+    sources: []
+  - id: settlement:context-relationship:pricing
+    sha256: cc2185d52e6ddff23e461ef2f8b4a70848a906d141faaac030a1e2de1648fc65
+    sources: []
+  - id: settlement:context-relationship:supply-agreement
+    sha256: 52027e76b606aa3892e6e9e944425648ab84d99c0d9d4938b6c7d7ba2e0bb4ee
+    sources: []
+  - id: settlement:context-relationship:usage-rating-gpu
+    sha256: 35690d9c810413947aa73aeba5337ea60303bad76441ba15a0857ff62f889fae
+    sources: []
+  - id: settlement:context-relationship:usage-rating-llm
+    sha256: bfdaad412d0cada41741936a10bcc757097a4584813fe7263c83f21159799b21
+    sources: []
+  - id: settlement:domain-event:settlement-result
+    sha256: f3378695d75a24994d91b6539b284686271053d818ff6bc3b735c22feb98a460
+    sources: []
+  - id: settlement:term:earning-credit
+    sha256: 467c9fa78c0ec637c67384e86d163bd7598ae046192d925e20a23f0cc06177bc
+    sources: []
+  - id: settlement:term:platform-fee
+    sha256: 38131cf94ab8625e3d7a7cbcda8d0eaa3ec80a67cc6f6ef82eb13654af4937fa
+    sources: []
+  - id: settlement:term:revenue-record
+    sha256: 9ec3fb35f377c5762e2556f995b1581bebf4703c2c89dbb5585c2be697810bbf
+    sources: []
+  - id: supply-agreement:bounded-context:supply-agreement
+    sha256: 81b239c74fd4104bedddd242ba1ae83318e455c2f8e0c4e3c408ff4beaf2526f
+    sources: []
+  - id: supply-agreement:term:agreement
+    sha256: fd824ed77f1fbd87efa7ef982be0d1e935fee853cfb090373e972245a56bf961
+    sources: []
+  - id: supply-agreement:term:commission-terms
+    sha256: ecbab62e54e5fef063090b2a960b7985f44d052526966259be983d9a391d6146
+    sources: []
+  - id: supply-agreement:term:supply-type
+    sha256: c3983fb9948aa44ddefd348f283c222d6eb73780bc1805fe69299cca46e88e57
+    sources: []
+  - id: usage-measurement-gpu:bounded-context:usage-measurement-gpu
+    sha256: 98e91e8208f61f6c0e0d801e3e3be1ea103ed354ee5d4e73acbed20df708150a
+    sources: []
+  - id: usage-measurement-gpu:context-relationship:compute-rental
+    sha256: 328cf8f92910f678d4457dd53f089efd5610992744b8c8d4e6c11bd21d04c104
+    sources: []
+  - id: usage-measurement-gpu:context-relationship:instance-lifecycle
+    sha256: 5542e14e86a0dc127188d69d9fea9a7571596c89bb228658962f17146211a1fd
+    sources: []
+  - id: usage-measurement-gpu:term:usage-record
+    sha256: 79e4bb8c248114f055390ee5c1c7af0f7259021b92046009ad2751151397d6cb
+    sources: []
+  - id: usage-measurement-llm:bounded-context:usage-measurement-llm
+    sha256: d9c68e4dbbe468eb47cd99770ac3a65f04ccf2d1249c99ece4268f65f3ec5b43
+    sources: []
+  - id: usage-measurement-llm:context-relationship:inference-access
+    sha256: 8478308dc234fc63ad0fc6eb355c5769a1cf1688cefecf44aaaa0015498e8b15
+    sources: []
+  - id: usage-measurement-llm:term:reported-usage
+    sha256: cb5908fd4bde43a94109a1fd3818fdad71d5a98633a575850fc894f4c007c861
+    sources: []
+  - id: usage-measurement-llm:term:usage-record
+    sha256: 5892d6e15d3236aed913af5d58a49242d8e0835b7cb12ebdbe8914f21a9e4ac3
+    sources: []
+  - id: usage-rating-gpu:bounded-context:usage-rating-gpu
+    sha256: 82064377df23af2c6e65ad92a578fd179ded79dd3c05c8ab4096135972b8db02
+    sources: []
+  - id: usage-rating-gpu:context-relationship:compute-listing
+    sha256: e6db0c8adf4abbba13933cccbe6c4ab41d840b88ec4055131b219547ab98a84f
+    sources: []
+  - id: usage-rating-gpu:context-relationship:usage-measurement-gpu
+    sha256: 6c784fa192df6321d14eb12dd7f8bc7c3d931c33902faece0d2c008158f1cde4
+    sources: []
+  - id: usage-rating-gpu:domain-event:usage-rated
+    sha256: 237958195e402d5d1cab45980de3333118b22998503736228ab7fff96cadaeca
+    sources: []
+  - id: usage-rating-gpu:term:rated-charge
+    sha256: 6b3480d011f5d4b2df97ccc0db1a8115e3a47fb7a6dd0d1d36df3b86e2ebd87a
+    sources: []
+  - id: usage-rating-llm:bounded-context:usage-rating-llm
+    sha256: eba04b9bd4a7eab7110617dd7f4802e5e6e249e55516d246d98773752c96a6bd
+    sources: []
+  - id: usage-rating-llm:context-relationship:llm-listing
+    sha256: b8d4cf80e27e12b2e0a0913ec6b7ad60ca651793eab3d7c0660a9946280a6080
+    sources: []
+  - id: usage-rating-llm:context-relationship:usage-measurement-llm
+    sha256: 7c29af5675c100c4b08a33d2068182bbc938fd530a60a7c16673bbf665445772
+    sources: []
+  - id: usage-rating-llm:domain-event:usage-rated
+    sha256: b3c21927e94fcb641c691e41aabf1b4c13f795816253062a32985bd2af3cae20
+    sources: []
+  - id: usage-rating-llm:term:rated-charge
+    sha256: 5ee3c2bb59d15b406992499cf2365231fb6fc9266bcdb654a8a16e93f3384df9
+    sources: []
+evidence:
+  - artifactId: balance-management:verification:business-suite
+    evidenceSha256: 8929497c960cc8b53a443fa62ced12dbb6f50b1e03068ac8ffaeab9287c2fbd6
+  - artifactId: balance-management:verification:executor-suite
+    evidenceSha256: d9fe270e140004dc9abe139b2d71b63f9785975aa187df46903a5fbf440b29d0
+  - artifactId: balance-management:verification:infrastructure-suite
+    evidenceSha256: 395527af027fa163a01edbfaa5055aac3ec6f641add5113b5a81b45d1b9be942

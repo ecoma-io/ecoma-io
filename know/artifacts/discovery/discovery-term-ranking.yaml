@@ -1,0 +1,15 @@
+id: discovery:term:ranking
+kind: term
+title: ranking
+context: discovery
+status: approved
+summary: Thứ tự sắp xếp result set; implementation, không phải boundary.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

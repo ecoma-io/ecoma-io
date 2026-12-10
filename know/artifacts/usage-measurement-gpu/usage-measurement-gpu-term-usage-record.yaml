@@ -1,0 +1,16 @@
+id: usage-measurement-gpu:term:usage-record
+kind: term
+title: usage-record
+context: usage-measurement-gpu
+status: approved
+summary: Bản ghi usage theo duration từ platform-side agent — căn cứ chốt tiền
+  duy nhất (F-56).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

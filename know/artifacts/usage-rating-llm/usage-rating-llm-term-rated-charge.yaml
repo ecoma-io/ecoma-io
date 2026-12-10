@@ -1,0 +1,15 @@
+id: usage-rating-llm:term:rated-charge
+kind: term
+title: rated-charge
+context: usage-rating-llm
+status: approved
+summary: Khoản charge đã áp giá cho một usage record.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

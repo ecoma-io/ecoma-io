@@ -1,0 +1,15 @@
+id: compute-supply:term:agent
+kind: term
+title: agent
+context: compute-supply
+status: approved
+summary: 'Platform-side agent cài trên host: báo metrics, thực thi measurement.'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

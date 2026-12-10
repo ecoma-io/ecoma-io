@@ -1,0 +1,19 @@
+id: balance-management:context-relationship:incentive-program
+kind: context-relationship
+title: incentive-program -> balance-management
+context: balance-management
+status: approved
+summary: Reward Credited ghi vào Balance (P-D22).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

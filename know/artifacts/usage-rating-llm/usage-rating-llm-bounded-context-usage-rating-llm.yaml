@@ -1,0 +1,22 @@
+id: usage-rating-llm:bounded-context:usage-rating-llm
+kind: bounded-context
+title: Usage Rating (LLM)
+context: usage-rating-llm
+status: approved
+summary: Áp giá PPR/PPT (peak/off-peak, minimum fee) vào Usage Record → Rated
+  Charge; giá input từ LLM Listing.
+relations:
+  - type: implements
+    target: ecoma:subdomain:llm
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: settlement:term:earning-credit
+kind: term
+title: earning-credit
+context: settlement
+status: approved
+summary: Khoản earning ghi vào Earning Balance (net-of-fee).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

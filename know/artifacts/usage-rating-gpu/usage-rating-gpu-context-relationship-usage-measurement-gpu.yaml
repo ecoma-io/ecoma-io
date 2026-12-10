@@ -1,0 +1,19 @@
+id: usage-rating-gpu:context-relationship:usage-measurement-gpu
+kind: context-relationship
+title: usage-measurement-gpu -> usage-rating-gpu
+context: usage-rating-gpu
+status: approved
+summary: Usage Record stream là input rating (AR-05).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

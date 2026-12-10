@@ -1,0 +1,15 @@
+id: llm-listing:term:peak-off-peak-pricing
+kind: term
+title: peak-off-peak-pricing
+context: llm-listing
+status: approved
+summary: Khung giá giờ cao điểm/giờ thấp điểm.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

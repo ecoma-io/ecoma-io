@@ -1,0 +1,21 @@
+id: communication-preferences:bounded-context:communication-preferences
+kind: bounded-context
+title: Communication Preferences
+context: communication-preferences
+status: approved
+summary: 'Preference per subject: opt-in/out.'
+relations:
+  - type: implements
+    target: ecoma:subdomain:communication
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

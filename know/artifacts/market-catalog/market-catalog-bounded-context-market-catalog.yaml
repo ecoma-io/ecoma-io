@@ -1,0 +1,22 @@
+id: market-catalog:bounded-context:market-catalog
+kind: bounded-context
+title: Market Catalog
+context: market-catalog
+status: approved
+summary: Danh mục tổng hợp phía marketplace, conformist tiêu Offer Published +
+  published offer terms từ các offering contexts (P-D18).
+relations:
+  - type: implements
+    target: ecoma:subdomain:marketplace
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

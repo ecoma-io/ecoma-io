@@ -1,0 +1,15 @@
+id: consent-evidence:term:consent-artifact
+kind: term
+title: consent-artifact
+context: consent-evidence
+status: approved
+summary: 'Bằng chứng append-only: subject consent vào một policy version (F-26).'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

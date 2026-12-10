@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "executor-primitives",
+  "sourceRoot": "libs/foundation/executor-primitives/src",
+  "projectType": "library",
+  "tags": ["context:kernel", "kind:foundation", "layer:executor"],
+  "metadata": {
+    "description": "Executor-primitives kernel: logical CQRS contracts, transaction boundary and event dispatch ports.",
+    "purpose": "Define the Executor-layer contracts every Ecoma bounded context's use cases implement.",
+    "responsibilities": [
+      "Define Command and Query contracts with distinct discriminators.",
+      "Define command and query handler contracts returning Result.",
+      "Define the callback-based UnitOfWork transaction boundary.",
+      "Define domain event dispatch, clock and identifier ports."
+    ],
+    "nonResponsibilities": [
+      "No domain rules, invariants or aggregate behaviour.",
+      "No bus, broker, database, read model or framework adapter.",
+      "No composition or wiring; the Application layer owns it.",
+      "No knowledge engine or artifact model."
+    ]
+  }
+}

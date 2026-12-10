@@ -1,0 +1,15 @@
+id: settlement:term:revenue-record
+kind: term
+title: revenue-record
+context: settlement
+status: approved
+summary: Doanh thu provider ghi nhận per-consumption.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

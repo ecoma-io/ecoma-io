@@ -1,0 +1,21 @@
+id: market-catalog:context-relationship:compute-listing
+kind: context-relationship
+title: compute-listing -> market-catalog
+context: market-catalog
+status: approved
+summary: Offer Published → catalog entry (P-D18).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: published-language
+  contractOwner: upstream
+  translation: Published offer terms của Compute Listing là PL mà Market Catalog
+    conformist tiêu
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

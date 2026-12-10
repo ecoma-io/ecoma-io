@@ -1,0 +1,23 @@
+id: ecoma:domain-vision:ecoma-marketplace-platform
+kind: domain-vision
+title: Ecoma Marketplace Platform Vision
+context: ecoma
+status: approved
+summary: 'Ecoma là thị trường hai phía cho API LLM và năng lực GPU, vận hành với
+  tư cách Merchant of Record. Nơi Ecoma đặt mô hình hóa sâu và đầu tư mạnh nhất
+  là bốn năng lực core: tổ chức thị trường, quan hệ cung ứng, nền tảng LLM và
+  nền tảng GPU. Vận hành tài chính ba bên là năng lực supporting: cần thiết và
+  tự xây theo cơ chế riêng của marketplace (nhiều loại phí, T+30, chuyển đổi
+  earning→usage) nhưng không tạo lợi thế cạnh tranh — đối thủ làm tốt hơn khiến
+  mình mất margin, không mất khách. Các năng lực supporting được xây riêng nhưng
+  không khác biệt hóa; các năng lực generic được xây theo mẫu hình tiêu chuẩn
+  hiện có và nhận mức đầu tư kỹ thuật và ưu tiên thấp hơn core.'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

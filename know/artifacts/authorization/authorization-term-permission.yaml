@@ -1,0 +1,15 @@
+id: authorization:term:permission
+kind: term
+title: permission
+context: authorization
+status: approved
+summary: Quyền được check tập trung qua relation tuples (B-D08).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

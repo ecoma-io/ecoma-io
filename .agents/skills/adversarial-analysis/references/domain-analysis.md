@@ -1,6 +1,6 @@
 # Domain analysis
 
-Use for business/domain discovery and DDD strategic or tactical design.
+Use for business/domain discovery and DDD strategic or tactical design. For domain division, subdomain classification, bounded-context boundaries, and context maps, apply `ddd-strategic-design.md`.
 
 Challenge:
 
@@ -17,4 +17,4 @@ Construct concrete business scenarios, state transitions, exceptions, and confli
 
 Do not force a microservice, aggregate, event, or bounded context where the domain evidence does not justify it.
 
-Output: glossary conflicts, candidate boundaries, invariants, scenarios, context relationships, and unresolved domain questions.
+Output: glossary conflicts, candidate boundaries, invariants, scenarios, context relationships, and unresolved domain questions. This output is the raw material of a discovery session — route its candidate concepts into `know/` proposals through the `knowledge-engine` skill (its Step 0 defines the session-to-artifact mapping).

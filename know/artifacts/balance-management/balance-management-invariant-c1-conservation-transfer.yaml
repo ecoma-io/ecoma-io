@@ -1,0 +1,31 @@
+id: balance-management:invariant:c1-conservation-transfer
+kind: invariant
+title: Conservation transfer
+context: balance-management
+status: approved
+summary: Mỗi conservation transfer trừ đúng amount khỏi Earnings root và cộng
+  đúng amount vào Usage root trong một transaction; tổng tiền bảo toàn sau
+  commit.
+relations: []
+sourceMappings:
+  - role: convert
+    path: libs/contexts/balance-management/business/src/conservation-transfer.ts
+    symbol: convertToUsage
+  - role: settle
+    path: libs/contexts/balance-management/business/src/conservation-transfer.ts
+    symbol: settleClaimAdjustment
+invariant:
+  statement: 'convertToUsage và settleClaimAdjustment chạy trong một transaction
+    duy nhất: trừ bên cho và cộng bên nhận cùng một amount; guard
+    DomainIntegrityError chặn one-sided application và conservation probe đối
+    chiếu tổng trước commit.'
+  scope: Một cặp root (EarningsAccount + UsageAccount) trong một transaction của
+    domain service conservation-transfer.
+  guarantee: transactional
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

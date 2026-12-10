@@ -1,0 +1,15 @@
+id: llm-listing:term:pay-per-tokens
+kind: term
+title: pay-per-tokens
+context: llm-listing
+status: approved
+summary: Giá theo token (PPT).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

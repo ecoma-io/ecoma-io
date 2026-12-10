@@ -1,0 +1,29 @@
+id: balance-management:business-rule:p5-claim-resolution
+kind: business-rule
+title: p5-claim-resolution
+context: balance-management
+status: approved
+summary: 'Policy P5: ClaimResolved binary — upheld -> settle-claim-adjustment
+  (transfer ngược), rejected -> release-lot-hold. Deadline hard <= ngày dùng +
+  14 thuộc Dispute; trễ là vi phạm hợp đồng, backstop keep-money giữ lot.'
+relations:
+  - type: reacts-to
+    target: dispute-decision:domain-event:claim-resolved
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: issues
+    target: balance-management:command:settle-claim-adjustment
+    provenance: *a1
+  - type: issues
+    target: balance-management:command:release-lot-hold
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

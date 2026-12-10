@@ -1,0 +1,15 @@
+id: llm-listing:term:model-capability
+kind: term
+title: model-capability
+context: llm-listing
+status: approved
+summary: 'Năng lực model: Vision, Tool Call.'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

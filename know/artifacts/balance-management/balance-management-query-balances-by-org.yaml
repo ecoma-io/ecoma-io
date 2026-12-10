@@ -1,0 +1,19 @@
+id: balance-management:query:balances-by-org
+kind: query
+title: balances-by-org
+context: balance-management
+status: approved
+summary: Usage balance + usage debt + earning balance + payable balance theo ORG
+  tại thời điểm query; input của cửa chặn tiêu thêm ở Inference Access.
+relations: []
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/query-handlers.ts
+    symbol: createBalancesByOrgHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

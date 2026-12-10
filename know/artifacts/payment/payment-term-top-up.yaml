@@ -1,0 +1,15 @@
+id: payment:term:top-up
+kind: term
+title: top-up
+context: payment
+status: approved
+summary: Nạp tiền vào Usage Balance của Consumer ORG.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

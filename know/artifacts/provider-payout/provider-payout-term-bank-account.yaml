@@ -1,0 +1,15 @@
+id: provider-payout:term:bank-account
+kind: term
+title: bank-account
+context: provider-payout
+status: approved
+summary: Tài khoản ngân hàng đã khớp KYC provider (F-39).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

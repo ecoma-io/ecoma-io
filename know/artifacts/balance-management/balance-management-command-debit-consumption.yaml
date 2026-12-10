@@ -1,0 +1,25 @@
+id: balance-management:command:debit-consumption
+kind: command
+title: debit-consumption
+context: balance-management
+status: approved
+summary: Trừ rated charge khỏi Usage Balance; âm = Usage Debt; không tự chặn khi
+  <= 0 (cửa chặn thuộc Inference Access).
+relations:
+  - type: targets
+    target: balance-management:aggregate:usage-account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+    symbol: createDebitConsumptionHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

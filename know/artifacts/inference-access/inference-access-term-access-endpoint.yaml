@@ -1,0 +1,15 @@
+id: inference-access:term:access-endpoint
+kind: term
+title: access-endpoint
+context: inference-access
+status: approved
+summary: Endpoint consumer gọi để dùng inference.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

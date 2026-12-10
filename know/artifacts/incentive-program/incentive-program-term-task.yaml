@@ -1,0 +1,15 @@
+id: incentive-program:term:task
+kind: term
+title: task
+context: incentive-program
+status: approved
+summary: Nhiệm vụ trong chương trình, hoàn thành cho reward.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

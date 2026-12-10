@@ -1,0 +1,21 @@
+id: compliance-policy:bounded-context:compliance-policy
+kind: bounded-context
+title: Compliance Policy
+context: compliance-policy
+status: approved
+summary: Quy tắc compliance versioned (Policy Rule, Policy Version).
+relations:
+  - type: implements
+    target: ecoma:subdomain:trust-compliance
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

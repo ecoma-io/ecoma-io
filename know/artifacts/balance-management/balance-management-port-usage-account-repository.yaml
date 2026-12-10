@@ -1,0 +1,19 @@
+id: balance-management:port:usage-account-repository
+kind: port
+title: Usage Account Repository
+context: balance-management
+status: approved
+summary: Load/save UsageAccount theo orgId kèm optimistic version; adapter thật
+  bổ sung unique constraint cho event id tiền vào.
+relations: []
+sourceMappings:
+  - role: repository
+    path: libs/contexts/balance-management/business/src/repository.ts
+    symbol: UsageAccountRepository
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

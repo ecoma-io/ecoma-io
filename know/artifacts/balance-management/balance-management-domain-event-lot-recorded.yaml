@@ -1,0 +1,16 @@
+id: balance-management:domain-event:lot-recorded
+kind: domain-event
+title: lot-recorded
+context: balance-management
+status: approved
+summary: 'Settlement lot ghi vào Earnings Account: lotId, settlementDate,
+  netAmount. Producer: Settlement (policy P1).'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

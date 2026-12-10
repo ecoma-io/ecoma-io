@@ -1,0 +1,15 @@
+id: pricing:term:waiver
+kind: term
+title: waiver
+context: pricing
+status: approved
+summary: Quyết định miễn/giảm phí theo eligibility (P-D26).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

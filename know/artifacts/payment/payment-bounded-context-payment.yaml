@@ -1,0 +1,22 @@
+id: payment:bounded-context:payment
+kind: bounded-context
+title: Payment
+context: payment
+status: approved
+summary: 'Payment lifecycle: top-up vào Usage Balance của Consumer ORG; refund
+  không cash-out — hoàn về balance (F-35).'
+relations:
+  - type: implements
+    target: ecoma:subdomain:financial
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

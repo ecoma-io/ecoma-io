@@ -1,0 +1,16 @@
+id: identity:term:suspension
+kind: term
+title: suspension
+context: identity
+status: approved
+summary: Trạng thái dừng đảo ngược được; cascade freeze chủ thể owned + revoke
+  session/token/credential (F-63).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,24 @@
+id: balance-management:scenario:s10-conversion-identity-gate
+kind: scenario
+title: s10-conversion-identity-gate
+context: balance-management
+status: approved
+summary: Convert khác ultimate identity bị chặn boundary.identity-mismatch.
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc11-convert-earning
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: exercises
+    target: balance-management:invariant:c9-identity-owner-gate
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -24,6 +24,7 @@ Load only the references relevant to the target:
 - `references/finding-classification.md` — severity and finding quality.
 - `references/correctness.md` — behavioral correctness.
 - `references/architecture.md` — boundaries and dependencies.
+- `references/ddd-strategic-design.md` — domain splits, subdomain classification, bounded-context boundaries, and context maps.
 - `references/security.md` — security review.
 - `references/reliability-data.md` — reliability and data safety.
 - `references/operations.md` — rollout, rollback, performance envelope, cost, operability, and misuse resistance.

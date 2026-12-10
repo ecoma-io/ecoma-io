@@ -1,0 +1,15 @@
+id: communication-preferences:term:preference
+kind: term
+title: preference
+context: communication-preferences
+status: approved
+summary: Lựa chọn opt-in/out của subject per loại thông báo.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

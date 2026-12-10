@@ -1,0 +1,25 @@
+id: balance-management:invariant:c4-payout-once
+kind: invariant
+title: Payout once per lot
+context: balance-management
+status: approved
+summary: Mỗi lot payout đúng một lần; payout batch replay trả applied:false.
+relations: []
+sourceMappings:
+  - role: payout
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount.payDueLots
+invariant:
+  statement:
+    payDueLots đặt paidOut trên từng lot trong cùng transaction với event
+    lot-paid-out; payoutBatchId dedupe qua appliedEventIds; adjustLotForClaim
+    chặn fail-closed lot đã payout (earnings.lot-already-paid).
+  scope: 'Một EarningsAccount instance: paidOut flag từng lot + dedupe payoutBatchId.'
+  guarantee: transactional
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

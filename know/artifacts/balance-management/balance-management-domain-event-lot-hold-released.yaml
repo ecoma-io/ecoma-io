@@ -1,0 +1,16 @@
+id: balance-management:domain-event:lot-hold-released
+kind: domain-event
+title: lot-hold-released
+context: balance-management
+status: approved
+summary: 'Claim bị rejected hoặc rút: phần hold được trả lại lot; không map vào
+  transaction log.'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

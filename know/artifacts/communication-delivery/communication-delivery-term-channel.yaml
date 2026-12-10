@@ -1,0 +1,15 @@
+id: communication-delivery:term:channel
+kind: term
+title: channel
+context: communication-delivery
+status: approved
+summary: Kênh gửi (email/push/...).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

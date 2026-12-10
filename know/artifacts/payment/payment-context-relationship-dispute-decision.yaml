@@ -1,0 +1,19 @@
+id: payment:context-relationship:dispute-decision
+kind: context-relationship
+title: dispute-decision -> payment
+context: payment
+status: approved
+summary: Refund instruction (to balance) của Dispute Decision (F-35).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

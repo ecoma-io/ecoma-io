@@ -1,0 +1,16 @@
+id: balance-management:domain-event:lot-adjusted
+kind: domain-event
+title: lot-adjusted
+context: balance-management
+status: approved
+summary: 'Claim upheld: lot giảm đúng upheldAmount, hold giảm theo (bên trừ của
+  refund transfer); event id = adjustmentId.'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,15 @@
+id: identity:term:email-binding
+kind: term
+title: email-binding
+context: identity
+status: approved
+summary: Ràng buộc 1 email ↔ ≤1 Account; email change giữ identity/history (F-61/F-64).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

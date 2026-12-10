@@ -1,0 +1,27 @@
+id: ecoma:subdomain:audit
+kind: subdomain
+title: audit
+context: ecoma
+status: approved
+summary: Subdomain audit of Ecoma (tier generic); vector 13/13 ratified by
+  domain expert (P-D35).
+relations:
+  - type: documents
+    target: ecoma:domain-vision:ecoma-marketplace-platform
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+classification:
+  tier: generic
+  evidence: 'P-D06/P-D35: audit trail + evidence retention theo mẫu hình chuẩn
+    platform-action evidence (F-26).'
+  classifiedAt: 2026-12-11
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

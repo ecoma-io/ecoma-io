@@ -1,0 +1,18 @@
+id: provider-payout:context-relationship:balance-management
+kind: context-relationship
+title: balance-management -> provider-payout
+context: provider-payout
+status: approved
+summary: Payable availability sau T+30 mở quyền Withdrawal Request (F-39).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

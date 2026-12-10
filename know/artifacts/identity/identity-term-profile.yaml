@@ -1,0 +1,15 @@
+id: identity:term:profile
+kind: term
+title: profile
+context: identity
+status: approved
+summary: Thông tin hồ sơ gắn với account.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

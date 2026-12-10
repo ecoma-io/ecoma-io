@@ -1,0 +1,19 @@
+id: pricing:context-relationship:incentive-program
+kind: context-relationship
+title: incentive-program -> pricing
+context: pricing
+status: approved
+summary: Program eligibility điều khiển waiver application (P-D26).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

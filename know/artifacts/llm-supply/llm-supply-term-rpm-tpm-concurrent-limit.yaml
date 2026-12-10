@@ -1,0 +1,15 @@
+id: llm-supply:term:rpm-tpm-concurrent-limit
+kind: term
+title: rpm-tpm-concurrent-limit
+context: llm-supply
+status: approved
+summary: Giới hạn requests/phút, tokens/phút, số request đồng thời của upstream.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

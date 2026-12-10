@@ -1,0 +1,22 @@
+id: incentive-program:domain-event:reward-credited
+kind: domain-event
+title: reward-credited
+context: incentive-program
+status: approved
+summary: Reward được cấp cho consumer ORG; balance-management tiêu bằng policy
+  P3 -> credit-reward. Published contract; producer designed-later.
+relations:
+  - type: documents
+    target: incentive-program:bounded-context:incentive-program
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

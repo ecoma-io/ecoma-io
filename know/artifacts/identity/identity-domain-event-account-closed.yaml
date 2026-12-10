@@ -1,0 +1,23 @@
+id: identity:domain-event:account-closed
+kind: domain-event
+title: account-closed
+context: identity
+status: approved
+summary: ORG/account bị đóng; balance-management tiêu bằng policy P7 ->
+  charge-off-debt (nợ còn lại thành chi phí hấp thụ). Published contract;
+  producer designed-later.
+relations:
+  - type: documents
+    target: identity:bounded-context:identity
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

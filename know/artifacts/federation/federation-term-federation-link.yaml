@@ -1,0 +1,15 @@
+id: federation:term:federation-link
+kind: term
+title: federation-link
+context: federation
+status: approved
+summary: Liên kết identity với IdP ngoài qua OIDC/OAuth2/JWKS.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

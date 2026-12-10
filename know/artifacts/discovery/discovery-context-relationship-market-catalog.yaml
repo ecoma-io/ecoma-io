@@ -1,0 +1,18 @@
+id: discovery:context-relationship:market-catalog
+kind: context-relationship
+title: market-catalog -> discovery
+context: discovery
+status: approved
+summary: Discovery query trên catalog entries; cùng domain Marketplace.
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

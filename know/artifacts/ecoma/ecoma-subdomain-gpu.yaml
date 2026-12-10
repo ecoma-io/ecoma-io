@@ -1,0 +1,27 @@
+id: ecoma:subdomain:gpu
+kind: subdomain
+title: gpu
+context: ecoma
+status: approved
+summary: Subdomain gpu of Ecoma (tier core); vector 13/13 ratified by domain
+  expert (P-D35).
+relations:
+  - type: documents
+    target: ecoma:domain-vision:ecoma-marketplace-platform
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+classification:
+  tier: core
+  evidence: 'P-D06/P-D35: tổng hợp supply GPU, độ tin cậy provisioning và giá đa
+    thành phần là cạnh tranh trực tiếp với vast.ai-like.'
+  classifiedAt: 2026-12-11
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

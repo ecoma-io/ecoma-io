@@ -1,0 +1,19 @@
+id: message-composition:context-relationship:llm-listing
+kind: context-relationship
+title: llm-listing -> message-composition
+context: message-composition
+status: approved
+summary: Notification requests (Offer Approved) (AR-06).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'
