@@ -39,15 +39,26 @@ canonical files, so even the first artifact enters as a proposal (Step 2).
 | `know/proposals/**`               | Proposed artifacts and relations | The CLI (`propose`, `link`, `scan --propose`, `reconcile`), then a human promotes |
 | `know/evidence/*.yaml`            | Sealed verification evidence     | The CLI (`evidence record`) only                                                  |
 | `know/baselines/*.yaml`           | Immutable baseline snapshots     | The CLI (`baseline create`) only                                                  |
+| `know/adoption.yaml`              | Baseline adoption records        | The CLI (`baseline adopt`) only, on a human decision                              |
 
 An artifact is a typed node with a semantic id `context:kind:name`, a kind
 from the closed list (bounded-context, subdomain, module, aggregate, entity,
-value-object, invariant, domain-event, domain-service, port, use-case, command,
-query, architecture-decision, layer-contract, verification), a status
-(draft/proposed/approved/deprecated), a summary, relations, source mappings and
-provenance. The schema, the semantic checks and the relation types live in
-`libs/engineering/knowledge-model/src/artifact.ts` — read it before authoring;
-it is schema and checks only, the authoring procedure is this skill.
+value-object, invariant, domain-event, domain-service, port, use-case,
+command, query, architecture-decision, layer-contract, verification,
+domain-vision, context-relationship, term, scenario, business-rule), a status
+(draft, proposed, reviewed, approved, deprecated, superseded, rejected), a
+summary, relations, source mappings and provenance. Kind-specific structured
+specs are enforced per kind: `verification` on verification artifacts,
+`invariant` (statement, scope, guarantee, detection for eventual ones) on
+invariants, `classification` (tier with evidence) on subdomains, `lifecycle`
+(states and transitions) on aggregates and `relationship` (pattern and
+options) on context relationships. `supersededBy` names the replacing
+artifact and is required exactly when `status` is `superseded` — replacement
+is a new artifact plus a `replaces` edge, never an in-place rewrite of
+approved content. The schema, the semantic checks and the relation types live
+in `libs/engineering/knowledge-model/src/artifact.ts` (graph-level rules in
+`graph.ts`) — read them before authoring; the authoring procedure is this
+skill.
 
 ## Step 0 — Discover the domain
 
@@ -95,7 +106,8 @@ exists only as a proposal. Validation fails closed: a missing `know/artifacts`
 directory or an unreadable file is a finding, not an empty result.
 
 Once the first baseline exists, wire exactly these three checks into CI —
-`validate`, `impact --fail-on-impact` and `baseline verify --latest`; the gate
+`validate`, `impact --fail-on-impact` and `baseline verify` (`--latest`
+before the first adoption, `--adopted` after it); the gate
 catches corruption and staleness, it does not attest authorship. `baseline
 create` prints this reminder (`followUps`) every time it runs, so the trigger
 is the first baseline itself.
@@ -125,11 +137,25 @@ draft overwrites the proposal for the same id. Artifact rules:
   CLI enforces this with a TypeScript AST for `.ts`, `.mts` and
   `.cts`; for other extensions (including `.tsx`, Go, Rust) it falls back to
   word-boundary matching, so verify the symbol by reading the file yourself.
-- Relations point at semantic ids and use a relation type from the closed list.
-  Prefer `contains` for structural membership, `documents` for knowledge about a
-  subject, `depends-on` for a runtime/logical dependency, `implements` for a
-  port or layer contract, `verifies` for verification artifacts, `refines` for
-  more precise knowledge and `replaces` for supersession.
+- Relations point at semantic ids and use a relation type from the closed
+  list. Prefer `contains` for structural membership, `documents` for
+  knowledge about a subject, `depends-on` for a runtime/logical dependency,
+  `implements` for a port, layer contract, capability or business rule,
+  `verifies` for verification artifacts, `refines` for more precise
+  knowledge and `replaces` for supersession. The directed edges added for
+  design workflows are `upstream-of` (bounded context serves another),
+  `enforces` (aggregate enforces an invariant), `emits` (aggregate records a
+  domain event), `targets` (command changes an aggregate), `reacts-to`
+  (rule reacts to an event), `issues` (rule issues a command), `violates`
+  and `exercises` (scenario probes an invariant or walks a use case),
+  `handles` (use case handles a command) and `names` (term names a
+  concept). Graph-level rules apply: `verifies` only from verification
+  artifacts, `replaces` only within one kind and acyclically, `upstream-of`
+  only between bounded contexts, and `supersededBy` must be answered by a
+  `replaces` edge on the successor. Relations may carry per-relation
+  `provenance` (origin `authored`/`generated`/`derived`, author, recordedAt)
+  — the CLI stamps what it writes, drafts are stamped on `propose`, and an
+  unstamped relation inherits the artifact's provenance.
 - Summaries are business meaning, not restatements of the code.
 
 Then run `validate`, `graph` and `inspect <artifact-id>`:
@@ -241,12 +267,15 @@ anchor, so an actor who can rewrite both the artifact and the evidence can
 recompute it. Record evidence only after the tests really pass — never write
 or edit an evidence file by hand.
 
-## Step 6 — Baseline and reconcile drift
+## Step 6 — Baseline, adopt and reconcile drift
 
 ```bash
-pnpm exec tsx tools/cli/knowledge/index.ts baseline create <baseline-name>
+pnpm exec tsx tools/cli/knowledge/index.ts baseline create <baseline-name> [--by <creator>]
 pnpm exec tsx tools/cli/knowledge/index.ts baseline verify <baseline-name>
 pnpm exec tsx tools/cli/knowledge/index.ts baseline verify --latest
+pnpm exec tsx tools/cli/knowledge/index.ts baseline verify --adopted
+pnpm exec tsx tools/cli/knowledge/index.ts baseline adopt <baseline-name> --by <adopter>
+pnpm exec tsx tools/cli/knowledge/index.ts baseline status
 pnpm exec tsx tools/cli/knowledge/index.ts reconcile
 pnpm exec tsx tools/cli/knowledge/index.ts summary <baseline-name>
 ```
@@ -254,11 +283,26 @@ pnpm exec tsx tools/cli/knowledge/index.ts summary <baseline-name>
 A baseline is an immutable snapshot of artifact fingerprints, source
 fingerprints and evidence state; `baseline create` refuses to overwrite an
 existing name and refuses to run while canonical knowledge has findings,
-duplicate ids, unresolved relations or stale evidence. `baseline verify`
-(reports added, removed, changed and unresolved artifacts plus stale evidence,
-exits non-zero on drift) also detects any hand-edited canonical artifact —
-its fingerprint no longer matches the recorded one — and `--latest` verifies
-the newest baseline by creation time. `reconcile` compares artifacts against
+duplicate ids, unresolved relations, graph semantic findings or stale
+evidence. The creator is recorded on the baseline (`--by`, default
+`agent`). `baseline verify` (reports added, removed, changed and unresolved
+artifacts plus stale evidence, exits non-zero on drift) also detects any
+hand-edited canonical artifact — its fingerprint no longer matches the
+recorded one — and `--latest` verifies the newest baseline by creation time.
+
+Adoption is the governance act that names one verified baseline as the
+active reference: `baseline adopt` verifies first and refuses a failing
+baseline, requires an explicit `--by` adopter, and appends a record to
+`know/adoption.yaml`; the last record wins and `baseline status` shows it
+next to the latest baseline. `baseline verify --adopted` verifies the
+adopted baseline — once adoption exists, this is the CI gate (with
+`validate` and `impact --fail-on-impact`). The change flow on drift: fix the
+code or propose knowledge corrections, get them approved, re-record
+evidence, `baseline create` a new snapshot and adopt it. Adopting a
+different baseline is how the active reference moves; baseline files
+themselves are never rewritten.
+
+`reconcile` compares artifacts against
 the real tree and writes proposals for mapped files or symbols that no longer
 exist — it never edits canonical artifacts and never approves anything.
 Unmapped semantic ids in source are found by `source scan --propose`; a test
@@ -291,5 +335,6 @@ A knowledge change is done when:
    unexpected `unknown` path.
 4. Every touched verification artifact has fresh evidence from `evidence
 record` and `evidence check` exits 0.
-5. `baseline verify --latest` is clean, or the drift is explained by an
-   approved change and a new baseline was created.
+5. `baseline verify --adopted` (or `--latest` when nothing is adopted yet)
+   is clean, or the drift is explained by an approved change and a new
+   baseline was created and adopted.
