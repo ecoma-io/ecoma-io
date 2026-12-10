@@ -37,12 +37,14 @@ behaviour to fill a slice.
 - Every state transition is a method on the domain object that returns
   `Result<T, DomainError>`. Do not add setters, public mutable fields, or
   anemic data bags with logic in the executor.
-- Constructors and factory methods validate input and return `Result`.
+- Constructors do not return values; validate input in static factory methods
+  that return `Result`, and keep a `throw` only for programming errors.
   Persistence reads use an explicit `static reconstitute(state, version)`.
-- The aggregate version advances only when a mutation records a domain event;
-  a state change that records nothing stays invisible to optimistic
-  concurrency. Every state-changing method records exactly the events it
-  justifies, and every recorded event corresponds to a real transition.
+- The aggregate version advances once per committed state mutation, through
+  `advanceVersion()` — recording a domain event advances it as part of the
+  mutation, and a mutation that emits no event must still advance the version,
+  so optimistic concurrency sees every state change. Every recorded event
+  corresponds to a real transition.
 - Choose exactly one of: entity, value object, aggregate root, domain service,
   specification. Do not add base classes or inheritance beyond the kernels;
   there are no generic repositories and no generic "BaseAggregate".
@@ -71,17 +73,20 @@ behaviour to fill a slice.
 - Logical CQRS only: one database, one transaction. No bus, event bus, event
   sourcing, read-model projection, async messaging or microservice is required
   or implied. Call the handler directly from the application layer.
-- Write handlers own a transaction through `UnitOfWork.withTransaction`.
-  Domain failures return `Result` and still commit nothing that was not
-  written; only a thrown error rolls back.
+- Write handlers own a transaction through `UnitOfWork.withTransaction`: a
+  failed `Result` rolls back every write of that transaction and a thrown
+  error rolls back and propagates — a failed business outcome never leaves
+  partial writes behind.
 - Repository saves carry the aggregate version the handler loaded
   (`save(aggregate, expectedVersion)`); an adapter rejects a stale write with a
   `conflict` `Result` instead of overwriting a concurrent change, never with a
   thrown error, so the handler can surface or retry it.
-- The in-memory `UnitOfWork` is a single-store double: it journals the writes of
-  one active transaction and rejects an overlapping transaction on the same
-  store. Production adapters must map `withTransaction` to a real database
-  transaction with the same single-active-transaction contract.
+- The in-memory `createInMemoryUnitOfWork` from `@workspace/use-case` is a
+  single-store journal: writes go through its `store` inside one active
+  transaction, overlapping transactions are rejected, a successful `Result`
+  commits the journal, and a failed `Result` or a thrown error discards it.
+  Production adapters must map `withTransaction` to a real database
+  transaction with the same single-active-transaction and rollback contract.
 
 ## Step 4 — Ports and adapters
 

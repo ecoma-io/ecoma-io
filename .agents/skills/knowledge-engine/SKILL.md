@@ -120,8 +120,9 @@ draft overwrites the proposal for the same id. Artifact rules:
   must be `kind: aggregate` and `context: <context>`.
 - Every `sourceMappings` entry names a `role` (unique inside the artifact), a
   repository-relative `path` and a `symbol` that is a real declaration in that
-  file. A re-export is not a declaration — link the file that declares the
-  symbol. The CLI enforces this with a TypeScript AST for `.ts`, `.mts` and
+  file — a top-level declaration or a qualified `Class.method` member. A
+  re-export is not a declaration — link the file that declares the symbol. The
+  CLI enforces this with a TypeScript AST for `.ts`, `.mts` and
   `.cts`; for other extensions (including `.tsx`, Go, Rust) it falls back to
   word-boundary matching, so verify the symbol by reading the file yourself.
 - Relations point at semantic ids and use a relation type from the closed list.
@@ -165,9 +166,9 @@ pnpm exec tsx tools/cli/knowledge/index.ts link <artifact-id> --path <repo-relat
 `libs/contexts` and `libs/foundation` only, in `.ts`/`.mts`/`.cts` files only
 (apps, services, jobs, tools, e2e and non-TypeScript languages are not
 scanned). With `--propose` it writes proposals for artifacts that do not exist
-yet. `link` writes a proposal that adds a source mapping plus a
-self-referencing `refines` relation (the proposal refines itself; the
-self-edge is deliberate and harmless in the graph). `link` is idempotent: the
+yet. `link` writes a proposal that adds a source mapping to a copy of the artifact;
+the proposal carries the artifact's own relations and nothing else. `link` is
+idempotent: the
 exact same path, symbol and role is a no-op, the same path and symbol with a
 different role updates that role, and the proposal's `createdAt` stays stable
 across re-links. `link` never edits canonical artifacts and requires the
