@@ -1,6 +1,6 @@
 ---
 name: visual-artifacts
-description: 'Build, validate and inspect Ecoma workspace visual artifacts through the visual-artifacts CLI: codebase maps, evidence-backed reports, security/audit/dependency/quality engineering reports, research and investigation reports, architecture, context, domain-model, flow and timeline maps, lessons, books, scenarios and quizzes, UI catalogs, feature designs, prototypes, accessibility reviews, design-token catalogs, hyperframes and storyboard videos. USE WHEN creating or regenerating any workspace visual artifact, authoring a storyboard JSON document, generating a token or UI component catalog, rendering a hyperframes project or storyboard document to video, validating or inspecting a built artifact, or when the user asks for a visual artifact. EXAMPLES: build a codebase map, a security report, a C4 architecture map or a lesson; validate this map.html; render a hyperframes project or storyboard document to mp4.'
+description: 'Build, validate and inspect Ecoma workspace visual artifacts through the visual-artifacts CLI: codebase maps, evidence-backed reports, security/audit/dependency/quality engineering reports, research and investigation reports, architecture, context, domain-model, flow and timeline maps, lessons, books, scenarios and quizzes, UI catalogs, feature designs, prototypes, accessibility reviews, design-token catalogs, hyperframes and storyboard videos, PR walkthroughs. USE WHEN creating or regenerating any workspace visual artifact, authoring a storyboard JSON document, generating a token or UI component catalog, rendering a hyperframes project or storyboard document to video, walking through the changes of a commit range or pull request, validating or inspecting a built artifact, or when the user asks for a visual artifact. EXAMPLES: build a codebase map, a security report, a C4 architecture map or a lesson; validate this map.html; render a hyperframes project or storyboard document to mp4.'
 ---
 
 # Visual artifacts lifecycle via the CLI
@@ -36,10 +36,11 @@ pnpm exec tsx tools/cli/visual-artifacts/index.ts <command> [args]
   `architecture-assessment`, `architecture-map`, `audit-report`,
   `branching-scenario`, `code-quality-report`, `codebase-map`, `context-map`,
   `dependency-audit`, `design-tokens`, `domain-model`, `feature-design`,
-  `flow-map`, `interactive-book`, `investigation-report`, `lesson`, `quiz`,
-  `report`, `research-report`, `security-report`, `timeline`, `ui-catalog`,
-  `ui-prototype`, `video`; formats `html` and `mp4`; one `(type, html)` pair
-  per html type plus `(video, mp4)`; 11 source types).
+  `flow-map`, `interactive-book`, `investigation-report`, `lesson`,
+  `pr-walkthrough`, `quiz`, `report`, `research-report`, `security-report`,
+  `timeline`, `ui-catalog`, `ui-prototype`, `video`; formats `html` and
+  `mp4`; one `(type, html)` pair per html type plus `(video, mp4)`; 12
+  source types).
 
 ## Step 2 — Choose the artifact type
 
@@ -403,6 +404,48 @@ project to author — the document is the raw payload passed to
 - Nothing in the document may reference external http(s) URLs. Error findings
   abort the build before rendering — nothing is written.
 
+For a `pr-walkthrough`, the artifact is an evidence-backed walkthrough of a
+real git commit range. The payload splits into provenance blocks the adapter
+collects from the repository itself, and the build probes every claim the
+interpretation authors against those facts — a lie fails the build. Collect
+first, then interpret:
+
+- Collect before writing anything: `git log <base>..<head>`,
+  `git diff <base>..<head> --stat`, and for a GitHub pull request
+  `gh pr view <N> --json ...`. Never author from memory or from a summary
+  someone else wrote.
+- Author the interpretation file: a JSON document loaded through
+  `--interpretation` (outside the payload wrapper) with
+  `interpretation_schema_version: 1` and only the sections you actually have
+  content for — `title`, `executive_summary` (`text`, optional `risk_level`,
+  `evidence`, `fact_refs`), `narrative` (entries tied to `commit_oids` with
+  an optional verbatim `quote`), `walkthrough` (ordered steps whose `paths`
+  exist in the change set), `findings` (each with `id`, `title`, `detail`,
+  `severity`, `confidence`, `status`, `evidence`), and optional
+  `focus_requests` (paths to embed as hunks). The file must stay inside the
+  workspace.
+- Honesty rules: `quote` must be a verbatim substring of the cited source —
+  paraphrase goes in `text`, never in `quote`. Every `fact_ref` names a fact
+  the payload carries (`f:<path>` for a changed file, `c:<oid>` for a commit,
+  or a gh row id `rev-NNN`/`cmt-NNN`). Evidence must resolve: commit oids
+  exist in the range's repository, `file` evidence names a file present at
+  the cited revision, and a cited line range intersects the embedded hunks
+  for that file. `focus_requests` paths outside the change set are downgraded
+  with a warning and dropped from focus — list only files that matter to the
+  story. Findings need at least one resolvable evidence entry; `confidence`
+  states what the evidence actually supports.
+- Build-time gates (error findings, exit 1, nothing written): unknown commit
+  or missing file at a revision, line range outside the embedded hunks,
+  quote not verbatim, unknown `fact_ref`, focus file not in the change set,
+  gh-recorded oids diverging from the local range, or a payload above the
+  byte cap — raise `VA_WALK_MAX_PAYLOAD_BYTES` for a genuinely large range,
+  or better, narrow `focus_requests`.
+- Inline sources are forbidden: the type requires the `git-pr` source
+  adapter. An inline wrapper with `artifact_type: "pr-walkthrough"` is
+  rejected with `VA-SOURCE-TYPE-DISALLOWED` at build time, and `validate`
+  re-checks the same rule against the sidecar — there is no path to publish
+  a hand-written payload for this type.
+
 ## Step 3 — Build
 
 Pick the source type, then build:
@@ -434,6 +477,13 @@ Pick the source type, then build:
 - `git-history`: no `<source>` argument; the adapter maps the `git log` of
   the current workspace into a `development-history` timeline — run from the
   repository whose history you want.
+- `git-pr`: no `<source>` argument; the adapter collects the real commit
+  range `--base..--head` from the repository you run from (plus GitHub pull
+  request facts when `gh` is authenticated and `--repository <owner/name>
+--pr <N>` are given — without them the PR facts block is recorded as
+  `collected: false` with the reason and the build still succeeds), then
+  probes the interpretation file against the collected facts. Emits a
+  `pr-walkthrough` payload; requires `--interpretation <file>` (see Step 2).
 - `nx-architecture`: no `<source>` argument; the adapter reads the live Nx
   workspace graph and maps each root bucket (`apps`, `libs`, `tools`,
   `iac`/`infras`, `e2e`) to a software system with the projects as
@@ -463,6 +513,7 @@ pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type git-histor
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type package-graph packages.json --out packages.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type ui-component --out catalog.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type video-storyboard story.storyboard.json --out story.mp4 --format mp4
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type git-pr --base origin/main --head HEAD --interpretation walk.json --out walk.html
 ```
 
 For `research-report` and `investigation-report` payloads, optional URL
@@ -568,6 +619,10 @@ engine version, format, fps, width, height, duration, composition id).
 - Never present a simulated terminal as executed output, never author a
   learning artifact without `learningObjectives`, and never claim LMS
   integration or server-side progress.
+- Never author a `pr-walkthrough` interpretation from unverified memory of
+  the range: collect first, then write, then let the build probe your claims.
+- Never bypass the `git-pr` source gate with an inline wrapper; the gate is
+  the artifact type's provenance contract.
 
 ## Completion criteria
 
