@@ -357,7 +357,7 @@ describe('pr-walkthrough html renderer executed runtime', () => {
       document.querySelector('.va-command-list .va-command')?.textContent,
     ).toBe('pnpm exec nx test visual-artifacts-cli');
     expect(
-      document.querySelector('.va-command-list .va-chip-bucket-pass'),
+      document.querySelector('.va-command-list .va-chip-cmd-pass'),
     ).not.toBeNull();
     const notReviewed = document.querySelectorAll('.va-bullets li');
     expect(notReviewed.length).toBeGreaterThanOrEqual(1);

@@ -25,6 +25,9 @@ const STYLE_CSS = `:root {
   --va-border: #dbe1e8;
   --va-code-bg: #eef1f5;
   --va-accent: #1d4ed8;
+  --va-accent-fg: #ffffff;
+  --va-pass: #166534;
+  --va-fail: #b91c1c;
   --va-add-bg: #eaf7ef;
   --va-del-bg: #fbecec;
   --va-warn-bg: #fff4dc;
@@ -41,6 +44,9 @@ const STYLE_CSS = `:root {
     --va-border: #273344;
     --va-code-bg: #1b2634;
     --va-accent: #93c5fd;
+    --va-accent-fg: #0f172a;
+    --va-pass: #4ade80;
+    --va-fail: #f87171;
     --va-add-bg: #10251a;
     --va-del-bg: #2a1717;
     --va-warn-bg: #2a2210;
@@ -70,9 +76,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .va-chip-bucket-pending { background: #a16207; border-color: transparent; color: #ffffff; }
 .va-chip-bucket-skipping { background: #475569; border-color: transparent; color: #ffffff; }
 .va-chip-bucket-cancel { background: #7c2d12; border-color: transparent; color: #ffffff; }
+.va-chip-cmd-pass { border-color: var(--va-pass); color: var(--va-pass); }
+.va-chip-cmd-fail { border-color: var(--va-fail); color: var(--va-fail); }
 .va-chip-status { background: var(--va-surface); }
-.va-chip-phase { background: var(--va-accent); border-color: transparent; color: #ffffff; }
-.va-chip-step { background: var(--va-accent); border-color: transparent; color: #ffffff; }
+.va-chip-phase { background: var(--va-accent); border-color: transparent; color: var(--va-accent-fg); }
+.va-chip-step { background: var(--va-accent); border-color: transparent; color: var(--va-accent-fg); }
 .va-chip-area { background: var(--va-surface); }
 .va-prov { font-size: 11px; }
 .va-prov-verified { border-style: solid; border-color: var(--va-muted); }
@@ -675,7 +683,7 @@ ${RUNTIME_LIBRARY_JS}
         verification.commands.forEach(function (command) {
           var item = VA.item(
             VA.code(command.name, 'va-command'),
-            VA.chip('exit ' + command.exit_code, command.exit_code === 0 ? 'bucket-pass' : 'bucket-fail'),
+            VA.chip('exit ' + command.exit_code, command.exit_code === 0 ? 'cmd-pass' : 'cmd-fail'),
             command.note === undefined ? undefined : VA.el('span', 'va-muted', command.note)
           );
           if (command.output_sha256 !== undefined) {

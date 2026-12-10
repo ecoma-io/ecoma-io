@@ -5,6 +5,8 @@ export const UI_CHROME_CSS = `:root {
   --va-border: #e2e8f0;
   --va-muted: #475569;
   --va-accent: #1d4ed8;
+  --va-pass: #15803d;
+  --va-fail: #b91c1c;
   color-scheme: light;
 }
 .dark {
@@ -14,6 +16,8 @@ export const UI_CHROME_CSS = `:root {
   --va-border: #1f2937;
   --va-muted: #94a3b8;
   --va-accent: #93c5fd;
+  --va-pass: #4ade80;
+  --va-fail: #f87171;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -51,8 +55,8 @@ body { font-family: system-ui, sans-serif; color: var(--va-fg); background: var(
 .va-severity-serious { background: #c2410c; }
 .va-severity-moderate { background: #a16207; }
 .va-severity-minor { background: #4d7c0f; }
-.va-pass { color: #15803d; font-weight: 700; }
-.va-fail { color: #b91c1c; font-weight: 700; }
+.va-pass { color: var(--va-pass); font-weight: 700; }
+.va-fail { color: var(--va-fail); font-weight: 700; }
 .va-quote { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--va-accent); background: var(--va-bg); font-size: 13px; overflow-wrap: anywhere; }
 .va-quote code { font-family: ui-monospace, monospace; font-size: 12px; }
 .va-disclosure { margin: 8px 0 0; }
