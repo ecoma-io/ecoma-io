@@ -26,10 +26,7 @@ import type { RawTsconfigJsonCache } from '@nx/js/internal';
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 
-import {
-  isInsideExistingProject,
-  isRootProject,
-} from '@workspace/nx-plugin-shared';
+import { isInsideExistingProject } from '@workspace/nx-plugin-shared';
 
 import type * as vite from 'vite';
 import {
@@ -281,13 +278,18 @@ const STATIC_TEST_MANIFESTS = {
   },
 } as const;
 
-// Manifest ở workspace root chỉ là file lẻ khi root chưa được khai báo là
-// project (không có project.json) — gắn target vào đó sẽ tạo project ma.
+// Manifest Go/Rust ở workspace root luôn bị skip vô điều kiện, bất kể root có
+// được khai báo là project hay không: manifest root điển hình là cargo
+// workspace ảo (chỉ `[workspace]`, không `[package]`) — gắn target vào đó sẽ
+// chạy `cargo test` toàn workspace trên project root, trùng với target `test`
+// của từng member. Nhánh tĩnh thuần config object nên không đọc nội dung
+// manifest để phân biệt workspace ảo với package thật ở root, do đó không thể
+// mở ngoại lệ qua `isRootProject`; cùng luật áp dụng cho `go.mod` ở root.
 const skipStaticManifest = (
   context: CreateNodesContext,
   projectRoot: string,
 ): boolean =>
-  !isRootProject(context.workspaceRoot, projectRoot) ||
+  projectRoot === '.' ||
   isInsideExistingProject(context.workspaceRoot, projectRoot);
 
 const staticTestProjects = (
