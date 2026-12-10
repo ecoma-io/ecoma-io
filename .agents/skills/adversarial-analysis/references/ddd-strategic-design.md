@@ -32,12 +32,17 @@ Challenge:
 
 Give every subdomain exactly one dominant label. Classification without recorded evidence and a decision owner is intuition, not analysis.
 
-| Label        | Decision test                                                                                               | Investment rule                                                                                                                              |
-| ------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core         | The business differentiates or competes here; losing it changes strategy; deep domain experts are required. | Best modelers, custom model, most design effort.                                                                                             |
-| Supporting   | Required to operate, custom but not differentiating, low strategic volatility.                              | Simple custom model, competent team, no over-engineering.                                                                                    |
-| Generic      | A mature off-the-shelf or open-source solution covers it without differentiating customization.             | Buy/adopt when truly commodity; building in-house is allowed but earns no differentiation — keep investment minimal, standard patterns only. |
-| Foundational | Technically necessary, not differentiating, but no adequate off-the-shelf solution exists.                  | Use open source first; build only the residual.                                                                                              |
+| Label      | Decision test                                                                                               | Investment rule                                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core       | The business differentiates or competes here; losing it changes strategy; deep domain experts are required. | Best modelers, custom model, most design effort.                                                                                             |
+| Supporting | Required to operate, custom but not differentiating, low strategic volatility.                              | Simple custom model, competent team, no over-engineering.                                                                                    |
+| Generic    | A mature off-the-shelf or open-source solution covers it without differentiating customization.             | Buy/adopt when truly commodity; building in-house is allowed but earns no differentiation — keep investment minimal, standard patterns only. |
+
+Khononov's foundational subdomain — technically necessary, not differentiating,
+with no adequate off-the-shelf substitute — is, in the owner's vocabulary, a
+supporting classification whose evidence records the missing substitute and the
+evolution stage; tier ranks modeling effort and priority, not sourcing, and the
+label set has no fourth entry.
 
 Record supporting evidence on three axes, not one:
 

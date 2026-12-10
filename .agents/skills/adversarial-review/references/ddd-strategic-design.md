@@ -16,7 +16,7 @@ Inspect:
 
 ## Classification
 
-- Every subdomain carries exactly one label: core, supporting, generic, or foundational.
+- Every subdomain carries exactly one label: core, supporting, or generic.
 - Each label cites evidence and a decision owner; core labels are scarce.
 - Differentiation evidence comes from the business side and complexity evidence from engineering; a chart drawn by one group alone does not classify.
 - Each classification records its business-model role (revenue, engagement, compliance) and evolution stage (genesis, custom-built, product, commodity); assessed beliefs are labeled as beliefs.

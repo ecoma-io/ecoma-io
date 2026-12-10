@@ -1,6 +1,6 @@
 # Architecture and boundary review
 
-Use for architecture, module, service, and system changes. For domain splits, subdomain classification, and context-map boundaries, apply `ddd-strategic-design.md`.
+Use for architecture, module, service, and system changes. For strategic-design reviews of domain splits, subdomain classification, and context-map boundaries (when such an artifact exists), apply `ddd-strategic-design.md`.
 
 Inspect:
 
