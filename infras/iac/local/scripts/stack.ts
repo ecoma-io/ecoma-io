@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { deploymentSlug, localSchema } from '@workspace/deployment-id';
 
 import { worktreeRootFrom } from '../src/paths';
+import { requirePreviewImageId, stackSubcommand } from '../src/stack-cli';
 
 const scriptDir = path.resolve(fileURLToPath(new URL('.', import.meta.url)));
 const programDir = path.resolve(scriptDir, '..');
@@ -28,6 +29,7 @@ const runPulumi = (args: string[]): number => {
 const ensureStack = (): void => {
   const selected = spawnSync('pulumi', ['stack', 'select', stack], {
     cwd: programDir,
+    stdio: ['ignore', 'pipe', 'inherit'],
   });
   if ((selected.status ?? 1) !== 0) {
     process.exit(runPulumi(['stack', 'init', stack]));
@@ -39,7 +41,10 @@ const tagPreviewImage = (): void => {
   if (!fs.existsSync(iidPath)) {
     throw new Error(`missing ${iidPath}; run nx build preview-container first`);
   }
-  const imageId = fs.readFileSync(iidPath, 'utf8').trim();
+  const imageId = requirePreviewImageId(
+    fs.readFileSync(iidPath, 'utf8'),
+    iidPath,
+  );
   const imageTag = `ecoma-preview:${deploymentSlug(stack)}`;
   const result = spawnSync('docker', ['tag', imageId, imageTag], {
     stdio: 'inherit',
@@ -49,16 +54,14 @@ const tagPreviewImage = (): void => {
   }
 };
 
-const subcommand = process.argv[2];
-runPulumi(['login', '--local']);
+const subcommand = stackSubcommand(process.argv.slice(2));
+const loginStatus = runPulumi(['login', '--local']);
+if (loginStatus !== 0) {
+  process.exit(loginStatus);
+}
 if (subcommand === 'up') {
   ensureStack();
   tagPreviewImage();
   process.exit(runPulumi(['up', '--refresh', '--yes', '--stack', stack]));
-} else if (subcommand === 'destroy' || subcommand === 'refresh') {
-  process.exit(runPulumi([subcommand, '--yes', '--stack', stack]));
-} else {
-  throw new Error(
-    `usage: tsx scripts/stack.ts <up|destroy|refresh>, got ${String(subcommand)}`,
-  );
 }
+process.exit(runPulumi([subcommand, '--yes', '--stack', stack]));
