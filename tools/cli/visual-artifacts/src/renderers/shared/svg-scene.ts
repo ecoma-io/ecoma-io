@@ -1,13 +1,6 @@
 import { escapeHtmlAttr, escapeHtmlText } from '../../domain/html';
 import { nodeFillFor } from './theme';
 
-const NODE_HEIGHT = 40;
-const NODE_HEIGHT_SUBLABEL = 56;
-const NODE_WIDTH_MIN = 120;
-const NODE_WIDTH_MAX = 320;
-const NODE_WIDTH_PER_CHAR = 7;
-const NODE_WIDTH_BASE = 48;
-
 export interface SceneNodeInput {
   readonly id: string;
   readonly label: string;
@@ -51,23 +44,6 @@ export interface SceneSpec {
   readonly nodes: readonly SceneNode[];
   readonly edges: readonly SceneEdge[];
   readonly boundaries?: readonly SceneBoundary[];
-}
-
-export function nodeBoxSize(
-  label: string,
-  sublabel?: string,
-): { width: number; height: number } {
-  const textLength = Math.max(label.length, sublabel?.length ?? 0);
-  return {
-    width: Math.min(
-      NODE_WIDTH_MAX,
-      Math.max(
-        NODE_WIDTH_MIN,
-        NODE_WIDTH_BASE + textLength * NODE_WIDTH_PER_CHAR,
-      ),
-    ),
-    height: sublabel === undefined ? NODE_HEIGHT : NODE_HEIGHT_SUBLABEL,
-  };
 }
 
 export function placeNode(input: SceneNodeInput, rect: Box): SceneNode {

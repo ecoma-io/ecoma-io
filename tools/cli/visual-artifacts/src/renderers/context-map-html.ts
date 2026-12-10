@@ -11,9 +11,12 @@ import { parseContextMapPayload } from '../domain/types/context-map';
 import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 import { GRAPH_RUNTIME_JS } from './shared/graph-runtime';
 import { renderArtifactDocument } from './shared/html-shell';
-import { layeredLayout, type LayoutInputNode } from './shared/layout';
 import {
+  layeredLayout,
   nodeBoxSize,
+  type LayoutInputNode,
+} from './shared/layout';
+import {
   placeNode,
   renderSceneDrawer,
   renderSceneToolbar,

@@ -15,10 +15,10 @@ import { renderArtifactDocument } from './shared/html-shell';
 import {
   BOUNDARY_ELK_PADDING,
   layeredLayout,
+  nodeBoxSize,
   type LayoutInputNode,
 } from './shared/layout';
 import {
-  nodeBoxSize,
   placeNode,
   renderSceneDrawer,
   renderSceneToolbar,

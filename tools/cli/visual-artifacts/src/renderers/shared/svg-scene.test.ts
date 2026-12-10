@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  nodeBoxSize,
   placeNode,
   renderSceneDrawer,
   renderSceneToolbar,
@@ -47,21 +46,6 @@ const SCENE: SceneSpec = {
     },
   ],
 };
-
-describe('node box sizing', () => {
-  it('never shrinks below the minimum width', () => {
-    expect(nodeBoxSize('A').width).toBe(120);
-  });
-
-  it('caps the width for long labels', () => {
-    expect(nodeBoxSize('x'.repeat(120)).width).toBe(320);
-  });
-
-  it('grows the height when a sublabel is present', () => {
-    expect(nodeBoxSize('Alpha').height).toBe(40);
-    expect(nodeBoxSize('Alpha', 'Nuxt').height).toBe(56);
-  });
-});
 
 describe('svg scene rendering', () => {
   it('produces identical markup for the same scene', () => {

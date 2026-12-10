@@ -1,10 +1,6 @@
-export const GRAPH_RUNTIME_JS = `(function () {
-  'use strict';
-  var payloadElement = document.getElementById('va-payload');
-  var rootElement = document.getElementById('va-root');
-  if (payloadElement === null || rootElement === null) {
-    return;
-  }
+import { RUNTIME_BOOTSTRAP_JS } from './runtime-bootstrap';
+
+export const GRAPH_RUNTIME_JS = `${RUNTIME_BOOTSTRAP_JS}
   var searchInput = document.getElementById('va-search');
   var countLabel = document.getElementById('va-count');
   var drawer = document.getElementById('va-drawer');

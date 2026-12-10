@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ArtifactError } from '../../domain/errors';
-import { layeredLayout } from './layout';
+import { layeredLayout, nodeBoxSize } from './layout';
 
 const NODES = [
   { id: 'a', width: 120, height: 40 },
@@ -13,6 +13,21 @@ const EDGES = [
   { id: 'e1', sources: ['a'], targets: ['b'] },
   { id: 'e2', sources: ['b'], targets: ['c'] },
 ];
+
+describe('node box sizing', () => {
+  it('never shrinks below the minimum width', () => {
+    expect(nodeBoxSize('A').width).toBe(120);
+  });
+
+  it('caps the width for long labels', () => {
+    expect(nodeBoxSize('x'.repeat(120)).width).toBe(320);
+  });
+
+  it('grows the height when a sublabel is present', () => {
+    expect(nodeBoxSize('Alpha').height).toBe(40);
+    expect(nodeBoxSize('Alpha', 'Nuxt').height).toBe(56);
+  });
+});
 
 describe('layered layout', () => {
   it('assigns a finite positive rect to every node', async () => {

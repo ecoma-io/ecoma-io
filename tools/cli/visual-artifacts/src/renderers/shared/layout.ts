@@ -19,6 +19,30 @@ export const ELK_ALGORITHM_BY_PAYLOAD_ALGORITHM: Record<string, string> = {
   'elk-layered': 'layered',
 };
 
+const NODE_HEIGHT = 40;
+const NODE_HEIGHT_SUBLABEL = 56;
+const NODE_WIDTH_MIN = 120;
+const NODE_WIDTH_MAX = 320;
+const NODE_WIDTH_PER_CHAR = 7;
+const NODE_WIDTH_BASE = 48;
+
+export function nodeBoxSize(
+  label: string,
+  sublabel?: string,
+): { width: number; height: number } {
+  const textLength = Math.max(label.length, sublabel?.length ?? 0);
+  return {
+    width: Math.min(
+      NODE_WIDTH_MAX,
+      Math.max(
+        NODE_WIDTH_MIN,
+        NODE_WIDTH_BASE + textLength * NODE_WIDTH_PER_CHAR,
+      ),
+    ),
+    height: sublabel === undefined ? NODE_HEIGHT : NODE_HEIGHT_SUBLABEL,
+  };
+}
+
 export interface LayoutRect {
   readonly x: number;
   readonly y: number;
