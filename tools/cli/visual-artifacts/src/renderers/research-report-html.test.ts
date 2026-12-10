@@ -346,6 +346,21 @@ describe('research report html renderer executed runtime', () => {
     expect(empty.textContent).toBe('No claims match the current filters.');
   });
 
+  it('keeps every heading level within one step of the previous heading', async () => {
+    const html = await renderHtml();
+    const { document } = openDocument(html);
+    const levels = Array.from(
+      document.querySelectorAll('h1, h2, h3, h4, h5, h6'),
+    ).map((heading) => Number(heading.tagName.charAt(1)));
+    let previous = 0;
+    for (const level of levels) {
+      expect(level, levels.join(',')).toBeLessThanOrEqual(previous + 1);
+      previous = level;
+    }
+    expect(mustElement(document, '.va-falsifiers-title').tagName).toBe('H3');
+    expect(mustElement(document, '.va-compare-id').tagName).toBe('H3');
+  });
+
   it('omits the comparison section when no hypotheses compete', async () => {
     const html = await renderHtml({
       ...PAYLOAD,

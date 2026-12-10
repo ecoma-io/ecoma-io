@@ -34,7 +34,7 @@ body { font-family: system-ui, sans-serif; color: #0f172a; background: #f8fafc; 
 .va-claim-statement { margin: 0 0 6px; font-size: 15px; }
 .va-claim-counts { margin: 0 0 8px; font-size: 12px; color: #64748b; }
 .va-claim-basis { margin: 0 0 8px; font-size: 13px; color: #475569; }
-.va-claim h4 { margin: 12px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+.va-claim h3 { margin: 12px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
 .va-evidence { margin: 0; padding-left: 18px; }
 .va-evidence li { margin-bottom: 8px; font-size: 14px; }
 .va-evidence code { font-family: ui-monospace, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
@@ -218,7 +218,7 @@ function vaClaimCard(claim, sourcesById, relations) {
   var falsifiers = claim.falsifiers || [];
   if (falsifiers.length > 0) {
     var box = vaCreate('div', 'va-falsifiers');
-    box.appendChild(vaCreate('h4', 'va-falsifiers-title', 'How this claim could be falsified'));
+    box.appendChild(vaCreate('h3', 'va-falsifiers-title', 'How this claim could be falsified'));
     var falsifierList = vaCreate('ul', 'va-falsifier-list');
     falsifiers.forEach(function (text) {
       falsifierList.appendChild(vaCreate('li', 'va-falsifier', text));

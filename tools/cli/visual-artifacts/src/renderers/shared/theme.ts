@@ -49,7 +49,7 @@ body { font-family: system-ui, sans-serif; color: #0f172a; background: #ffffff; 
 .va-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .va-legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .va-swatch { width: 12px; height: 12px; border-radius: 3px; }
-.va-legend-line { width: 18px; height: 0; border-top: 2px solid #94a3b8; }
+.va-legend-line { width: 18px; height: 0; border-top: 2px solid #64748b; }
 .va-legend-line-emphasis { border-top-color: #2563eb; border-top-width: 3px; }
 .va-legend-line-async { border-top-style: dashed; }
 .va-legend-line-control { border-top-style: dotted; }
@@ -64,7 +64,7 @@ body { font-family: system-ui, sans-serif; color: #0f172a; background: #ffffff; 
 
 export const SCENE_CSS = `.va-boundary rect { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.5; }
 .va-boundary text { fill: #475569; font-size: 12px; font-weight: 600; font-family: system-ui, sans-serif; pointer-events: none; }
-.va-edge { fill: none; stroke: #94a3b8; stroke-width: 1.5; }
+.va-edge { fill: none; stroke: #64748b; stroke-width: 1.5; }
 .va-edge-implicit { stroke-dasharray: 6 4; }
 .va-edge-emphasis { stroke: #2563eb; stroke-width: 2.5; }
 .va-edge-async { stroke-dasharray: 8 4; }

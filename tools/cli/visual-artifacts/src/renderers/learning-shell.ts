@@ -166,7 +166,7 @@ button, input, textarea { font: inherit; }
 .va-step-text { margin: 10px 0 0; font-size: 14px; color: #334155; }
 .va-code-pane { display: block; padding: 10px 0; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }
 .va-code-line { display: flex; gap: 12px; padding: 1px 12px; font-family: ui-monospace, monospace; font-size: 13px; white-space: pre; }
-.va-code-number { width: 2.4ch; text-align: right; color: #94a3b8; user-select: none; }
+.va-code-number { width: 2.4ch; text-align: right; color: #475569; user-select: none; }
 .va-code-line-active { background: #dbeafe; }
 .va-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 .va-button { padding: 6px 14px; min-height: 32px; min-width: 32px; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -214,7 +214,7 @@ button, input, textarea { font: inherit; }
 .va-toc-section[aria-current='true'] { background: #dbeafe; color: #1e40af; font-weight: 700; }
 .va-breadcrumb { margin: 0 0 12px; font-size: 13px; color: #475569; }
 .va-breadcrumb ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-.va-breadcrumb-separator { color: #94a3b8; }
+.va-breadcrumb-separator { color: #475569; }
 .va-choices { margin: 12px 0 0; padding: 0; list-style: none; }
 .va-choices li { margin-bottom: 8px; }
 .va-choice { display: block; width: 100%; text-align: left; }

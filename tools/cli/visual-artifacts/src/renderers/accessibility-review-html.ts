@@ -7,6 +7,7 @@ import { GENERATOR_NAME } from '../domain/versions';
 import {
   parseAccessibilityReviewPayload,
   wcagCriterion,
+  wcagCriterionIds,
   type A11yFinding,
   type A11ySemantics,
   type A11yVerification,
@@ -110,8 +111,9 @@ function serializeBodyHtml(payload: AccessibilityReviewPayload): string {
       : `<ul class="va-grid">${payload.semantics.map(semanticsCard).join('\n')}</ul>`;
   const findings =
     payload.findings.length === 0
-      ? '<p class="va-muted">No findings recorded: every claimed criterion passed verification.</p>'
+      ? '<p class="va-muted">No findings are recorded in this review.</p>'
       : `<ul class="va-grid">${payload.findings.map(findingCard).join('\n')}</ul>`;
+  const criteriaScope = `<p class="va-muted">claimed ${payload.criteria.length} of ${wcagCriterionIds().length} WCAG 2.2 A+AA criteria; unclaimed criteria are not assessed</p>`;
   return [
     '<main class="va-page">',
     `<h1 class="va-h1">${escapeHtmlText(payload.title)}</h1>`,
@@ -136,6 +138,7 @@ function serializeBodyHtml(payload: AccessibilityReviewPayload): string {
     '</div>',
     '</div>',
     '<h2 class="va-h2">Claimed criteria (WCAG 2.2 A+AA)</h2>',
+    criteriaScope,
     `<ul class="va-annotations">${criteria}</ul>`,
     '<h2 class="va-h2">Verification</h2>',
     `<ul class="va-grid">${verification}</ul>`,

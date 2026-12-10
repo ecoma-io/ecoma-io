@@ -1,6 +1,6 @@
 {
   "case": "accessibility-review-fixture",
-  "artifact": "/tmp/va-wqa-goldens-8G8lOY/accessibility-review.html",
+  "artifact": "/tmp/va-fix-renderers/artifacts/accessibility-review.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 106331,
-    "sha256": "909c08ca3ba371c5f753059e1598b6d034e921d82c8d2e24d0d344f06b61cf3b",
+    "bytes": 111112,
+    "sha256": "2a9b9a43238da7ad0157ff58504188e22f0c7179b63831ebe96fb58e1b777020",
     "width": 1440,
     "height": 900
   },

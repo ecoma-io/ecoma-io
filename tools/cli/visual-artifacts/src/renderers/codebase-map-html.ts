@@ -15,6 +15,7 @@ import {
   type LayoutRect,
 } from './shared/layout';
 import { renderArtifactDocument } from './shared/html-shell';
+import { EDITABLE_TARGET_GUARD_JS } from './html-runtime/keynav';
 import { GRAPH_SCENE_CSS } from './shared/theme';
 
 const KIND_COLORS: Record<string, string> = {
@@ -163,6 +164,7 @@ const STYLE_CSS = GRAPH_SCENE_CSS;
 
 const RUNTIME_BODY = `(function () {
   'use strict';
+  ${EDITABLE_TARGET_GUARD_JS}
   var payloadElement = document.getElementById('va-payload');
   var rootElement = document.getElementById('va-root');
   if (payloadElement === null || rootElement === null) {
@@ -314,7 +316,7 @@ const RUNTIME_BODY = `(function () {
     marker.appendChild(arrow);
     return marker;
   }
-  defs.appendChild(buildMarker('va-arrow', '#94a3b8'));
+  defs.appendChild(buildMarker('va-arrow', '#64748b'));
   defs.appendChild(buildMarker('va-arrow-emphasis', '#2563eb'));
   svg.appendChild(defs);
   var world = document.createElementNS(svgNamespace, 'g');
@@ -565,7 +567,7 @@ const RUNTIME_BODY = `(function () {
       closeDrawer();
       return;
     }
-    var targetIsField = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
+    var targetIsField = vaIsEditableTarget(event.target);
     if (event.key === '/' && !targetIsField) {
       event.preventDefault();
       searchInput.focus();

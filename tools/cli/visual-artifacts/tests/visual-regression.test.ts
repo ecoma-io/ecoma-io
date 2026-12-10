@@ -851,9 +851,6 @@ describe('accessibility audit harness', () => {
   });
 
   for (const expected of NEW_FAMILY_CASES) {
-    if (expected.type === 'research-report') {
-      continue;
-    }
     it(`audits the ${expected.type} artifact with zero violations`, (ctx) => {
       requireBrowser(ctx);
       const result = runHarness([

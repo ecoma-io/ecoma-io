@@ -29,7 +29,7 @@ const STYLE_CSS = `${CLAIM_VIEW_CSS}
 .va-compare-head { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #475569; }
 .va-compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .va-compare-cell { padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
-.va-compare-cell h4 { margin: 0 0 4px; font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
+.va-compare-cell h3 { margin: 0 0 4px; font-family: ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-compare-cell p { margin: 0; font-size: 14px; }
 .va-compare-meta { display: block; margin-top: 6px; font-size: 12px; color: #64748b; }
 .va-limitations { padding: 12px 16px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; }
@@ -186,7 +186,7 @@ const RUNTIME_JS = `(function () {
       var grid = vaCreate('div', 'va-compare-grid');
       pair.forEach(function (hypothesis) {
         var cell = vaCreate('div', 'va-compare-cell');
-        cell.appendChild(vaCreate('h4', 'va-compare-id', hypothesis.id + ' (' + hypothesis.status + ', confidence ' + hypothesis.confidence + ')'));
+        cell.appendChild(vaCreate('h3', 'va-compare-id', hypothesis.id + ' (' + hypothesis.status + ', confidence ' + hypothesis.confidence + ')'));
         cell.appendChild(vaCreate('p', 'va-compare-statement', hypothesis.statement));
         cell.appendChild(vaCreate('span', 'va-compare-meta', 'evidence ' + hypothesis.evidence.length + ', falsifiers ' + (hypothesis.falsifiers || []).length));
         grid.appendChild(cell);

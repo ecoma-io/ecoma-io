@@ -1,6 +1,6 @@
 {
   "case": "architecture-map-fixture",
-  "artifact": "/tmp/va-wqa-goldens-8G8lOY/architecture-map.html",
+  "artifact": "/tmp/va-fix-renderers/artifacts/architecture-map.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -9,7 +9,7 @@
   "fullPage": false,
   "png": {
     "bytes": 40698,
-    "sha256": "c6a4acd694fcab7c214d6d6c745984738c4e9765c63768ff8d1aa8b7d977f4a7",
+    "sha256": "b4895ae9e7a270d334f32e5843880b5250540d10fc62e82f81639370125884a3",
     "width": 1440,
     "height": 900
   },

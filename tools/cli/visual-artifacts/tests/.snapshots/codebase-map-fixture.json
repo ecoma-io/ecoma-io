@@ -1,6 +1,6 @@
 {
   "case": "codebase-map-fixture",
-  "artifact": "/tmp/wqa-scratch/artifacts/map.html",
+  "artifact": "/tmp/va-fix-renderers/artifacts/map.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 14965,
-    "sha256": "84a0e71e23fcd45171e8be7edcbb125c8c74ed8601d1200b33250e5a0bef0e83",
+    "bytes": 14966,
+    "sha256": "0d9d4b0b7a90200c8b60680fcf902a358c58a7d3d4754793a1afae7c88e85a2d",
     "width": 1440,
     "height": 900
   },

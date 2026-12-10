@@ -1,6 +1,8 @@
+import { EDITABLE_TARGET_GUARD_JS } from '../html-runtime/keynav';
 import { RUNTIME_BOOTSTRAP_JS } from './runtime-bootstrap';
 
 export const GRAPH_RUNTIME_JS = `${RUNTIME_BOOTSTRAP_JS}
+  ${EDITABLE_TARGET_GUARD_JS}
   var searchInput = document.getElementById('va-search');
   var countLabel = document.getElementById('va-count');
   var drawer = document.getElementById('va-drawer');
@@ -319,7 +321,7 @@ export const GRAPH_RUNTIME_JS = `${RUNTIME_BOOTSTRAP_JS}
       closeDrawer();
       return;
     }
-    var targetIsField = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
+    var targetIsField = vaIsEditableTarget(event.target);
     if (event.key === '/' && !targetIsField && searchInput !== null) {
       event.preventDefault();
       searchInput.focus();
