@@ -1,0 +1,353 @@
+import { execFileSync } from 'node:child_process';
+import { defineCommand } from 'citty';
+import {
+  analyzeImpact,
+  buildGraph,
+  type KnowledgeArtifact,
+} from '@workspace/knowledge-model';
+import {
+  checkAllEvidence,
+  evidenceFile,
+  recordEvidence,
+  checkEvidence,
+  type EvidenceRecord,
+} from './evidence.ts';
+import {
+  baselineFile,
+  baselineSummary,
+  createBaseline,
+  latestBaselineName,
+  verifyBaseline,
+} from './baseline.ts';
+import { linkSource, proposeFromScan, reconcile } from './proposals.ts';
+import { scanSemanticIds } from './scan.ts';
+import {
+  graphSummary,
+  loadCanonical,
+  loadProposals,
+  resolveRoot,
+} from './workspace.ts';
+
+function print(value: unknown): void {
+  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+}
+
+function findArtifact(root: string, id: string) {
+  const canonical = loadCanonical(root);
+  const artifact = canonical.artifacts.find((candidate) => candidate.id === id);
+  const file = canonical.files.get(id);
+  if (artifact === undefined || file === undefined) {
+    throw new Error(`Artifact "${id}" does not exist in know/artifacts.`);
+  }
+  return { artifact, file, canonical };
+}
+
+const rootArg = {
+  root: {
+    type: 'string' as const,
+    description: 'Workspace root',
+    default: '.',
+  },
+};
+
+const validate = defineCommand({
+  meta: {
+    name: 'validate',
+    description: 'Validate canonical artifacts and proposals',
+  },
+  args: rootArg,
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const canonical = loadCanonical(root);
+    const proposals = loadProposals(root);
+    const graph = buildGraph(canonical.artifacts);
+    const findings = [
+      ...canonical.findings,
+      ...proposals.findings,
+      ...graph.unresolved.map((relation) => ({
+        file: relation.from,
+        path: 'relations',
+        message: `Unresolved relation "${relation.type}" to "${relation.target}".`,
+      })),
+      ...graph.duplicateIds.map((id) => ({
+        file: id,
+        path: 'id',
+        message: `Duplicate canonical artifact id "${id}".`,
+      })),
+    ];
+    print({
+      canonical: canonical.artifacts.length,
+      proposals: proposals.artifacts.length,
+      findings,
+    });
+    if (findings.length > 0) {
+      process.exitCode = 1;
+    }
+  },
+});
+
+const graph = defineCommand({
+  meta: { name: 'graph', description: 'Print the semantic knowledge graph' },
+  args: rootArg,
+  run({ args }) {
+    print(graphSummary(loadCanonical(resolveRoot(args.root))));
+  },
+});
+
+const inspect = defineCommand({
+  meta: { name: 'inspect', description: 'Print one artifact' },
+  args: { ...rootArg, id: { type: 'positional', required: true } },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const canonical = loadCanonical(root);
+    const proposal = loadProposals(root);
+    const artifact =
+      canonical.artifacts.find((item) => item.id === args.id) ??
+      proposal.artifacts.find((item) => item.id === args.id);
+    if (artifact === undefined) {
+      throw new Error(`Artifact "${args.id}" was not found.`);
+    }
+    print(artifact);
+  },
+});
+
+const link = defineCommand({
+  meta: {
+    name: 'link',
+    description: 'Propose a source mapping for an artifact',
+  },
+  args: {
+    ...rootArg,
+    id: { type: 'positional', required: true },
+    path: { type: 'string', required: true },
+    symbol: { type: 'string', required: true },
+    role: { type: 'string', default: 'implementation' },
+  },
+  run({ args }) {
+    const file = linkSource(resolveRoot(args.root), args.id, {
+      role: args.role,
+      path: args.path,
+      symbol: args.symbol,
+    });
+    print({ proposal: file });
+  },
+});
+
+const scan = defineCommand({
+  meta: {
+    name: 'scan',
+    description: 'Scan declared semantic ids and optionally propose artifacts',
+  },
+  args: {
+    ...rootArg,
+    propose: { type: 'boolean', default: false },
+  },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const scanned = scanSemanticIds(root);
+    print({
+      scanned,
+      proposals: args.propose ? proposeFromScan(root) : null,
+    });
+  },
+});
+
+const impact = defineCommand({
+  meta: {
+    name: 'impact',
+    description: 'Compute default-deny impact from files, artifact or diff',
+  },
+  args: {
+    ...rootArg,
+    artifact: { type: 'string' },
+    files: { type: 'string' },
+    diff: { type: 'string' },
+    'fail-on-impact': { type: 'boolean', default: false },
+  },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const changed: string[] = [];
+    if (args.files !== undefined) {
+      changed.push(
+        ...args.files
+          .split(',')
+          .map((file) => file.trim())
+          .filter((file) => file.length > 0),
+      );
+    }
+    if (args.diff !== undefined) {
+      const revision = args.diff.trim().length > 0 ? args.diff : 'HEAD';
+      const changedFiles = execFileSync(
+        'git',
+        ['diff', '--name-only', revision],
+        { cwd: root, encoding: 'utf8' },
+      );
+      const untracked = execFileSync(
+        'git',
+        ['ls-files', '--others', '--exclude-standard'],
+        { cwd: root, encoding: 'utf8' },
+      );
+      changed.push(
+        ...[...changedFiles.split('\n'), ...untracked.split('\n')].filter(
+          (line) => line.length > 0,
+        ),
+      );
+    }
+    const canonical = loadCanonical(root);
+    if (args.artifact !== undefined) {
+      const artifact = canonical.artifacts.find(
+        (candidate) => candidate.id === args.artifact,
+      );
+      if (artifact === undefined) {
+        throw new Error(`Artifact "${args.artifact}" does not exist.`);
+      }
+      changed.push(...artifact.sourceMappings.map((mapping) => mapping.path));
+    }
+    if (changed.length === 0) {
+      throw new Error('Provide --artifact, --files or --diff.');
+    }
+    const report = analyzeImpact(buildGraph(canonical.artifacts), [
+      ...new Set(changed),
+    ]);
+    print(report);
+    if (
+      args['fail-on-impact'] &&
+      (report.mustReview.length > 0 || report.unmapped.length > 0)
+    ) {
+      process.exitCode = 1;
+    }
+  },
+});
+
+const evidenceRecord = defineCommand({
+  meta: {
+    name: 'record',
+    description: 'Run a verification runner and record its evidence',
+  },
+  args: { ...rootArg, id: { type: 'positional', required: true } },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const { artifact, file } = findArtifact(root, args.id);
+    const record: EvidenceRecord = recordEvidence(root, artifact, file);
+    print({ evidence: evidenceFile(root, artifact.id), record });
+  },
+});
+
+const evidenceCheck = defineCommand({
+  meta: {
+    name: 'check',
+    description: 'Fail closed when evidence is missing, stale or tampered',
+  },
+  args: {
+    ...rootArg,
+    id: { type: 'positional', required: false },
+    all: { type: 'boolean', default: false },
+  },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    if (args.all) {
+      const audit = checkAllEvidence(root);
+      print(audit);
+      if (!audit.fresh) {
+        process.exitCode = 1;
+      }
+      return;
+    }
+    if (args.id === undefined) {
+      throw new Error('Provide an artifact id or --all.');
+    }
+    const { artifact, file } = findArtifact(root, args.id);
+    const check = checkEvidence(root, artifact, file);
+    print(check);
+    if (!check.fresh) {
+      process.exitCode = 1;
+    }
+  },
+});
+
+const evidence = defineCommand({
+  meta: {
+    name: 'evidence',
+    description: 'Record and check verification evidence',
+  },
+  subCommands: { record: evidenceRecord, check: evidenceCheck },
+});
+
+const baselineCreate = defineCommand({
+  meta: { name: 'create', description: 'Create an immutable baseline' },
+  args: { ...rootArg, name: { type: 'positional', required: true } },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const baseline = createBaseline(root, args.name);
+    print({ baseline: baselineFile(root, args.name), record: baseline });
+  },
+});
+
+const baselineVerify = defineCommand({
+  meta: { name: 'verify', description: 'Verify drift against a baseline' },
+  args: {
+    ...rootArg,
+    name: { type: 'positional', required: false },
+    latest: { type: 'boolean', default: false },
+  },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const name = args.latest ? latestBaselineName(root) : args.name;
+    if (name === undefined) {
+      throw new Error('Provide a baseline name or --latest.');
+    }
+    const verification = verifyBaseline(root, name);
+    print({ name, ...verification });
+    if (!verification.ok) {
+      process.exitCode = 1;
+    }
+  },
+});
+
+const baseline = defineCommand({
+  meta: { name: 'baseline', description: 'Create and verify baselines' },
+  subCommands: { create: baselineCreate, verify: baselineVerify },
+});
+
+const reconcileCommand = defineCommand({
+  meta: {
+    name: 'reconcile',
+    description: 'Propose corrections for code drift without editing artifacts',
+  },
+  args: rootArg,
+  run({ args }) {
+    print(reconcile(resolveRoot(args.root)));
+  },
+});
+
+const source = defineCommand({
+  meta: { name: 'source', description: 'Source scanning commands' },
+  subCommands: { scan },
+});
+
+export const app = defineCommand({
+  meta: {
+    name: 'know',
+    description: 'Ecoma knowledge engine CLI',
+  },
+  subCommands: {
+    validate,
+    graph,
+    inspect,
+    link,
+    source,
+    impact,
+    evidence,
+    baseline,
+    reconcile: reconcileCommand,
+    summary: defineCommand({
+      meta: { name: 'summary', description: 'Baseline and graph summary' },
+      args: { ...rootArg, name: { type: 'string', required: true } },
+      run({ args }) {
+        print(baselineSummary(resolveRoot(args.root), args.name));
+      },
+    }),
+  },
+});
+
+export type { KnowledgeArtifact };

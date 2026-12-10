@@ -11,7 +11,7 @@
       "Get lint coverage through the inferred ESLint lint target from nx-plugin-lint."
     ],
     "nonResponsibilities": [
-      "It does not contain executable code; apps, kernels, ui and tools are separate projects.",
+      "It does not contain executable code; apps, foundation libraries, ui and tools are separate projects.",
       "It does not sync to .claude/ or .opencode/; that is the devtools install command's job; those dirs are generated output.",
       "It does not define Nx targets; lint is inferred by nx-plugin-lint from the workspace ESLint config."
     ]
