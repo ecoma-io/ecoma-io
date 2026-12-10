@@ -1,0 +1,24 @@
+id: balance-management:invariant:c7-charge-off-isolation
+kind: invariant
+title: Charge-off isolation
+context: balance-management
+status: approved
+summary: Charge-off chỉ hấp thụ nợ của chính root đó, không đụng root khác.
+relations: []
+sourceMappings:
+  - role: charge-off
+    path: libs/contexts/balance-management/business/src/usage-account.ts
+    symbol: UsageAccount.chargeOffDebt
+invariant:
+  statement: chargeOffDebt chỉ đọc/đổi balance và absorbedTotal của chính
+    UsageAccount instance; yêu cầu balance < 0, không có đường đụng aggregate
+    khác.
+  scope: Một UsageAccount instance.
+  guarantee: transactional
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

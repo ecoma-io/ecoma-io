@@ -1,0 +1,16 @@
+id: balance-management:domain-event:debt-charged-off
+kind: domain-event
+title: debt-charged-off
+context: balance-management
+status: approved
+summary: Nợ hấp thụ thành chi phí khi consumer không nạp / xoá account;
+  absorbedAmount + absorbedTotal.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

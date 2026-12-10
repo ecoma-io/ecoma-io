@@ -1,0 +1,21 @@
+id: balance-management:scenario:s16-statement-sorted
+kind: scenario
+title: s16-statement-sorted
+context: balance-management
+status: approved
+summary: Statement sắp theo thời gian với filter.
+relations:
+  - type: exercises
+    target: balance-management:query:transactions-by-org
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

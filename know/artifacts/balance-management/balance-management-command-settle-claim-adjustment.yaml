@@ -1,0 +1,28 @@
+id: balance-management:command:settle-claim-adjustment
+kind: command
+title: settle-claim-adjustment
+context: balance-management
+status: approved
+summary: Refund upheld về consumer qua conservation transfer ngược; đòi hold mở
+  trên lot.
+relations:
+  - type: targets
+    target: balance-management:aggregate:earnings-account
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: depends-on
+    target: balance-management:domain-service:conservation-transfer
+    provenance: *a1
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+    symbol: createSettleClaimAdjustmentHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

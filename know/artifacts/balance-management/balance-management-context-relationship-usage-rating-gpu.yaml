@@ -1,0 +1,19 @@
+id: balance-management:context-relationship:usage-rating-gpu
+kind: context-relationship
+title: usage-rating-gpu -> balance-management
+context: balance-management
+status: approved
+summary: Charge Debited trừ Usage Balance (AR-05).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

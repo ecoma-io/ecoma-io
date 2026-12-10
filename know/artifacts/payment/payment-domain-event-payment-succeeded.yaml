@@ -1,0 +1,22 @@
+id: payment:domain-event:payment-succeeded
+kind: domain-event
+title: payment-succeeded
+context: payment
+status: approved
+summary: Thanh toán top-up thành công; balance-management tiêu bằng policy P2 ->
+  credit-top-up. Published contract; producer designed-later.
+relations:
+  - type: documents
+    target: payment:bounded-context:payment
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

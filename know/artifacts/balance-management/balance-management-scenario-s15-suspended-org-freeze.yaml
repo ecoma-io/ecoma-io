@@ -1,0 +1,27 @@
+id: balance-management:scenario:s15-suspended-org-freeze
+kind: scenario
+title: s15-suspended-org-freeze
+context: balance-management
+status: approved
+summary: ORG suspended chặn mọi balance command tại boundary.
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc01-top-up
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: exercises
+    target: balance-management:use-case:uc10-charge-consumption
+    provenance: *a1
+  - type: exercises
+    target: balance-management:use-case:uc04-record-settlement-lot
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

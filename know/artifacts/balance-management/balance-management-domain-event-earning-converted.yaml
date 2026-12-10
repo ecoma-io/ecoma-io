@@ -1,0 +1,16 @@
+id: balance-management:domain-event:earning-converted
+kind: domain-event
+title: earning-converted
+context: balance-management
+status: approved
+summary: Phần lot chuyển sang Usage (bên trừ của conservation transfer); event
+  id = transferId.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

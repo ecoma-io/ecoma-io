@@ -1,0 +1,16 @@
+id: balance-management:term:earning-balance
+kind: term
+title: earning-balance
+context: balance-management
+status: approved
+summary: Số dư thu nhập provider = Revenue − phí, trừ một lần tại settlement
+  (F-37/F-42).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

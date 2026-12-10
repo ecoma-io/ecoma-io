@@ -1,0 +1,24 @@
+id: balance-management:term:usage-debt
+kind: term
+title: usage-debt
+context: balance-management
+status: approved
+summary: Số dư Usage âm tạm thời khi usage vượt số dư; lần nạp kế tiếp trừ bình
+  thường để trả nợ; tiêu thêm bị chặn khi <= 0 ở Inference Access; chỉ khi
+  consumer không nạp hoặc xoá account thì hấp thụ thành chi phí; provider vẫn
+  được trả đầy đủ.
+relations:
+  - type: names
+    target: balance-management:aggregate:usage-account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

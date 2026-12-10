@@ -1,0 +1,24 @@
+id: balance-management:scenario:s04-top-up-replay
+kind: scenario
+title: s04-top-up-replay
+context: balance-management
+status: approved
+summary: 'Replay cùng eventId top-up: applied:false, statement một entry.'
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc01-top-up
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: exercises
+    target: balance-management:invariant:c8-event-idempotency
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

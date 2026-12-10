@@ -1,0 +1,15 @@
+id: balance-management:domain-event:reward-credited
+kind: domain-event
+title: reward-credited
+context: balance-management
+status: approved
+summary: 'Reward vào Usage Balance; producer: Incentive (policy P3).'
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

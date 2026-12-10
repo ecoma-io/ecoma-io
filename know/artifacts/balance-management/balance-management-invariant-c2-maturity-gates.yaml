@@ -1,0 +1,30 @@
+id: balance-management:invariant:c2-maturity-gates
+kind: invariant
+title: Maturity gates
+context: balance-management
+status: approved
+summary: Lot chỉ convert được từ settlement+15 và chỉ payout được từ
+  settlement+30; điều kiện check lại trong transaction.
+relations: []
+sourceMappings:
+  - role: convert
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount.convertLot
+  - role: payout
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount.payDueLots
+invariant:
+  statement: convertLot yêu cầu now >= settlementDate + 15 ngày; payDueLots yêu
+    cầu now >= settlementDate + 30 ngày. Hai cửa đều check trong transaction,
+    không tin timer bên ngoài.
+  scope:
+    'Một EarningsAccount instance: mọi lot của account đều qua isMature trước
+    khi chuyển tiền.'
+  guarantee: transactional
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

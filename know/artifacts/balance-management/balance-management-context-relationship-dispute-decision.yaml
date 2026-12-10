@@ -1,0 +1,19 @@
+id: balance-management:context-relationship:dispute-decision
+kind: context-relationship
+title: dispute-decision -> balance-management
+context: balance-management
+status: approved
+summary: Refund instruction ghi crediting vào balance (F-35).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

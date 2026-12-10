@@ -1,0 +1,56 @@
+id: balance-management:aggregate:usage-account
+kind: aggregate
+title: Usage Account
+context: balance-management
+status: approved
+summary: 'Tài khoản consumer ORG: Usage Balance duy nhất (âm = Usage Debt) +
+  absorbedTotal cho charge-off; credit trả nợ trước; phát UsageDepleted khi <=
+  0; bên cộng của conservation transfer.'
+relations:
+  - type: contains
+    target: balance-management:bounded-context:balance-management
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: enforces
+    target: balance-management:invariant:c5-flow-direction
+    provenance: *a1
+  - type: enforces
+    target: balance-management:invariant:c6-credit-repays-debt
+    provenance: *a1
+  - type: enforces
+    target: balance-management:invariant:c7-charge-off-isolation
+    provenance: *a1
+  - type: enforces
+    target: balance-management:invariant:c8-event-idempotency
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:top-up-credited
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:reward-credited
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:refund-credited
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:conversion-credited
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:consumption-debited
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:debt-charged-off
+    provenance: *a1
+sourceMappings:
+  - role: aggregate
+    path: libs/contexts/balance-management/business/src/usage-account.ts
+    symbol: UsageAccount
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

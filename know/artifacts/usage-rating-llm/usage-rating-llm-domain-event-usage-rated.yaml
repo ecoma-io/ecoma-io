@@ -1,0 +1,22 @@
+id: usage-rating-llm:domain-event:usage-rated
+kind: domain-event
+title: usage-rated
+context: usage-rating-llm
+status: approved
+summary: Usage LLM được rating thành tiền; balance-management tiêu bằng policy
+  P8 -> debit-consumption. Published contract; producer designed-later.
+relations:
+  - type: documents
+    target: usage-rating-llm:bounded-context:usage-rating-llm
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

@@ -1,0 +1,125 @@
+id: balance-management:verification:infrastructure-suite
+kind: verification
+title: Balance Management infrastructure suite
+context: balance-management
+status: approved
+summary: 'Suite infrastructure: in-memory adapters + 16 integration journeys; 29
+  test (vitest).'
+relations:
+  - type: verifies
+    target: balance-management:scenario:s01-usage-debt-repay
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: verifies
+    target: balance-management:scenario:s02-reward-refund-credit
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s03-debt-charge-off-walkaway
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s04-top-up-replay
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s05-lot-maturity-view
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s06-payout-t30
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s07-payout-kyc-gate
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s08-atomic-conversion
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s09-conversion-maturity-rejection
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s10-conversion-identity-gate
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s11-conversion-replay
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s12-hold-blocks-conversion
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s13-upheld-claim-settlement
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s14-rejected-claim-release
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s15-suspended-org-freeze
+    provenance: *a1
+  - type: verifies
+    target: balance-management:scenario:s16-statement-sorted
+    provenance: *a1
+sourceMappings:
+  - role: earnings-store
+    path: libs/contexts/balance-management/infrastructure/src/earnings-account-store.ts
+    symbol: createEarningsAccountRepository
+  - role: usage-store
+    path: libs/contexts/balance-management/infrastructure/src/usage-account-store.ts
+    symbol: createUsageAccountRepository
+  - role: transaction-log
+    path: libs/contexts/balance-management/infrastructure/src/transaction-log.ts
+    symbol: createTransactionLog
+  - role: org-directory
+    path: libs/contexts/balance-management/infrastructure/src/org-directory.ts
+    symbol: createInMemoryOrgDirectory
+  - role: battery
+    path: libs/contexts/balance-management/infrastructure/tests/balance-scenarios.test.ts
+    symbol: createWorld
+verification:
+  project: balance-management-infrastructure
+  runner: vitest
+  config: libs/contexts/balance-management/infrastructure/vitest.config.mts
+  testNames:
+    - createEarningsAccountRepository round-trips lots, holds and version
+      through the store
+    - createEarningsAccountRepository rejects a stale expected version as a
+      conflict
+    - createUsageAccountRepository round-trips state and version through the
+      store
+    - createUsageAccountRepository returns undefined for an unknown account
+    - createUsageAccountRepository rejects a stale expected version as a conflict
+    - createUsageAccountRepository rejects the first save of an existing record
+      at version 0
+    - createTransactionLog maps usage credits and debits to in and out entries
+    - createTransactionLog maps earnings lot flows onto the provider org
+    - createTransactionLog filters the statement by direction and time window
+    - createTransactionLog ignores events without a money payload
+    - createInMemoryOrgDirectory reports status, identity and role from fixtures
+    - createInMemoryOrgDirectory treats an unknown org as active without identity
+    - createInMemoryKycStatus defaults to unverified and reports fixtures
+    - usage balance journeys tops up, consumes into debt, then repays through
+      the next top-up
+    - usage balance journeys rewards and refunds flow into the usage balance
+    - usage balance journeys charges off the remaining debt when the consumer
+      walks away
+    - usage balance journeys replays the same top-up idempotently
+    - earnings journeys records a settlement lot and exposes its maturity state
+    - earnings journeys pays out due lots only after T+30 with verified KYC
+    - earnings journeys blocks payout while KYC is unverified
+    - conversion journeys converts a matured lot into the owner usage balance
+      atomically
+    - conversion journeys rejects conversion before the lot is fifteen days
+      mature
+    - conversion journeys rejects conversion across different ultimate identities
+    - conversion journeys replays the same conversion idempotently
+    - conversion journeys blocks conversion of the portion held by an open claim
+    - claim journeys settles an upheld claim by moving the upheld amount back to
+      the consumer
+    - claim journeys releases the hold when the claim is rejected
+    - boundary freeze blocks every balance command for a suspended org
+    - statements returns the org statement sorted by time with filters applied
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

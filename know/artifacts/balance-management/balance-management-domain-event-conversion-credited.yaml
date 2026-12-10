@@ -1,0 +1,16 @@
+id: balance-management:domain-event:conversion-credited
+kind: domain-event
+title: conversion-credited
+context: balance-management
+status: approved
+summary: Phần cộng vào Usage Balance (bên nhận của conservation transfer); event
+  id = transferId.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

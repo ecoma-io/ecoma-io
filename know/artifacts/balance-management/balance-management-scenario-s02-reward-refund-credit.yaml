@@ -1,0 +1,24 @@
+id: balance-management:scenario:s02-reward-refund-credit
+kind: scenario
+title: s02-reward-refund-credit
+context: balance-management
+status: approved
+summary: Reward và refund-to-balance cùng chảy vào Usage Balance.
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc02-credit-reward
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: exercises
+    target: balance-management:use-case:uc03-credit-refund
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

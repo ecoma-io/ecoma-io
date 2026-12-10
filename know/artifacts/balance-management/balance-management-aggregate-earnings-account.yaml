@@ -1,0 +1,57 @@
+id: balance-management:aggregate:earnings-account
+kind: aggregate
+title: Earnings Account
+context: balance-management
+status: approved
+summary: 'Tài khoản provider ORG: các Settlement Lot (settlement date, amount,
+  converted, held, paidOut) + holds theo claim; gác cổng maturity settlement+15
+  convert / settlement+30 payout, payout một lần, skip lot còn hold; bên trừ của
+  mọi conservation transfer.'
+relations:
+  - type: contains
+    target: balance-management:bounded-context:balance-management
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: enforces
+    target: balance-management:invariant:c2-maturity-gates
+    provenance: *a1
+  - type: enforces
+    target: balance-management:invariant:c3-claim-hold
+    provenance: *a1
+  - type: enforces
+    target: balance-management:invariant:c4-payout-once
+    provenance: *a1
+  - type: enforces
+    target: balance-management:invariant:c8-event-idempotency
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:lot-recorded
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:lot-held
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:lot-hold-released
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:earning-converted
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:lot-adjusted
+    provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:lot-paid-out
+    provenance: *a1
+sourceMappings:
+  - role: aggregate
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

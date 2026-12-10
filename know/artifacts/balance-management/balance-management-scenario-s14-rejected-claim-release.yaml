@@ -1,0 +1,24 @@
+id: balance-management:scenario:s14-rejected-claim-release
+kind: scenario
+title: s14-rejected-claim-release
+context: balance-management
+status: approved
+summary: 'Claim rejected: hold được trả lại, lot về nguyên trạng.'
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc06-release-lot-hold
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: exercises
+    target: balance-management:invariant:c3-claim-hold
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

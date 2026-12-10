@@ -1,0 +1,18 @@
+id: balance-management:query:transactions-by-org
+kind: query
+title: transactions-by-org
+context: balance-management
+status: approved
+summary: Statement in/out theo ORG, lọc direction + khoảng thời gian.
+relations: []
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/query-handlers.ts
+    symbol: createTransactionsByOrgHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

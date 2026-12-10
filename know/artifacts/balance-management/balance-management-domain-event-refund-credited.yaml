@@ -1,0 +1,15 @@
+id: balance-management:domain-event:refund-credited
+kind: domain-event
+title: refund-credited
+context: balance-management
+status: approved
+summary: Refund-to-balance vào Usage Balance; producer instruction designed-later.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

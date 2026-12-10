@@ -1,0 +1,15 @@
+id: balance-management:term:payable-balance
+kind: term
+title: payable-balance
+context: balance-management
+status: approved
+summary: Earning sau T+30, rút được qua Provider Payout (F-39).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

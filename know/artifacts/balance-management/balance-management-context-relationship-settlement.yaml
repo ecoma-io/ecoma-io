@@ -1,0 +1,19 @@
+id: balance-management:context-relationship:settlement
+kind: context-relationship
+title: settlement -> balance-management
+context: balance-management
+status: approved
+summary: Earning Credited (net-of-fee) ghi vào Earning Balance (F-37/F-42).
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'

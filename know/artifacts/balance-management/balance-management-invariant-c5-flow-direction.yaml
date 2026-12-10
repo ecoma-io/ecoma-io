@@ -1,0 +1,30 @@
+id: balance-management:invariant:c5-flow-direction
+kind: invariant
+title: Flow direction per root
+context: balance-management
+status: approved
+summary: Usage root chỉ cộng qua các credit method và trừ qua debitConsumption;
+  Earnings root chỉ giảm qua convert/payout/adjust — mọi tiền ra vào đúng chiều.
+relations: []
+sourceMappings:
+  - role: usage-credit
+    path: libs/contexts/balance-management/business/src/usage-account.ts
+    symbol: UsageAccount.credit
+  - role: earnings-root
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount
+invariant:
+  statement: 'Cấu trúc API chặn chiều tiền: UsageAccount chỉ credit qua
+    creditTopUp/creditReward/creditRefund/creditConversion và debit qua
+    debitConsumption; EarningsAccount chỉ giảm qua
+    convertLot/payDueLots/adjustLotForClaim. Không tồn tại method chiều ngược để
+    vi phạm.'
+  scope: Method surface của cả hai aggregate root trong context.
+  guarantee: transactional
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: 'John Martin'
+    approvedAt: '2026-12-11'
