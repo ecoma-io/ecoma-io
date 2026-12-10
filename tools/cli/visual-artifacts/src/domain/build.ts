@@ -17,14 +17,14 @@ import {
 import type {
   AdapterContext,
   ArtifactTypeEntry,
-  EmbeddedMetadata,
   Finding,
   RenderContext,
   SourceRef,
 } from './types';
 import { ArtifactError } from './errors';
 import { SOURCE_TYPE_DISALLOWED } from './codes';
-import { GENERATOR_NAME, GENERATOR_VERSION } from './versions';
+import { embeddedMetadataOf } from './metadata';
+import { GENERATOR_VERSION } from './versions';
 
 async function runContentChecks(
   entry: ArtifactTypeEntry,
@@ -164,13 +164,7 @@ export async function build(options: BuildOptions): Promise<BuildSummary> {
       `renderer (${entry.typeId}, ${formatId}) produced output for format ${rendered.formatId}`,
     );
   }
-  const expectedMetadata: EmbeddedMetadata = {
-    schema_version: model.schema_version,
-    artifact_type: entry.typeId,
-    generator: GENERATOR_NAME,
-    generator_version: GENERATOR_VERSION,
-    payload_schema_version: entry.payloadSchemaVersion,
-  };
+  const expectedMetadata = embeddedMetadataOf(renderContext);
   const findings = [
     ...adapterFindings,
     ...contentFindings,

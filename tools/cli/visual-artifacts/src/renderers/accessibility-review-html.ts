@@ -3,7 +3,7 @@ import { errorMessage } from '@workspace/process';
 import { BEHAVIOR_KIT_JS, UI_CHROME_CSS } from '../domain/behavior-kit';
 import { ArtifactError } from '../domain/errors';
 import { escapeHtmlAttr, escapeHtmlText } from '../domain/html';
-import { GENERATOR_NAME } from '../domain/versions';
+import { embeddedMetadataOf } from '../domain/metadata';
 import {
   parseAccessibilityReviewPayload,
   wcagCriterion,
@@ -14,12 +14,7 @@ import {
   type AccessibilityReviewPayload,
 } from '../domain/types/accessibility-review';
 import type { EvidenceRef } from '../domain/types/report';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 import { renderStandaloneHtml } from './html-document';
 
 function criterionChip(id: string): string {
@@ -156,13 +151,7 @@ export const accessibilityReviewHtmlRenderer: Renderer = {
   render(payload: unknown, context: RenderContext): Promise<RenderedOutput> {
     try {
       const parsed = parseAccessibilityReviewPayload(payload);
-      const metadata: EmbeddedMetadata = {
-        schema_version: context.schemaVersion,
-        artifact_type: context.artifactType,
-        generator: GENERATOR_NAME,
-        generator_version: context.generatorVersion,
-        payload_schema_version: context.payloadSchemaVersion,
-      };
+      const metadata = embeddedMetadataOf(context);
       const document = renderStandaloneHtml({
         title: context.artifactTitle,
         metadata,

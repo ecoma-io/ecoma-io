@@ -9,18 +9,13 @@ import {
 } from '../domain/component-compiler';
 import { ArtifactError } from '../domain/errors';
 import { escapeHtmlAttr, escapeHtmlText } from '../domain/html';
-import { GENERATOR_NAME } from '../domain/versions';
+import { embeddedMetadataOf } from '../domain/metadata';
 import {
   parseUiPrototypePayload,
   protoSpecReferences,
   type UiPrototypePayload,
 } from '../domain/types/ui-prototype';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 import { renderStandaloneHtml } from './html-document';
 
 function liveTreeNames(payload: UiPrototypePayload): string[] {
@@ -203,13 +198,7 @@ export const uiPrototypeHtmlRenderer: Renderer = {
   ): Promise<RenderedOutput> {
     try {
       const parsed = parseUiPrototypePayload(payload);
-      const metadata: EmbeddedMetadata = {
-        schema_version: context.schemaVersion,
-        artifact_type: context.artifactType,
-        generator: GENERATOR_NAME,
-        generator_version: context.generatorVersion,
-        payload_schema_version: context.payloadSchemaVersion,
-      };
+      const metadata = embeddedMetadataOf(context);
       if (parsed.mode === 'live') {
         const [live, runtimeScript] = await Promise.all([
           liveMarkups(parsed, context.workspaceRoot),

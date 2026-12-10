@@ -1,6 +1,6 @@
 import { serializeEmbeddedJson } from '../domain/canonical';
-import type { EmbeddedMetadata, RenderContext } from '../domain/types';
-import { GENERATOR_NAME } from '../domain/versions';
+import type { RenderContext } from '../domain/types';
+import { embeddedMetadataOf } from '../domain/metadata';
 import { renderStandaloneHtml } from './html-document';
 
 export type LearningMode = 'lesson' | 'book' | 'scenario' | 'quiz';
@@ -40,13 +40,7 @@ export function serializeLearningDocument(
   context: RenderContext,
   config: LearningShellConfig,
 ): string {
-  const metadata: EmbeddedMetadata = {
-    schema_version: context.schemaVersion,
-    artifact_type: context.artifactType,
-    generator: GENERATOR_NAME,
-    generator_version: context.generatorVersion,
-    payload_schema_version: context.payloadSchemaVersion,
-  };
+  const metadata = embeddedMetadataOf(context);
   return renderStandaloneHtml({
     title: context.artifactTitle,
     metadata,

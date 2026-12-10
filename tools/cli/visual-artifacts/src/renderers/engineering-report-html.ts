@@ -12,13 +12,8 @@ import {
   type EngSource,
   type EngVerification,
 } from '../domain/engineering-report';
-import { GENERATOR_NAME } from '../domain/versions';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import { embeddedMetadataOf } from '../domain/metadata';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 import { renderStandaloneHtml } from './html-document';
 
 const SEVERITY_RANK: Readonly<Record<string, number>> = {
@@ -692,13 +687,7 @@ function serializeEngDocument<T extends EngEnvelope>(
     panels,
     '</main>',
   ].join('');
-  const metadata: EmbeddedMetadata = {
-    schema_version: context.schemaVersion,
-    artifact_type: context.artifactType,
-    generator: GENERATOR_NAME,
-    generator_version: context.generatorVersion,
-    payload_schema_version: context.payloadSchemaVersion,
-  };
+  const metadata = embeddedMetadataOf(context);
   return renderStandaloneHtml({
     title: context.artifactTitle,
     metadata,

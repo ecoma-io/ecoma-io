@@ -2,7 +2,7 @@ import { errorMessage } from '@workspace/process';
 
 import { ArtifactError } from '../domain/errors';
 import { escapeHtmlAttr, escapeHtmlText } from '../domain/html';
-import { GENERATOR_NAME } from '../domain/versions';
+import { embeddedMetadataOf } from '../domain/metadata';
 import type {
   DesignTokenContrast,
   DesignTokenEntry,
@@ -10,12 +10,7 @@ import type {
   DesignTokensPayload,
 } from '../domain/types/design-tokens';
 import { parseDesignTokensPayload } from '../domain/types/design-tokens';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 import { renderStandaloneHtml } from './html-document';
 
 const STYLE_CSS = `:root { color-scheme: light; }
@@ -195,13 +190,7 @@ function serializeDocument(
   payload: DesignTokensPayload,
   context: RenderContext,
 ): string {
-  const metadata: EmbeddedMetadata = {
-    schema_version: context.schemaVersion,
-    artifact_type: context.artifactType,
-    generator: GENERATOR_NAME,
-    generator_version: context.generatorVersion,
-    payload_schema_version: context.payloadSchemaVersion,
-  };
+  const metadata = embeddedMetadataOf(context);
   return renderStandaloneHtml({
     title: context.artifactTitle,
     metadata,

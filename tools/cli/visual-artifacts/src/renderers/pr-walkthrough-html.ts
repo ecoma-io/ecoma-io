@@ -1,13 +1,8 @@
 import { errorMessage } from '@workspace/process';
 
 import { ArtifactError } from '../domain/errors';
-import { GENERATOR_NAME } from '../domain/versions';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import { embeddedMetadataOf } from '../domain/metadata';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 import {
   parsePrWalkthroughPayload,
   type PrWalkthroughPayload,
@@ -1043,13 +1038,7 @@ function serializePrWalkthroughDocument(
   payload: PrWalkthroughPayload,
   context: RenderContext,
 ): string {
-  const metadata: EmbeddedMetadata = {
-    schema_version: context.schemaVersion,
-    artifact_type: context.artifactType,
-    generator: GENERATOR_NAME,
-    generator_version: context.generatorVersion,
-    payload_schema_version: context.payloadSchemaVersion,
-  };
+  const metadata = embeddedMetadataOf(context);
   return renderStandaloneHtml({
     title: context.artifactTitle,
     metadata,

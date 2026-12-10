@@ -7,18 +7,13 @@ import {
 } from '../domain/component-compiler';
 import { ArtifactError } from '../domain/errors';
 import { escapeHtmlAttr, escapeHtmlText } from '../domain/html';
-import { GENERATOR_NAME } from '../domain/versions';
+import { embeddedMetadataOf } from '../domain/metadata';
 import {
   parseUiCatalogPayload,
   type UiCatalogComponent,
   type UiCatalogPayload,
 } from '../domain/types/ui-catalog';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 import { renderStandaloneHtml } from './html-document';
 
 function slug(value: string): string {
@@ -180,13 +175,7 @@ export const uiCatalogHtmlRenderer: Renderer = {
         context.workspaceRoot,
         candidates,
       );
-      const metadata: EmbeddedMetadata = {
-        schema_version: context.schemaVersion,
-        artifact_type: context.artifactType,
-        generator: GENERATOR_NAME,
-        generator_version: context.generatorVersion,
-        payload_schema_version: context.payloadSchemaVersion,
-      };
+      const metadata = embeddedMetadataOf(context);
       const document = renderStandaloneHtml({
         title: context.artifactTitle,
         metadata,

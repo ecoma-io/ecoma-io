@@ -8,7 +8,7 @@ import {
 } from '../domain/component-compiler';
 import { ArtifactError } from '../domain/errors';
 import { escapeHtmlAttr, escapeHtmlText } from '../domain/html';
-import { GENERATOR_NAME } from '../domain/versions';
+import { embeddedMetadataOf } from '../domain/metadata';
 import {
   featureDesignReferences,
   parseFeatureDesignPayload,
@@ -16,12 +16,7 @@ import {
   type DesignScreen,
   type FeatureDesignPayload,
 } from '../domain/types/feature-design';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 import { renderStandaloneHtml } from './html-document';
 
 function nodeMarkupById(
@@ -219,13 +214,7 @@ export const featureDesignHtmlRenderer: Renderer = {
         context.workspaceRoot,
         collectCssCandidates([...markups.values()]),
       );
-      const metadata: EmbeddedMetadata = {
-        schema_version: context.schemaVersion,
-        artifact_type: context.artifactType,
-        generator: GENERATOR_NAME,
-        generator_version: context.generatorVersion,
-        payload_schema_version: context.payloadSchemaVersion,
-      };
+      const metadata = embeddedMetadataOf(context);
       const document = renderStandaloneHtml({
         title: context.artifactTitle,
         metadata,

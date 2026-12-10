@@ -3,15 +3,10 @@ import { errorMessage } from '@workspace/process';
 import { ArtifactError } from '../domain/errors';
 import type { InvestigationReportPayload } from '../domain/types/investigation-report';
 import { parseInvestigationReportPayload } from '../domain/types/investigation-report';
-import { GENERATOR_NAME } from '../domain/versions';
+import { embeddedMetadataOf } from '../domain/metadata';
 import { CLAIM_VIEW_CSS, CLAIM_VIEW_RUNTIME } from './claim-view';
 import { renderStandaloneHtml } from './html-document';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 
 const STYLE_CSS = `${CLAIM_VIEW_CSS}
 .va-problem { margin-bottom: 8px; padding: 14px 18px; background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #b91c1c; border-radius: 8px; }
@@ -255,13 +250,7 @@ function serializeInvestigationReportDocument(
   payload: InvestigationReportPayload,
   context: RenderContext,
 ): string {
-  const metadata: EmbeddedMetadata = {
-    schema_version: context.schemaVersion,
-    artifact_type: context.artifactType,
-    generator: GENERATOR_NAME,
-    generator_version: context.generatorVersion,
-    payload_schema_version: context.payloadSchemaVersion,
-  };
+  const metadata = embeddedMetadataOf(context);
   return renderStandaloneHtml({
     title: context.artifactTitle,
     metadata,

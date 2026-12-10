@@ -1,16 +1,11 @@
 import { errorMessage } from '@workspace/process';
 
 import { ArtifactError } from '../domain/errors';
-import { GENERATOR_NAME } from '../domain/versions';
+import { embeddedMetadataOf } from '../domain/metadata';
 import type { ReportPayload } from '../domain/types/report';
 import { parseReportPayload } from '../domain/types/report';
 import { renderStandaloneHtml } from './html-document';
-import type {
-  EmbeddedMetadata,
-  RenderContext,
-  RenderedOutput,
-  Renderer,
-} from '../domain/types';
+import type { RenderContext, RenderedOutput, Renderer } from '../domain/types';
 
 const STYLE_CSS = `:root { color-scheme: light; }
 * { box-sizing: border-box; }
@@ -299,13 +294,7 @@ function serializeReportDocument(
   payload: ReportPayload,
   context: RenderContext,
 ): string {
-  const metadata: EmbeddedMetadata = {
-    schema_version: context.schemaVersion,
-    artifact_type: context.artifactType,
-    generator: GENERATOR_NAME,
-    generator_version: context.generatorVersion,
-    payload_schema_version: context.payloadSchemaVersion,
-  };
+  const metadata = embeddedMetadataOf(context);
   return renderStandaloneHtml({
     title: context.artifactTitle,
     metadata,
