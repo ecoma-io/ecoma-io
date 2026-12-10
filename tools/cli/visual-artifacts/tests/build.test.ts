@@ -30,6 +30,7 @@ const NO_VALIDATE_TYPE = 'test-novalidate';
 const SUCCESS_TYPE = 'test-success';
 const MISMATCH_TYPE = 'test-format-mismatch';
 const WARNINGS_TYPE = 'test-warnings';
+const GATED_TYPE = 'test-gated-source';
 const STUB_FORMAT = 'stub-format';
 const WARN_FORMAT = 'stub-warn-format';
 
@@ -47,12 +48,32 @@ registerArtifactType(
     fixtures: [],
   }),
 );
+const observedVerifyUrls: (boolean | undefined)[] = [];
+
 registerArtifactType(
   defineArtifactType({
     typeId: SUCCESS_TYPE,
     payloadSchema: STUB_SCHEMA,
     payloadSchemaVersion: 1,
     fixtures: [],
+    contentChecks: [
+      {
+        id: 'capture-verify-urls',
+        check: (_payload, contentContext) => {
+          observedVerifyUrls.push(contentContext.verifyUrls);
+          return [];
+        },
+      },
+    ],
+  }),
+);
+registerArtifactType(
+  defineArtifactType({
+    typeId: GATED_TYPE,
+    payloadSchema: STUB_SCHEMA,
+    payloadSchemaVersion: 1,
+    fixtures: [],
+    requiredSourceTypes: ['git-pr'],
   }),
 );
 registerArtifactType(
@@ -446,5 +467,45 @@ describe('domain build version guard', () => {
       }),
     ).rejects.toThrow(/schema version 2 is not supported/u);
     expect(existsSync(join(outDir, 'future.html'))).toBe(false);
+  });
+});
+
+describe('domain build source-type gate', () => {
+  it('rejects a payload built through a source type the artifact type disallows', async () => {
+    const sourcePath = writeSource('gated.json', {
+      schema_version: 1,
+      artifact_type: GATED_TYPE,
+      payload: {},
+    });
+    const summary = await build({
+      sourceRef: { kind: 'inline', path: sourcePath },
+      outputPath: join(outDir, 'gated.html'),
+      formatId: 'html',
+      createdAtIso: CREATED_AT,
+      context: context(),
+    });
+    expect(summary.written).toBe(false);
+    expect(summary.findings.map((finding) => finding.code)).toEqual([
+      'VA-SOURCE-TYPE-DISALLOWED',
+    ]);
+    expect(existsSync(join(outDir, 'gated.html'))).toBe(false);
+  });
+
+  it('threads the verifyUrls flag into content checks', async () => {
+    observedVerifyUrls.length = 0;
+    const sourcePath = writeSource('verify-urls.json', {
+      schema_version: 1,
+      artifact_type: SUCCESS_TYPE,
+      payload: { title: 'Verify urls', body: 'x' },
+    });
+    await build({
+      sourceRef: { kind: 'inline', path: sourcePath },
+      outputPath: join(outDir, 'verify-urls.html'),
+      formatId: 'html',
+      createdAtIso: CREATED_AT,
+      verifyUrls: true,
+      context: context(),
+    });
+    expect(observedVerifyUrls).toEqual([true]);
   });
 });

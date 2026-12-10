@@ -105,6 +105,7 @@ export function buildDesignTokensPayload(
 
 export const uiFoundationSourceAdapter: SourceAdapter = {
   sourceType: 'ui-foundation',
+  sourceArgument: 'none',
   artifactTypeIds: ['design-tokens'],
   load(ref: SourceRef, context: AdapterContext): Promise<AdapterOutput> {
     if (ref.kind !== 'ui-foundation') {

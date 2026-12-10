@@ -8,7 +8,11 @@ import {
   SLUG_PATTERN,
 } from '../domain/artifact-storage';
 import { build } from '../domain/build';
-import { listFormats } from '../domain/registry';
+import {
+  listFormats,
+  listSourceTypes,
+  lookupSourceAdapter,
+} from '../domain/registry';
 import type { SourceRef } from '../domain/types';
 import { GENERATOR_VERSION } from '../domain/versions';
 import {
@@ -31,13 +35,45 @@ export const buildCommand = defineCommand({
       type: 'positional',
       required: false,
       description:
-        'Path to the source JSON file (Artifact Model wrapper) or video project directory; required for --source-type inline and video-project.',
+        'Path to the source JSON file (Artifact Model wrapper) or source directory; required for positional source adapters.',
     },
     sourceType: {
       type: 'string',
       default: 'inline',
       description:
-        'Source adapter id: inline (default), nx-graph, ui-foundation or video-project.',
+        'Source adapter id; run `list --json` and read sourceTypes for the registered ids.',
+    },
+    base: {
+      type: 'string',
+      required: false,
+      description: 'Base revision for --source-type git-pr.',
+    },
+    head: {
+      type: 'string',
+      required: false,
+      description: 'Head revision for --source-type git-pr.',
+    },
+    interpretation: {
+      type: 'string',
+      required: false,
+      description:
+        'Path to the agent-authored interpretation file for --source-type git-pr.',
+    },
+    repository: {
+      type: 'string',
+      required: false,
+      description: 'Optional GitHub repository slug for --source-type git-pr.',
+    },
+    pr: {
+      type: 'string',
+      required: false,
+      description: 'Optional pull request number for --source-type git-pr.',
+    },
+    verifyUrls: {
+      type: 'boolean',
+      default: false,
+      description:
+        'Probe cited http(s) URLs over the network during content checks (warning-only).',
     },
     out: {
       type: 'string',
@@ -64,29 +100,53 @@ export const buildCommand = defineCommand({
   run: (ctx) =>
     runCommandHandler(async () => {
       const sourceType = ctx.args.sourceType;
-      if (
-        sourceType !== 'inline' &&
-        sourceType !== 'nx-graph' &&
-        sourceType !== 'video-project' &&
-        sourceType !== 'ui-foundation'
-      ) {
+      const knownSourceTypes = listSourceTypes();
+      if (!knownSourceTypes.includes(sourceType)) {
         throw new UsageError(
-          `unknown source type: ${sourceType} (expected: inline, nx-graph, ui-foundation, video-project)`,
+          `unknown source type: ${sourceType} (expected: ${knownSourceTypes.join(', ')})`,
         );
       }
+      const adapter = lookupSourceAdapter(sourceType);
       let sourceRef: SourceRef;
-      if (sourceType === 'nx-graph' || sourceType === 'ui-foundation') {
+      if (sourceType === 'git-pr') {
+        if (ctx.args.source !== undefined) {
+          throw new UsageError(
+            '--source-type git-pr does not take a positional source',
+          );
+        }
+        const prNumberRaw = ctx.args.pr;
+        let prNumber: number | undefined;
+        if (prNumberRaw !== undefined && prNumberRaw !== '') {
+          if (!/^[0-9]+$/.test(prNumberRaw)) {
+            throw new UsageError('--pr must be a positive integer');
+          }
+          prNumber = Number(prNumberRaw);
+        }
+        sourceRef = {
+          kind: sourceType,
+          base: requireOption(ctx.args.base, 'base'),
+          head: requireOption(ctx.args.head, 'head'),
+          interpretation: requireOption(
+            ctx.args.interpretation,
+            'interpretation',
+          ),
+          ...(ctx.args.repository !== undefined && ctx.args.repository !== ''
+            ? { repository: ctx.args.repository }
+            : {}),
+          ...(prNumber !== undefined ? { prNumber } : {}),
+        };
+      } else if ((adapter.sourceArgument ?? 'file') === 'none') {
         if (ctx.args.source !== undefined) {
           throw new UsageError(
             `--source-type ${sourceType} does not take a source argument`,
           );
         }
-        sourceRef = { kind: sourceType };
+        sourceRef = { kind: sourceType } as SourceRef;
       } else {
         sourceRef = {
           kind: sourceType,
           path: requirePositional(ctx.args.source, 'source'),
-        };
+        } as SourceRef;
       }
       const out = ctx.args.out;
       const slug = ctx.args.slug;
@@ -143,6 +203,7 @@ export const buildCommand = defineCommand({
           formatId,
           createdAtIso,
           previousSidecarPath,
+          verifyUrls: ctx.args.verifyUrls,
           context: { workspaceRoot: process.cwd(), log: () => undefined },
         });
       } catch (error) {

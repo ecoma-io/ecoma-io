@@ -5,13 +5,18 @@ import {
   SIDECAR_INVALID,
   SIDECAR_METADATA_MISMATCH,
   SIDECAR_MISSING,
+  SOURCE_TYPE_DISALLOWED,
 } from '../domain/codes';
 import {
   readEmbeddedMetadata,
   readSidecarFile,
   requireReadableFile,
 } from '../domain/artifact-files';
-import { listValidatorFormatIds, lookupValidator } from '../domain/registry';
+import {
+  listValidatorFormatIds,
+  lookupValidator,
+  lookupArtifactType,
+} from '../domain/registry';
 import { sha256Hex, sidecarPathFor } from '../domain/sidecar';
 import type {
   EmbeddedMetadata,
@@ -158,6 +163,32 @@ export const validateCommand = defineCommand({
               message: `sidecar static metadata differs from the embedded metadata (fields: ${mismatched.join(', ')})`,
             });
           }
+        }
+        let requiredSourceTypes: readonly string[] | undefined;
+        if (sidecar.artifact_type !== '') {
+          try {
+            requiredSourceTypes = lookupArtifactType(
+              sidecar.artifact_type,
+            ).requiredSourceTypes;
+          } catch {
+            requiredSourceTypes = undefined;
+          }
+        }
+        if (
+          requiredSourceTypes !== undefined &&
+          !sidecar.sources.some((source) =>
+            requiredSourceTypes.includes(source.source_type),
+          )
+        ) {
+          const recorded = sidecar.sources
+            .map((source) => source.source_type)
+            .join(', ');
+          findings.push({
+            code: SOURCE_TYPE_DISALLOWED,
+            severity: 'error',
+            path: sidecarPath,
+            message: `artifact type ${sidecar.artifact_type} requires a source adapter in: ${requiredSourceTypes.join(', ')} (sidecar sources: ${recorded === '' ? 'none' : recorded})`,
+          });
         }
       }
       const errors = findings.filter(

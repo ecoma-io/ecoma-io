@@ -159,6 +159,10 @@ export function listValidatorFormatIds(): string[] {
   return [...validators.keys()].sort();
 }
 
+export function listSourceTypes(): string[] {
+  return [...sourceAdapters.keys()].sort();
+}
+
 export function listFormats(): string[] {
   const formatIds = new Set<string>();
   for (const renderer of renderers.values()) {

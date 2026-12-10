@@ -4,7 +4,19 @@ export type SourceRef =
   | { kind: 'inline'; path: string }
   | { kind: 'nx-graph' }
   | { kind: 'video-project'; path: string }
-  | { kind: 'ui-foundation' };
+  | { kind: 'ui-foundation' }
+  | { kind: 'adr-log'; path: string }
+  | { kind: 'git-history' }
+  | {
+      kind: 'git-pr';
+      base: string;
+      head: string;
+      interpretation: string;
+      repository?: string;
+      prNumber?: number;
+    }
+  | { kind: 'video-storyboard'; path: string }
+  | { kind: 'ui-component'; component?: string };
 
 export interface AdapterContext {
   readonly workspaceRoot: string;
@@ -20,6 +32,7 @@ export interface AdapterOutput {
 
 export interface SourceAdapter {
   readonly sourceType: string;
+  readonly sourceArgument?: 'none' | 'file' | 'directory';
   readonly artifactTypeIds?: readonly string[];
   load(ref: SourceRef, context: AdapterContext): Promise<AdapterOutput>;
 }
@@ -100,11 +113,13 @@ export interface ArtifactTypeEntry {
   readonly payloadSchema: SchemaObject;
   readonly payloadSchemaVersion: number;
   readonly fixtures: readonly unknown[];
+  readonly requiredSourceTypes?: readonly string[];
   readonly contentChecks?: readonly ContentCheck[];
 }
 
 export interface ContentCheckContext {
   readonly workspaceRoot: string;
+  readonly verifyUrls?: boolean;
 }
 
 export interface ContentCheck {
