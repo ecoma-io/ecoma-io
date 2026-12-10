@@ -1,0 +1,23 @@
+{
+  "case": "report-fixture",
+  "artifact": "/tmp/wqa-scratch/artifacts/report.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 95226,
+    "sha256": "89d3fcbf758c0e8e9c4ca9a875086788c6a6ae3d10f61c296b44165b1fa9f191",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

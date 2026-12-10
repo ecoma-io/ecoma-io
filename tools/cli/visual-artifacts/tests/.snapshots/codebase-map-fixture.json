@@ -1,0 +1,23 @@
+{
+  "case": "codebase-map-fixture",
+  "artifact": "/tmp/wqa-scratch/artifacts/map.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 14965,
+    "sha256": "84a0e71e23fcd45171e8be7edcbb125c8c74ed8601d1200b33250e5a0bef0e83",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "case": "design-tokens-fixture",
+  "artifact": "/tmp/wqa-scratch/artifacts/tokens.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 88177,
+    "sha256": "1f54254fe01b7351e773a14f8fc94f163560120e216abd80185baa48b5b4c298",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}
