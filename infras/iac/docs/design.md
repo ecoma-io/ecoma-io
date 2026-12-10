@@ -5,7 +5,7 @@
 
 ## Purpose and scope
 
-Thiết kế hệ thống IaC Pulumi (TypeScript) quản toàn bộ vòng đời triển khai của Ecoma: hạ tầng chung, workload Cloudflare, preview per-PR và local per-worktree. N phạm vi: tầng deploy/infra — KHÔNG bao gồm code ứng dụng, schema migrations (thuộc `db-migrator`, chỉ thiết kế điểm nối), hay CI build/test (thuộc ci-*).
+Thiết kế hệ thống IaC Pulumi (TypeScript) quản toàn bộ vòng đời triển khai của Ecoma: hạ tầng chung, workload Cloudflare, preview per-PR và local per-worktree. Ngoài phạm vi: tầng deploy/infra — KHÔNG bao gồm code ứng dụng, schema migrations (thuộc `db-migrator`, chỉ thiết kế điểm nối), hay CI build/test (thuộc ci-*).
 
 ## Environments
 
@@ -53,7 +53,7 @@ Quy tắc bắt buộc:
 - Mọi resource **pin provider tường minh** (không dựa default provider) — 2 CF accounts + 2 VPS trong cùng program rất dễ nhầm.
 - Shared-infra resources nằm trong `platform` stack: `protect: true`, chỉ người chạy `pulumi up` qua PR merge to main (staging) / release (prod). Per-PR stack chỉ phụ thuộc outputs qua `StackReference` (cùng backend R2 — hợp lệ; **StackReference không đọc chéo backend** — local không bao giờ StackReference sang R2).
 - Config per-env của `platform`: `pulumi.<env>.yaml` trong repo (không secrets), secrets nhập qua `pulumi config set --secret`.
-- `project.json` của mỗi program khai báo targets tường minh (không plugin inference cho IaC): `deploy` (`pulumi up -y -s <stack>`), `destroy`, `refresh` — platform/preview guard env `PULUMI_STACK` + `PULUMI_CONFIG_PASSPHRASE` (`:?` fail-fast khi thiếu). `iac-local` thêm `prepare` chạy trước `deploy` qua `dependsOn`: `pulumi login --local` + `stack select || stack init` với tên stack = `localSchema(worktreePath)`; entry chung là script `scripts/stack.ts`, tự mặc định `PULUMI_CONFIG_PASSPHRASE=''` (empty passphrase cho local đã được chấp nhận trong section State and secrets). Metadata block đầy đủ theo AGENTS.md.
+- `project.json` của mỗi program khai báo targets tường minh (không plugin inference cho IaC): `deploy` (`pulumi up -y -s <stack>`), `destroy`, `refresh` — platform/preview guard env `PULUMI_STACK` + `PULUMI_CONFIG_PASSPHRASE` (`:?` fail-fast khi thiếu). `iac-local` chạy cả ba target qua entry chung `scripts/stack.ts` (subcommand `up|destroy|refresh`): script tự `pulumi login --local`, `stack select || stack init` với tên stack = `localSchema(worktreePath)`, tag lại image preview rồi `pulumi up --refresh -y`; target `deploy` `dependsOn` build của `preview-container`, và script mặc định `PULUMI_CONFIG_PASSPHRASE=''` (empty passphrase cho local đã được chấp nhận trong section State and secrets). Metadata block đầy đủ theo AGENTS.md.
 
 ## State and secrets
 
