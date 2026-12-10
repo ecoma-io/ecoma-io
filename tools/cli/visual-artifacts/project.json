@@ -19,6 +19,7 @@
       "Provide the engineering report family: architecture-assessment, audit-report, code-quality-report, dependency-audit.",
       "Provide the security-report type and share one engineering-report document kernel across the five views.",
       "Provide the research and investigation report family with the claim graph, source registry and evidence gates.",
+      "Provide the pr-walkthrough family: git-pr collector probes the interpretation against real range facts.",
       "Provide the learning family: lesson, interactive-book, branching-scenario and quiz types with the learning shell.",
       "Provide the video-storyboard source adapter: compiles storyboard documents into gated video payloads.",
       "Provide the video-project source adapter: temp-copy orchestration of info and check before rendering.",
