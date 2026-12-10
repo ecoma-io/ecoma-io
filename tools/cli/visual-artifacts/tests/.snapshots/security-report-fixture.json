@@ -1,0 +1,23 @@
+{
+  "case": "security-report-fixture",
+  "artifact": "/tmp/va-wqa-goldens-8G8lOY/security-report.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 67392,
+    "sha256": "9f691e5405588c246e2408a240344642b19bba4670ba8aee4cf13e2bfee20af2",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

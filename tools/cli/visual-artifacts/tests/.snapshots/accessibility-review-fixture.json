@@ -1,0 +1,23 @@
+{
+  "case": "accessibility-review-fixture",
+  "artifact": "/tmp/va-wqa-goldens-8G8lOY/accessibility-review.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 106331,
+    "sha256": "909c08ca3ba371c5f753059e1598b6d034e921d82c8d2e24d0d344f06b61cf3b",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

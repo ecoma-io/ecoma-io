@@ -1,0 +1,23 @@
+{
+  "case": "architecture-map-fixture",
+  "artifact": "/tmp/va-wqa-goldens-8G8lOY/architecture-map.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 40698,
+    "sha256": "c6a4acd694fcab7c214d6d6c745984738c4e9765c63768ff8d1aa8b7d977f4a7",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

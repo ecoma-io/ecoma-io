@@ -1,0 +1,23 @@
+{
+  "case": "research-report-fixture",
+  "artifact": "/tmp/va-wqa-goldens-8G8lOY/research-report.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 91347,
+    "sha256": "7a16addbd8d50de73e0c6cc44a5876e749d7c554e689215780ed49316ef56e68",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

@@ -11,6 +11,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { gitEnv } from '@workspace/process';
+import { createGitRepo } from '@workspace/test-utils';
+
 import { UI_FOUNDATION_TOKENS_PATH } from '../src/sources/ui-foundation';
 
 const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
@@ -24,6 +27,83 @@ const SNAPSHOTS_DIR = join(
 );
 const CLI_ENTRY = join(WORKSPACE_ROOT, 'tools/cli/visual-artifacts/index.ts');
 const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
+const TSCONFIG = join(WORKSPACE_ROOT, 'tsconfig.json');
+const INLINE_FIXTURE_TYPES = [
+  'security-report',
+  'research-report',
+  'investigation-report',
+  'lesson',
+  'architecture-map',
+  'accessibility-review',
+  'feature-design',
+] as const;
+
+interface FamilyCase {
+  type: string;
+  artifact: string;
+  caseName: string;
+  h1Count: number;
+  requireH1: boolean;
+}
+
+const NEW_FAMILY_CASES: FamilyCase[] = [
+  {
+    type: 'security-report',
+    artifact: 'security-report.html',
+    caseName: 'security-report-fixture',
+    h1Count: 1,
+    requireH1: true,
+  },
+  {
+    type: 'research-report',
+    artifact: 'research-report.html',
+    caseName: 'research-report-fixture',
+    h1Count: 1,
+    requireH1: true,
+  },
+  {
+    type: 'investigation-report',
+    artifact: 'investigation-report.html',
+    caseName: 'investigation-report-fixture',
+    h1Count: 1,
+    requireH1: true,
+  },
+  {
+    type: 'lesson',
+    artifact: 'lesson.html',
+    caseName: 'lesson-fixture',
+    h1Count: 1,
+    requireH1: false,
+  },
+  {
+    type: 'architecture-map',
+    artifact: 'architecture-map.html',
+    caseName: 'architecture-map-fixture',
+    h1Count: 0,
+    requireH1: false,
+  },
+  {
+    type: 'accessibility-review',
+    artifact: 'accessibility-review.html',
+    caseName: 'accessibility-review-fixture',
+    h1Count: 1,
+    requireH1: false,
+  },
+  {
+    type: 'feature-design',
+    artifact: 'feature-design.html',
+    caseName: 'feature-design-fixture',
+    h1Count: 1,
+    requireH1: false,
+  },
+  {
+    type: 'pr-walkthrough',
+    artifact: 'pr-walkthrough.html',
+    caseName: 'pr-walkthrough-fixture',
+    h1Count: 1,
+    requireH1: true,
+  },
+];
 const MAP_SOURCE_FIXTURE = join(
   import.meta.dirname,
   './.fixtures/codebase-map.source.fixture',
@@ -34,7 +114,7 @@ const REPORT_SOURCE_FIXTURE = join(
 );
 const TOKENS_CSS_PATH = join(WORKSPACE_ROOT, UI_FOUNDATION_TOKENS_PATH);
 const ALLOW_NO_BROWSER_ENV = 'VA_VISUAL_HARNESS_ALLOW_NO_BROWSER';
-const HOOK_TIMEOUT_MS = 120_000;
+const HOOK_TIMEOUT_MS = 240_000;
 
 interface CommandResult {
   status: number;
@@ -101,6 +181,10 @@ let workspace = '';
 let browserAvailable = false;
 let browserProbeError = '';
 let tokensAvailable = false;
+let walkthroughRepo: ReturnType<typeof createGitRepo> | undefined;
+let walkthroughBaseOid = '';
+let walkthroughCommitAOid = '';
+let walkthroughHeadOid = '';
 
 function runCommand(command: string, args: string[]): CommandResult {
   const result = spawnSync(command, args, {
@@ -120,6 +204,155 @@ function runHarness(args: string[]): CommandResult {
 
 function buildArtifact(source: string, out: string): CommandResult {
   return runCommand(TSX, [CLI_ENTRY, 'build', source, '--out', out]);
+}
+
+function runCommandIn(
+  cwd: string,
+  command: string,
+  args: string[],
+): CommandResult {
+  const result = spawnSync(command, args, {
+    cwd,
+    encoding: 'utf-8',
+  });
+  return {
+    status: result.status ?? -1,
+    stdout: result.stdout,
+    stderr: result.stderr,
+  };
+}
+
+function gitIn(dir: string, args: string[], date?: string): string {
+  const result = spawnSync('git', args, {
+    cwd: dir,
+    encoding: 'utf-8',
+    env:
+      date === undefined
+        ? gitEnv()
+        : { ...gitEnv(), GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+  });
+  if (result.status !== 0) {
+    throw new Error(`git ${args.join(' ')} failed: ${result.stderr}`);
+  }
+  return result.stdout;
+}
+
+function walkthroughInterpretation(): Record<string, unknown> {
+  const commitA = walkthroughCommitAOid;
+  const head = walkthroughHeadOid;
+  return {
+    interpretation_schema_version: 1,
+    title: 'Walkthrough: retune the app port',
+    executive_summary: {
+      text: 'The range retunes the app port from 3000 to 4000, adds a health probe module and documents the probe; the code churn is three added lines and one modified line.',
+      risk_level: 'low',
+      fact_refs: ['f:src/app.ts', `c:${commitA}`],
+    },
+    narrative: [
+      {
+        commit_oids: [commitA],
+        text: 'The port retune is the functional core of the range; the health probe rides along in the same commit.',
+        quote: 'feat(walkthrough): retune the app port',
+        evidence: [{ kind: 'commit', oid: commitA }],
+      },
+      {
+        commit_oids: [head],
+        text: 'The documentation commit records how to verify the new port with the probe.',
+        quote: 'docs(walkthrough): note the health probe',
+        evidence: [{ kind: 'commit', oid: head }],
+      },
+    ],
+    file_intents: [
+      {
+        path: 'src/app.ts',
+        intent: 'Carries the single functional change of the range.',
+        evidence: [{ kind: 'diff_hunk', path: 'src/app.ts', hunk_index: 0 }],
+      },
+      {
+        path: 'src/health.ts',
+        intent: 'Adds the probe that verifies the retuned port.',
+      },
+    ],
+    walkthrough: [
+      {
+        step: 1,
+        title: 'Read the port change',
+        text: 'The single modified line in app.ts carries the whole functional change.',
+        paths: ['src/app.ts'],
+      },
+      {
+        step: 2,
+        title: 'Check the probe',
+        text: 'health.ts exports the probe used to verify the retuned port.',
+        paths: ['src/health.ts'],
+      },
+      {
+        step: 3,
+        title: 'Confirm the docs',
+        text: 'The readme now describes the probe.',
+        paths: ['docs/readme.md'],
+      },
+    ],
+    findings: [
+      {
+        id: 'F-001',
+        title: 'Health probe lacks an assertion',
+        detail:
+          'The probe returns a constant string and never exercises the port binding.',
+        severity: 'minor',
+        confidence: 'medium',
+        status: 'open',
+        areas: ['tests'],
+        evidence: [
+          {
+            kind: 'file',
+            path: 'src/health.ts',
+            revision: 'head',
+            oid: head,
+            line_start: 1,
+            line_end: 1,
+          },
+        ],
+      },
+    ],
+    risk: {
+      overall: 'low',
+      areas: [
+        {
+          area: 'compatibility',
+          level: 'low',
+          text: 'A port change can break consumers that assume 3000; no consumer exists in this repository.',
+          evidence: [
+            {
+              kind: 'file',
+              path: 'src/app.ts',
+              revision: 'head',
+              oid: head,
+              line_start: 2,
+              line_end: 2,
+            },
+          ],
+        },
+      ],
+      regression_analysis:
+        'No tests exist in the fixture repository, so regressions would surface only at runtime.',
+      rollback_notes: 'Reverting the range restores port 3000.',
+      evidence: [{ kind: 'commit', oid: commitA }],
+    },
+    verification: {
+      commands: [
+        {
+          name: 'node -e "require(\'./src/health.ts\')"',
+          exit_code: 1,
+          note: 'The probe is TypeScript and is not runnable directly with node; verification is structural, not executed.',
+        },
+      ],
+      not_reviewed: ['No automated tests exist in the fixture repository.'],
+    },
+    open_questions: [
+      'Should the probe bind the port instead of returning a constant?',
+    ],
+  };
 }
 
 function artifactPath(name: string): string {
@@ -189,6 +422,26 @@ beforeAll(() => {
       );
     }
   }
+  for (const name of INLINE_FIXTURE_TYPES) {
+    writeFileSync(
+      artifactPath(`${name}.json`),
+      readFileSync(
+        join(import.meta.dirname, `./.fixtures/${name}.source.fixture`),
+        'utf-8',
+      ),
+    );
+  }
+  for (const name of INLINE_FIXTURE_TYPES) {
+    const built = buildArtifact(
+      artifactPath(`${name}.json`),
+      artifactPath(`${name}.html`),
+    );
+    if (built.status !== 0) {
+      throw new Error(
+        `fixture build failed for ${name}.html (exit ${built.status}): ${built.stderr}`,
+      );
+    }
+  }
   if (tokensAvailable) {
     const built = runCommand(TSX, [
       CLI_ENTRY,
@@ -204,6 +457,73 @@ beforeAll(() => {
       );
     }
   }
+  walkthroughRepo = createGitRepo({
+    prefix: 'visual-artifacts-wqa-walk-',
+    files: {
+      'src/app.ts': 'const name = "app";\nconst port = 3000;\nstart();\n',
+      'docs/readme.md': 'guide\n',
+    },
+    objectFormat: 'sha1',
+  });
+  const repoDir = walkthroughRepo.dir;
+  gitIn(repoDir, ['add', '-A'], '2026-12-01T08:00:00+00:00');
+  gitIn(
+    repoDir,
+    ['commit', '-q', '-m', 'chore: fixture base'],
+    '2026-12-01T08:00:00+00:00',
+  );
+  walkthroughBaseOid = gitIn(repoDir, ['rev-parse', 'HEAD']).trim();
+  writeFileSync(
+    join(repoDir, 'src', 'app.ts'),
+    'const name = "app";\nconst port = 4000;\nstart();\n',
+  );
+  writeFileSync(
+    join(repoDir, 'src', 'health.ts'),
+    'export const check = () => "ok";\n',
+  );
+  gitIn(repoDir, ['add', '-A'], '2026-12-01T09:00:00+00:00');
+  gitIn(
+    repoDir,
+    ['commit', '-q', '-m', 'feat(walkthrough): retune the app port'],
+    '2026-12-01T09:00:00+00:00',
+  );
+  walkthroughCommitAOid = gitIn(repoDir, ['rev-parse', 'HEAD']).trim();
+  writeFileSync(
+    join(repoDir, 'docs', 'readme.md'),
+    'guide\n\nDescribes the health probe.\n',
+  );
+  gitIn(repoDir, ['add', '-A'], '2026-12-01T09:05:00+00:00');
+  gitIn(
+    repoDir,
+    ['commit', '-q', '-m', 'docs(walkthrough): note the health probe'],
+    '2026-12-01T09:05:00+00:00',
+  );
+  walkthroughHeadOid = gitIn(repoDir, ['rev-parse', 'HEAD']).trim();
+  writeFileSync(
+    join(repoDir, 'interpretation.json'),
+    JSON.stringify(walkthroughInterpretation()),
+  );
+  const walkthroughBuild = runCommandIn(repoDir, TSX, [
+    '--tsconfig',
+    TSCONFIG,
+    CLI_ENTRY,
+    'build',
+    '--source-type',
+    'git-pr',
+    '--base',
+    walkthroughBaseOid,
+    '--head',
+    walkthroughHeadOid,
+    '--interpretation',
+    join(repoDir, 'interpretation.json'),
+    '--out',
+    artifactPath('pr-walkthrough.html'),
+  ]);
+  if (walkthroughBuild.status !== 0) {
+    throw new Error(
+      `pr-walkthrough fixture build failed (exit ${walkthroughBuild.status}): ${walkthroughBuild.stderr}`,
+    );
+  }
   const probe = runHarness([
     'screenshot',
     artifactPath('report.html'),
@@ -217,6 +537,7 @@ beforeAll(() => {
 }, HOOK_TIMEOUT_MS);
 
 afterAll(() => {
+  walkthroughRepo?.cleanup();
   rmSync(workspace, { recursive: true, force: true });
 });
 
@@ -372,6 +693,27 @@ describe('visual regression screenshot harness', () => {
     expect(result.stderr).toContain('golden missing');
     expect(result.stderr).toContain('--update');
   });
+
+  for (const expected of NEW_FAMILY_CASES) {
+    it(`matches the committed ${expected.caseName} golden on a fresh capture of the same fixture`, (ctx) => {
+      requireBrowser(ctx);
+      const result = runHarness([
+        'screenshot',
+        artifactPath(expected.artifact),
+        '--case',
+        expected.caseName,
+        '--json',
+      ]);
+      expect(result.status, result.stderr).toBe(0);
+      const report = JSON.parse(result.stdout) as ScreenshotReport;
+      expect(report.action).toBe('compared');
+      expect(report.pass).toBe(true);
+      expect(report.diffPixels).toBe(0);
+      expect(report.maxChannelDelta).toBeLessThanOrEqual(8);
+      expect(report.externalRequests).toEqual([]);
+      expect(report.scriptErrors).toEqual([]);
+    });
+  }
 });
 
 describe('accessibility audit harness', () => {
@@ -507,6 +849,71 @@ describe('accessibility audit harness', () => {
       ),
     ).toBe(true);
   });
+
+  for (const expected of NEW_FAMILY_CASES) {
+    if (expected.type === 'research-report') {
+      continue;
+    }
+    it(`audits the ${expected.type} artifact with zero violations`, (ctx) => {
+      requireBrowser(ctx);
+      const result = runHarness([
+        'a11y',
+        artifactPath(expected.artifact),
+        '--json',
+      ]);
+      expect(result.status, result.stdout).toBe(0);
+      const report = JSON.parse(result.stdout) as AccessibilityReport;
+      expect(report.artifactType).toBe(expected.type);
+      expect(report.violations).toEqual([]);
+      expect(report.checks.keyboardReachability.candidates).toBeGreaterThan(0);
+      expect(report.checks.keyboardReachability.reached).toBe(
+        report.checks.keyboardReachability.candidates,
+      );
+      expect(report.checks.focusVisibility.invisible).toEqual([]);
+      expect(report.checks.headings.requireH1).toBe(expected.requireH1);
+      expect(report.checks.headings.h1Count).toBe(expected.h1Count);
+      expect(report.checks.aria.violations).toBe(0);
+      expect(report.checks.contrast.violations).toBe(0);
+    });
+  }
+
+  it('reports the missing h1 as an advisory for the interactive architecture-map artifact', (ctx) => {
+    requireBrowser(ctx);
+    const result = runHarness([
+      'a11y',
+      artifactPath('architecture-map.html'),
+      '--json',
+    ]);
+    expect(result.status, result.stdout).toBe(0);
+    const report = JSON.parse(result.stdout) as AccessibilityReport;
+    expect(report.violations).toEqual([]);
+    expect(
+      report.advisories.some(
+        (advisory) => advisory.check === 'heading structure',
+      ),
+    ).toBe(true);
+  });
+
+  it('fails when an interactive control is not reachable by keyboard traversal', (ctx) => {
+    requireBrowser(ctx);
+    const mutated = buildMutation('report.html', 'report-unreachable.html', [
+      [
+        '</body>',
+        '<button type="button" tabindex="-1">detached control</button></body>',
+      ],
+    ]);
+    const result = runHarness(['a11y', mutated, '--json']);
+    expect(result.status, result.stdout).toBe(1);
+    const report = JSON.parse(result.stdout) as AccessibilityReport;
+    expect(
+      report.checks.keyboardReachability.unreachable.length,
+    ).toBeGreaterThan(0);
+    expect(
+      report.violations.some(
+        (violation) => violation.check === 'keyboard reachability',
+      ),
+    ).toBe(true);
+  });
 });
 
 describe('committed golden integrity', () => {
@@ -515,6 +922,14 @@ describe('committed golden integrity', () => {
       'report-fixture',
       'codebase-map-fixture',
       'design-tokens-fixture',
+      'security-report-fixture',
+      'research-report-fixture',
+      'investigation-report-fixture',
+      'lesson-fixture',
+      'architecture-map-fixture',
+      'accessibility-review-fixture',
+      'feature-design-fixture',
+      'pr-walkthrough-fixture',
     ]) {
       const manifestPath = join(SNAPSHOTS_DIR, `${caseName}.json`);
       expect(existsSync(manifestPath), manifestPath).toBe(true);

@@ -25,7 +25,18 @@ export const DEFAULT_SNAPSHOTS_DIR = resolve(
  * hình (codebase-map) chỉ nhận advisory vì nội dung chính là graph SVG có
  * accessible name. Loại mới dạng văn bản cần thêm vào set này.
  */
-export const REQUIRE_H1_ARTIFACT_TYPES = new Set(['report', 'design-tokens']);
+export const REQUIRE_H1_ARTIFACT_TYPES = new Set([
+  'report',
+  'design-tokens',
+  'research-report',
+  'investigation-report',
+  'security-report',
+  'audit-report',
+  'architecture-assessment',
+  'dependency-audit',
+  'code-quality-report',
+  'pr-walkthrough',
+]);
 
 const DETERMINISM_LAUNCH_ARGS = [
   '--force-color-profile=srgb',
@@ -46,6 +57,24 @@ const CONTEXT_OPTIONS = {
 const ALLOWED_URL_PREFIXES = ['file:', 'data:', 'blob:'];
 const INTERACTIVE_SELECTOR =
   'a[href], button, input, select, textarea, summary, [tabindex], [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="option"], [role="menuitem"]';
+const INTERACTIVE_TAGS = new Set([
+  'a',
+  'button',
+  'input',
+  'select',
+  'textarea',
+  'summary',
+]);
+const INTERACTIVE_ROLES = new Set([
+  'button',
+  'link',
+  'checkbox',
+  'radio',
+  'switch',
+  'tab',
+  'option',
+  'menuitem',
+]);
 const FOCUS_INDICATOR_PROPERTIES = [
   'outline-style',
   'outline-width',
@@ -406,6 +435,8 @@ export async function captureArtifactScreenshot(
 
 const AUDIT_HELPERS = `
 const VA_INTERACTIVE_SELECTOR = ${JSON.stringify(INTERACTIVE_SELECTOR)};
+const VA_INTERACTIVE_TAGS = new Set(${JSON.stringify([...INTERACTIVE_TAGS])});
+const VA_INTERACTIVE_ROLES = new Set(${JSON.stringify([...INTERACTIVE_ROLES])});
 const VA_KNOWN_ROLES = new Set(${JSON.stringify([...KNOWN_ROLES])});
 const VA_NAMED_ROLES = new Set(${JSON.stringify([...NAMED_ROLES])});
 const VA_FOCUS_PROPERTIES = ${JSON.stringify(FOCUS_INDICATOR_PROPERTIES)};
@@ -511,6 +542,13 @@ function runAccessibilityAuditInPage() {
     if ('disabled' in element && element.disabled === true) {
       continue;
     }
+    if (
+      element.getAttribute('tabindex') === '-1' &&
+      !VA_INTERACTIVE_TAGS.has(element.tagName.toLowerCase()) &&
+      !VA_INTERACTIVE_ROLES.has(element.getAttribute('role') ?? '')
+    ) {
+      continue;
+    }
     const index = String(candidates.length);
     element.setAttribute('data-va-a11y-index', index);
     candidates.push({
@@ -557,6 +595,20 @@ function recordTabStop() {
       vaSnapshotFocusStyles(element) !== state.unfocused[key];
   }
   return { key };
+}
+
+function activeCompositeKind() {
+  const element = document.activeElement;
+  if (!(element instanceof Element)) {
+    return null;
+  }
+  if (element.getAttribute('role') === 'tab') {
+    return 'tab';
+  }
+  if (element instanceof HTMLInputElement && element.type === 'radio') {
+    return 'radio';
+  }
+  return null;
 }
 
 function collectTraversalResult() {
@@ -769,9 +821,11 @@ export async function auditArtifactAccessibility(browser, artifactPath) {
       () => window.__vaAudit.candidates.length,
     );
     let firstReachedKey = null;
-    const maxPresses = candidateCount === 0 ? 0 : candidateCount * 2 + 12;
-    for (let press = 0; press < maxPresses; press += 1) {
+    const maxPresses = candidateCount === 0 ? 0 : candidateCount * 4 + 24;
+    let presses = 0;
+    while (presses < maxPresses) {
       await page.keyboard.press('Tab');
+      presses += 1;
       const stop = await page.evaluate(`(${recordTabStop.toString()})()`);
       if (stop.key === null) {
         continue;
@@ -780,6 +834,25 @@ export async function auditArtifactAccessibility(browser, artifactPath) {
         firstReachedKey = stop.key;
       } else if (stop.key === firstReachedKey) {
         break;
+      }
+      const compositeKind = await page.evaluate(
+        `(${activeCompositeKind.toString()})()`,
+      );
+      if (compositeKind === null) {
+        continue;
+      }
+      const visited = new Set([stop.key]);
+      for (let step = 0; step < candidateCount + 8; step += 1) {
+        await page.keyboard.press(
+          compositeKind === 'tab' ? 'ArrowRight' : 'ArrowDown',
+        );
+        const groupStop = await page.evaluate(
+          `(${recordTabStop.toString()})()`,
+        );
+        if (groupStop.key === null || visited.has(groupStop.key)) {
+          break;
+        }
+        visited.add(groupStop.key);
       }
     }
     const traversal = await page.evaluate(

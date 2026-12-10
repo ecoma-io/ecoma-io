@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "artifact_type": "security-report",
+  "payload": {
+    "kind": "security",
+    "title": "Visual artifacts security review",
+    "summary": "Security posture of the standalone artifact pipeline: one residual configuration risk and one coverage gap, both reproducible from repository files.",
+    "subject": {
+      "commit": "5a3836ec06aac5e5171b79cb96a2178be9ecdd65217476bc3f3d2fc37a52e8b3",
+      "scope": "tools/cli/visual-artifacts",
+      "projects": ["visual-artifacts-cli"]
+    },
+    "attack_surface": [
+      {
+        "id": "inline-build-source",
+        "entrypoint": "visual-artifacts build --source-type inline",
+        "exposure": "internal",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "tools/cli/visual-artifacts/src/commands/build.ts",
+            "path": "tools/cli/visual-artifacts/src/commands/build.ts",
+            "line": 1
+          }
+        ]
+      }
+    ],
+    "trust_boundaries": [
+      {
+        "id": "workspace-browser",
+        "name": "Workspace filesystem to artifact consumer browser",
+        "description": "Artifacts are static files opened in a browser outside the workspace trust domain.",
+        "crosses": ["visual-artifacts-cli", "artifact-consumer"],
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "tools/cli/visual-artifacts/src/domain/html.ts",
+            "path": "tools/cli/visual-artifacts/src/domain/html.ts",
+            "line": 1
+          }
+        ]
+      }
+    ],
+    "threat_analysis": {
+      "method": "stride",
+      "threats": [
+        {
+          "id": "tampered-artifact-content",
+          "category": "tampering",
+          "statement": "A crafted payload could smuggle executable content into a standalone artifact.",
+          "boundary_ids": ["workspace-browser"],
+          "status": "mitigated",
+          "finding_ids": ["csp-inline-script-model"]
+        }
+      ]
+    },
+    "coverage": {
+      "assessed": [
+        "repository-owned OpenGrep rules over .opengrep/rules",
+        "trivy secret scan on the pre-push path"
+      ],
+      "not_assessed": [
+        "runtime isolation of rendered artifacts in consumer browsers"
+      ],
+      "tools": [
+        {
+          "tool": "opengrep",
+          "version": "2.1.0",
+          "command": "opengrep scan --config .opengrep/rules"
+        },
+        {
+          "tool": "trivy",
+          "version": "0.77.0",
+          "command": "trivy fs --scanners secret"
+        }
+      ]
+    },
+    "findings": [
+      {
+        "id": "csp-inline-script-model",
+        "title": "Standalone artifacts allow inline scripts as their only script model",
+        "category": "config",
+        "severity": "info",
+        "status": "confirmed",
+        "confidence": "high",
+        "summary": "The canonical CSP permits inline scripts, so standalone artifacts depend on the sink validator instead of runtime isolation.",
+        "impact": "A sink pattern missing from the validator denylist would execute inside the artifact origin.",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": "tools/cli/visual-artifacts/src/domain/html.ts",
+            "path": "tools/cli/visual-artifacts/src/domain/html.ts",
+            "line": 1,
+            "detail": "The canonical CSP allows inline scripts and data images only."
+          }
+        ],
+        "exploitability": {
+          "state": "theoretical",
+          "detail": "No sink bypass is known; the denylist and the restricted element scan are the compensating control."
+        },
+        "references": [{ "system": "owasp-top10", "id": "A03:2021" }],
+        "tags": ["csp", "standalone-html"]
+      },
+      {
+        "id": "opengrep-rule-coverage",
+        "title": "OpenGrep rules cover four patterns only",
+        "category": "other",
+        "severity": "low",
+        "status": "open",
+        "confidence": "high",
+        "summary": "The repository-owned rule set encodes four rules, so language-specific injection and crypto patterns are not yet covered by this layer.",
+        "evidence": [
+          {
+            "kind": "file",
+            "ref": ".opengrep/project.json",
+            "path": ".opengrep/project.json",
+            "line": 1,
+            "detail": "Rule inventory is described in the project metadata."
+          }
+        ],
+        "remediation": {
+          "summary": "Extend .opengrep/rules with fixture-tested rules for the highest-risk languages.",
+          "effort": "medium"
+        },
+        "source": {
+          "tool": "opengrep",
+          "version": "2.1.0",
+          "command": "opengrep scan --config .opengrep/rules"
+        },
+        "tags": ["static-analysis"]
+      }
+    ],
+    "sections": [
+      {
+        "id": "method",
+        "title": "Method",
+        "paragraphs": [
+          "Findings were derived from repository configuration and code, not from a fresh scanner run; scanner-derived findings must cite the saved report artifact."
+        ]
+      }
+    ],
+    "limitations": [
+      "No dynamic testing of rendered artifacts was performed for this review."
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "case": "investigation-report-fixture",
+  "artifact": "/tmp/va-wqa-goldens-8G8lOY/investigation-report.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 98748,
+    "sha256": "3a2e31efbca32408c103ab79f8cbe2370edfeaea87d9d6c92672b18389f25879",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}
