@@ -210,6 +210,7 @@ function effectiveTimeoutMs(): number {
 
 export const nxGraphSourceAdapter: SourceAdapter = {
   sourceType: 'nx-graph',
+  sourceArgument: 'none',
   artifactTypeIds: ['codebase-map'],
   async load(ref: SourceRef, context: AdapterContext) {
     if (ref.kind !== 'nx-graph') {

@@ -4,6 +4,7 @@ import {
   listArtifactTypes,
   listFormats,
   listRendererPairs,
+  listSourceTypes,
 } from '../domain/registry';
 import { GENERATOR_VERSION } from '../domain/versions';
 import { printJson, printPrettyJson, runCommandHandler } from './shared';
@@ -27,10 +28,11 @@ export const listCommand = defineCommand({
         types: listArtifactTypes().map((entry) => ({
           typeId: entry.typeId,
           payloadSchemaVersion: entry.payloadSchemaVersion,
-          authoringRef: entry.authoringRef,
+          requiredSourceTypes: entry.requiredSourceTypes,
         })),
         formats: listFormats(),
         rendererPairs: listRendererPairs(),
+        sourceTypes: listSourceTypes(),
       };
       if (ctx.args.json) {
         printJson(report);

@@ -1,0 +1,23 @@
+{
+  "case": "report-fixture",
+  "artifact": "/tmp/va-regen-CvB0PL/report.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 71952,
+    "sha256": "fe9adf6bd71f44a37e2ddaf2fab6981e4c17014488151e9c61896471656d7f80",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

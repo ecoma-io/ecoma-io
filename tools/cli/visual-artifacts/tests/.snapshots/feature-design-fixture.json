@@ -1,0 +1,23 @@
+{
+  "case": "feature-design-fixture",
+  "artifact": "/tmp/va-regen-CvB0PL/feature-design.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 50790,
+    "sha256": "f6acc55d0534b6c15d6d8afec9c38aefcb5a6854e81989bca30f1681a9f7f7b4",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

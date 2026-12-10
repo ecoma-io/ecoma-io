@@ -10,6 +10,7 @@ import type { AdapterContext, SourceAdapter, SourceRef } from '../domain/types';
 
 export const inlineSourceAdapter: SourceAdapter = {
   sourceType: 'inline',
+  sourceArgument: 'file',
   async load(ref: SourceRef, context: AdapterContext) {
     if (ref.kind !== 'inline') {
       throw new ArtifactError(

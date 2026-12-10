@@ -59,6 +59,16 @@ const requireContent = (trigger: Element): Element => {
   return found;
 };
 
+const openTooltip = async (trigger: Element) => {
+  await waitFor(
+    async () => {
+      await userEvent.hover(trigger);
+      await expect(describedContent(trigger)).not.toBeNull();
+    },
+    { timeout: 10000 },
+  );
+};
+
 const settle = () =>
   new Promise((resolve) => {
     setTimeout(resolve, 20);
@@ -93,9 +103,7 @@ export const ContentTokens: Story = {
       throw new Error('ContentTokens story must render a wrapper <div>');
     }
     const trigger = canvas.getByRole('button', { name: 'Mẹo hay' });
-    await userEvent.hover(trigger);
-    // waitFor thay cho sleep cố định: dưới tải full-suite 20ms không đủ.
-    await waitFor(() => expect(describedContent(trigger)).not.toBeNull());
+    await openTooltip(trigger);
     const content = requireContent(trigger);
     const container = content.parentElement;
     if (!container) {
@@ -160,9 +168,7 @@ export const DarkTheme: Story = {
       throw new Error('DarkTheme story must render a wrapper <div>');
     }
     const trigger = canvas.getByRole('button', { name: 'Mẹo hay' });
-    await userEvent.hover(trigger);
-    // waitFor thay cho sleep cố định: dưới tải full-suite 20ms không đủ.
-    await waitFor(() => expect(describedContent(trigger)).not.toBeNull());
+    await openTooltip(trigger);
     const content = requireContent(trigger);
     const container = content.parentElement;
     const reference = canvasElement.querySelectorAll('span')[0];
@@ -203,8 +209,7 @@ export const DescribedByAssociation: Story = {
     const trigger = canvas.getByRole('button', { name: 'Mẹo hay' });
     // Đóng: trigger KHÔNG mang aria-describedby (không reference treo).
     await expect(trigger.getAttribute('aria-describedby')).toBeNull();
-    await userEvent.hover(trigger);
-    await settle();
+    await openTooltip(trigger);
     const content = requireContent(trigger);
     await expect(content.getAttribute('role')).toBe('tooltip');
     await expect(content.textContent).toBe('Nội dung mẹo bổ sung');
@@ -296,9 +301,7 @@ export const HoverOpensAndCloses: Story = {
       throw new Error('HoverOpensAndCloses story must render a wrapper');
     }
     const trigger = canvas.getByRole('button', { name: 'Mẹo hay' });
-    await userEvent.hover(trigger);
-    // waitFor thay cho sleep cố định: dưới tải full-suite 20ms không đủ.
-    await waitFor(() => expect(describedContent(trigger)).not.toBeNull());
+    await openTooltip(trigger);
     // Đóng bằng chuột rời trigger: userEvent.hover của storybook là
     // dispatch-based, KHÔNG phát pointerleave trên phần tử cũ. Phát tay
     // đúng cơ chế grace-area của reka: pointerleave trên trigger (tạo
@@ -329,8 +332,7 @@ export const HoverOpensAndCloses: Story = {
     // Hover lại mở tiếp (đóng/mở lặp ổn định); chờ quá autoReset 300ms của
     // grace-area transit để pointermove trên trigger không bị bỏ qua.
     await closeSettle();
-    await userEvent.hover(trigger);
-    await waitFor(() => expect(describedContent(trigger)).not.toBeNull());
+    await openTooltip(trigger);
     await userEvent.keyboard('{Escape}');
     await settle();
     await expect(
@@ -379,8 +381,7 @@ export const SidePosition: Story = {
       if (!trigger) {
         throw new Error('trigger missing');
       }
-      await userEvent.hover(trigger);
-      await settle();
+      await openTooltip(trigger);
       const content = requireContent(trigger);
       const container = content.parentElement;
       const side = expectations[i];
@@ -420,9 +421,7 @@ export const LongContentWraps: Story = {
       throw new Error('LongContentWraps story must render a wrapper');
     }
     const trigger = canvas.getByRole('button', { name: 'Mẹo hay' });
-    await userEvent.hover(trigger);
-    // waitFor thay cho sleep cố định: dưới tải full-suite 20ms không đủ.
-    await waitFor(() => expect(describedContent(trigger)).not.toBeNull());
+    await openTooltip(trigger);
     const content = requireContent(trigger);
     const container = content.parentElement;
     if (!container) {
@@ -525,8 +524,7 @@ export const FadeInMotion: Story = {
       await raf();
       // Trigger vẫn giữ focus sau Escape, mở lại bằng hover thay vì tab
       // (tab sẽ rời trigger sang nút kế).
-      await userEvent.hover(trigger);
-      await waitFor(() => expect(describedContent(trigger)).not.toBeNull());
+      await openTooltip(trigger);
       const reducedContainer = requireContent(trigger).parentElement;
       if (!reducedContainer) {
         throw new Error('tooltip content must have a styled container');

@@ -28,7 +28,12 @@ var configEnvKeep = map[string]bool{
 	"GIT_CONFIG_NOSYSTEM": true,
 }
 
-func env() []string {
+// Env trả environ đã scrub GIT_* trừ các con trỏ config (configEnvKeep).
+// Dùng cho consumer spawn tiến trình KHÔNG phải git từ trong hook — ví dụ job
+// `pnpm exec nx affected`: GIT_DIR/GIT_WORK_TREE do git export cho hook là
+// ngữ cảnh của devtools, rò vào process con sẽ khiến mọi lệnh git của test
+// runner đọc nhầm repo của commit đang chạy thay vì repo fixture của nó.
+func Env() []string {
 	environ := os.Environ()
 	kept := environ[:0]
 	for _, entry := range environ {
@@ -45,7 +50,7 @@ func env() []string {
 // 0 hoặc spawn hỏng — consumer phân loại theo exitCode (vd exit 1 của
 // check-ignore là kết quả hợp lệ chứ không phải lỗi).
 func Exec(ctx context.Context, dir, stdin string, args ...string) (string, int, error) {
-	return spawn(ctx, dir, stdin, env(), args...)
+	return spawn(ctx, dir, stdin, Env(), args...)
 }
 
 // ExecInherited là biến thể của Exec cho consumer chạy như process con trực

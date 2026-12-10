@@ -1,0 +1,23 @@
+{
+  "case": "codebase-map-fixture",
+  "artifact": "/tmp/va-regen-CvB0PL/map.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 13937,
+    "sha256": "bd6f767d617f993cad5a77a1658fa52eaeab79c5e535eb3b695e28765cc79b56",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

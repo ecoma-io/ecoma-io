@@ -255,6 +255,7 @@ function adapterOutput(
 
 export const videoProjectSourceAdapter: SourceAdapter = {
   sourceType: 'video-project',
+  sourceArgument: 'directory',
   artifactTypeIds: ['video'],
   async load(ref: SourceRef, context: AdapterContext) {
     if (ref.kind !== 'video-project') {

@@ -1,0 +1,23 @@
+{
+  "case": "pr-walkthrough-fixture",
+  "artifact": "/tmp/va-regen-CvB0PL/pr-walkthrough.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 71997,
+    "sha256": "3b3253a8301e634e6f81baf2506eedb8908eba1abe5f022661b71bb48bb5fc79",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

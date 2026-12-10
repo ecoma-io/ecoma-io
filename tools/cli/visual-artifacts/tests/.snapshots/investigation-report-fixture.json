@@ -1,0 +1,23 @@
+{
+  "case": "investigation-report-fixture",
+  "artifact": "/tmp/va-regen-CvB0PL/investigation-report.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 71503,
+    "sha256": "14f8080410f8b2a0be66285948e8b462dcd79ec3eec6ef3fe483f2dfebf69298",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

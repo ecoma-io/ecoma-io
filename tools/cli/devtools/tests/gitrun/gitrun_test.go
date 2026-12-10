@@ -81,6 +81,30 @@ func TestExecIgnoresHostGitDirEnvironment(t *testing.T) {
 	}
 }
 
+func TestEnvScrubsGitStateButKeepsConfigPointers(t *testing.T) {
+	testutils.ScrubGitEnv()
+	t.Setenv("GIT_DIR", "/nonexistent/devtools-env-test")
+	t.Setenv("GIT_WORK_TREE", "/nonexistent/devtools-env-worktree")
+	t.Setenv("GIT_CONFIG_GLOBAL", "/tmp/devtools-env-test-gitconfig")
+	var gitDir, gitWorkTree, global string
+	for _, entry := range gitrun.Env() {
+		switch {
+		case strings.HasPrefix(entry, "GIT_DIR="):
+			gitDir = entry
+		case strings.HasPrefix(entry, "GIT_WORK_TREE="):
+			gitWorkTree = entry
+		case strings.HasPrefix(entry, "GIT_CONFIG_GLOBAL="):
+			global = entry
+		}
+	}
+	if gitDir != "" || gitWorkTree != "" {
+		t.Fatalf("Env must drop git repo state, got %q and %q", gitDir, gitWorkTree)
+	}
+	if global != "GIT_CONFIG_GLOBAL=/tmp/devtools-env-test-gitconfig" {
+		t.Fatalf("Env must keep the developer config pointer, got %q", global)
+	}
+}
+
 func TestExecInheritedKeepsGitExportedIndex(t *testing.T) {
 	testutils.ScrubGitEnv()
 	repo := testutils.NewGitRepo(t)

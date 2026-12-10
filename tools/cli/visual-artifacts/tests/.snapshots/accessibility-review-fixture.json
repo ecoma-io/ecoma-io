@@ -1,0 +1,23 @@
+{
+  "case": "accessibility-review-fixture",
+  "artifact": "/tmp/va-regen-CvB0PL/accessibility-review.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 84829,
+    "sha256": "52edc9a2794f120d85505629b96f7d48beb117cca0e0618440bca0d65cb44606",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

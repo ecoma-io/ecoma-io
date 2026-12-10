@@ -33,6 +33,6 @@ describe('assertSupportedSchemaVersion', () => {
 describe('generator identity constants', () => {
   it('declares the generator name and version', () => {
     expect(GENERATOR_NAME).toBe('visual-artifacts');
-    expect(GENERATOR_VERSION).toBe('0.2.0');
+    expect(GENERATOR_VERSION).toBe('0.5.0');
   });
 });

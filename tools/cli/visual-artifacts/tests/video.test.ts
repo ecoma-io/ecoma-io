@@ -32,6 +32,7 @@ import { sidecarPathFor } from '../src/domain/sidecar';
 import type { AdapterContext, EmbeddedMetadata } from '../src/domain/types';
 import { videoArtifactType } from '../src/domain/types/video';
 import { videoMp4Renderer } from '../src/renderers/video-mp4';
+import { inlineSourceAdapter } from '../src/sources/inline';
 import { videoProjectSourceAdapter } from '../src/sources/video-project';
 import {
   cleanupRegisteredTempDirs,
@@ -56,6 +57,7 @@ const BROWSER_ENSURE_TIMEOUT_MS = 300_000;
 
 registerArtifactType(videoArtifactType);
 registerSourceAdapter(videoProjectSourceAdapter);
+registerSourceAdapter(inlineSourceAdapter);
 registerRenderer(videoMp4Renderer);
 registerValidator(videoMp4OutputValidator);
 
@@ -220,6 +222,32 @@ afterAll(() => {
     rmSync(parent, { recursive: true, force: true });
   }
   rmSync(OUT_DIR, { recursive: true, force: true });
+});
+
+describe('video source gate', () => {
+  it('rejects a hand-written inline payload for the video type', async () => {
+    const sourcePath = join(OUT_DIR, 'video-inline.json');
+    writeFileSync(
+      sourcePath,
+      JSON.stringify({
+        schema_version: 1,
+        artifact_type: 'video',
+        payload: {},
+      }),
+    );
+    const summary = await build({
+      sourceRef: { kind: 'inline', path: sourcePath },
+      outputPath: join(OUT_DIR, 'video-inline.mp4'),
+      formatId: 'mp4',
+      createdAtIso: '2026-12-09T00:00:00.000Z',
+      context,
+    });
+    expect(summary.written).toBe(false);
+    expect(summary.findings.map((finding) => finding.code)).toEqual([
+      'VA-SOURCE-TYPE-DISALLOWED',
+    ]);
+    expect(existsSync(join(OUT_DIR, 'video-inline.mp4'))).toBe(false);
+  });
 });
 
 describe('video build', () => {

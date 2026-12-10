@@ -16,13 +16,30 @@ import {
 } from './sidecar';
 import type {
   AdapterContext,
-  EmbeddedMetadata,
+  ArtifactTypeEntry,
   Finding,
   RenderContext,
   SourceRef,
 } from './types';
 import { ArtifactError } from './errors';
-import { GENERATOR_NAME, GENERATOR_VERSION } from './versions';
+import { SOURCE_TYPE_DISALLOWED } from './codes';
+import { embeddedMetadataOf } from './metadata';
+import { GENERATOR_VERSION } from './versions';
+
+async function runContentChecks(
+  entry: ArtifactTypeEntry,
+  payload: unknown,
+  workspaceRoot: string,
+  verifyUrls: boolean | undefined,
+): Promise<Finding[]> {
+  const findings: Finding[] = [];
+  for (const check of entry.contentChecks ?? []) {
+    findings.push(
+      ...(await check.check(payload, { workspaceRoot, verifyUrls })),
+    );
+  }
+  return findings;
+}
 
 export interface BuildOptions {
   readonly sourceRef: SourceRef;
@@ -30,6 +47,7 @@ export interface BuildOptions {
   readonly formatId: string;
   readonly createdAtIso: string;
   readonly previousSidecarPath?: string;
+  readonly verifyUrls?: boolean;
   readonly context: AdapterContext;
 }
 
@@ -91,7 +109,45 @@ export async function build(options: BuildOptions): Promise<BuildSummary> {
   }
   const model = parseArtifactModel(adapterOutput.payload);
   const entry = lookupArtifactType(model.artifact_type);
+  const requiredSourceTypes = entry.requiredSourceTypes;
+  if (
+    requiredSourceTypes !== undefined &&
+    !requiredSourceTypes.includes(adapterOutput.provenance.sourceType)
+  ) {
+    return {
+      written: false,
+      outputPath,
+      sidecarPath: sidecarPathFor(outputPath),
+      findings: [
+        ...adapterFindings,
+        {
+          code: SOURCE_TYPE_DISALLOWED,
+          severity: 'error',
+          path: 'artifact_type',
+          message: `artifact type ${entry.typeId} requires a source adapter in: ${requiredSourceTypes.join(', ')} (got ${adapterOutput.provenance.sourceType})`,
+        },
+      ],
+      sourceFingerprints,
+      driftedSources,
+    };
+  }
   validatePayload(entry.typeId, model.payload);
+  const contentFindings = await runContentChecks(
+    entry,
+    model.payload,
+    context.workspaceRoot,
+    options.verifyUrls,
+  );
+  if (contentFindings.some((finding) => finding.severity === 'error')) {
+    return {
+      written: false,
+      outputPath,
+      sidecarPath: sidecarPathFor(outputPath),
+      findings: [...adapterFindings, ...contentFindings],
+      sourceFingerprints,
+      driftedSources,
+    };
+  }
   const renderer = lookupRenderer(entry.typeId, formatId);
   const validator = lookupValidator(formatId);
   const renderContext: RenderContext = {
@@ -108,15 +164,10 @@ export async function build(options: BuildOptions): Promise<BuildSummary> {
       `renderer (${entry.typeId}, ${formatId}) produced output for format ${rendered.formatId}`,
     );
   }
-  const expectedMetadata: EmbeddedMetadata = {
-    schema_version: model.schema_version,
-    artifact_type: entry.typeId,
-    generator: GENERATOR_NAME,
-    generator_version: GENERATOR_VERSION,
-    payload_schema_version: entry.payloadSchemaVersion,
-  };
+  const expectedMetadata = embeddedMetadataOf(renderContext);
   const findings = [
     ...adapterFindings,
+    ...contentFindings,
     ...validator.validate(rendered, expectedMetadata),
   ];
   if (findings.some((finding) => finding.severity === 'error')) {

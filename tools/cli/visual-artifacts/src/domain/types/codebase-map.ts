@@ -172,9 +172,6 @@ export function parseCodebaseMapPayload(value: unknown): CodebaseMapPayload {
   return value;
 }
 
-export const CODEBASE_MAP_AUTHORING_REF =
-  'tools/cli/visual-artifacts/docs/design/contracts.md#codebase-map-payload-schema-v2';
-
 export const codebaseMapArtifactType: ArtifactTypeEntry = defineArtifactType({
   typeId: 'codebase-map',
   payloadSchema: CODEBASE_MAP_PAYLOAD_SCHEMA,
@@ -199,5 +196,4 @@ export const codebaseMapArtifactType: ArtifactTypeEntry = defineArtifactType({
       },
     },
   ],
-  authoringRef: CODEBASE_MAP_AUTHORING_REF,
 });

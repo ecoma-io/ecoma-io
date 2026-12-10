@@ -1,7 +1,7 @@
 import { ArtifactError } from './errors';
 
 export const GENERATOR_NAME = 'visual-artifacts';
-export const GENERATOR_VERSION = '0.2.0';
+export const GENERATOR_VERSION = '0.5.0';
 export const SUPPORTED_SCHEMA_VERSION = 1;
 
 export function assertSupportedSchemaVersion(

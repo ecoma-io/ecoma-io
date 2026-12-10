@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "artifact_type": "architecture-map",
+  "payload": {
+    "title": "Ecoma Platform Architecture",
+    "elements": [
+      {
+        "id": "consumer",
+        "name": "Consumer",
+        "kind": "person",
+        "description": "End user of Ecoma services."
+      },
+      {
+        "id": "ecoma-platform",
+        "name": "Ecoma Platform",
+        "kind": "software-system",
+        "description": "Bounded-context based service platform."
+      },
+      {
+        "id": "console-site",
+        "name": "Console",
+        "kind": "container",
+        "parent": "ecoma-platform",
+        "technology": "Nuxt",
+        "description": "Consumer web app."
+      },
+      {
+        "id": "id-service",
+        "name": "Identity Service",
+        "kind": "container",
+        "parent": "ecoma-platform",
+        "technology": "Go",
+        "description": "Passwordless identity provider."
+      },
+      {
+        "id": "session-aggregate",
+        "name": "Session Aggregate",
+        "kind": "component",
+        "parent": "id-service",
+        "technology": "domain-model",
+        "description": "Owns session lifecycle invariants."
+      }
+    ],
+    "relationships": [
+      {
+        "from": "consumer",
+        "to": "console-site",
+        "label": "manages profile",
+        "interaction": "sync"
+      },
+      {
+        "from": "console-site",
+        "to": "id-service",
+        "label": "login and sessions",
+        "technology": "HTTPS",
+        "interaction": "sync",
+        "tags": ["primary"]
+      },
+      {
+        "from": "id-service",
+        "to": "session-aggregate",
+        "label": "enforces invariants",
+        "interaction": "sync"
+      }
+    ],
+    "deployment": {
+      "nodes": [
+        {
+          "id": "staging-cluster",
+          "name": "Staging VPS",
+          "environment": "staging",
+          "technology": "Traefik",
+          "instances": [{ "id": "id-service-staging", "containerId": "id-service" }]
+        }
+      ]
+    },
+    "views": [
+      { "id": "landscape", "title": "Landscape", "kind": "landscape" },
+      { "id": "containers", "title": "Container view", "kind": "container" },
+      {
+        "id": "identity-scope",
+        "title": "Identity scope",
+        "kind": "filtered",
+        "includes": ["id-service", "session-aggregate", "console-site"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "artifact_type": "feature-design",
+  "payload": {
+    "title": "Account recovery design",
+    "lang": "en",
+    "context": "Recovery entry screen built from the real primitives: an email input, a secondary cancel action and a primary continue action.",
+    "screens": [
+      {
+        "id": "recovery",
+        "title": "Recover access",
+        "summary": "Request a recovery link by email.",
+        "nodes": [
+          {
+            "component": "EcomaInput",
+            "props": { "size": "default" },
+            "label": "Email input",
+            "annotations": [
+              {
+                "id": "email-label",
+                "text": "Label association comes from the Field composite."
+              }
+            ],
+            "states": [{ "label": "invalid", "props": { "size": "default" } }]
+          },
+          {
+            "component": "EcomaButton",
+            "props": { "variant": "outline", "size": "default" },
+            "slots": { "default": "Cancel" },
+            "label": "Secondary action"
+          },
+          {
+            "component": "EcomaButton",
+            "props": { "variant": "default", "size": "default" },
+            "slots": { "default": "Send link" },
+            "label": "Primary action"
+          }
+        ],
+        "transitions": [{ "on": "sent", "to": "sent" }]
+      },
+      {
+        "id": "sent",
+        "title": "Link sent",
+        "summary": "Confirmation state after the recovery link is queued.",
+        "nodes": [
+          {
+            "component": "EcomaBadge",
+            "props": { "variant": "secondary" },
+            "slots": { "default": "Sent" }
+          }
+        ]
+      }
+    ]
+  }
+}

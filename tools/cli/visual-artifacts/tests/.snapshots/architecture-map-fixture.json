@@ -1,0 +1,23 @@
+{
+  "case": "architecture-map-fixture",
+  "artifact": "/tmp/va-regen-CvB0PL/architecture-map.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 34079,
+    "sha256": "24466e5b266250c4a3d177e5b4c2d7139e5eadaa282ebd9c783a9577e8481455",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}

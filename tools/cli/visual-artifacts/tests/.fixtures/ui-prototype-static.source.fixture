@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "artifact_type": "ui-prototype",
+  "payload": {
+    "title": "Invite flow prototype",
+    "lang": "en",
+    "mode": "static",
+    "startScreen": "invite",
+    "screens": [
+      {
+        "id": "invite",
+        "title": "Invite a teammate",
+        "render": {
+          "kind": "static",
+          "nodes": [
+            {
+              "component": "EcomaInput",
+              "props": { "size": "default" },
+              "label": "Teammate email"
+            },
+            {
+              "component": "EcomaButton",
+              "props": { "variant": "default", "size": "default" },
+              "slots": { "default": "Send invite" }
+            }
+          ]
+        }
+      },
+      {
+        "id": "done",
+        "title": "Invite queued",
+        "render": {
+          "kind": "static",
+          "nodes": [
+            {
+              "component": "EcomaBadge",
+              "props": { "variant": "secondary" },
+              "slots": { "default": "Queued" }
+            }
+          ]
+        }
+      }
+    ],
+    "transitions": [{ "from": "invite", "on": "send", "to": "done" }]
+  }
+}

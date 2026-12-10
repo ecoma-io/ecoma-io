@@ -1,0 +1,23 @@
+{
+  "case": "design-tokens-fixture",
+  "artifact": "/tmp/va-regen-CvB0PL/tokens.html",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fullPage": false,
+  "png": {
+    "bytes": 64226,
+    "sha256": "d04e951473c4d68e78db43c42a7436b078f2b36f4aba68b7fe375725c0cdc243",
+    "width": 1440,
+    "height": 900
+  },
+  "browser": {
+    "chromium": "159.0.8154.6"
+  },
+  "tolerance": {
+    "channelTolerance": 8,
+    "maxDiffRatio": 0.001
+  }
+}
