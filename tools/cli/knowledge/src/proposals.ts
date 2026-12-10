@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import type {
   KnowledgeArtifact,
@@ -9,6 +9,7 @@ import {
   artifactIssues,
   knowledgePaths,
   loadCanonical,
+  resolveContainedFile,
   writeYaml,
 } from './workspace.ts';
 import { fileDeclaresSymbol, scanSemanticIds } from './scan.ts';
@@ -54,16 +55,6 @@ function proposalOf(
       approval: null,
     },
   };
-}
-
-function withRefines(
-  artifact: KnowledgeArtifact,
-  target: string,
-): KnowledgeArtifact['relations'] {
-  if (artifact.relations.some((relation) => relation.target === target)) {
-    return artifact.relations;
-  }
-  return [...artifact.relations, { type: 'refines', target }];
 }
 
 export function proposeFromScan(
@@ -176,10 +167,7 @@ export function linkSource(
   if (artifact === undefined) {
     throw new Error(`Artifact "${artifactId}" does not exist.`);
   }
-  const absolute = resolve(root, mapping.path);
-  if (!existsSync(absolute)) {
-    throw new Error(`Source path "${mapping.path}" does not exist.`);
-  }
+  const absolute = resolveContainedFile(root, mapping.path);
   if (!fileDeclaresSymbol(absolute, mapping.symbol)) {
     throw new Error(
       `Source path "${mapping.path}" does not declare "${mapping.symbol}".`,
@@ -209,7 +197,7 @@ export function linkSource(
       createdAt,
       existed ? base.provenance.createdAt : undefined,
     ),
-    relations: withRefines(base, artifactId),
+    relations: base.relations,
     sourceMappings: mappings,
   };
   writeYaml(file, proposal);
@@ -226,12 +214,15 @@ export function reconcile(
 
   for (const artifact of canonical.artifacts) {
     for (const mapping of artifact.sourceMappings) {
-      const absolute = resolve(root, mapping.path);
-      const problem = !existsSync(absolute)
-        ? 'missing-file'
-        : !fileDeclaresSymbol(absolute, mapping.symbol)
-          ? 'missing-symbol'
-          : null;
+      let problem: 'missing-file' | 'missing-symbol' | null;
+      try {
+        const absolute = resolveContainedFile(root, mapping.path);
+        problem = fileDeclaresSymbol(absolute, mapping.symbol)
+          ? null
+          : 'missing-symbol';
+      } catch {
+        problem = 'missing-file';
+      }
       if (problem === null) {
         continue;
       }
@@ -248,7 +239,7 @@ export function reconcile(
       const proposal: KnowledgeArtifact = {
         ...proposalOf(artifact, createdAt),
         summary: `Reconciliation detected ${problem} for ${mapping.path} (${mapping.symbol}).`,
-        relations: withRefines(artifact, artifact.id),
+        relations: artifact.relations,
       };
       writeYaml(file, proposal);
       proposals.push(file);

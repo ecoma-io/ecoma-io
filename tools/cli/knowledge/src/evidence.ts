@@ -12,6 +12,7 @@ import {
   artifactFingerprint,
   knowledgePaths,
   loadCanonical,
+  resolveContainedFile,
   sourceEntries,
   writeYaml,
 } from './workspace.ts';
@@ -276,11 +277,15 @@ export function checkEvidence(
     reasons.push('Artifact changed after the evidence was recorded.');
   }
   for (const source of parsed.sources ?? []) {
-    const file = join(root, source.path);
-    if (
-      !existsSync(file) ||
-      sourceFingerprint(readFileSync(file, 'utf8')) !== source.sha256
-    ) {
+    let freshSource: boolean;
+    try {
+      const file = resolveContainedFile(root, source.path);
+      freshSource =
+        sourceFingerprint(readFileSync(file, 'utf8')) === source.sha256;
+    } catch {
+      freshSource = false;
+    }
+    if (!freshSource) {
       reasons.push(
         `Mapped source "${source.path}" changed after the evidence was recorded.`,
       );

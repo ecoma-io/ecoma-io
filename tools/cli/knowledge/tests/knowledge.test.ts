@@ -3,6 +3,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -445,6 +446,35 @@ describe('reconcile', () => {
     );
     expect(reconcile(root).proposals).toEqual([]);
   });
+
+  it('reports an escaping stored path as missing-file drift', () => {
+    const root = workspace();
+    writeSource(root);
+    writeCanonical(
+      root,
+      artifact({
+        sourceMappings: [
+          {
+            role: 'aggregate-root',
+            path: '../../outside/secret.ts',
+            symbol: 'Secret',
+          },
+        ],
+      }),
+    );
+
+    const drifted = reconcile(root);
+
+    expect(drifted.findings).toEqual([
+      {
+        artifactId: 'identity:aggregate:otp-challenge',
+        path: '../../outside/secret.ts',
+        symbol: 'Secret',
+        problem: 'missing-file',
+      },
+    ]);
+    expect(drifted.proposals).toHaveLength(1);
+  });
 });
 
 describe('recordEvidence preconditions', () => {
@@ -777,10 +807,78 @@ describe('linkSource proposals', () => {
     );
 
     expect(second).toBeDefined();
-    expect(proposal?.relations).toEqual([
-      { type: 'refines', target: 'identity:aggregate:otp-challenge' },
-    ]);
+    expect(proposal?.relations).toEqual([]);
     expect(proposal?.sourceMappings).toHaveLength(1);
+  });
+
+  it('rejects source paths that escape the workspace root', () => {
+    const root = workspace();
+    writeSource(root);
+    writeCanonical(root, artifact());
+    const outside = mkdtempSync(join(tmpdir(), 'knowledge-outside-'));
+    temporary.push(outside);
+    const secret = join(outside, 'secret.ts');
+    writeFileSync(secret, 'export class Secret {}\n', 'utf8');
+    symlinkSync(secret, join(root, 'escape.ts'));
+
+    expect(() =>
+      linkSource(root, 'identity:aggregate:otp-challenge', {
+        role: 'implementation',
+        path: '/etc/passwd',
+        symbol: 'Secret',
+      }),
+    ).toThrow('must be repository-relative');
+    expect(() =>
+      linkSource(root, 'identity:aggregate:otp-challenge', {
+        role: 'implementation',
+        path: '../../secret.ts',
+        symbol: 'Secret',
+      }),
+    ).toThrow('escapes the repository root');
+    expect(() =>
+      linkSource(root, 'identity:aggregate:otp-challenge', {
+        role: 'implementation',
+        path: 'escape.ts',
+        symbol: 'Secret',
+      }),
+    ).toThrow('resolves outside the repository root');
+    expect(loadProposals(root).artifacts).toEqual([]);
+  });
+
+  it('links qualified method symbols declared inside a class', () => {
+    const root = workspace();
+    writeSource(root);
+    mkdirSync(join(root, 'contexts/identity/business/src'), {
+      recursive: true,
+    });
+    writeFileSync(
+      join(root, 'contexts/identity/business/src/login-session.ts'),
+      'export class LoginSession {\n  verify(): boolean {\n    return true;\n  }\n}\n',
+      'utf8',
+    );
+    writeCanonical(root, artifact());
+
+    expect(() =>
+      linkSource(root, 'identity:aggregate:otp-challenge', {
+        role: 'behavior',
+        path: 'contexts/identity/business/src/login-session.ts',
+        symbol: 'LoginSession.missing',
+      }),
+    ).toThrow('does not declare');
+
+    const proposal = linkSource(root, 'identity:aggregate:otp-challenge', {
+      role: 'behavior',
+      path: 'contexts/identity/business/src/login-session.ts',
+      symbol: 'LoginSession.verify',
+    });
+
+    expect(proposal).toBeDefined();
+    const stored = loadProposals(root).artifacts[0] as KnowledgeArtifact;
+    expect(stored.sourceMappings).toContainEqual({
+      role: 'behavior',
+      path: 'contexts/identity/business/src/login-session.ts',
+      symbol: 'LoginSession.verify',
+    });
   });
 
   it('updates the role when the same mapping is linked with a new role', () => {

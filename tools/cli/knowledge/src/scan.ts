@@ -62,6 +62,17 @@ export function declaredNames(content: string, file: string): Set<string> {
     true,
   );
   const names = new Set<string>();
+  const addMember = (
+    owner: string,
+    member:
+      | ts.MethodDeclaration
+      | ts.GetAccessorDeclaration
+      | ts.SetAccessorDeclaration,
+  ): void => {
+    if (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)) {
+      names.add(`${owner}.${member.name.text}`);
+    }
+  };
   const visit = (node: ts.Node): void => {
     if (
       (ts.isClassDeclaration(node) ||
@@ -72,6 +83,20 @@ export function declaredNames(content: string, file: string): Set<string> {
       node.name !== undefined
     ) {
       names.add(node.name.text);
+    }
+    if (
+      (ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node)) &&
+      node.name !== undefined
+    ) {
+      for (const member of node.members) {
+        if (
+          ts.isMethodDeclaration(member) ||
+          ts.isGetAccessorDeclaration(member) ||
+          ts.isSetAccessorDeclaration(member)
+        ) {
+          addMember(node.name.text, member);
+        }
+      }
     }
     if (ts.isVariableStatement(node)) {
       for (const declaration of node.declarationList.declarations) {

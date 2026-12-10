@@ -3,9 +3,11 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  realpathSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { isAbsolute, dirname, join, relative, resolve, sep } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import {
   buildGraph,
@@ -166,6 +168,40 @@ export interface SourceEntry {
   readonly sha256: string;
 }
 
+export function resolveContainedFile(root: string, path: string): string {
+  if (path.trim().length === 0) {
+    throw new Error('Source path must not be empty.');
+  }
+  if (isAbsolute(path)) {
+    throw new Error(`Source path "${path}" must be repository-relative.`);
+  }
+  const absolute = resolve(root, path);
+  const containment = relative(resolve(root), absolute);
+  if (
+    containment === '' ||
+    containment === '..' ||
+    containment.startsWith(`..${sep}`) ||
+    isAbsolute(containment)
+  ) {
+    throw new Error(`Source path "${path}" escapes the repository root.`);
+  }
+  if (!existsSync(absolute) || !statSync(absolute).isFile()) {
+    throw new Error(`Source path "${path}" does not exist.`);
+  }
+  const realContainment = relative(realpathSync(root), realpathSync(absolute));
+  if (
+    realContainment === '' ||
+    realContainment === '..' ||
+    realContainment.startsWith(`..${sep}`) ||
+    isAbsolute(realContainment)
+  ) {
+    throw new Error(
+      `Source path "${path}" resolves outside the repository root.`,
+    );
+  }
+  return absolute;
+}
+
 export function sourceEntries(
   root: string,
   artifact: KnowledgeArtifact,
@@ -173,12 +209,7 @@ export function sourceEntries(
   return [...new Set(artifact.sourceMappings.map((mapping) => mapping.path))]
     .sort()
     .map((path) => {
-      const file = join(root, path);
-      if (!existsSync(file)) {
-        throw new Error(
-          `Source file "${path}" mapped by "${artifact.id}" does not exist.`,
-        );
-      }
+      const file = resolveContainedFile(root, path);
       return { path, sha256: sourceFingerprint(readFileSync(file, 'utf8')) };
     });
 }

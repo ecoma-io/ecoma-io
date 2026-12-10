@@ -7,6 +7,7 @@ import {
   graphSummary,
   knowledgePaths,
   loadCanonical,
+  resolveContainedFile,
   sourceEntries,
   writeYaml,
   yamlFiles,
@@ -187,11 +188,15 @@ export function verifyBaseline(
 
   for (const entry of baseline.artifacts) {
     for (const source of entry.sources ?? []) {
-      const sourcePath = join(root, source.path);
-      if (
-        !existsSync(sourcePath) ||
-        sourceFingerprint(readFileSync(sourcePath, 'utf8')) !== source.sha256
-      ) {
+      let unchanged: boolean;
+      try {
+        const sourcePath = resolveContainedFile(root, source.path);
+        unchanged =
+          sourceFingerprint(readFileSync(sourcePath, 'utf8')) === source.sha256;
+      } catch {
+        unchanged = false;
+      }
+      if (!unchanged) {
         changedSet.add(entry.id);
       }
     }
