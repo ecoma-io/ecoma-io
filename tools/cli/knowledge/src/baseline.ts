@@ -53,8 +53,7 @@ export interface AdoptionRecord {
 }
 
 export const baselineFollowUps = [
-  'Wire validate, impact --fail-on-impact and baseline verify --latest into CI.',
-  'Add CODEOWNERS for know/ before relying on approval governance.',
+  'Phase 3: split baselines and adoption per engagement before expert scale.',
 ] as const;
 
 export interface BaselineVerification {

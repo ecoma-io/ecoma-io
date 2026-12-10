@@ -36,6 +36,7 @@ import {
   verifyManifests,
 } from './governance.ts';
 import { scanSemanticIds } from './scan.ts';
+import { shouldFailImpact } from './impact.ts';
 import {
   graphSummary,
   loadCanonical,
@@ -225,6 +226,7 @@ const impact = defineCommand({
     files: { type: 'string' },
     diff: { type: 'string' },
     'fail-on-impact': { type: 'boolean', default: false },
+    'review-scoped': { type: 'boolean', default: false },
   },
   run({ args }) {
     const root = resolveRoot(args.root);
@@ -273,10 +275,10 @@ const impact = defineCommand({
     ]);
     print(report);
     if (
-      args['fail-on-impact'] &&
-      (report.unknown.length > 0 ||
-        report.mustReview.length > 0 ||
-        report.mustReverify.length > 0)
+      shouldFailImpact(report, {
+        failOnImpact: args['fail-on-impact'],
+        reviewScoped: args['review-scoped'],
+      })
     ) {
       process.exitCode = 1;
     }

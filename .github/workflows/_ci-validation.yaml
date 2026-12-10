@@ -155,13 +155,13 @@ jobs:
           head: ${{ steps.nx-shas.outputs.head }}
           debug: ${{ inputs.debug }}
 
-      - name: Report knowledge impact
+      - name: Check knowledge impact review-scoped
         id: knowledge-impact
         if: ${{ inputs.affected }}
         background: true
         env:
           KNOW_IMPACT_BASE: ${{ steps.nx-shas.outputs.base }}
-        run: pnpm exec tsx tools/cli/knowledge/index.ts impact --diff "$KNOW_IMPACT_BASE"
+        run: pnpm exec tsx tools/cli/knowledge/index.ts impact --diff "$KNOW_IMPACT_BASE" --review-scoped
 
       - name: Wait for Playwright
         id: wait-playwright

@@ -125,18 +125,17 @@ design). Canonical artifacts must therefore never depend on a target that
 exists only as a proposal. Validation fails closed: a missing `know/artifacts`
 directory or an unreadable file is a finding, not an empty result.
 
-Once the first baseline exists, wire `validate` and `baseline verify`
-(`--latest` before the first adoption, `--adopted` after it) into CI as fail
-gates, and run `impact --diff <merge-base>` report-only on every pull
-request. Knowledge goes first and code follows: discovery is independent of
-implementation, so an `unknown` changed path is undiscovered backlog, not a
-violation — `--fail-on-impact` as-is denies everything outside the map and
-would fail every pull request, including knowledge-only ones. Impact becomes
-a fail gate only through a review-scoped mode (fail on `mustReview` and
-`mustReverify`, ignore `unknown`) once the CLI provides it. The gate catches
-corruption and staleness, it does not attest authorship. `baseline
-create` prints this reminder (`followUps`) every time it runs, so the trigger
-is the first baseline itself.
+Once the first baseline exists, CI runs the gates (in
+`.github/workflows/_ci-validation.yaml`): `validate`, `baseline verify
+--adopted` (`--latest` before the first adoption) and `impact --diff
+<merge-base> --review-scoped` — the review-scoped mode fails on `mustReview`
+and `mustReverify` and ignores `unknown`. Knowledge goes first and code
+follows: discovery is independent of implementation, so an `unknown` changed
+path is undiscovered backlog, not a violation — `--fail-on-impact` as-is
+denies everything outside the map and would fail every pull request,
+including knowledge-only ones, so it stays a manual option while
+`--review-scoped` is the CI gate. The gate catches
+corruption and staleness, it does not attest authorship.
 
 ## Step 2 — Author or change an artifact
 
@@ -312,8 +311,8 @@ long-lived branch head.
 
 `notPropagated` is information, not a claim that those artifacts are unaffected
 — treat an unexplained entry as worth a manual read. `unknown` is a
-fail-closed signal: silence is not "no impact". In CI run impact
-report-only against a freshly fetched merge base (Step 1); reserve
+fail-closed signal: silence is not "no impact". In CI the gate runs
+`--review-scoped` against a freshly fetched merge base (Step 1); reserve
 `--fail-on-impact` for surfaces where the map provably covers every changed
 path. Impact,
 like relation resolution, reads canonical artifacts only: proposals
@@ -392,7 +391,7 @@ baseline, requires an explicit `--by` adopter, and appends a record to
 `know/adoption.yaml`; the last record wins and `baseline status` shows it
 next to the latest baseline. `baseline verify --adopted` verifies the
 adopted baseline — once adoption exists, this is the CI gate (with
-`validate`; impact stays report-only per Step 1). The change flow on drift: fix the
+`validate`; impact gates review-scoped per Step 1). The change flow on drift: fix the
 code or propose knowledge corrections, get them approved, re-record
 evidence, `baseline create` a new snapshot and adopt it. Adopting a
 different baseline is how the active reference moves; baseline files

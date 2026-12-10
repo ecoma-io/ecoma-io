@@ -317,8 +317,7 @@ describe('baseline', () => {
       new Date('2026-12-10T00:00:00.000Z'),
     );
     expect(baseline.followUps).toEqual([
-      'Wire validate, impact --fail-on-impact and baseline verify --latest into CI.',
-      'Add CODEOWNERS for know/ before relying on approval governance.',
+      'Phase 3: split baselines and adoption per engagement before expert scale.',
     ]);
     expect(verifyBaseline(root, 'v1')).toEqual({
       ok: true,
