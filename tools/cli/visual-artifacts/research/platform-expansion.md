@@ -2,7 +2,10 @@
 
 Tài liệu tổng hợp (synthesis) cấp platform của đợt mở rộng Visual Artifacts
 (W1–W7 + W-QA), viết tại commit `2b80341` trên nhánh `va/platform-core`,
-ngày 2026-12-10. Tài liệu này không thay thế research doc của từng workstream;
+ngày 2026-12-10; cập nhật lần 1 ngày 2026-12-11 sau khi W1 landed trên
+platform-core (`27aa18a`) — mọi số liệu inventory dưới đây đã được đồng bộ
+lại theo registry thật tại commit cập nhật (25 types / 12 source types).
+Tài liệu này không thay thế research doc của từng workstream;
 nó tổng hợp lại kết quả đã landed, quy nguồn về từng workstream, và ghi rõ
 những gì chưa landed thay vì giả định là có.
 
@@ -10,8 +13,8 @@ những gì chưa landed thay vì giả định là có.
 
 - Mọi claim về capability trong tài liệu này được đối chiếu trực tiếp với code
   đã landed trong worktree này: chạy
-  `pnpm exec tsx tools/cli/visual-artifacts/index.ts list --json` (24 artifact
-  types, 11 source types, 2 formats) và đọc trực tiếp các file
+  `pnpm exec tsx tools/cli/visual-artifacts/index.ts list --json` (25 artifact
+  types, 12 source types, 2 formats tại lần cập nhật) và đọc trực tiếp các file
   `tools/cli/visual-artifacts/src/**` được dẫn nguồn.
 - Market research được quy nguồn về research doc của từng workstream. Hiện chỉ
   có hai doc research đã commit trong repo: `research/w4-arch-viz.md`
@@ -23,59 +26,62 @@ những gì chưa landed thay vì giả định là có.
   `research/w6-video.md`, `research/w7-design-ui.md`); các claim thị trường
   dưới đây được trích từ nội dung các doc đó do workstream tự xác nhận, và cần
   được commit lên repo nếu muốn trích dẫn vĩnh viễn.
-- W1 (PR-walkthrough family) vẫn đang in flight trên `va/w1-impl`: W1 báo cáo
-  research proposal tại `research/w1-pr-walkthrough.md` (được commit trên nhánh
-  đó sau thời điểm nền của tài liệu này) và phần implementation đã green trên
-  nhánh, nhưng family chưa đăng ký vào platform-core. Trạng thái thật của nó
-  được ghi ở mục 1.2, mục 2.8 và mục 4 thay vì bị tính vào inventory.
+- W1 (PR-walkthrough family) đã landed trên platform-core: implementation
+  gốc ở `0514aef` trên `va/w1-impl` (đối chiếu byte-identical với platform-core
+  cho toàn bộ file W1-owned), registration áp vào `src/index.ts` qua `27aa18a`,
+  research doc được chuyển về
+  `tools/cli/visual-artifacts/research/w1-pr-walkthrough.md` qua `25b4cf6`,
+  section SKILL được hợp nhất vào `.agents/skills/visual-artifacts/SKILL.md`
+  qua `eebb2b9`. Trạng thái chi tiết ở mục 1.2, mục 2.8 và mục 4.
 
 ## 1. Capability inventory
 
-### 1.1 Registered artifact types (24)
+### 1.1 Registered artifact types (25)
 
-Số liệu lấy trực tiếp từ `list --json` tại commit `2b80341`: 24 types
-(23 cặp `(type, html)` + 1 cặp `(video, mp4)`), `payloadSchemaVersion` là 1
+Số liệu lấy trực tiếp từ `list --json` tại lần cập nhật của tài liệu này
+(trước đó là commit `2b80341` với 24 types): 25 types
+(24 cặp `(type, html)` + 1 cặp `(video, mp4)`), `payloadSchemaVersion` là 1
 cho mọi type mới, riêng `codebase-map` và `video` là 2. Danh sách đăng ký nằm
 trong `src/index.ts`.
 
-| Family                          | Types                                                                                                   | Format                             | Gate chính của family                                                                                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Architecture visualization (W4) | `architecture-map`, `context-map`, `domain-model`, `flow-map`, `timeline`                               | html                               | Schema AJV + parse invariants theo từng type; findings từ adapter (`VA-ADR-UNPARSED`,…)                                                                              |
-| Engineering reports (W2)        | `architecture-assessment`, `audit-report`, `code-quality-report`, `dependency-audit`, `security-report` | html                               | Kernel dùng chung `createEngineeringReportRenderer` đăng ký 5 lần qua `renderers/engineering-report/*-view.ts`; contentChecks evidence + semantics + subject/records |
-| Research/investigation (W3)     | `research-report`, `investigation-report`                                                               | html                               | claim-graph, claim-questions, claim-evidence-resolution, source-registry, root-cause/timeline/experiment checks                                                      |
-| Learning (W5)                   | `lesson`, `interactive-book`, `branching-scenario`, `quiz`                                              | html                               | Schema + parse blocks dùng chung `learning-shell`; khối `diagram` reserved bị từ chối tại parse time                                                                 |
-| UI (W7)                         | `ui-catalog`, `feature-design`, `ui-prototype`, `accessibility-review`                                  | html                               | source/markup checks cho catalog; component reference checks (`VA-UI-COMPONENT-*`); semantics + evidence checks cho accessibility-review                             |
-| Base                            | `codebase-map` (v2), `report`, `design-tokens`, `video` (v2)                                            | html với 3 type đầu, mp4 cho video | Evidence gate của report; digest + contrast matrix của design-tokens; fingerprint + ffprobe của video                                                                |
+| Family                          | Types                                                                                                   | Format                             | Gate chính của family                                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture visualization (W4) | `architecture-map`, `context-map`, `domain-model`, `flow-map`, `timeline`                               | html                               | Schema AJV + parse invariants theo từng type; findings từ adapter (`VA-ADR-UNPARSED`,…)                                                                                     |
+| Engineering reports (W2)        | `architecture-assessment`, `audit-report`, `code-quality-report`, `dependency-audit`, `security-report` | html                               | Kernel dùng chung `createEngineeringReportRenderer` đăng ký 5 lần qua `renderers/engineering-report/*-view.ts`; contentChecks evidence + semantics + subject/records        |
+| Research/investigation (W3)     | `research-report`, `investigation-report`                                                               | html                               | claim-graph, claim-questions, claim-evidence-resolution, source-registry, root-cause/timeline/experiment checks                                                             |
+| Learning (W5)                   | `lesson`, `interactive-book`, `branching-scenario`, `quiz`                                              | html                               | Schema + parse blocks dùng chung `learning-shell`; khối `diagram` reserved bị từ chối tại parse time                                                                        |
+| UI (W7)                         | `ui-catalog`, `feature-design`, `ui-prototype`, `accessibility-review`                                  | html                               | source/markup checks cho catalog; component reference checks (`VA-UI-COMPONENT-*`); semantics + evidence checks cho accessibility-review                                    |
+| Base                            | `codebase-map` (v2), `report`, `design-tokens`, `video` (v2)                                            | html với 3 type đầu, mp4 cho video | Evidence gate của report; digest + contrast matrix của design-tokens; fingerprint + ffprobe của video                                                                       |
+| PR walkthrough (W1)             | `pr-walkthrough`                                                                                        | html                               | Source-type gate `git-pr` (`VA-SOURCE-TYPE-DISALLOWED`) + probe interpretation: verbatim quote, fact_ref, file-at-revision, line range trong hunk, oid divergence, byte cap |
 
-### 1.2 Source types (11)
+### 1.2 Source types (12)
 
 `SourceAdapter` khai báo `sourceArgument: 'none' | 'file' | 'directory'`
 (`src/domain/types.ts`); `build` đọc metadata này thay vì if/else theo từng
 source (`src/commands/build.ts`), mặc định là `'file'` khi không khai báo.
 
-| Source type         | sourceArgument | Nguồn dữ liệu thật                                                                                |
-| ------------------- | -------------- | ------------------------------------------------------------------------------------------------- |
-| `inline` (mặc định) | `file`         | File JSON Artifact Model wrapper (`schema_version`, `artifact_type`, `payload`)                   |
-| `nx-graph`          | `none`         | Live Nx workspace graph, enrich metadata từ `project.json`                                        |
-| `ui-foundation`     | `none`         | `libs/foundation/ui-foundation/src/styles/tokens.css`, sinh payload + contrast matrix             |
-| `adr-log`           | `file`         | Convention `docs/decisions/*.md`; file lệch convention sinh warning `VA-ADR-UNPARSED`, không đoán |
-| `git-history`       | `none`         | `git log` qua `gitEnv()` đã scrub env, bucket theo ISO week × project                             |
-| `nx-architecture`   | `none`         | Pure mapping từ `nx graph` sang skeleton architecture-map                                         |
-| `package-graph`     | `file`         | Slice dependency graph ra payload codebase-map                                                    |
-| `context-inventory` | `none`         | Inventory bounded context cho context-map                                                         |
-| `ui-component`      | `none`         | Discover primitives dưới `libs/ui`, compile SFC build-time, SSR renderToString                    |
-| `video-project`     | `directory`    | Hyperframes project (temp-copy info + check trước render)                                         |
-| `video-storyboard`  | `file`         | Storyboard document được compile thành video payload đã gate                                      |
+| Source type         | sourceArgument | Nguồn dữ liệu thật                                                                                                |
+| ------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `inline` (mặc định) | `file`         | File JSON Artifact Model wrapper (`schema_version`, `artifact_type`, `payload`)                                   |
+| `nx-graph`          | `none`         | Live Nx workspace graph, enrich metadata từ `project.json`                                                        |
+| `ui-foundation`     | `none`         | `libs/foundation/ui-foundation/src/styles/tokens.css`, sinh payload + contrast matrix                             |
+| `adr-log`           | `file`         | Convention `docs/decisions/*.md`; file lệch convention sinh warning `VA-ADR-UNPARSED`, không đoán                 |
+| `git-history`       | `none`         | `git log` qua `gitEnv()` đã scrub env, bucket theo ISO week × project                                             |
+| `nx-architecture`   | `none`         | Pure mapping từ `nx graph` sang skeleton architecture-map                                                         |
+| `package-graph`     | `file`         | Slice dependency graph ra payload codebase-map                                                                    |
+| `context-inventory` | `none`         | Inventory bounded context cho context-map                                                                         |
+| `ui-component`      | `none`         | Discover primitives dưới `libs/ui`, compile SFC build-time, SSR renderToString                                    |
+| `video-project`     | `directory`    | Hyperframes project (temp-copy info + check trước render)                                                         |
+| `video-storyboard`  | `file`         | Storyboard document được compile thành video payload đã gate                                                      |
+| `git-pr`            | `none`         | Commit range `--base..--head` thật + gh PR facts khi authenticated; interpretation được probe theo facts thu được |
 
-Trạng thái W1: contract `git-pr` đã có trong union `SourceRef`
-(`base`, `head`, `interpretation`, `repository`, `prNumber`), bộ option
-tương ứng đã wire trong `build`, và khối code `VA-WALK-*` đã khai báo trong
-`src/domain/codes.ts` — nhưng adapter `git-pr` và artifact type
-`pr-walkthrough` chưa đăng ký trong `src/index.ts` của platform-core, nên
-`list` không hiển thị. Đây là ranh giới giữa "contract đã landing" và "family
-chưa landing": phía W1 đã có implementation green trên `va/w1-impl` và chờ áp
-một diff đăng ký duy nhất (imports + register calls) do platform owner thực
-hiện.
+Trạng thái W1 (đã landed): adapter `git-pr` (`src/sources/git-pr.ts` +
+`git-diff-parse.ts`), artifact type `pr-walkthrough` và renderer html đã đăng
+ký trong `src/index.ts` từ commit `27aa18a`; implementation W1-owned trên
+platform-core đã được đối chiếu byte-identical với commit gốc `0514aef` trên
+`va/w1-impl`. Suite W1 green độc lập trên nhánh impl: 578/578 tests, lint +
+typecheck xanh, smoke build thật trên range `origin/main..HEAD` kèm
+`validate` exit 0.
 
 ### 1.3 Output formats (2)
 
@@ -299,10 +305,10 @@ closed (mọi network request ngoài `file:`/`data:`/`blob:` và mọi pageerror
 lỗi), so sánh pixel với tolerance (channel 8/255, max diff ratio 0.001),
 golden gắn máy + browser build.
 
-### 2.8 W1 — PR walkthrough (in flight)
+### 2.8 W1 — PR walkthrough (landed)
 
-Nguồn: `research/w1-pr-walkthrough.md` trên nhánh `va/w1-impl` (theo báo cáo
-của W1, chưa xác minh được từ lịch sử platform-core tại thời điểm viết). Doc
+Nguồn: `tools/cli/visual-artifacts/research/w1-pr-walkthrough.md` (commit gốc
+`0514aef` trên `va/w1-impl`, đưa về platform-core qua `25b4cf6`). Doc
 chứa mục market research với các external tools/standards kèm URL index, mục
 so sánh adversarial giữa các phương án kiến trúc, và mục risks/limits/open
 questions — phần định lượng của so sánh thị trường cần đọc doc đó, tài liệu
@@ -312,8 +318,11 @@ này chỉ ghi lại quyết định đã chốt.
   interpretation + probe-gated evidence — bộ thu gửi fact thật, phần diễn giải
   là file authoring riêng, và mọi evidence đi qua gate probe; các phương án còn
   lại bị bác với lý do ngay trong doc (mục "Alternative architectures").
-- Đã land trên platform-core ở commit nền: contract `git-pr` trong `SourceRef`,
-  options của `build`, vocabulary `VA-WALK-*` (mục 1.2).
+- Đã land trên platform-core: contract `git-pr` trong `SourceRef`, options của
+  `build`, vocabulary `WALK_*` trong `codes.ts` (commit nền `4bdc8d5`), rồi
+  implementation đầy đủ (adapter, type, renderer, html-runtime, tests) qua
+  `27aa18a` — byte-identical với `0514aef`; section hướng dẫn authoring hợp
+  nhất vào SKILL.md qua `eebb2b9`.
 - Deferred trong doc (future work, chưa bắt đầu): GitLab collector, mp4
   walkthrough renderer, architecture delta maps, coupling mining, tích hợp
   nx-affected.
@@ -469,36 +478,35 @@ Ghi nhận trung thực từ code, SKILL.md và research notes; không mục nà
   không phải toàn bộ WCAG); nền SVG text resolve bằng heuristic (rect của `g`
   gần nhất); mặc định chụp above-the-fold (viewport 900) trừ `--full-page`;
   nhiễu antialiasing ±1 channel dưới tải cao nằm trong tolerance.
-- W1: family PR-walkthrough chưa landed trên platform-core — contract
-  (`git-pr` trong `SourceRef`, options của `build`, code `VA-WALK-*`) đã có
-  nhưng adapter, artifact type và renderer chưa đăng ký; các code `VA-WALK-*`
-  hiện chưa có consumer. Phía `va/w1-impl` báo suite green kèm smoke build
-  thật trên real range, tức phần còn lại duy nhất là diff đăng ký.
-- Consolidation mở: 4 hằng (`VA-RESEARCH-URL-UNREACHABLE`,
+- W1: family PR-walkthrough đã landed trên platform-core qua `27aa18a`;
+  vocabulary `WALK_*` có consumer thật trong `src/domain/types/pr-walkthrough.ts`
+  (khối import từ `codes.ts`). Suite green độc lập trên `va/w1-impl` (`0514aef`):
+  578/578 tests, lint + typecheck xanh, smoke build thật trên real range với
+  `validate` exit 0.
+- Consolidation đã đóng: 4 hằng từng trùng (`VA-RESEARCH-URL-UNREACHABLE`,
   `VA-INV-EXPERIMENT-HYPOTHESIS-UNKNOWN`, `VA-INV-ROOTCAUSE-NOT-CONFIRMED`,
-  `VA-INV-TIMELINE-ORDER`) được khai báo ở cả `codes.ts` lẫn
-  `claim-evidence.ts` — vocabulary code chưa single-source.
+  `VA-INV-TIMELINE-ORDER`) đã single-source về `codes.ts` từ `f44fce7`;
+  `claim-evidence.ts` không còn khai báo trùng (đã xác minh rg zero hit).
 
 ## 5. Roadmap
 
 Các bước ngắn, theo thứ tự ưu tiên quan sát được; không mục nào là cam kết
 đã duyệt ngoài W1.
 
-1. Land W1: áp diff đăng ký của W1 (imports + register calls cho adapter
-   `git-pr`, type `pr-walkthrough`, renderer html) vào `src/index.ts`, nối
-   consumer cho các code `VA-WALK-*` đang khai báo mà chưa dùng, đóng vòng
-   inventory về 25 types.
-2. SKILL.md assembly: `.agents/skills/visual-artifacts/SKILL.md` hiện còn mô
-   tả đúng 4 types/3 pairs cũ (Step 1) — stale so với 24 types thật. Draft áp
-   dụng đã sẵn sàng cho W4 (`research/skill-w4.md`, quy trình 4 điểm chèn);
-   W2/W3/W5/W7 báo cáo có draft section riêng nhưng chưa nằm trong repo — cần
-   commit drafts rồi áp một lượt.
+1. ~~Land W1~~ — Đã xong: `27aa18a` đăng ký adapter `git-pr`, type
+   `pr-walkthrough`, renderer html; inventory đóng vòng 25 types; research doc
+   về `tools/cli/visual-artifacts/research/` qua `25b4cf6`; SKILL section qua
+   `eebb2b9`.
+2. ~~SKILL.md assembly~~ — Đã xong: `b1d2194` áp toàn bộ draft của W4 và các
+   family khác; `eebb2b9` bổ sung section `pr-walkthrough` của W1 (25 types /
+   12 sources).
 3. W-QA extension sang family mới: `a11y` command vốn type-agnostic nên chỉ
    cần fixture + golden mới cho từng type (recipe ở wqa-notes.md); cân nhắc thêm
    các type document-like (research/investigation/engineering reports) vào
    `REQUIRE_H1_ARTIFACT_TYPES`.
-4. Codes consolidation: single-source các hằng `VA-*` về `codes.ts`, bỏ phần
-   khai báo trùng trong `claim-evidence.ts`.
+4. ~~Codes consolidation~~ — Đã xong: `f44fce7` single-source toàn bộ hằng
+   `VA-*` về `codes.ts`, bỏ khai báo trùng trong `claim-evidence.ts`
+   (61 chuyển + 8 gộp).
 5. Các deferred kèm trigger đã chốt: `integration-map` standalone (khi có
    contract source: OpenAPI/AsyncAPI/proto), `iac-inventory` adapter (khi iac
    mang topology máy đọc được), sequence diagram, TTS + transcription,
@@ -515,6 +523,9 @@ Các bước ngắn, theo thứ tự ưu tiên quan sát được; không mục 
 - In-repo, đã commit: `research/w4-arch-viz.md`, `research/skill-w4.md`
   (commit `b9e7d14` / merged `b5eca36`);
   `tools/cli/visual-artifacts/research/wqa-notes.md` (commit `e3e623f`);
+  `tools/cli/visual-artifacts/research/w1-pr-walkthrough.md` (gốc `0514aef`
+  trên `va/w1-impl`, chuyển về path chuẩn qua `25b4cf6`);
+  `tools/cli/visual-artifacts/research/w1-build-notes.md` (commit `27aa18a`);
   `.agents/skills/visual-artifacts/SKILL.md`;
   `tools/cli/visual-artifacts/project.json` (metadata responsibilities/
   non-responsibilities).
@@ -523,8 +534,9 @@ Các bước ngắn, theo thứ tự ưu tiên quan sát được; không mục 
   `research/w3-research-reports.md` (va/w3-impl), `research/w5-learning.md`
   (va/w5-impl), `research/w6-video.md` (va/w6-impl),
   `research/w7-design-ui.md` (va/w7-impl).
-- Workstream note đã commit trên nhánh impl nhưng chưa merge vào
-  platform-core: `research/w1-pr-walkthrough.md` (va/w1-impl).
+- Draft SKILL của W1 (`research/skill-w1.md` trên `0514aef`) không commit vào
+  platform-core — nội dung đã hợp nhất vào `.agents/skills/visual-artifacts/
+SKILL.md` qua `eebb2b9`.
 - Code nền `2b80341`: `tools/cli/visual-artifacts/src/**` (đặc biệt
   `src/index.ts`, `src/domain/{registry,types,build,evidence,evidence-probe-fs,
 sidecar,artifact-storage,html,canonical,codes,engineering-report,
