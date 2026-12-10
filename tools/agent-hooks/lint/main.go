@@ -2,7 +2,8 @@
 //
 // Đọc payload JSON từ stdin và ủy thác devtools CLI chạy `lint --fix` (xem
 // internal/lint) format + lint các file vừa sửa bằng cùng bộ định tuyến với
-// hook pre-commit của devtools. Exit code: 0 = ok hoặc lỗi tool/formatter (không
+// hook pre-commit của devtools. Chỉ file trong workspace và không nằm trong
+// vùng gitignore mới được xử lý. Exit code: 0 = ok hoặc lỗi tool/formatter (không
 // chặn); 2 = còn lỗi lint không tự sửa được.
 package main
 

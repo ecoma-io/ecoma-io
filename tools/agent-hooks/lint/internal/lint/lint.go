@@ -11,6 +11,9 @@
 //     linter cùng pipeline chặn ở dạng files-failed.
 //   - Bản thân devtools hỏng (không spawn được, thoát non-zero không có
 //     JSON): report và không chặn, cùng chính sách fail-open khi tool lỗi.
+//   - Bộ lọc gitignore hỏng (repo hỏng, git thiếu): report và chạy trên
+//     danh sách gốc — chỉ file ngoài vùng gitignore mới được lint khi filter
+//     khỏe.
 package lint
 
 import (
@@ -27,8 +30,9 @@ import (
 	"ecoma.io/tools/agent-hooks/lint/internal/payload"
 )
 
-// RunToolFn là runner có thể inject để test; runner thật spawn devtools.
-type RunToolFn func(argv []string, cwd string, env []string) RunResult
+// RunToolFn là runner có thể inject để test; runner thật spawn process con.
+// stdin truyền nguyên vào process (chuỗi rỗng = không ghi stdin).
+type RunToolFn func(argv []string, cwd string, env []string, stdin string) RunResult
 
 // RunResult là kết quả một lần spawn tool.
 type RunResult struct {
@@ -82,6 +86,12 @@ func RunLint(payload payload.Payload, options Options) int {
 	}
 
 	files := payload.ExtractHookFiles(options.Root)
+	kept, err := FilterIgnored(runTool, options.Root, options.Env, files)
+	if err != nil {
+		report(fmt.Sprintf("[git] ignored-file filter failed (fail-open): %v", err))
+	} else {
+		files = kept
+	}
 	if len(files) == 0 {
 		return ExitOK
 	}
@@ -90,7 +100,7 @@ func RunLint(payload payload.Payload, options Options) int {
 		"go", "run", "./tools/cli/devtools", "lint", "--fix",
 		"--root", options.Root, "--result", "json",
 	}, files...)
-	result := runTool(argv, options.Root, options.Env)
+	result := runTool(argv, options.Root, options.Env, "")
 
 	var parsed devtoolsResultJSON
 	if err := json.Unmarshal([]byte(result.Stdout), &parsed); err != nil {
@@ -121,19 +131,22 @@ func RunLint(payload payload.Payload, options Options) int {
 	return exitCode
 }
 
-// SpawnTool chạy devtools với stdout/stderr bắt riêng: stdout mang JSON kết
+// SpawnTool chạy process con với stdout/stderr bắt riêng: stdout mang JSON kết
 // quả, stderr mang log của tool; gộp một buffer thì JSON parse luôn fail.
-func SpawnTool(argv []string, cwd string, env []string) RunResult {
+func SpawnTool(argv []string, cwd string, env []string, stdin string) RunResult {
 	if len(argv) == 0 {
 		return RunResult{Exit: -1, Spawned: false}
 	}
-	// #nosec G204 -- argv[0] là "go" cố định và các tham số do hook tự cấu
-	// hình (root, danh sách file từ payload), không phải input người dùng
-	// thực thi trực tiếp.
+	// #nosec G204 -- argv[0] là "go" hoặc "git" cố định và các tham số do hook
+	// tự cấu hình (root, danh sách file từ payload), không phải input người
+	// dùng thực thi trực tiếp.
 	command := exec.CommandContext(context.Background(), argv[0], argv[1:]...)
 	command.Dir = cwd
 	if env != nil {
 		command.Env = env
+	}
+	if stdin != "" {
+		command.Stdin = strings.NewReader(stdin)
 	}
 	var stdout, stderr bytes.Buffer
 	command.Stdout = &stdout
