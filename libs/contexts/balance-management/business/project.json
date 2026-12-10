@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "balance-management-business",
+  "sourceRoot": "libs/contexts/balance-management/business/src",
+  "projectType": "library",
+  "tags": ["context:balance-management", "kind:domain", "layer:business"],
+  "metadata": {
+    "description": "Balance Management business layer: accounts, settlement lots, claim holds, conservation transfer.",
+    "purpose": "Own the money-position model of Balance Management; every committed state satisfies the approved invariants.",
+    "responsibilities": [
+      "Usage Account aggregate: balance, usage debt, charge-off, depletion signal.",
+      "Earnings Account aggregate: settlement lots, convert and payout gates, claim holds.",
+      "Conservation transfer domain service across the two aggregates.",
+      "Repository ports with optimistic concurrency.",
+      "Domain events and semantic identities of the context."
+    ],
+    "nonResponsibilities": [
+      "No commands, queries or handlers.",
+      "No persistence or directory adapters.",
+      "No service composition or application wiring.",
+      "No cross-context reads of org, identity, role or KYC state."
+    ]
+  }
+}

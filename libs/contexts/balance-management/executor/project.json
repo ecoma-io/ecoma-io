@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "balance-management-executor",
+  "sourceRoot": "libs/contexts/balance-management/executor/src",
+  "projectType": "library",
+  "tags": ["context:balance-management", "kind:domain", "layer:executor"],
+  "implicitDependencies": [
+    "balance-management-business",
+    "business-primitives",
+    "executor-primitives"
+  ],
+  "metadata": {
+    "description": "Balance Management executor: commands, queries, handlers and boundary gates.",
+    "purpose": "Translate the CQRS surface into transactions over the business layer.",
+    "responsibilities": [
+      "Commands and queries of the approved tactical surface.",
+      "Handlers owning transactions and post-commit event drain.",
+      "Boundary gates: org freeze, conversion identity and role, payout KYC.",
+      "Use-case ports for cross-context facts: org directory and KYC status."
+    ],
+    "nonResponsibilities": [
+      "No aggregate state or invariant logic.",
+      "No persistence or directory adapters.",
+      "No service composition.",
+      "No knowledge engine access."
+    ]
+  }
+}

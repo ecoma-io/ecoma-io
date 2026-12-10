@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "balance-management-infrastructure",
+  "sourceRoot": "libs/contexts/balance-management/infrastructure/src",
+  "projectType": "library",
+  "tags": ["context:balance-management", "kind:domain", "layer:infrastructure"],
+  "implicitDependencies": [
+    "balance-management-business",
+    "balance-management-executor"
+  ],
+  "metadata": {
+    "description": "Balance Management infrastructure: in-memory port implementations.",
+    "purpose": "Implement the context ports for tests and local runs.",
+    "responsibilities": [
+      "In-memory account repositories with optimistic concurrency.",
+      "In-memory org directory and KYC status fixtures.",
+      "In-memory transaction log feeding statement queries."
+    ],
+    "nonResponsibilities": [
+      "No business decisions or validation.",
+      "No real database, network or clock infrastructure.",
+      "No service composition."
+    ]
+  }
+}
