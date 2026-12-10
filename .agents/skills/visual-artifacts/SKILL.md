@@ -1,6 +1,6 @@
 ---
 name: visual-artifacts
-description: 'Build, validate, inspect and manage Ecoma workspace visual artifacts (codebase-map HTML pages, evidence-backed report HTML pages, design-token catalog HTML pages and hyperframes video MP4s) through the visual-artifacts CLI. USE WHEN creating or regenerating a codebase map or review report, generating a design-token catalog from the UI foundation, turning a hyperframes project into a video, validating or inspecting a built artifact, reading build findings, or when the user asks for a visual artifact, a codebase map, a review report, a token catalog, artifact validation, or video rendering. EXAMPLES: build a codebase map of the workspace, build an evidence-backed review report, build a design-tokens catalog from ui-foundation, validate this map.html, render this hyperframes project to mp4, inspect the sidecar of a video.'
+description: 'Build, validate and inspect Ecoma workspace visual artifacts through the visual-artifacts CLI: codebase maps, evidence-backed reports, security/audit/dependency/quality engineering reports, research and investigation reports, architecture, context, domain-model, flow and timeline maps, lessons, books, scenarios and quizzes, UI catalogs, feature designs, prototypes, accessibility reviews, design-token catalogs, hyperframes and storyboard videos. USE WHEN creating or regenerating any workspace visual artifact, authoring a storyboard JSON document, generating a token or UI component catalog, rendering a hyperframes project or storyboard document to video, validating or inspecting a built artifact, or when the user asks for a visual artifact. EXAMPLES: build a codebase map, a security report, a C4 architecture map or a lesson; validate this map.html; render a hyperframes project or storyboard document to mp4.'
 ---
 
 # Visual artifacts lifecycle via the CLI
@@ -28,11 +28,18 @@ pnpm exec tsx tools/cli/visual-artifacts/index.ts <command> [args]
   `pnpm exec hyperframes browser ensure` (cached under `~/.cache/hyperframes`).
   If the cache directory is shared and group-writable, chrome refuses to run —
   `chmod go-w` it or point `HYPERFRAMES_CACHE_DIR` at a private directory.
-- Run `list --json` to see the registered artifact types, formats and renderer
-  pairs. Only what `list` reports is buildable; anything else is out of scope
-  (currently: types `codebase-map`, `report`, `design-tokens` and `video`;
-  formats `html` and `mp4`; pairs `(codebase-map, html)`, `(report, html)`,
-  `(design-tokens, html)` and `(video, mp4)`).
+  Storyboard builds additionally probe narration audio with the bundled
+  ffprobe, so referenced audio files must be readable at build time.
+- Run `list --json` to see the registered artifact types, formats, renderer
+  pairs and source types. Only what `list` reports is buildable; anything else
+  is out of scope (currently 24 types: `accessibility-review`,
+  `architecture-assessment`, `architecture-map`, `audit-report`,
+  `branching-scenario`, `code-quality-report`, `codebase-map`, `context-map`,
+  `dependency-audit`, `design-tokens`, `domain-model`, `feature-design`,
+  `flow-map`, `interactive-book`, `investigation-report`, `lesson`, `quiz`,
+  `report`, `research-report`, `security-report`, `timeline`, `ui-catalog`,
+  `ui-prototype`, `video`; formats `html` and `mp4`; one `(type, html)` pair
+  per html type plus `(video, mp4)`; 11 source types).
 
 ## Step 2 — Choose the artifact type
 
@@ -90,6 +97,312 @@ reads the real foundation tokens:
 - Brand tokens are intentionally outside the contrast matrix — they are
   product identity, not accessibility-verified component colors.
 
+For an engineering report family type (`security-report`, `audit-report`,
+`architecture-assessment`, `dependency-audit`, `code-quality-report`) the
+payload records a measurement-backed review. The five types share one envelope
+(`title`, `summary`, `subject` with the reviewed `commit`, `sections`,
+`limitations`, `findings`) and differ in required extras and in what counts as
+honest evidence:
+
+| Task produces a...              | artifact_type             | required extras                        |
+| ------------------------------- | ------------------------- | -------------------------------------- |
+| threat model / security review  | `security-report`         | `coverage` (scanner tools)             |
+| control/framework audit         | `audit-report`            | `framework`, `controls` (min 1)        |
+| architecture conformance review | `architecture-assessment` | `target_model` (with declared `rules`) |
+| dependency / supply-chain audit | `dependency-audit`        | `inventory` (with real `lockfiles`)    |
+| quality measurement report      | `code-quality-report`     | `measurements` (min 1)                 |
+
+Every finding carries four independent axes — never merge them:
+
+- `severity`: how bad it would be if real (`critical`, `high`, `medium`,
+  `low`, `info`).
+- `status`: where it stands (`open`, `confirmed`, `disputed`, `resolved`,
+  `accepted`, `false-positive`, `not-applicable`); `accepted`,
+  `false-positive` and `not-applicable` require `disposition_rationale`.
+- `confidence`: how strongly the evidence supports it (`high`, `medium`,
+  `low`).
+- `verification`: whether it was reproduced (`reproduced`, `not-reproduced`,
+  `unverified`, `fixed`, `regressed`); `reproduced` needs verification
+  evidence.
+
+Universal gates (enforced at build; an error finding aborts it):
+
+- `subject.commit` must exist in the repository — pin the head sha you
+  reviewed.
+- Every evidence entry is probed: `file` paths must exist inside the
+  workspace, `commit` refs must exist.
+- Reference ids must match the format of the system they cite (CWE, OWASP
+  Top 10, ASVS, CVE, GHSA, rule-id, SPDX, http(s) URLs).
+- Finding ids are kebab-case and unique per payload.
+- Payloads carry no timestamps; audit history entries pin an artifact by path
+  plus `artifact_sha256` and/or a `commit`, and `supersedes` must point at an
+  existing artifact path.
+
+Per-kind honesty:
+
+- `security-report`: run the scanners first and list them under `coverage`
+  (tool, version, command) — a finding without a tool source is a claim, not
+  a result. `demonstrated` exploitability needs file/command evidence of the
+  exploit; a `cvss` vector must start with `CVSS:<declared version>`; threats
+  reference boundary and finding ids that exist in the payload.
+- `audit-report`: control ids follow the framework's own scheme;
+  `satisfied`, `partial` and `violated` controls need evidence pointing at the
+  checked code or artifact; `not-assessed` must not carry evidence; exceptions
+  need a rationale.
+- `architecture-assessment`: declare the audited rules under
+  `target_model.rules`; conformance and boundary-violation findings must cite
+  a declared rule; a `graph_snapshot` must match the real `nx graph` JSON
+  export, and metric and finding project names must exist in that graph.
+- `dependency-audit`: list every real lockfile under `inventory.lockfiles`
+  with its `sha256` computed from the file — the build verifies the hash.
+  Advisory ids are `CVE-*` or `GHSA-*`; `reachability` claims need evidence;
+  analysis and license rationales are required where the schema declares them.
+- `code-quality-report`: a measurement with `status: "measured"` requires
+  `value`, the tool source (tool, version, command) and at least one evidence
+  entry — run the tool and record its totals, never estimate;
+  `not-measured` and `tool-unavailable` must not carry a value, a source or
+  evidence; `trends` cite an existing baseline artifact and a `direction`
+  consistent with the numbers.
+
+Measurement honesty: every number in the payload is a number you actually
+ran; record the exact command in the measurement source so a reader can
+re-run it. A rejected build (exit 1) means the SOURCE is wrong — fix the
+payload or do the missing measurement. Never weaken a payload to pass a gate;
+drop the claim instead.
+
+For a `research-report`, the artifact records an investigation into a
+question with claims whose epistemic kind is explicit. Claims are the only
+place findings live — never bury a finding in prose:
+
+- Every claim carries `kind` (`fact`, `assumption`, `hypothesis`, `decision`,
+  `recommendation`), `statement`, `confidence` (`high`/`medium`/`low`),
+  at least one evidence entry and a kind-specific `status`: facts are
+  `verified`/`reported`/`disputed`, assumptions `declared` (and require
+  `basis`), hypotheses `open`/`supported`/`contradicted`/`rejected`/
+  `confirmed`, decisions `adopted`/`superseded`, recommendations
+  `proposed`/`accepted`/`deferred`.
+- A `verified` fact must cite probe-able evidence (`file`, `commit` or
+  `artifact`); the build checks the file exists, the line is in range and the
+  commit is in this repository. A fact you cannot probe stays `reported`.
+- Superseded decisions must declare a `superseded_by` link; disputed facts
+  must declare a `contradicts` link to the competing claim; confirmed or
+  rejected hypotheses need at least 2 evidence entries; `depends_on` links
+  must not form cycles.
+- Register every cited source in `sources` with the classification implied by
+  its kind (`file`/`commit`/`artifact` → `primary`, `url` → `external`,
+  `observation` → `testimonial`, `command` → `derived`) and cite each source
+  from at least one evidence entry via `sourceId`; for `url` sources record
+  `provenance.contentSha256` captured at authoring time.
+- Answer every `answered` research question through `answeredBy`, and answer
+  questions only with facts or recommendations.
+- Declare `falsifiers` on hypotheses you consider load-bearing: the
+  observations that would make you drop the claim.
+- Never invent a source, a digest, a commit or a file path. A short report
+  with probe-able citations beats a long one.
+
+For an `investigation-report`, the artifact reconstructs an incident through
+the timeline → observations → experiments → root cause → resolution pipeline,
+all backed by the same claim graph:
+
+- Structure the narrative as `timeline` phases (`detection`, `diagnosis`,
+  `mitigation`, `repair`, `follow-up`) with ISO-timestamp entries in order;
+  the build warns when entries drift out of order.
+- Every `observation` and `experiment` needs its own evidence entries; an
+  experiment targets exactly one hypothesis claim and its `outcome`
+  (`confirmed`/`refuted`/`inconclusive`) must agree with the hypothesis
+  status (`confirmed` ↔ `confirmed`, `refuted` ↔ `rejected`/`contradicted`).
+- The `rootCause` must reference a `confirmed` hypothesis; you cannot confirm
+  a root cause without at least 2 evidence entries on that hypothesis and a
+  real experiment. Contributing factors must be known hypotheses.
+- `resolution.status` (`resolved`/`mitigated`/`monitoring`/`unresolved`) and
+  follow-ups (`proposed`/`in-progress`/`done`/`dropped`) state what actually
+  happened — an unresolved incident is a valid artifact, a fabricated one is
+  not.
+
+For an `architecture-map` (C4-style structure), model the system, not the
+repo tree:
+
+- Elements are `person` and `software-system` at the top; `container` must
+  declare a `software-system` parent and `component` a `container` parent.
+  Every element states what you verified (technology, description) — never
+  invented.
+- Declare the views you need (`landscape`, `context`, `container`,
+  `component`, `deployment`, `filtered` with `includes`) instead of one
+  overloaded scene; the renderer lays out each view separately and keeps
+  containers inside their owning system's boundary.
+- `deployment` nodes describe real environments with `instances` referencing
+  real container ids. `filtered` views exist to answer one narrow question
+  (for example one service's internals) — keep their `includes` minimal.
+- Relationships carry `interaction` (`sync`/`async`) and optional `tags`;
+  `tags: ["primary"]` highlights the path the reader question is about.
+
+For a `context-map` (DDD bounded contexts), keep it to real contexts:
+
+- One node per bounded context with optional `classification` (`core`,
+  `supporting`, `generic`) and `owner` when known; ids match the
+  `libs/contexts/` directory names when the context exists in code.
+- Every relationship names its real integration `pattern` (`partnership`,
+  `shared-kernel`, `customer-supplier`, `conformist`,
+  `anticorruption-layer`, `open-host-service`, `published-language`,
+  `separate-ways`) — pick it from how upstream/downstream actually
+  integrate, not from aspiration. Patterns are judgment: derive the context
+  skeleton from `libs/contexts/`, but author the patterns yourself.
+
+For a `domain-model`, draw invariants, not tables:
+
+- One boundary per `aggregate`; aggregate members (`entity`, `value-object`,
+  `domain-event`, `domain-service`, `policy`) carry
+  `aggregate: '<aggregate-id>'`; loose elements (`port`, `read-model`,
+  `external-model`) stay outside boundaries.
+- `identity` states the semantic identity type of entities and aggregates.
+  Relationship kinds are closed (`associates`, `references`, `emits`,
+  `handles`, `implements`, `uses`); `emits` renders as an async edge.
+
+For a `flow-map` (ordered code or data flow), sequence beats topology:
+
+- `subject` is `code` or `data`; participants are `actor`, `service`,
+  `store`, `queue` or `external`. Steps render in payload order — the reader
+  follows them top to bottom, so keep the order real.
+- Each step states `from`, `to`, a verb `label`, `kind` (`sync`/`async`)
+  and, when the step moves something, a `transfer` with the artifact `name`
+  and its `shape`. A flow is grounded in real entry points; do not invent
+  hops to look complete.
+
+For a `timeline`, one ontology per artifact:
+
+- `architecture-decisions` events may carry decision `status` (`proposed`,
+  `accepted`, `superseded`, `deprecated`, `rejected`);
+  `development-history` events must not carry a status.
+- Dates are real calendar dates (`YYYY-MM-DD`). Ground events in evidence
+  refs (`file`, `commit`, `command`, `url`, `artifact`, `observation`)
+  exactly like report evidence — an ungrounded decision entry is a guess,
+  not knowledge.
+
+For the learning family (`lesson`, `interactive-book`, `branching-scenario`,
+`quiz`) the artifact teaches a reader and records their progress locally; the
+CLI renders one shared shell runtime that is identical across the four types.
+Choose the type by the reader's job, not by payload convenience:
+
+- `lesson` — one linear track of sections for a single objective (`title`,
+  `summary`, `learningObjectives`, sections). Use it when the reader follows
+  one path front to back.
+- `interactive-book` — multiple chapters with a table of contents and
+  per-chapter sections. Use it for reference material a reader navigates
+  non-linearly.
+- `branching-scenario` — a decision graph with scored choices, a reachable
+  end, and one start node. Use it to rehearse decisions, never to teach a
+  linear fact.
+- `quiz` — a standalone scored assessment with no teaching content
+  (`assessment` requires `masteryPercentage` and `allowRetry`). Use it when
+  the reader already knows the material and you only test it.
+
+A lesson that wants chapters is an interactive book; a quiz with teaching
+prose is a lesson. Authoring honesty:
+
+- A `terminal` block is a simulated transcript — the shell labels it
+  "Simulated session — authored transcript, not live execution." and no code
+  runs. Paste only output you actually observed for that command; never
+  invent or approximate a result to make the transcript look complete.
+- `walkthrough` steps must point at real lines of the code they describe
+  (`lineStart`/`lineEnd` inside the block's own `code`). Do not walk through
+  code you have not verified.
+- Quiz questions must be answerable from the artifact itself (or from what
+  the artifact explicitly cites). Multi-answer questions score only with the
+  exact correct option set.
+- `diagram` is reserved and rejected at parse time; author `prose`, `code` or
+  `walkthrough` blocks instead.
+- Every type requires at least one section (or chapter) with at least one
+  block; section ids and interactive block ids are unique per artifact.
+- Progress is stored in `localStorage` under
+  `va-learning/<artifactType>/<contentKey>` (a hash of the canonical
+  payload); state never leaves the browser. When browser storage is
+  unavailable the shell says so — never claim persistence in that case, and
+  never invent a backend, sync or account story: the artifact is
+  standalone-first. SCORM/xAPI/LMS interop is out of scope; do not promise
+  it.
+
+For a `ui-catalog` there is nothing to author by hand — the source adapter
+reads the real primitives:
+
+- Build it with `--source-type ui-component` (no `<source>` argument). The
+  adapter discovers primitives under `libs/ui/primitives` and
+  `libs/ui/composites`, compiles each SFC at build time and SSR-renders a
+  cell per declared variant combination, so every cell shows real rendered
+  markup, never hand-written approximations. A component that fails to
+  render is left out with a warning finding — read it, do not silence it.
+- Do not hand-write a `ui-catalog` payload: component names must reference
+  real primitives and rendered cells are produced by the adapter only.
+
+For a `feature-design`, author the payload from the design intent:
+
+- Each screen is a tree of nodes whose component names must reference real UI
+  primitives; annotate a node's `props` only with props that exist on that
+  primitive — the build compiles the primitives and rejects unknown
+  components and props.
+- Transitions map events to target screens; keep the map minimal and honest
+  about what the design actually covers.
+
+For a `ui-prototype`, choose the mode deliberately (see the dual-mode policy
+under Hard rules). `mode` is a required field:
+
+- `mode: "static"` renders every screen to static markup at build time;
+  navigation between screens uses in-document buttons and the script already
+  shipped by the artifact shell.
+- `mode: "live"` embeds a runtime bundle compiled at build time so props and
+  screen transitions execute in the browser; use it only when the interaction
+  under design cannot be expressed statically, and state that interaction in
+  the payload.
+
+For an `accessibility-review`, every claim must be backed by source:
+
+- Claim the criteria you reviewed (ids from the WCAG 2.2 A+AA registry);
+  every finding references criteria from that claimed list, carries
+  `severity` and `status` (`confirmed`/`potential`/`resolved`), and has at
+  least one evidence entry; a `resolved` finding requires a `resolution`.
+- Verification entries must cover the `focus`, `keyboard` and `contrast`
+  aspects, each with at least one `file` evidence reference; a verification
+  that `fail`s must be referenced by at least one finding.
+- Semantic claims (reka-ui parts, aria wiring, keyboard handling, contrast
+  tokens) are verified at build time against the cited primitive sources —
+  every `expect` token must literally appear in the cited file, or the build
+  fails.
+- Do not raise a finding without evidence you have actually read, and do not
+  mark a criterion compliant without a verification entry pointing at the
+  source that shows it.
+
+For a `video` built from a storyboard document there is no hyperframes
+project to author — the document is the raw payload passed to
+`build --source-type video-storyboard` (no Artifact Model wrapper):
+`{ title, compositionId, duration_s, width, height, fps, storyboard:
+{ scenes, captions?, narration? } }`:
+
+- `fps` must be one of `24`, `25`, `30`, `50`, `60`. `duration_s` is
+  reconciled by the adapter: the effective duration is the sum of the scene
+  durations rounded to whole frames at the document `fps` — write the
+  intended total.
+- Scenes: 1–24, each with a `template` (`title`, `section`, `code-steps`,
+  `diff-walk`, `terminal`, `diagram`, `chart`, `end-card`), a `duration_s`
+  between 0.5 and 60 seconds, and template-specific `data`. The whole
+  storyboard budget is 180 seconds. Code lines are single-line strings of at
+  most 160 characters; `code-steps` allows 1–12 steps of at most 40 lines,
+  `diff-walk` 1–4 hunks, `terminal` 1–24 lines typed `cmd`/`out`/`ok`/`err`,
+  `chart` 2–8 series of `bar`/`line`/`stat`. A `diagram` scene embeds a
+  `codebase-map` payload inline or via `payload_ref`, budget 80 nodes; the
+  layout is computed at build time, not in the browser.
+- Narration audio `src` and diagram `payload_ref` paths resolve relative to
+  the storyboard document's directory and must stay inside the workspace
+  root. Audio files must exist and probe as decodable audio at build time.
+- Captions render as a subtitle bar over the referenced scene. Without
+  `duration_s` a caption gets a readability-derived window (at least 1.2s at
+  about 15 characters per second) starting at `offset_s`; a window that
+  overruns its scene is clipped with a warning — lengthen the scene or
+  shorten the text.
+- Narration is always supplied as audio files (no text-to-speech): mode
+  `audio-files`, 1–8 tracks, `volume` 0–3.98, fades at most 5 seconds, and a
+  track must fit inside its scene slot plus a 0.1s tolerance.
+- Nothing in the document may reference external http(s) URLs. Error findings
+  abort the build before rendering — nothing is written.
+
 ## Step 3 — Build
 
 Pick the source type, then build:
@@ -101,14 +414,41 @@ Pick the source type, then build:
   top-level keys are ignored, not rejected.
 - `nx-graph`: no `<source>` argument; the adapter reads the live Nx workspace
   graph from the current directory — run from the repo root or the graph is
-  wrong.
+  wrong. Emits a `codebase-map` payload.
 - `ui-foundation`: no `<source>` argument; the adapter reads
   `libs/foundation/ui-foundation/src/styles/tokens.css` from the workspace root — run
-  from the repo root or the tokens file will not be found.
+  from the repo root or the tokens file will not be found. Emits a
+  `design-tokens` payload.
 - `video-project`: `<source>` is a directory containing a hyperframes project
   (needs exactly one root `[data-composition-id]` element in `index.html`).
   Video builds need an explicit `--format mp4` — the default format is `html`
   and pairing it with a video source fails immediately with exit 2.
+- `video-storyboard`: `<source>` is the storyboard JSON document path
+  (payload, no wrapper — see Step 2). Also needs an explicit `--format mp4`.
+- `adr-log`: `<source>` is a directory of ADR markdown files. The adapter
+  parses each file's `# Title` heading plus `Status:` (one of `proposed`,
+  `accepted`, `superseded`, `deprecated`, `rejected`) and `Date:`
+  (`YYYY-MM-DD`) list entries into `architecture-decisions` timeline events;
+  files that do not match are skipped with a warning finding — read the
+  findings and fix the source files, do not silence them.
+- `git-history`: no `<source>` argument; the adapter maps the `git log` of
+  the current workspace into a `development-history` timeline — run from the
+  repository whose history you want.
+- `nx-architecture`: no `<source>` argument; the adapter reads the live Nx
+  workspace graph and maps each root bucket (`apps`, `libs`, `tools`,
+  `iac`/`infras`, `e2e`) to a software system with the projects as
+  containers. Emits an `architecture-map` payload.
+- `package-graph`: `<source>` is a JSON file listing workspace packages — a
+  plain array of `{ name, path, dependencies }` entries or a pnpm
+  `importers` document. Emits a `codebase-map` payload over those packages.
+- `context-inventory`: no `<source>` argument; the adapter scans
+  `libs/contexts/` directory names and their `project.json` metadata into a
+  `context-map` payload skeleton with no relationships — when you need real
+  relationship patterns, author an inline payload instead of inventing
+  derived ones.
+- `ui-component`: no `<source>` argument; the adapter discovers real UI
+  primitives and builds the `ui-catalog` payload itself. Requires the
+  workspace to contain `libs/ui` and `libs/foundation/ui-foundation`.
 
 ```bash
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build source.json --out map.html
@@ -116,6 +456,23 @@ pnpm exec tsx tools/cli/visual-artifacts/index.ts build report.json --out review
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type nx-graph --out graph.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type ui-foundation --out tokens.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type video-project path/to/hyperframes-project --out clip.mp4 --format mp4
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type nx-architecture --out architecture.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type context-inventory --out contexts.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type adr-log path/to/adr --out decisions.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type git-history --out history.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type package-graph packages.json --out packages.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type ui-component --out catalog.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type video-storyboard story.storyboard.json --out story.mp4 --format mp4
+```
+
+For `research-report` and `investigation-report` payloads, optional URL
+reachability probing is off by default. Set `VA_VERIFY_URLS=1` to HEAD-probe
+up to 20 `url` sources per build (5s timeout each); results are warning-only
+findings — an unreachable URL never fails the build, it tells you to verify
+the citation manually:
+
+```bash
+VA_VERIFY_URLS=1 pnpm exec tsx tools/cli/visual-artifacts/index.ts build research.json --out research.html
 ```
 
 Prefer `--slug <kebab-name>` over `--out` for workspace-owned artifacts: it stores
@@ -189,6 +546,28 @@ engine version, format, fps, width, height, duration, composition id).
   CSP — there is no runtime isolation; navigation exfiltration and mXSS are
   disclosed residual risks. Open them only in an isolated browser profile,
   never inside a session with access to credentials.
+- Dual-mode policy: static SSR markup is the default for every artifact; a
+  browser-side runtime bundle exists only for `ui-prototype` and only in
+  `mode: "live"`. Choose live only when the designed interaction cannot be
+  expressed as static markup; a live prototype whose interactions all work
+  statically must be static.
+- Canonical alias invariant: build-time compilation always resolves `vue`
+  to the runtime-only esm-bundler build (no template compiler, no dynamic
+  evaluation) and `@workspace/ui-*` packages to their `src/index.ts`. Never
+  introduce a second alias map or point `vue` at the full build; the HTML
+  validator's sink scan depends on this invariant.
+- For engineering report payloads, never encode a decision in the wrong axis
+  (severity is not status; confidence is not verification) and never set a
+  disposition status without a `disposition_rationale`.
+- NEVER mark a hypothesis `confirmed` without an experiment plus at least 2
+  evidence entries, and NEVER name a `rootCause` that is not a confirmed
+  hypothesis — the build enforces both.
+- NEVER cite a URL you did not capture (`provenance.contentSha256`) as the
+  only support for a `verified` fact; verified facts require probe-able
+  evidence.
+- Never present a simulated terminal as executed output, never author a
+  learning artifact without `learningObjectives`, and never claim LMS
+  integration or server-side progress.
 
 ## Completion criteria
 
