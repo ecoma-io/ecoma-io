@@ -123,7 +123,7 @@ Before working in an area, invoke the relevant repository skill (authored under 
 
 - Use the `adversarial-analysis` skill when a decision needs to be made regarding a certain matter.
 - When exploring or modelling a domain area, consult the knowledge under `know/` and invoke the `knowledge-engine` skill; record discovered domain knowledge as proposals through it.
-- Before editing files that canonical knowledge maps to, run `know impact --files <paths>` and treat `mustReview` as mandatory reading.
+- Before editing files that canonical knowledge maps to, run `pnpm exec tsx tools/cli/knowledge/index.ts impact --files <paths>` and treat `mustReview` as mandatory reading.
 - Learn about a project's purpose, responsibilities, and non-responsibilities: `nx show project <name> --json | jq -r '.metadata'`.
 - Do not look at `project.json` to find a project's targets; most of them are inferred via Nx plugins located in `tools/plugins/nx`. Instead, use `nx show project <project-name> --json | jq -r '.targets | keys[]'` to retrieve the targets, and `nx show target <project-name>:<target-name>` to view details for a specific target.
 
