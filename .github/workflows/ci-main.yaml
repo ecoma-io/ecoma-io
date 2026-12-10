@@ -42,3 +42,61 @@ jobs:
       contents: read
       security-events: write
     uses: $/.github/workflows/_scan.yaml
+
+  publish-postgresql:
+    name: publish-postgresql
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect PostgreSQL image changes
+        id: detect
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] \
+            || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] \
+            || ! git diff --quiet "$BEFORE_SHA" "$GITHUB_SHA" -- iac/containers/postgresql; then
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Log in to GHCR
+        if: steps.detect.outputs.changed == 'true'
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_ACTOR: ${{ github.actor }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_ACTOR" --password-stdin
+
+      - name: Build and push PostgreSQL image
+        if: steps.detect.outputs.changed == 'true'
+        env:
+          IMAGE: ghcr.io/ecoma-io/postgresql
+          VERSION_TAG: pg18.7-ts2.32.2
+          SHA_TAG: sha-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          docker build \
+            --tag "${IMAGE}:${VERSION_TAG}" \
+            --tag "${IMAGE}:${SHA_TAG}" \
+            --file iac/containers/postgresql/Dockerfile \
+            iac/containers/postgresql
+          docker push "${IMAGE}:${SHA_TAG}"
+          if docker buildx imagetools inspect "${IMAGE}:${VERSION_TAG}" >/dev/null 2>&1; then
+            echo "::warning::${IMAGE}:${VERSION_TAG} already exists; bump the version tag before changing the image sources"
+          else
+            docker push "${IMAGE}:${VERSION_TAG}"
+          fi
+          docker buildx imagetools inspect "${IMAGE}:${SHA_TAG}"
