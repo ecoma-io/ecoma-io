@@ -1,4 +1,4 @@
-import { semanticIdKinds } from '@workspace/domain-model';
+import { semanticIdKinds } from '@workspace/business-primitives';
 import {
   artifactKinds,
   validateArtifactSemantics,

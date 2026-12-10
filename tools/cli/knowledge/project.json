@@ -3,7 +3,7 @@
   "name": "knowledge-cli",
   "sourceRoot": "tools/cli/knowledge/src",
   "tags": ["kind:tooling"],
-  "implicitDependencies": ["domain-model", "knowledge-model"],
+  "implicitDependencies": ["business-primitives", "knowledge-model"],
   "metadata": {
     "description": "Knowledge engine CLI: validate, graph, inspect, link, scan, impact, evidence, baseline and reconcile.",
     "purpose": "Keep domain knowledge tied to real source and verification evidence, with AI proposals that never self-approve.",

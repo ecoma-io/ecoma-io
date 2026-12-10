@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
-  cacheDir: '../../../.cache/vite/libs/foundation/use-case',
+  cacheDir: '../../../.cache/vite/libs/foundation/executor-primitives',
   root: import.meta.dirname,
   resolve: {
     tsconfigPaths: true,
@@ -23,7 +23,7 @@ export default defineConfig(() => ({
     fsModuleCachePath: '../../../.cache/vitest',
     globals: true,
     include: ['{src,tests}/**/*.test.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    name: '@workspace/use-case',
+    name: '@workspace/executor-primitives',
     reporters: ['default'],
     testTimeout: 120_000,
     watch: false,

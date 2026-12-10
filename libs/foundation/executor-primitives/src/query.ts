@@ -1,4 +1,4 @@
-import type { Result } from '@workspace/domain-model';
+import type { Result } from '@workspace/business-primitives';
 
 export interface Query {
   readonly kind: 'query';

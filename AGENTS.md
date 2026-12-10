@@ -19,10 +19,13 @@ The project is a polyglot monorepo (Go, Rust, TypeScript) managed with Nx. The e
   - enginnering: libraries for internal tools
   - ui: ui libraries using for build apps or internal tools
   - foundation: sharing libraries for other projects, including the
-    `domain-model` and `use-case` kernels that every context builds on
-  - contexts: bounded contexts of the domain foundation, each split into the four
-    layers `business`, `executor`, `infrastructure`, `application` as sibling Nx
-    projects tagged `layer:*`; see the `domain-foundation` skill.
+    `business-primitives` and `executor-primitives` kernels that every context
+    builds on
+  - contexts: bounded contexts of the domain foundation, each split into the
+    three layers `business`, `executor`, `infrastructure` as sibling Nx
+    projects tagged `layer:*`; the `application` composition root lives in the
+    deploying service under `apps/services` (one service may compose several
+    contexts); see the `domain-foundation` skill.
 - infras: infrastructure container images or IaC.
 - tools: internal tooling and plugins.
 - e2e: E2E test projects.

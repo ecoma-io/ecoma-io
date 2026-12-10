@@ -1,6 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { parseSemanticId, type SemanticIdKind } from '@workspace/domain-model';
+import {
+  parseSemanticId,
+  type SemanticIdKind,
+} from '@workspace/business-primitives';
 import * as ts from 'typescript';
 
 export interface ScannedSemanticId {

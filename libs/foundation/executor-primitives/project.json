@@ -1,11 +1,11 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "name": "use-case",
-  "sourceRoot": "libs/foundation/use-case/src",
+  "name": "executor-primitives",
+  "sourceRoot": "libs/foundation/executor-primitives/src",
   "projectType": "library",
   "tags": ["context:kernel", "kind:foundation", "layer:executor"],
   "metadata": {
-    "description": "Use-case kernel: logical CQRS contracts, transaction boundary and event dispatch ports.",
+    "description": "Executor-primitives kernel: logical CQRS contracts, transaction boundary and event dispatch ports.",
     "purpose": "Define the Executor-layer contracts every Ecoma bounded context's use cases implement.",
     "responsibilities": [
       "Define Command and Query contracts with distinct discriminators.",

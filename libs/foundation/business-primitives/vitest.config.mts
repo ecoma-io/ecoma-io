@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
-  cacheDir: '../../../.cache/vite/libs/foundation/domain-model',
+  cacheDir: '../../../.cache/vite/libs/foundation/business-primitives',
   root: import.meta.dirname,
   test: {
     coverage: {
@@ -20,7 +20,7 @@ export default defineConfig(() => ({
     fsModuleCachePath: '../../../.cache/vitest',
     globals: true,
     include: ['{src,tests}/**/*.test.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    name: '@workspace/domain-model',
+    name: '@workspace/business-primitives',
     reporters: ['default'],
     testTimeout: 120_000,
     watch: false,

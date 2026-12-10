@@ -1,7 +1,7 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "name": "domain-model",
-  "sourceRoot": "libs/foundation/domain-model/src",
+  "name": "business-primitives",
+  "sourceRoot": "libs/foundation/business-primitives/src",
   "projectType": "library",
   "tags": ["context:kernel", "kind:foundation", "layer:business"],
   "metadata": {
@@ -16,7 +16,7 @@
     ],
     "nonResponsibilities": [
       "No I/O, persistence, framework, infrastructure or application concerns.",
-      "No command, query, handler or transaction contracts; those live in the use-case kernel.",
+      "No command, query, handler or transaction contracts; those live in the executor-primitives kernel.",
       "No knowledge engine, source scanning or artifact model.",
       "No generic repository or behaviour-bearing base classes beyond the primitives."
     ]

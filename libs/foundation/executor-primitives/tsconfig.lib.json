@@ -20,7 +20,7 @@
   ],
   "references": [
     {
-      "path": "../domain-model/tsconfig.lib.json"
+      "path": "../business-primitives/tsconfig.lib.json"
     }
   ]
 }

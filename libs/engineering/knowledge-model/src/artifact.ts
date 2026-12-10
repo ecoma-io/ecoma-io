@@ -3,7 +3,7 @@ import {
   parseSemanticId,
   semanticIdKinds,
   type SemanticIdKind,
-} from '@workspace/domain-model';
+} from '@workspace/business-primitives';
 
 export const artifactKinds = semanticIdKinds;
 

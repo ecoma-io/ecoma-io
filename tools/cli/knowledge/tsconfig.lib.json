@@ -21,7 +21,7 @@
   ],
   "references": [
     {
-      "path": "../../../libs/foundation/domain-model/tsconfig.lib.json"
+      "path": "../../../libs/foundation/business-primitives/tsconfig.lib.json"
     },
     {
       "path": "../../../libs/engineering/knowledge-model/tsconfig.lib.json"

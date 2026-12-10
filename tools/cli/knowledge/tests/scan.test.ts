@@ -46,7 +46,7 @@ describe('scanSemanticIds', () => {
       root,
       'libs/contexts/identity/business/src/otp-challenge.ts',
       `
-      import { semanticId } from '@workspace/domain-model';
+      import { semanticId } from '@workspace/business-primitives';
       export class OtpChallenge {
         static readonly semanticId = semanticId('identity', 'aggregate', 'otp-challenge');
       }
@@ -87,7 +87,7 @@ describe('scanSemanticIds', () => {
     const root = workspace();
     write(
       root,
-      'foundation/domain-model/src/bad.ts',
+      'foundation/business-primitives/src/bad.ts',
       `
       const dynamic = 'aggregate';
       class Thing {
@@ -135,7 +135,7 @@ describe('proposeFromScan', () => {
       root,
       'libs/contexts/identity/business/src/otp-challenge.ts',
       `
-      import { semanticId } from '@workspace/domain-model';
+      import { semanticId } from '@workspace/business-primitives';
       export class OtpChallenge {
         static readonly semanticId = semanticId('identity', 'aggregate', 'otp-challenge');
       }

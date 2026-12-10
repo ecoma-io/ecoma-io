@@ -1,4 +1,4 @@
-import type { Result } from '@workspace/domain-model';
+import type { Result } from '@workspace/business-primitives';
 
 export interface UnitOfWork {
   withTransaction<T>(work: () => Promise<Result<T>>): Promise<Result<T>>;
@@ -56,6 +56,9 @@ export function createInMemoryUnitOfWork<V>(): InMemoryUnitOfWork<V> {
       const keys = new Set(committed.keys());
       for (const key of journal.keys()) {
         keys.add(key);
+      }
+      for (const key of deletions) {
+        keys.delete(key);
       }
       return [...keys];
     },

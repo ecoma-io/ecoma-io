@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { domainError, err, ok, type Result } from '@workspace/domain-model';
+import {
+  domainError,
+  err,
+  ok,
+  type Result,
+} from '@workspace/business-primitives';
 import { createInMemoryUnitOfWork } from './unit-of-work.ts';
 
 interface Document {
@@ -90,6 +95,23 @@ describe('createInMemoryUnitOfWork', () => {
       value: { deleted: undefined, kept: false },
     });
     expect(unit.store.has('doc-1')).toBe(false);
+  });
+
+  it('excludes keys deleted inside the transaction from keys()', async () => {
+    const unit = createInMemoryUnitOfWork<Document>();
+    await unit.withTransaction(async () => {
+      unit.store.set('doc-1', { title: 'committed' });
+      unit.store.set('doc-2', { title: 'committed' });
+      return ok('seed');
+    });
+
+    const observed = await unit.withTransaction(async () => {
+      unit.store.delete('doc-1');
+      return ok(unit.store.keys());
+    });
+
+    expect(observed).toEqual({ ok: true, value: ['doc-2'] });
+    expect(unit.store.keys()).toEqual(['doc-2']);
   });
 
   it('rejects an overlapping transaction on the same store', async () => {
