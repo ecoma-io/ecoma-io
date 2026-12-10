@@ -45,6 +45,7 @@ describe('visual-artifacts CLI entry', () => {
       'interactive-book',
       'investigation-report',
       'lesson',
+      'pr-walkthrough',
       'quiz',
       'report',
       'research-report',

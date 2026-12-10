@@ -225,8 +225,8 @@ describe('list command', () => {
         expect.objectContaining({ typeId: 'video', formatId: 'mp4' }),
       ]),
     );
-    expect(parsed.rendererPairs).toHaveLength(25);
-    expect(parsed.types).toHaveLength(25);
+    expect(parsed.rendererPairs).toHaveLength(26);
+    expect(parsed.types).toHaveLength(26);
   });
 
   it('prints compact JSON in --json mode', async () => {

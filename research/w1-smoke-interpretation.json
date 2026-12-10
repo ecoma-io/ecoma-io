@@ -1,0 +1,33 @@
+{
+  "interpretation_schema_version": 1,
+  "title": "Walkthrough: platform core foundations behind the W1 collector",
+  "executive_summary": {
+    "text": "The range lands the domain kernels (domain-model, use-case), the knowledge engine (knowledge-model plus the knowledge CLI) and the visual-artifacts evidence gate and design-tokens renderer that the W1 pr-walkthrough collector builds on.",
+    "risk_level": "low",
+    "fact_refs": ["f:tools/cli/visual-artifacts/src/domain/build.ts"]
+  },
+  "walkthrough": [
+    {
+      "step": 1,
+      "title": "Domain kernels enter the workspace",
+      "text": "The foundation bucket gains domain-model and use-case plus their tsconfig and vitest wiring.",
+      "paths": [
+        "libs/foundation/domain-model/index.ts",
+        "libs/foundation/use-case/index.ts"
+      ]
+    },
+    {
+      "step": 2,
+      "title": "The evidence gate reaches the build pipeline",
+      "text": "The visual-artifacts build gains report evidence probing and the source-type gate used by pr-walkthrough.",
+      "paths": [
+        "tools/cli/visual-artifacts/src/domain/build.ts",
+        "tools/cli/visual-artifacts/src/commands/build.ts"
+      ]
+    }
+  ],
+  "focus_requests": [
+    { "path": "tools/cli/visual-artifacts/src/domain/build.ts" },
+    { "path": "tools/cli/visual-artifacts/src/commands/build.ts" }
+  ]
+}

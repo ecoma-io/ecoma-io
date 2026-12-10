@@ -486,7 +486,7 @@ describe('visual-artifacts CLI end to end', () => {
         }),
       ]),
     );
-    expect(report.types).toHaveLength(24);
+    expect(report.types).toHaveLength(25);
     expect(report.formats).toEqual(['html', 'mp4']);
     expect(report.rendererPairs).toEqual(
       expect.arrayContaining([
@@ -496,7 +496,7 @@ describe('visual-artifacts CLI end to end', () => {
         { typeId: 'video', formatId: 'mp4' },
       ]),
     );
-    expect(report.rendererPairs).toHaveLength(24);
+    expect(report.rendererPairs).toHaveLength(25);
   });
 
   it('prints usage for --help on a subcommand', () => {
