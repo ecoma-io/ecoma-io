@@ -26,6 +26,9 @@
   "references": [
     {
       "path": "./tsconfig.lib.json"
+    },
+    {
+      "path": "../../../libs/engineering/test-utils/tsconfig.lib.json"
     }
   ]
 }

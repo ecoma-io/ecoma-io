@@ -25,8 +25,13 @@ Run every CLI command from the workspace root:
 
 ## Session record
 
-Keep a journal under `know/sessions/<engagement>/index.md` with one entry per
-step: date, step, decision or open question, artifact ids touched. The
+Each design session writes its own journal file under
+`know/sessions/<engagement>/sessions/<date>-<topic>-<author>.md` — one
+entry per step: date, step, decision or open question, artifact ids touched —
+so parallel experts never contend for a single journal; the engagement's
+`index.md` is written at the final checkpoint and stays frozen afterwards as
+the index of those session files (engagements closed before this convention
+keep their frozen `index.md` as-is). The
 journal slims down as the model types what it can: assumptions register as
 `assumption` artifacts and explicit unknowns as `hot-spot` artifacts at
 registration, so the journal keeps only what those specs cannot carry —

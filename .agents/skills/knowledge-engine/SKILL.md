@@ -33,14 +33,15 @@ canonical files, so even the first artifact enters as a proposal (Step 2).
 
 ## Layout and ownership
 
-| Path                              | Contents                         | Who writes it                                                                                                                                           |
-| --------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `know/artifacts/<context>/*.yaml` | Canonical approved artifacts     | A human, after review                                                                                                                                   |
-| `know/proposals/**`               | Proposed artifacts and relations | The CLI (`propose`, `link`, `source scan --propose`, `reconcile`), then a human promotes                                                                |
-| `know/evidence/*.yaml`            | Sealed verification evidence     | The CLI (`evidence record`) only                                                                                                                        |
-| `know/baselines/*.yaml`           | Immutable baseline snapshots     | The CLI (`baseline create`) only                                                                                                                        |
-| `know/adoption.yaml`              | Baseline adoption records        | The CLI (`baseline adopt`) only, on a human decision                                                                                                    |
-| `know/sessions/<engagement>/*.md` | Design-session journals          | The design skills' agents — self-contained: committed paths only, distilled conclusions written out in full (working state outside git leaves no trace) |
+| Path                                                             | Contents                                                                                                                                       | Who writes it                                                                                                                                           |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `know/artifacts/<context>/*.yaml`                                | Canonical approved artifacts                                                                                                                   | A human, after review                                                                                                                                   |
+| `know/proposals/<engagement>/<group>/*.yaml`                     | Proposed artifacts and relations, namespaced per engagement (`authored`, `links`, `reconcile`, `source-scan`; engagement defaults to `shared`) | The CLI (`propose`, `link`, `source scan --propose`, `reconcile`), then a human promotes                                                                |
+| `know/evidence/*.yaml`                                           | Sealed verification evidence                                                                                                                   | The CLI (`evidence record`) only                                                                                                                        |
+| `know/baselines/*.yaml`                                          | Immutable baseline snapshots                                                                                                                   | The CLI (`baseline create`) only                                                                                                                        |
+| `know/adoption.yaml`                                             | Baseline adoption records                                                                                                                      | The CLI (`baseline adopt`) only, on a human decision                                                                                                    |
+| `know/governance/ratifications/*.yaml`                           | Immutable ratification manifests naming a set of artifact ids                                                                                  | The CLI (`governance ratify`) only, on a human decision                                                                                                 |
+| `know/sessions/<engagement>/sessions/<date>-<topic>-<author>.md` | Design-session journals, one file per session                                                                                                  | The design skills' agents — self-contained: committed paths only, distilled conclusions written out in full (working state outside git leaves no trace) |
 
 An artifact is a typed node with a semantic id `context:kind:name`, a kind
 from the closed list (bounded-context, subdomain, module, aggregate, entity,
@@ -143,12 +144,16 @@ the proposal envelope (`status: proposed`, `origin: authored`, your
 carry an approval record. Then register it:
 
 ```bash
-pnpm exec tsx tools/cli/knowledge/index.ts propose --file <draft.yaml> [--author <name>]
+pnpm exec tsx tools/cli/knowledge/index.ts propose --file <draft.yaml> [--author <name>] [--engagement <slug>]
 ```
 
 `propose` validates the draft with the same schema and semantic checks as
 `validate` and refuses to write anything invalid. Re-running with an edited
-draft overwrites the proposal for the same id. There is no retract command:
+draft overwrites the proposal for the same id. Proposals live under
+`know/proposals/<engagement>/<group>/` — groups `authored`, `links`,
+`reconcile` and `source-scan`; `--engagement` defaults to `shared`, so
+parallel engagements register drafts without contending for one directory.
+There is no retract command:
 to discard a mistaken draft, delete every proposal file carrying that id
 under `know/proposals/**` — the canonical set is untouched and `validate`
 stays clean. At engagement scale (hundreds of drafts), a scripted loop of
@@ -227,13 +232,35 @@ record, and an agent writing either without a human decision defeats the gate.
 Executing the decision is not the decision: once a human ratifies a named set
 of artifact ids (one recorded approval covers the batch), the mechanical steps
 above — copying, stamping the approval, deleting proposal copies — may be run
-by an agent or a script, with `validate` as the gate afterwards.
+by an agent or a script, with `validate` as the gate afterwards. Record the
+ratification itself as a manifest (below) so the batch approval is auditable
+and the baseline gate can classify later drift as owned.
+
+## Ratification manifests
+
+```bash
+pnpm exec tsx tools/cli/knowledge/index.ts governance ratify <name> --ids <id,id,...> --checkpoint <checkpoint> --by <name> [--engagement <slug>] [--note <text>]
+pnpm exec tsx tools/cli/knowledge/index.ts governance verify
+```
+
+A ratification manifest is the immutable record of one human approval: a
+named set of artifact ids, the checkpoint that produced them, the approver,
+the date and the repository commit `ratify` ran on. `ratify` refuses an
+existing name (manifests are never rewritten), an id that exists neither
+canonically nor as a proposal, an id named twice inside one set, and a
+workspace without a real commit. One id is ratified by exactly one manifest —
+a second `ratify` naming an already-ratified id is a `governance verify`
+finding; a superseding decision registers a new set with new ids. `governance
+verify` fails closed on malformed manifests, a name that does not match its
+file name and cross-manifest overlap: while any finding exists the ratified
+set is empty and no drift counts as owned. `validate` audits the manifests
+too, so a broken manifest fails the same run as a broken artifact.
 
 ## Step 3 — Discover and link source
 
 ```bash
-pnpm exec tsx tools/cli/knowledge/index.ts source scan [--propose]
-pnpm exec tsx tools/cli/knowledge/index.ts link <artifact-id> --path <repo-relative-path> --symbol <Symbol> [--role <role>]
+pnpm exec tsx tools/cli/knowledge/index.ts source scan [--propose] [--engagement <slug>]
+pnpm exec tsx tools/cli/knowledge/index.ts link <artifact-id> --path <repo-relative-path> --symbol <Symbol> [--role <role>] [--engagement <slug>]
 ```
 
 `source scan` has a fixed scope: it reports semantic ids declared in
@@ -241,7 +268,8 @@ pnpm exec tsx tools/cli/knowledge/index.ts link <artifact-id> --path <repo-relat
 (apps, services, jobs, tools, e2e and non-TypeScript languages are not
 scanned). With `--propose` it writes proposals for artifacts that do not exist
 yet. `link` writes a proposal that adds a source mapping to a copy of the artifact;
-the proposal carries the artifact's own relations and nothing else. `link` is
+the proposal carries the artifact's own relations and nothing else. Both write
+into the engagement namespace from `--engagement` (default `shared`). `link` is
 idempotent: the
 exact same path, symbol and role is a no-op, the same path and symbol with a
 different role updates that role, and the proposal's `createdAt` stays stable
@@ -348,6 +376,12 @@ stale evidence and a `problems` list (unresolved relations and graph
 semantic findings), and exits non-zero on drift; it also detects any
 hand-edited canonical artifact — its fingerprint no longer matches the
 recorded one — and `--latest` verifies the newest baseline by creation time.
+Drift whose ids are named by a valid ratified manifest is _owned drift_: it
+is reported under `ownedDrift` and does not fail verification, while
+`added`, `removed` and `changed` carry only drift no manifest covers. Stale
+evidence, validation problems and manifests with findings are never ownable —
+manifest findings make every drift unowned, so a broken manifest re-arms the
+gate instead of opening it.
 
 Adoption is the governance act that names one verified baseline as the
 active reference: `baseline adopt` verifies first and refuses a failing
@@ -369,7 +403,7 @@ That edit immediately stales the adopted baseline, so the flow continues
 with `baseline create` and `baseline adopt` — a supersession that stops
 before the new baseline is unfinished.
 
-`reconcile` compares artifacts against
+`reconcile [--engagement <slug>]` compares artifacts against
 the real tree and writes proposals for mapped files or symbols that no longer
 exist — it never edits canonical artifacts and never approves anything.
 Unmapped semantic ids in source are found by `source scan --propose`; a test

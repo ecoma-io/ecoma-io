@@ -325,6 +325,7 @@ describe('baseline', () => {
       added: [],
       removed: [],
       changed: [],
+      ownedDrift: [],
       evidenceStale: [],
       problems: [],
     });
@@ -1029,6 +1030,7 @@ describe('proposeArtifact', () => {
     expect(written).toBe(
       join(
         knowledgePaths(root).proposals,
+        'shared',
         'authored',
         'billing-aggregate-invoice.yaml',
       ),
@@ -1172,6 +1174,7 @@ describe('baseline adoption', () => {
         added: [],
         removed: [],
         changed: [],
+        ownedDrift: [],
         evidenceStale: [],
         problems: [],
       },

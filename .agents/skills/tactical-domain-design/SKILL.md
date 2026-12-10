@@ -38,8 +38,10 @@ journal, not in the expert conversation.
 
 ## Session record
 
-Same convention as the strategic skill: a journal under
-`know/sessions/<engagement>/index.md`, self-contained — it references
+Same convention as the strategic skill: each design session writes its own
+journal file under `know/sessions/<engagement>/sessions/<date>-<topic>-<author>.md`,
+with the engagement's `index.md` frozen at the final checkpoint;
+self-contained — it references
 committed paths only and writes distilled conclusions out in full, because
 working state outside git leaves no trace; artifact state under `know/`
 stays authoritative. Record every assumption as an `assumption` artifact
