@@ -596,6 +596,8 @@ githooks:
         run: pnpm exec nx affected --target=lint,test,typecheck --base=origin/main
       - name: nx-conformance
         run: pnpm exec nx conformance:check
+      - name: knowledge-validate
+        run: pnpm exec tsx tools/cli/knowledge/index.ts validate
 
   post-commit:
     jobs:
@@ -617,3 +619,7 @@ githooks:
         run: pnpm exec nx conformance:check
       - name: verify
         run: pnpm exec nx affected --target=lint,test,typecheck --base=origin/main
+      - name: knowledge-validate
+        run: pnpm exec tsx tools/cli/knowledge/index.ts validate
+      - name: knowledge-baseline-verify
+        run: pnpm exec tsx tools/cli/knowledge/index.ts baseline verify --adopted
