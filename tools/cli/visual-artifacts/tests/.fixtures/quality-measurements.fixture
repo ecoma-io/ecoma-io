@@ -1,0 +1,8 @@
+{
+  "tool": "eslint",
+  "command": "pnpm exec eslint . --max-warnings 0",
+  "errors": 0,
+  "warnings": 0,
+  "scope": "tools/cli/visual-artifacts",
+  "measured_from": "pnpm exec nx run visual-artifacts-cli:lint"
+}
