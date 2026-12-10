@@ -8,18 +8,29 @@ import {
 } from '../src/scram';
 
 describe('scram verifier', () => {
-  it('produces a pg-format SCRAM-SHA-256 verifier with deterministic salt', () => {
-    const verifier = scramVerifier('postgres');
-    expect(isScramVerifier(verifier)).toBe(true);
-    expect(verifier.startsWith('SCRAM-SHA-256$4096:')).toBe(true);
-    expect(scramSalt('postgres')).toBe(scramSalt('postgres'));
-    expect(scramVerifier('postgres')).toBe(scramVerifier('postgres'));
+  it('derives a deterministic salt from a non-secret seed', () => {
+    expect(scramSalt('local_role')).toBe(scramSalt('local_role'));
+    expect(scramSalt('local_role')).not.toBe(scramSalt('other_role'));
   });
 
-  it('differs across passwords and custom salts', () => {
-    expect(scramVerifier('postgres')).not.toBe(scramVerifier('other'));
+  it('produces a pg-format SCRAM-SHA-256 verifier for the given salt', () => {
+    const salt = scramSalt('local_role');
+    const verifier = scramVerifier('postgres', salt);
+
+    expect(isScramVerifier(verifier)).toBe(true);
+    expect(verifier.startsWith('SCRAM-SHA-256$4096:')).toBe(true);
+    expect(verifier).toContain(salt);
+    expect(scramVerifier('postgres', salt)).toBe(verifier);
+  });
+
+  it('differs across passwords and salts', () => {
+    const salt = scramSalt('local_role');
+
+    expect(scramVerifier('postgres', salt)).not.toBe(
+      scramVerifier('other', salt),
+    );
     expect(scramVerifier('postgres', freshScramSalt())).not.toBe(
-      scramVerifier('postgres'),
+      scramVerifier('postgres', salt),
     );
   });
 

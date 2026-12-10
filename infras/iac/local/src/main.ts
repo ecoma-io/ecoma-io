@@ -10,6 +10,7 @@ import {
   dropDeploymentSql,
   ensureDeploymentSql,
   localSchema,
+  scramSalt,
   scramVerifier,
 } from '@workspace/deployment-id';
 
@@ -119,7 +120,7 @@ export const buildLocal = () => {
     createSql: ensureDeploymentSql(
       cfg.schema,
       cfg.role,
-      scramVerifier(cfg.rolePassword),
+      scramVerifier(cfg.rolePassword, scramSalt(cfg.role)),
       cfg.worktreePath,
     ),
     dropSql: dropDeploymentSql(cfg.schema, cfg.role),
