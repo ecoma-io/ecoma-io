@@ -10,6 +10,7 @@
     "responsibilities": [
       "Parse PostToolUse hook payloads from stdin and extract touched paths, file lists and diff-hunk paths.",
       "Filter touched files to regular files inside the workspace root with order-preserving dedupe.",
+      "Skip touched files inside gitignored regions (git check-ignore), failing open when git is unusable.",
       "Delegate routing to `devtools lint --fix --result json` in one run, parsing per-run statuses from its JSON result.",
       "Exit 2 on files-failed; report formatter-failed, tool-error and infra failures without blocking (fail open)."
     ],

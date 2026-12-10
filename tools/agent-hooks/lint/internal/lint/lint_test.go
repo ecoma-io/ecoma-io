@@ -12,10 +12,13 @@ import (
 	"ecoma.io/tools/agent-hooks/lint/internal/payload"
 )
 
-// fakeRunner ghi lại mỗi lần gọi và trả response định sẵn.
+// fakeRunner ghi lại mỗi lần gọi và trả response định sẵn; call git
+// (check-ignore) mặc định thoát 1 — không path nào bị ignore, hoặc trả
+// gitResponse khi test định sẵn.
 type fakeRunner struct {
-	calls    []fakeCall
-	response lint.RunResult
+	calls       []fakeCall
+	response    lint.RunResult
+	gitResponse *lint.RunResult
 }
 
 type fakeCall struct {
@@ -24,9 +27,25 @@ type fakeCall struct {
 	env  []string
 }
 
-func (f *fakeRunner) run(argv []string, cwd string, env []string) lint.RunResult {
+func (f *fakeRunner) run(argv []string, cwd string, env []string, _ string) lint.RunResult {
 	f.calls = append(f.calls, fakeCall{argv: argv, cwd: cwd, env: env})
+	if argv[0] == "git" {
+		if f.gitResponse != nil {
+			return *f.gitResponse
+		}
+		return lint.RunResult{Exit: 1, Spawned: true}
+	}
 	return f.response
+}
+
+func devtoolsCalls(f *fakeRunner) []fakeCall {
+	var calls []fakeCall
+	for _, call := range f.calls {
+		if call.argv[0] != "git" {
+			calls = append(calls, call)
+		}
+	}
+	return calls
 }
 
 // resultJson mô phỏng stdout của `devtools lint --result json`.
@@ -50,10 +69,10 @@ func TestRunLintDelegatesToDevtoolsOnceAndMapsOkRunsToExitZero(t *testing.T) {
 	if exitCode != 0 {
 		t.Fatalf("exitCode = %d, want 0", exitCode)
 	}
-	if len(fake.calls) != 1 {
-		t.Fatalf("calls = %d, want 1", len(fake.calls))
+	if len(devtoolsCalls(fake)) != 1 {
+		t.Fatalf("devtools calls = %d, want 1", len(devtoolsCalls(fake)))
 	}
-	call := fake.calls[0]
+	call := devtoolsCalls(fake)[0]
 	wantArgv := []string{"go", "run", "./tools/cli/devtools", "lint", "--fix", "--root", root, "--result", "json", ts}
 	if len(call.argv) != len(wantArgv) {
 		t.Fatalf("argv = %q, want %q", call.argv, wantArgv)
@@ -78,10 +97,10 @@ func TestRunLintPassesEveryPayloadFileThroughOneDevtoolsRun(t *testing.T) {
 		"files": []any{"a.ts", "pkg/b.go"},
 	}}, lint.Options{Root: root, RunTool: fake.run})
 
-	if len(fake.calls) != 1 {
-		t.Fatalf("calls = %d, want 1", len(fake.calls))
+	if len(devtoolsCalls(fake)) != 1 {
+		t.Fatalf("devtools calls = %d, want 1", len(devtoolsCalls(fake)))
 	}
-	files := fake.calls[0].argv[9:]
+	files := devtoolsCalls(fake)[0].argv[9:]
 	if len(files) != 2 || files[0] != ts || files[1] != goFile {
 		t.Fatalf("files = %q, want [%q %q]", files, ts, goFile)
 	}
@@ -104,6 +123,40 @@ func TestRunLintSkipsDevtoolsWhenPayloadHasNoInRootFiles(t *testing.T) {
 	}
 	if len(fake.calls) != 0 {
 		t.Fatalf("calls = %d, want 0", len(fake.calls))
+	}
+}
+
+func TestRunLintSkipsDevtoolsWhenEveryPayloadFileIsGitignored(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "a.ts")
+	allIgnored := lint.RunResult{Exit: 0, Spawned: true, Stdout: "a.ts\x00"}
+	fake := &fakeRunner{gitResponse: &allIgnored}
+
+	if exitCode := lint.RunLint(payload.Payload{ToolInput: map[string]any{"file_path": "a.ts"}}, lint.Options{Root: root, RunTool: fake.run}); exitCode != 0 {
+		t.Fatalf("exitCode = %d, want 0", exitCode)
+	}
+	if len(fake.calls) != 1 || fake.calls[0].argv[0] != "git" {
+		t.Fatalf("calls = %d, argv0 = %q, want 1 git check-ignore run", len(fake.calls), fake.calls[0].argv[0])
+	}
+}
+
+func TestRunLintFailsOpenToOriginalFilesWhenIgnoredFilterErrors(t *testing.T) {
+	root := t.TempDir()
+	ts := writeFile(t, root, "a.ts")
+	gitBroken := lint.RunResult{Exit: -1, Spawned: false}
+	fake := &fakeRunner{gitResponse: &gitBroken, response: lint.RunResult{Exit: 0, Spawned: true, Stdout: resultJSON(nil)}}
+	var reports []string
+
+	lint.RunLint(payload.Payload{ToolInput: map[string]any{"file_path": "a.ts"}}, lint.Options{Root: root, RunTool: fake.run, Report: collect(&reports)})
+
+	if len(devtoolsCalls(fake)) != 1 {
+		t.Fatalf("devtools calls = %d, want 1", len(devtoolsCalls(fake)))
+	}
+	if got := devtoolsCalls(fake)[0].argv[9:]; len(got) != 1 || got[0] != ts {
+		t.Fatalf("files = %q, want [%q]", got, ts)
+	}
+	if !containsAll(reports, "ignored-file filter failed") {
+		t.Fatalf("reports = %q", reports)
 	}
 }
 
@@ -215,8 +268,8 @@ func TestRunLintForwardsTheInjectedEnvToTheDevtoolsProcess(t *testing.T) {
 
 	lint.RunLint(payload.Payload{ToolInput: map[string]any{"file_path": "a.ts"}}, lint.Options{Root: root, Env: env, RunTool: fake.run})
 
-	if len(fake.calls) != 1 || !strings.Contains(strings.Join(fake.calls[0].env, "\n"), "PATH=/custom") {
-		t.Fatalf("env = %q, want PATH=/custom", fake.calls[0].env)
+	if len(devtoolsCalls(fake)) != 1 || !strings.Contains(strings.Join(devtoolsCalls(fake)[0].env, "\n"), "PATH=/custom") {
+		t.Fatalf("env = %q, want PATH=/custom", devtoolsCalls(fake)[0].env)
 	}
 }
 
@@ -262,7 +315,7 @@ func TestRunLintStillBlocksWithExitTwoForVeryLargeResults(t *testing.T) {
 // Runner thật phải bắt stdout (JSON) và stderr (log tool) tách biệt: gộp
 // một buffer thì JSON parse luôn fail.
 func TestSpawnToolCapturesStreamsSeparately(t *testing.T) {
-	run := lint.SpawnTool([]string{"sh", "-c", "echo OUT; echo ERR >&2"}, t.TempDir(), nil)
+	run := lint.SpawnTool([]string{"sh", "-c", "echo OUT; echo ERR >&2"}, t.TempDir(), nil, "")
 	if run.Stdout != "OUT\n" || run.Stderr != "ERR\n" || run.Exit != 0 || !run.Spawned {
 		t.Fatalf("run = %+v, want stdout OUT, stderr ERR, exit 0, spawned", run)
 	}
@@ -271,7 +324,7 @@ func TestSpawnToolCapturesStreamsSeparately(t *testing.T) {
 // Exit code và stderr của process thoát non-zero phải được truyền nguyên để
 // consumer report đúng lý do.
 func TestSpawnToolPropagatesExitCodeAndStderr(t *testing.T) {
-	run := lint.SpawnTool([]string{"sh", "-c", "echo log >&2; exit 3"}, t.TempDir(), nil)
+	run := lint.SpawnTool([]string{"sh", "-c", "echo log >&2; exit 3"}, t.TempDir(), nil, "")
 	if run.Exit != 3 || !run.Spawned || run.Stderr != "log\n" {
 		t.Fatalf("run = %+v, want exit 3, spawned, stderr log", run)
 	}
