@@ -1,0 +1,23 @@
+id: payment:scenario:s09-session-expired-still-credits
+kind: scenario
+title: s09-session-expired-still-credits
+context: payment
+summary: "Consumer chuyển khoản sau khi session hết hạn hiển thị trên QR: code
+  vẫn khớp → vẫn matched, credit bình thường — không có luồng reopen, không
+  unmatched. Expiry/amount chỉ là hiển thị, không phải điều kiện ghi nhận."
+relations:
+  - type: exercises
+    target: payment:term:payment-session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

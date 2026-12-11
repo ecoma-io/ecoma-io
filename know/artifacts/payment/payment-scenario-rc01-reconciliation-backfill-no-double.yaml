@@ -1,0 +1,29 @@
+id: payment:scenario:rc01-reconciliation-backfill-no-double
+kind: scenario
+title: rc01-reconciliation-backfill-no-double
+context: payment
+summary: "Webhook miss (server down 40 phút, retry Fibonacci hết):
+  reconciliation pull API transactions theo cursor since_id, áp cùng transition
+  với webhook — transaction được match + credit như thường; webhook muộn đến sau
+  đó được nhận cùng verdict paid qua same-transfer comparison (code, amount,
+  transaction_date, account, reference), không credit thứ hai. Webhook id ≠ API
+  id — không dedupe chéo theo id."
+relations:
+  - type: exercises
+    target: payment:business-rule:reconciliation-backfill
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: payment:invariant:pt2-credit-once-per-matched-transaction
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

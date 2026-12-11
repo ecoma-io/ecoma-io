@@ -1,0 +1,21 @@
+id: payment:business-rule:match-by-session-reference
+kind: business-rule
+title: match-by-session-reference
+context: payment
+summary: Match giao dịch tiền vào về payment-session chỉ theo reference
+  (code/subAccount) mà provider nhận diện và trả về — không bao giờ match theo
+  amount + thời gian, không tự parse memo. Hai người nạp cùng số tiền cách nhau
+  vài phút là bình thường, và ngân hàng cắt/sửa memo nên code do provider nhận
+  diện (SePay chỉ điền code khi memo khớp cấu trúc mã thanh toán — memo hỏng
+  nghĩa là không có code, không phải code sai). Amount chỉ được đối chiếu sau
+  khi match, phục vụ hiển thị/đối soát.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,19 @@
+id: payment:scenario:s13-session-code-unique
+kind: scenario
+title: s13-session-code-unique
+context: payment
+summary: "Consumer mở session nạp thứ hai trên cùng channel account trong khi
+  session cũ còn mở và hệ thống sinh trùng reference code: yêu cầu tạo bị từ chối
+  — code không bao giờ tái sử dụng kể cả sau expiry, khớp lệnh không mơ hồ."
+relations:
+  - type: exercises
+    target: payment:invariant:pt5-session-code-unique
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

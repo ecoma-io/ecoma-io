@@ -1,0 +1,20 @@
+id: payment:scenario:s16-double-reversal-rejected
+kind: scenario
+title: s16-double-reversal-rejected
+context: payment
+summary: "Gateway gửi chargeback reversal thứ hai cho cùng một giao dịch đã có
+  reversal (không phải replay cùng event — id event khác): từ chối ghi reversal
+  thứ hai theo pt4 — mỗi transaction chỉ có một reversal, không debit kép; trả
+  lỗi cho gateway, không ghi record mới."
+relations:
+  - type: violates
+    target: payment:invariant:pt4-reversal-recorded-once
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

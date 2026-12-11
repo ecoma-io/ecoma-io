@@ -1,0 +1,25 @@
+id: payment:invariant:pt1-transaction-recorded-once
+kind: invariant
+title: Transaction recorded once
+context: payment
+summary: Mỗi giao dịch tiền vào của một provider được ghi nhận đúng một lần theo
+  provider transaction id; replay (retry, manual replay) không tạo record mới và
+  trả lại kết quả đã lưu lần đầu.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Một money-in transaction được nhận diện duy nhất bằng (provider,
+    provider transaction id); ghi nhận là insert-ignore trên unique key — replay
+    của cùng id không tạo record mới, không phát credit thêm, và phản hồi lại
+    đúng kết quả (verdict) đã lưu lần đầu.
+  scope: Một money-in-transaction record của một provider.
+  guarantee: transactional
+  enforcement: database-constraint
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

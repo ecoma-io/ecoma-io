@@ -1,0 +1,22 @@
+id: payment:use-case:uc01-open-top-up-session
+kind: use-case
+title: uc01-open-top-up-session
+context: payment
+summary: "Use case xử lý create-payment-session: sinh reference code (pt5),
+  chọn channel + fee schedule, trả QR/link."
+relations:
+  - type: handles
+    target: payment:command:create-payment-session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

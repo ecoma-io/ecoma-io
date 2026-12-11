@@ -1,0 +1,30 @@
+id: payment:scenario:s01-transfer-matches-session-credits-net
+kind: scenario
+title: s01-transfer-matches-session-credits-net
+context: payment
+summary: "Consumer nạp: chuyển khoản 100.000đ đúng session reference (code trong
+  memo) qua VietQR (1%, min 800đ). Webhook báo tiền vào → record matched →
+  credit instruction cho net 99.000đ (fee 1% = 1.000đ > min 800đ);
+  balance-management P2 credit 99.000đ vào Usage Balance."
+relations:
+  - type: exercises
+    target: payment:invariant:pt2-credit-once-per-matched-transaction
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: payment:invariant:pt3-net-recorded-with-fee-basis
+    provenance: *a1
+  - type: exercises
+    target: payment:business-rule:match-by-session-reference
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

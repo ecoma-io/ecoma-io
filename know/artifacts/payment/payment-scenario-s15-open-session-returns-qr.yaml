@@ -1,0 +1,33 @@
+id: payment:scenario:s15-open-session-returns-qr
+kind: scenario
+title: s15-open-session-returns-qr
+context: payment
+summary: "Consumer mở một lần nạp trên channel VietQR: create-payment-session
+  sinh reference code unique (pt5), session lưu channel + amount hiển thị + expiry
+  hiển thị; trả QR VietQR cho consumer. Trùng code (hiếm) → sinh lại theo pt5 —
+  code không bao giờ tái sử dụng."
+relations:
+  - type: exercises
+    target: payment:command:create-payment-session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: payment:use-case:uc01-open-top-up-session
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: payment:invariant:pt5-session-code-unique
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

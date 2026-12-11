@@ -1,0 +1,18 @@
+id: payment:term:payment-fee
+kind: term
+title: payment-fee
+context: payment
+summary: "Phí thanh toán áp dụng cho một giao dịch tiền vào theo fee schedule
+  của channel đó; người nạp chịu phí — số tiền credited = gross − fee. Tiền vào
+  bao nhiêu credit bấy nhiêu (trừ phí): không có số tiền tối thiểu/tối đa và
+  amount trên QR không phải điều kiện ghi nhận."
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

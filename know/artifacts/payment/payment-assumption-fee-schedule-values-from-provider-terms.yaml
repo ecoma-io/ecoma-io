@@ -1,0 +1,25 @@
+id: payment:assumption:fee-schedule-values-from-provider-terms
+kind: assumption
+title: fee-schedule-values-from-provider-terms
+context: payment
+summary: Giá trị fee schedule thực tế của từng channel chưa được xác thực từ
+  terms/docs của provider.
+relations: []
+sourceMappings: []
+assumption:
+  claim: Giá trị fee schedule (percent, minFee) của từng channel lấy từ terms/docs
+    chính thức của provider tại thời điểm đăng ký; các giá trị ví dụ trong
+    session (VietQR SePay 1% min 800đ, QRGlobal SePay 2% min 1200đ) là
+    placeholder chưa xác thực.
+  owner: John Martin
+  resolvingCheckpoint: payment-tactical:T3
+  resolvedBy: payment:term:fee-schedule
+  resolvedAt: 2026-12-11
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

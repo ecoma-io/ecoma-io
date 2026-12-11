@@ -1,0 +1,24 @@
+id: payment:scenario:cb03-reversal-non-capability-channel
+kind: scenario
+title: cb03-reversal-non-capability-channel
+context: payment
+summary: "Notification 'chargeback' đến từ channel không có capability
+  chargeback (VietQR/QRGlobal): không ghi reversal — channel không hỗ trợ
+  chargeback về nguyên tắc không có reversal hợp lệ. Counter-example của
+  chargeback-reversal-binding."
+relations:
+  - type: violates
+    target: payment:business-rule:chargeback-reversal-binding
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,11 @@
+name: payment-tactical-t3
+kind: ratification-manifest
+engagement: payment-tactical
+checkpoint: payment-tactical:T3
+approvedBy: John Martin
+approvedAt: 2026-12-11T13:33:31.821Z
+commit: 04f0b7480c4fe6fe3a74e5792592ac82946f042394fe914daada374839c9dc13
+artifactIds:
+  - payment:invariant:pt4-reversal-recorded-once
+  - payment:scenario:s11-percent-only-fee
+  - payment:scenario:s12-percent-plus-fixed-fee

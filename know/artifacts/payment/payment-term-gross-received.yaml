@@ -1,0 +1,17 @@
+id: payment:term:gross-received
+kind: term
+title: gross-received
+context: payment
+summary: Số tiền provider báo đã vào qua webhook/IPN cho một giao dịch — cơ sở
+  tính fee. Không so sánh với amount hiển thị trên QR; tiền tệ VND nguyên
+  (integer), không dùng float.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

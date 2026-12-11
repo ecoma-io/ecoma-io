@@ -1,0 +1,35 @@
+id: payment:hot-spot:channel-identification-from-event
+kind: hot-spot
+title: channel-identification-from-event
+context: payment
+summary: "ĐÃ ĐÓNG 2026-12-11: channel nhận diện bằng route segment của webhook
+  endpoint — mỗi channel một endpoint riêng /payment/webhook/<channel> đăng ký
+  trong dashboard provider, không suy từ payload. Xem
+  payment:architecture-decision:channel-identification-by-webhook-route."
+relations:
+  - type: references
+    target: payment:architecture-decision:channel-identification-by-webhook-route
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+hotSpot:
+  question: Event của từng channel định danh channel như thế nào để chọn đúng fee
+    schedule — SePay webhook chuyển khoản (theo bank_account/subAccount?),
+    QRGlobal, gateway IPN thẻ quốc tế (method field?) — một endpoint riêng cho
+    từng channel hay một endpoint chung với cấu hình?
+  owner: John Martin
+  evidenceNeeded: Payload docs của từng channel (developer.sepay.vn cho webhook
+    chuyển khoản + QRGlobal; provider docs cho thẻ quốc tế) trước khi chốt port
+    contract nhận event.
+  blocks: Chốt inbound port contract và cách chọn fee schedule khi ghi nhận giao
+    dịch (Step 5).
+status: deprecated
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

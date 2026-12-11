@@ -1,0 +1,24 @@
+id: payment:assumption:chargeback-debit-amount-policy
+kind: assumption
+title: chargeback-debit-amount-policy
+context: payment
+summary: Số tiền debit khi chargeback chưa quyết.
+relations: []
+sourceMappings: []
+assumption:
+  claim: "Số tiền debit vào balance khi chargeback thành công chưa quyết — các ứng
+    viên: net credited của giao dịch gốc, gross, hoặc gross + chargeback fee của
+    scheme; balance không đủ thì tạo usage-debt (machinery có sẵn) hay chờ
+    top-up bù cũng chưa chốt."
+  owner: John Martin
+  resolvingCheckpoint: payment-tactical:T3
+  resolvedBy: balance-management:term:chargeback
+  resolvedAt: 2026-12-11
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

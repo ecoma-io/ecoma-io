@@ -1,0 +1,33 @@
+id: balance-management:term:chargeback
+kind: term
+title: chargeback
+context: balance-management
+summary: "Chargeback — rút tiền ngược do chủ thẻ/đơn vị phát hành tranh chấp
+  giao dịch, vận hành bởi scheme/kênh; chỉ tồn tại trên channel có capability
+  chargeback (thẻ quốc tế: có; VietQR/QRGlobal: không). Hệ thống không có
+  refund: cơ chế duy nhất đưa tiền ra khỏi balance là chargeback reversal. Flow:
+  channel báo chargeback → payment ghi nhận reversal trên giao dịch gốc
+  (append-only, tham chiếu provider transaction id) → phát event →
+  balance-management debit lại credit của giao dịch đó: debit = gross gốc của
+  giao dịch bị chargeback, áp dụng ngay khi reversal confirmed — không gate
+  thanh khoản, balance được phép âm ngay (không còn cách nào khác khi consumer
+  đã tiêu) và rơi vào usage-debt (machinery c6 credit-repays-debt, p7 charge-off
+  có sẵn); tiền đã tiêu mặc định vẫn phải trả provider. Nếu consumer dispute
+  chargeback thì xử lý theo luật dispute của dispute-decision (path F-35 đã có
+  relationship), không phải policy của payment/balance."
+relations:
+  - type: replaces
+    target: payment:term:refund
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

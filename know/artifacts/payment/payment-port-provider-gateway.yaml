@@ -1,0 +1,20 @@
+id: payment:port:provider-gateway
+kind: port
+title: Provider Gateway
+context: payment
+summary: "Outbound port tới một payment provider/channel: verify HMAC signature
+  của webhook (kèm cửa sổ timestamp chống replay — SePay 5 phút), pull
+  transactions theo cursor (đối soát), tạo QR/link session khi provider hỗ trợ
+  API tạo QR. Mỗi channel một adapter thực thi port chung; capability set của
+  channel quyết operation nào khả dụng (ví dụ chargeback notification chỉ trên
+  channel có capability chargeback)."
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

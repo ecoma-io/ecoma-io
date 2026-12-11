@@ -1,0 +1,24 @@
+id: payment:scenario:s05-two-transfers-same-session
+kind: scenario
+title: s05-two-transfers-same-session
+context: payment
+summary: "Consumer chuyển 2 lần cho cùng session (50.000đ rồi 30.000đ): hai
+  transaction records riêng, hai credit riêng — net từng giao dịch trừ phí riêng
+  — không gộp, không từ chối lần hai. Hệ thống không quan tâm tổng: tiền vào bao
+  nhiêu credit bấy nhiêu."
+relations:
+  - type: exercises
+    target: payment:invariant:pt2-credit-once-per-matched-transaction
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

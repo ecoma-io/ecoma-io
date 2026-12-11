@@ -1,0 +1,25 @@
+id: payment:invariant:pt4-reversal-recorded-once
+kind: invariant
+title: Reversal recorded once
+context: payment
+summary: Mỗi money-in transaction có nhiều nhất một chargeback reversal record
+  — replay cùng chargeback event trả cùng record đã ghi, không append bản ghi
+  mới.
+relations: []
+sourceMappings: []
+invariant:
+  statement: "Với một money-in transaction, nhiều nhất một reversal record được
+    ghi — unique (provider, provider transaction id) trên reversal; replay cùng
+    chargeback event trả cùng reversal record đã ghi, không append bản ghi mới.
+    Reversal record là append-only."
+  scope: Reversal records của payment trên các channel có capability chargeback.
+  guarantee: transactional
+  enforcement: database-constraint
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

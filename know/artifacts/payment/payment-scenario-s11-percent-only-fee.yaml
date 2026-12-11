@@ -1,0 +1,20 @@
+id: payment:scenario:s11-percent-only-fee
+kind: scenario
+title: s11-percent-only-fee
+context: payment
+summary: "Kênh cấu hình chỉ percent (không fixed, không minimum): gross
+  200.000đ, percent 1.5% → fee 3.000đ, net 197.000đ — fee tính thuần
+  percent × gross làm tròn theo rounding mode của schedule. Hoàn thành matrix
+  composition của pt3."
+relations:
+  - type: exercises
+    target: payment:invariant:pt3-net-recorded-with-fee-basis
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

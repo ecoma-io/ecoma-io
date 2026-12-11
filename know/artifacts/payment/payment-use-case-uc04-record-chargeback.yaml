@@ -1,0 +1,22 @@
+id: payment:use-case:uc04-record-chargeback
+kind: use-case
+title: uc04-record-chargeback
+context: payment
+summary: "Use case xử lý record-chargeback-reversal: capability gate + binding
+  check (transaction credited, pt4), ghi reversal, phát payment-reversed."
+relations:
+  - type: handles
+    target: payment:command:record-chargeback-reversal
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

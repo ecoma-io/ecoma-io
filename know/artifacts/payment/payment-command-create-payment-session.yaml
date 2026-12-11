@@ -1,0 +1,24 @@
+id: payment:command:create-payment-session
+kind: command
+title: create-payment-session
+context: payment
+summary: "Consumer/console mở session nạp trên một channel: sinh reference code
+  unique vĩnh viễn trên channel account (pt5) — đụng trùng code thì sinh lại,
+  amount hiển thị + expiry chỉ để hiển thị. Trả về QR/link cho channel tương
+  ứng."
+relations:
+  - type: targets
+    target: payment:aggregate:payment-session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

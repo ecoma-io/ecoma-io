@@ -1,0 +1,28 @@
+id: payment:invariant:pt3-net-recorded-with-fee-basis
+kind: invariant
+title: Net recorded with fee basis
+context: payment
+summary: Net credited tính một lần theo composition của fee schedule channel
+  tại thời điểm ghi nhận; gross, fee và fee schedule đã áp dụng lưu cùng credit,
+  không tính lại.
+relations: []
+sourceMappings: []
+invariant:
+  statement: "Mỗi credit ghi nhận đủ (gross, fee, tham chiếu fee-schedule, net)
+    trong cùng một lần ghi; fee tính theo composition của fee schedule channel —
+    percent × gross làm tròn theo rounding mode khai báo trong schedule, cộng
+    thêm fixed nếu có, áp sàn minimum nếu có, hoặc chỉ fixed / chỉ percent — và
+    net = gross − fee, kết quả số nguyên VND. Record là append-only: fee/net
+    không được tính lại hay sửa sau khi ghi; thay đổi biểu phí chỉ áp dụng cho
+    giao dịch ghi nhận sau thay đổi."
+  scope: Một credit instruction gắn với một money-in-transaction.
+  guarantee: transactional
+  enforcement: database-constraint
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,23 @@
+id: payment:scenario:s04-replay-same-provider-id
+kind: scenario
+title: s04-replay-same-provider-id
+context: payment
+summary: "Provider retry gửi lại cùng webhook event id (retry Fibonacci hoặc
+  manual replay): insert-ignore trên unique key — không record mới, không credit
+  thêm, phản hồi lại đúng verdict đã lưu lần đầu."
+relations:
+  - type: exercises
+    target: payment:invariant:pt1-transaction-recorded-once
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

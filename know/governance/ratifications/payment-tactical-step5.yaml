@@ -1,0 +1,24 @@
+name: payment-tactical-step5
+kind: ratification-manifest
+engagement: payment-tactical
+checkpoint: payment-tactical:Step5
+approvedBy: John Martin
+approvedAt: 2026-12-11T13:59:56.014Z
+commit: 04f0b7480c4fe6fe3a74e5792592ac82946f042394fe914daada374839c9dc13
+artifactIds:
+  - payment:architecture-decision:channel-identification-by-webhook-route
+  - payment:architecture-decision:unmatched-disposition-erp-manual-queue
+  - payment:command:create-payment-session
+  - payment:command:record-money-in
+  - payment:command:record-chargeback-reversal
+  - payment:command:backfill-transactions
+  - payment:command:resolve-unmatched
+  - payment:query:transactions-by-org
+  - payment:query:unmatched-transactions
+  - payment:query:payment-session-status
+  - payment:use-case:uc01-open-top-up-session
+  - payment:use-case:uc02-ingest-provider-event
+  - payment:use-case:uc03-reconcile-transactions
+  - payment:use-case:uc04-record-chargeback
+  - payment:use-case:uc05-review-unmatched
+  - payment:port:provider-gateway

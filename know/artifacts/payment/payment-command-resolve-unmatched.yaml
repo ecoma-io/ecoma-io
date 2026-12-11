@@ -1,0 +1,27 @@
+id: payment:command:resolve-unmatched
+kind: command
+title: resolve-unmatched
+context: payment
+summary: "Reviewer ERP quyết một transaction unmatched qua API nội bộ:Outcome
+  attach-session — gán về payment-session cụ thể khi có đủ evidence, ĐƯỢC VỢT
+  auto-match criteria (escape hatch cho case code sai trong nội dung chuyển
+  khoản, lookup miss); trách nhiệm thuộc reviewer, raw payload gốc là audit
+  record; transaction chạy tiếp matched → credited bình thường (pt2/pt3); outcome
+  close — đóng với lý do, không credit, xử lý kế toán ngoài product. Chỉ
+  reviewer, không auto."
+relations:
+  - type: targets
+    target: payment:aggregate:money-in-transaction
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

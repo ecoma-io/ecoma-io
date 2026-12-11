@@ -1,0 +1,57 @@
+id: payment:architecture-decision:channel-identification-by-webhook-route
+kind: architecture-decision
+title: Channel identification by webhook route
+context: payment
+summary: "Channel của một provider event được nhận diện bằng route segment của
+  webhook endpoint mà provider gọi — mỗi channel cấu hình một endpoint riêng dạng
+  /payment/webhook/<channel> (ví dụ /payment/webhook/seapay,
+  /payment/webhook/g-pay), URL này được đăng ký trong dashboard của provider.
+  Không suy channel từ payload: gateway/accountNumber/subAccount chỉ là dữ liệu
+  giao dịch, không phải định danh channel. Ingress theo route → nạp channel
+  config (HMAC secret, fee schedule, capability set) → record-money-in. Ground:
+  SePay cho cấu hình webhook URL tự do trong dashboard; nhiều webhook có thể trỏ
+  cùng endpoint nên route phân tách là điều kiện cần cho dedupe đúng channel."
+relations:
+  - type: references
+    target: payment:term:payment-channel
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: references
+    target: payment:business-rule:match-by-session-reference
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Nhận diện channel bằng route segment của webhook endpoint: mỗi
+    channel một endpoint riêng /payment/webhook/<channel>, đăng ký URL đó trong
+    dashboard provider; ingress parse route → channel config (HMAC secret, fee
+    schedule, capability set). Payload không mang định danh channel và không
+    được dùng để suy channel."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: >-
+        Suy channel từ payload fields (gateway, accountNumber, subAccount,
+        method) trên một endpoint chung.
+      whyNot: >-
+        Các field này là dữ liệu giao dịch, không phải định danh channel —
+        provider có thể đổi giá trị, trùng nhau giữa các channel, và bắt buộc
+        parsing khác nhau cho từng provider ngay ở ingress; route config là hợp
+        đồng ổn định do Ecoma kiểm soát.
+    - option: >-
+        Một endpoint chung + map theo cặp (provider, account number).
+      whyNot: >-
+        Map account-number nhân bản cấu hình và lệch nhau giữa môi trường;
+        cùng một account có thể phục vụ nhiều channel sản phẩm.
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

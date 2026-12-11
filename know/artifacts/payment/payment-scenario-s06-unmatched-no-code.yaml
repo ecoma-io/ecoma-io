@@ -1,0 +1,27 @@
+id: payment:scenario:s06-unmatched-no-code
+kind: scenario
+title: s06-unmatched-no-code
+context: payment
+summary: "Webhook đến không có code/subAccount (memo bị ngân hàng cắt hoặc không
+  khớp cấu trúc mã thanh toán): record unmatched, không credit, reply 200
+  success:false — label Thất bại trên my.sepay.vn, không retry. Không đoán
+  session."
+relations:
+  - type: exercises
+    target: payment:business-rule:unmatched-goes-to-review
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: payment:business-rule:match-by-session-reference
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

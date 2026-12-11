@@ -1,0 +1,20 @@
+id: payment:term:money-in-transaction
+kind: term
+title: money-in-transaction
+context: payment
+summary: "Bản ghi bất biến cho một lần tiền vào do provider báo (webhook
+  realtime hoặc pull đối soát), định danh bằng provider transaction id — dedupe
+  key. Trạng thái: matched (quy về payment-session → phát credit cho net) hoặc
+  unmatched (không quy được session — chờ review). Webhook event id và API
+  transaction id của cùng provider là hai định danh khác nhau — không dedupe
+  chéo."
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

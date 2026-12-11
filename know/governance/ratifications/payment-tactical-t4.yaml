@@ -1,0 +1,14 @@
+name: payment-tactical-t4
+kind: ratification-manifest
+engagement: payment-tactical
+checkpoint: payment-tactical:T4
+approvedBy: John Martin
+approvedAt: 2026-12-11T13:34:44.998Z
+commit: 04f0b7480c4fe6fe3a74e5792592ac82946f042394fe914daada374839c9dc13
+artifactIds:
+  - payment:aggregate:money-in-transaction
+  - payment:aggregate:chargeback-reversal
+  - payment:aggregate:payment-session
+  - payment:invariant:pt5-session-code-unique
+  - payment:domain-event:payment-reversed
+  - payment:scenario:s13-session-code-unique
