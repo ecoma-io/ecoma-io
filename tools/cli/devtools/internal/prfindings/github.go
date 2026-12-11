@@ -41,29 +41,28 @@ type ReviewSummary struct {
 	Body   string
 }
 
-// ReviewSnapshot là ảnh chụp trạng thái review của một PR.
+// ReviewSnapshot là ảnh chụp trạng thái review của một PR, đã quét hết mọi
+// trang của cả hai connection.
 type ReviewSnapshot struct {
-	Decision         string
-	Threads          []ReviewThread
-	Reviews          []ReviewSummary
-	ThreadsTruncated bool
-	ReviewsTruncated bool
+	Decision string
+	Threads  []ReviewThread
+	Reviews  []ReviewSummary
 }
 
-const reviewQuery = `
-query($owner: String!, $name: String!, $number: Int!) {
+const threadsQuery = `
+query($owner: String!, $name: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
       reviewDecision
-      reviewThreads(first: 100) {
+      reviewThreads(first: 100, after: $after) {
         totalCount
-        pageInfo { hasNextPage }
+        pageInfo { hasNextPage endCursor }
         nodes {
           id
           isResolved
           isOutdated
           path
-          comments(first: 50) {
+          comments(first: 100) {
             pageInfo { hasNextPage }
             nodes {
               id
@@ -76,8 +75,16 @@ query($owner: String!, $name: String!, $number: Int!) {
           }
         }
       }
-      latestReviews(first: 10) {
-        pageInfo { hasNextPage }
+    }
+  }
+}`
+
+const reviewsQuery = `
+query($owner: String!, $name: String!, $number: Int!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      latestReviews(first: 50, after: $after) {
+        pageInfo { hasNextPage endCursor }
         nodes {
           author { login __typename }
           state
@@ -87,6 +94,24 @@ query($owner: String!, $name: String!, $number: Int!) {
     }
   }
 }`
+
+// ThreadsPage là một trang của connection reviewThreads: threads đã parse,
+// totalCount toàn cục của connection và cursor sang trang kế tiếp.
+type ThreadsPage struct {
+	Decision   string
+	TotalCount int
+	Threads    []ReviewThread
+	HasNext    bool
+	EndCursor  string
+}
+
+// ReviewsPage là một trang của connection latestReviews kèm cursor sang trang
+// kế tiếp.
+type ReviewsPage struct {
+	Reviews   []ReviewSummary
+	HasNext   bool
+	EndCursor string
+}
 
 func resolveRepo(repo string) (string, error) {
 	slug, err := ghcli.ResolveRepo(repo)
@@ -106,31 +131,168 @@ func fetchReviewSnapshot(pr int, repo string) (ReviewSnapshot, error) {
 		return ReviewSnapshot{}, err
 	}
 	owner, name, _ := strings.Cut(slug, "/")
-	result := ghcli.Run([]string{
+	threads, decision, err := CollectThreads(func(after string) (ThreadsPage, error) {
+		result := ghcli.Run(graphqlArgs(threadsQuery, owner, name, pr, after))
+		if !result.OK {
+			return ThreadsPage{}, authOrGhError(result.Stderr, "gh api graphql failed")
+		}
+		return ParseReviewThreadsPage(result.Stdout, pr)
+	})
+	if err != nil {
+		return ReviewSnapshot{}, err
+	}
+	reviews, err := CollectReviews(func(after string) (ReviewsPage, error) {
+		result := ghcli.Run(graphqlArgs(reviewsQuery, owner, name, pr, after))
+		if !result.OK {
+			return ReviewsPage{}, authOrGhError(result.Stderr, "gh api graphql failed")
+		}
+		return ParseLatestReviewsPage(result.Stdout, pr)
+	})
+	if err != nil {
+		return ReviewSnapshot{}, err
+	}
+	return ReviewSnapshot{Decision: decision, Threads: threads, Reviews: reviews}, nil
+}
+
+func graphqlArgs(query, owner, name string, pr int, after string) []string {
+	args := []string{
 		"api",
 		"graphql",
 		"-f",
-		"query=" + reviewQuery,
+		"query=" + query,
 		"-f",
 		"owner=" + owner,
 		"-f",
 		"name=" + name,
 		"-F",
 		fmt.Sprintf("number=%d", pr),
-	})
-	if !result.OK {
-		return ReviewSnapshot{}, authOrGhError(result.Stderr, "gh api graphql failed")
 	}
-	return ParseReviewSnapshotResponse(result.Stdout, pr)
+	if after != "" {
+		args = append(args, "-f", "after="+after)
+	}
+	return args
 }
 
-// ParseReviewSnapshotResponse parse stdout của gh api graphql thành snapshot;
-// JSON hỏng, repository/pullRequest null hay field thiếu đều trả *ghcli.Error
-// thay vì snapshot dỏng — bẫy "malformed query null fabricates verdict".
-func ParseReviewSnapshotResponse(stdout string, pr int) (ReviewSnapshot, error) {
+// CollectThreads gọi fetch theo cursor cho tới khi connection kết thúc, gộp
+// mọi trang threads; decision lấy từ trang đầu. Fail-closed: mismatch giữa
+// số thread gộp được và totalCount, hay cursor không advance, đều trả
+// *ghcli.Error thay vì verdict thiếu finding.
+func CollectThreads(fetch func(after string) (ThreadsPage, error)) ([]ReviewThread, string, error) {
+	var all []ReviewThread
+	var decision string
+	var totalCount int
+	first := true
+	after := ""
+	for {
+		page, err := fetch(after)
+		if err != nil {
+			return nil, "", err
+		}
+		if first {
+			decision = page.Decision
+			first = false
+		}
+		all = append(all, page.Threads...)
+		totalCount = page.TotalCount
+		if !page.HasNext {
+			break
+		}
+		if page.EndCursor == "" || page.EndCursor == after {
+			return nil, "", &ghcli.Error{Message: "reviewThreads pagination returned hasNextPage without a new endCursor"}
+		}
+		after = page.EndCursor
+	}
+	if len(all) != totalCount {
+		return nil, "", &ghcli.Error{Message: fmt.Sprintf("reviewThreads pagination collected %d threads but totalCount is %d — the connection changed mid-read or a node was malformed; rerun the command", len(all), totalCount)}
+	}
+	return all, decision, nil
+}
+
+// CollectReviews gọi fetch theo cursor cho tới khi connection kết thúc và gộp
+// mọi trang review summary; cursor không advance trả *ghcli.Error.
+func CollectReviews(fetch func(after string) (ReviewsPage, error)) ([]ReviewSummary, error) {
+	var all []ReviewSummary
+	after := ""
+	for {
+		page, err := fetch(after)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, page.Reviews...)
+		if !page.HasNext {
+			return all, nil
+		}
+		if page.EndCursor == "" || page.EndCursor == after {
+			return nil, &ghcli.Error{Message: "latestReviews pagination returned hasNextPage without a new endCursor"}
+		}
+		after = page.EndCursor
+	}
+}
+
+// ParseReviewThreadsPage parse stdout của một lần gh api graphql (threadsQuery)
+// thành một trang threads; JSON hỏng, pullRequest null hay field thiếu đều trả
+// *ghcli.Error thay vì trang dỏng — bẫy "malformed query null fabricates verdict".
+func ParseReviewThreadsPage(stdout string, pr int) (ThreadsPage, error) {
+	pullRequest, err := decodePullRequest(stdout, pr)
+	if err != nil {
+		return ThreadsPage{}, err
+	}
+	connection, ok := pullRequest["reviewThreads"].(map[string]any)
+	if !ok || connection == nil {
+		return ThreadsPage{}, &ghcli.Error{Message: fmt.Sprintf("GraphQL response missing reviewThreads for pr=%d", pr)}
+	}
+	page := ThreadsPage{}
+	page.Decision, _ = pullRequest["reviewDecision"].(string)
+	if total, ok := connection["totalCount"].(float64); ok {
+		page.TotalCount = int(total)
+	}
+	pageInfo, _ := connection["pageInfo"].(map[string]any)
+	page.HasNext, _ = pageInfo["hasNextPage"].(bool)
+	page.EndCursor, _ = pageInfo["endCursor"].(string)
+	rawThreads, _ := connection["nodes"].([]any)
+	for _, node := range rawThreads {
+		raw, _ := node.(map[string]any)
+		if raw == nil {
+			continue
+		}
+		if thread := parseThread(raw); thread != nil {
+			page.Threads = append(page.Threads, *thread)
+		}
+	}
+	return page, nil
+}
+
+// ParseLatestReviewsPage parse stdout của một lần gh api graphql (reviewsQuery)
+// thành một trang review summary; lỗi decode trả *ghcli.Error như
+// ParseReviewThreadsPage.
+func ParseLatestReviewsPage(stdout string, pr int) (ReviewsPage, error) {
+	pullRequest, err := decodePullRequest(stdout, pr)
+	if err != nil {
+		return ReviewsPage{}, err
+	}
+	connection, ok := pullRequest["latestReviews"].(map[string]any)
+	if !ok || connection == nil {
+		return ReviewsPage{}, &ghcli.Error{Message: fmt.Sprintf("GraphQL response missing latestReviews for pr=%d", pr)}
+	}
+	page := ReviewsPage{}
+	pageInfo, _ := connection["pageInfo"].(map[string]any)
+	page.HasNext, _ = pageInfo["hasNextPage"].(bool)
+	page.EndCursor, _ = pageInfo["endCursor"].(string)
+	rawReviews, _ := connection["nodes"].([]any)
+	for _, node := range rawReviews {
+		raw, _ := node.(map[string]any)
+		if raw == nil {
+			continue
+		}
+		page.Reviews = append(page.Reviews, parseReviewSummary(raw))
+	}
+	return page, nil
+}
+
+func decodePullRequest(stdout string, pr int) (map[string]any, error) {
 	var parsed any
 	if err := json.Unmarshal([]byte(stdout), &parsed); err != nil {
-		return ReviewSnapshot{}, &ghcli.Error{Message: fmt.Sprintf("gh api graphql returned invalid JSON for pr=%d", pr)}
+		return nil, &ghcli.Error{Message: fmt.Sprintf("gh api graphql returned invalid JSON for pr=%d", pr)}
 	}
 	root, _ := parsed.(map[string]any)
 	data, _ := root["data"].(map[string]any)
@@ -138,42 +300,9 @@ func ParseReviewSnapshotResponse(stdout string, pr int) (ReviewSnapshot, error) 
 	pullRequestValue, hasPullRequest := repository["pullRequest"]
 	pullRequest, _ := pullRequestValue.(map[string]any)
 	if !hasPullRequest || pullRequest == nil {
-		return ReviewSnapshot{}, &ghcli.Error{Message: fmt.Sprintf("pull request #%d not found", pr)}
+		return nil, &ghcli.Error{Message: fmt.Sprintf("pull request #%d not found", pr)}
 	}
-	decision, _ := pullRequest["reviewDecision"].(string)
-	snapshot := ReviewSnapshot{Decision: decision}
-	threadsValue, threadsOk := pullRequest["reviewThreads"]
-	threads, _ := threadsValue.(map[string]any)
-	if !threadsOk || threads == nil {
-		return ReviewSnapshot{}, &ghcli.Error{Message: fmt.Sprintf("GraphQL response missing reviewThreads for pr=%d", pr)}
-	}
-	snapshot.ThreadsTruncated = connectionTruncated(threads)
-	rawThreads, _ := threads["nodes"].([]any)
-	for _, node := range rawThreads {
-		raw, _ := node.(map[string]any)
-		if raw == nil {
-			continue
-		}
-		if thread := parseThread(raw); thread != nil {
-			snapshot.Threads = append(snapshot.Threads, *thread)
-		}
-	}
-	reviewsValue, reviewsOk := pullRequest["latestReviews"]
-	reviews, _ := reviewsValue.(map[string]any)
-	if !reviewsOk || reviews == nil {
-		return ReviewSnapshot{}, &ghcli.Error{Message: fmt.Sprintf("GraphQL response missing latestReviews for pr=%d", pr)}
-	}
-	snapshot.ReviewsTruncated = connectionTruncated(reviews)
-	rawReviews, _ := reviews["nodes"].([]any)
-	for _, node := range rawReviews {
-		raw, _ := node.(map[string]any)
-		if raw == nil {
-			continue
-		}
-		summary := parseReviewSummary(raw)
-		snapshot.Reviews = append(snapshot.Reviews, summary)
-	}
-	return snapshot, nil
+	return pullRequest, nil
 }
 
 func connectionTruncated(connection map[string]any) bool {

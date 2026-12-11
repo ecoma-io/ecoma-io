@@ -127,12 +127,8 @@ func authoritativeSourceNote() string {
 	return `NOTE authoritative-source=reviewThreads(GraphQL) why="thread resolution exists only here; REST /pulls/N/comments has no resolution field and gh pr view --json reviews shows empty COMMENTED bodies with the real content living in inline comments"`
 }
 
-func threadsTruncatedNote() string {
-	return `NOTE threads-truncated why="reviewThreads reached the first:100 page cap — threads beyond the first page are missing from this verdict"`
-}
-
-func reviewsTruncatedNote() string {
-	return `NOTE reviews-truncated why="latestReviews reached the first:10 page cap — reviews beyond the first page are missing from this verdict"`
+func commentsTruncatedNote() string {
+	return `NOTE comments-truncated why="a review thread has more comments than one GraphQL page holds — older comments of that thread are missing from this conversation view; open the thread on GitHub for its full history"`
 }
 
 // RenderVerdictFindingsOpen phát khối FINDINGS_OPEN: còn việc phải làm.
@@ -192,11 +188,8 @@ func renderVerdictBlock(verdict FindingsVerdict, why, next string) []string {
 	lines = append(lines, RenderReviewBodies(verdict)...)
 	lines = append(lines, "WHY "+why)
 	lines = append(lines, authoritativeSourceNote(), findingsNeverFailCiNote())
-	if verdict.ThreadsTruncated {
-		lines = append(lines, threadsTruncatedNote())
-	}
-	if verdict.ReviewsTruncated {
-		lines = append(lines, reviewsTruncatedNote())
+	if verdict.CommentsTruncated {
+		lines = append(lines, commentsTruncatedNote())
 	}
 	lines = append(lines, "NEXT "+next)
 	return lines

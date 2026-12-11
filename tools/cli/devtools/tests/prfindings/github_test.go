@@ -19,12 +19,12 @@ func reviewGraphqlResponse(t *testing.T, pullRequest map[string]any) string {
 	return string(payload)
 }
 
-func reviewFixturePullRequest() map[string]any {
+func threadsFixturePullRequest() map[string]any {
 	return map[string]any{
 		"reviewDecision": "CHANGES_REQUESTED",
 		"reviewThreads": map[string]any{
 			"totalCount": 1,
-			"pageInfo":   map[string]any{"hasNextPage": false},
+			"pageInfo":   map[string]any{"hasNextPage": false, "endCursor": ""},
 			"nodes": []any{
 				map[string]any{
 					"id":         "PRRT_1",
@@ -55,8 +55,13 @@ func reviewFixturePullRequest() map[string]any {
 				},
 			},
 		},
+	}
+}
+
+func reviewsFixturePullRequest() map[string]any {
+	return map[string]any{
 		"latestReviews": map[string]any{
-			"pageInfo": map[string]any{"hasNextPage": false},
+			"pageInfo": map[string]any{"hasNextPage": false, "endCursor": ""},
 			"nodes": []any{
 				map[string]any{
 					"author": map[string]any{"login": "johnitvn", "__typename": "User"},
@@ -73,18 +78,18 @@ func reviewFixturePullRequest() map[string]any {
 	}
 }
 
-func TestParseReviewSnapshotResponseMapsThreadsCommentsAndReviews(t *testing.T) {
-	snapshot, err := prfindings.ParseReviewSnapshotResponse(reviewGraphqlResponse(t, reviewFixturePullRequest()), 34)
+func TestParseReviewThreadsPageMapsThreadsCommentsAndDecision(t *testing.T) {
+	page, err := prfindings.ParseReviewThreadsPage(reviewGraphqlResponse(t, threadsFixturePullRequest()), 34)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if snapshot.Decision != "CHANGES_REQUESTED" || snapshot.ThreadsTruncated || snapshot.ReviewsTruncated {
-		t.Fatalf("unexpected snapshot header: %+v", snapshot)
+	if page.Decision != "CHANGES_REQUESTED" || page.TotalCount != 1 || page.HasNext || page.EndCursor != "" {
+		t.Fatalf("unexpected page header: %+v", page)
 	}
-	if len(snapshot.Threads) != 1 {
-		t.Fatalf("expected 1 thread, got %+v", snapshot.Threads)
+	if len(page.Threads) != 1 {
+		t.Fatalf("expected 1 thread, got %+v", page.Threads)
 	}
-	thread := snapshot.Threads[0]
+	thread := page.Threads[0]
 	if thread.ID != "PRRT_1" || thread.Path != "commitlint.config.ts" || thread.Resolved || thread.Outdated {
 		t.Fatalf("unexpected thread: %+v", thread)
 	}
@@ -102,85 +107,215 @@ func TestParseReviewSnapshotResponseMapsThreadsCommentsAndReviews(t *testing.T) 
 	if reply.Author != "johnitvn" || reply.IsBot || reply.ReplyToID != "RC_1" || reply.Line == nil || *reply.Line != 13 {
 		t.Fatalf("unexpected reply comment: %+v", reply)
 	}
-	if len(snapshot.Reviews) != 2 || snapshot.Reviews[0].Body != "summary finding" || snapshot.Reviews[1].Body != "" {
-		t.Fatalf("unexpected reviews: %+v", snapshot.Reviews)
-	}
 }
 
-func TestParseReviewSnapshotResponseFlagsTruncationFromPageInfo(t *testing.T) {
-	fixture := reviewFixturePullRequest()
+func TestParseReviewThreadsPageExtractsCursorForNextPage(t *testing.T) {
+	fixture := threadsFixturePullRequest()
 	threads := fixture["reviewThreads"].(map[string]any)
-	threads["pageInfo"] = map[string]any{"hasNextPage": true}
-	reviews := fixture["latestReviews"].(map[string]any)
-	reviews["pageInfo"] = map[string]any{"hasNextPage": true}
-	snapshot, err := prfindings.ParseReviewSnapshotResponse(reviewGraphqlResponse(t, fixture), 34)
+	threads["pageInfo"] = map[string]any{"hasNextPage": true, "endCursor": "CURSOR_1"}
+	page, err := prfindings.ParseReviewThreadsPage(reviewGraphqlResponse(t, fixture), 34)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !snapshot.ThreadsTruncated || !snapshot.ReviewsTruncated {
-		t.Fatalf("expected truncation flags, got %+v", snapshot)
+	if !page.HasNext || page.EndCursor != "CURSOR_1" {
+		t.Fatalf("expected next-page cursor, got %+v", page)
 	}
 }
 
-func TestParseReviewSnapshotResponseNullAuthorIsUnknownHuman(t *testing.T) {
-	fixture := reviewFixturePullRequest()
+func TestParseReviewThreadsPageFlagsCommentTruncation(t *testing.T) {
+	fixture := threadsFixturePullRequest()
 	threads := fixture["reviewThreads"].(map[string]any)
-	nodes := threads["nodes"].([]any)
-	thread := nodes[0].(map[string]any)
+	thread := threads["nodes"].([]any)[0].(map[string]any)
+	comments := thread["comments"].(map[string]any)
+	comments["pageInfo"] = map[string]any{"hasNextPage": true}
+	page, err := prfindings.ParseReviewThreadsPage(reviewGraphqlResponse(t, fixture), 34)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !page.Threads[0].Truncated {
+		t.Fatalf("expected thread comment truncation flag, got %+v", page.Threads[0])
+	}
+}
+
+func TestParseReviewThreadsPageNullAuthorIsUnknownHuman(t *testing.T) {
+	fixture := threadsFixturePullRequest()
+	threads := fixture["reviewThreads"].(map[string]any)
+	thread := threads["nodes"].([]any)[0].(map[string]any)
 	comments := thread["comments"].(map[string]any)
 	commentNodes := comments["nodes"].([]any)
-	root := commentNodes[0].(map[string]any)
-	root["author"] = nil
-	snapshot, err := prfindings.ParseReviewSnapshotResponse(reviewGraphqlResponse(t, fixture), 34)
+	commentNodes[0].(map[string]any)["author"] = nil
+	page, err := prfindings.ParseReviewThreadsPage(reviewGraphqlResponse(t, fixture), 34)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if snapshot.Threads[0].Comments[0].Author != "" || snapshot.Threads[0].Comments[0].IsBot {
-		t.Fatalf("expected unknown human author, got %+v", snapshot.Threads[0].Comments[0])
+	if page.Threads[0].Comments[0].Author != "" || page.Threads[0].Comments[0].IsBot {
+		t.Fatalf("expected unknown human author, got %+v", page.Threads[0].Comments[0])
 	}
 }
 
-func TestParseReviewSnapshotResponseInvalidJSONIsGhError(t *testing.T) {
-	_, err := prfindings.ParseReviewSnapshotResponse("not json", 7)
+func TestParseReviewThreadsPageInvalidJSONIsGhError(t *testing.T) {
+	_, err := prfindings.ParseReviewThreadsPage("not json", 7)
 	if _, ok := errors.AsType[*ghcli.Error](err); !ok {
 		t.Fatalf("expected ghcli.Error, got %v", err)
 	}
 }
 
-func TestParseReviewSnapshotResponseMissingPullRequestIsNotFound(t *testing.T) {
-	_, err := prfindings.ParseReviewSnapshotResponse(reviewGraphqlResponse(t, nil), 404)
+func TestParseReviewThreadsPageMissingPullRequestIsNotFound(t *testing.T) {
+	_, err := prfindings.ParseReviewThreadsPage(reviewGraphqlResponse(t, nil), 404)
 	if err == nil || !strings.Contains(err.Error(), "not found") {
 		t.Fatalf("expected not-found error, got %v", err)
 	}
 }
 
-func TestParseReviewSnapshotResponseMissingConnectionsIsGhError(t *testing.T) {
-	var ghErr *ghcli.Error
-	fixture := reviewFixturePullRequest()
+func TestParseReviewThreadsPageMissingConnectionIsGhError(t *testing.T) {
+	fixture := threadsFixturePullRequest()
 	delete(fixture, "reviewThreads")
-	_, err := prfindings.ParseReviewSnapshotResponse(reviewGraphqlResponse(t, fixture), 1)
-	if !errors.As(err, &ghErr) {
-		t.Fatalf("expected GhError for missing reviewThreads, got %v", err)
-	}
-	fixture = reviewFixturePullRequest()
-	delete(fixture, "latestReviews")
-	_, err = prfindings.ParseReviewSnapshotResponse(reviewGraphqlResponse(t, fixture), 1)
-	if !errors.As(err, &ghErr) {
-		t.Fatalf("expected GhError for missing latestReviews, got %v", err)
+	_, err := prfindings.ParseReviewThreadsPage(reviewGraphqlResponse(t, fixture), 1)
+	if _, ok := errors.AsType[*ghcli.Error](err); !ok {
+		t.Fatalf("expected ghcli.Error for missing reviewThreads, got %v", err)
 	}
 }
 
-func TestParseReviewSnapshotResponseDropsThreadsWithoutIdOrPath(t *testing.T) {
-	fixture := reviewFixturePullRequest()
+func TestParseReviewThreadsPageDropsThreadsWithoutIdOrPath(t *testing.T) {
+	fixture := threadsFixturePullRequest()
 	threads := fixture["reviewThreads"].(map[string]any)
 	nodes := threads["nodes"].([]any)
 	nodes = append(nodes, map[string]any{"id": "PRRT_2", "path": "", "comments": map[string]any{"nodes": []any{}}})
 	threads["nodes"] = nodes
-	snapshot, err := prfindings.ParseReviewSnapshotResponse(reviewGraphqlResponse(t, fixture), 34)
+	page, err := prfindings.ParseReviewThreadsPage(reviewGraphqlResponse(t, fixture), 34)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(snapshot.Threads) != 1 {
-		t.Fatalf("expected malformed thread dropped, got %+v", snapshot.Threads)
+	if len(page.Threads) != 1 {
+		t.Fatalf("expected malformed thread dropped, got %+v", page.Threads)
+	}
+}
+
+func TestParseLatestReviewsPageMapsReviewsAndCursor(t *testing.T) {
+	page, err := prfindings.ParseLatestReviewsPage(reviewGraphqlResponse(t, reviewsFixturePullRequest()), 34)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if page.HasNext || page.EndCursor != "" {
+		t.Fatalf("unexpected page header: %+v", page)
+	}
+	if len(page.Reviews) != 2 || page.Reviews[0].Body != "summary finding" || page.Reviews[1].Body != "" {
+		t.Fatalf("unexpected reviews: %+v", page.Reviews)
+	}
+	if page.Reviews[1].Author != "github-advanced-security" || !page.Reviews[1].IsBot || page.Reviews[1].State != "COMMENTED" {
+		t.Fatalf("unexpected bot review: %+v", page.Reviews[1])
+	}
+	fixture := reviewsFixturePullRequest()
+	reviews := fixture["latestReviews"].(map[string]any)
+	reviews["pageInfo"] = map[string]any{"hasNextPage": true, "endCursor": "REVIEW_CURSOR"}
+	page, err = prfindings.ParseLatestReviewsPage(reviewGraphqlResponse(t, fixture), 34)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !page.HasNext || page.EndCursor != "REVIEW_CURSOR" {
+		t.Fatalf("expected next-page cursor, got %+v", page)
+	}
+}
+
+func TestParseLatestReviewsPageMissingConnectionIsGhError(t *testing.T) {
+	fixture := reviewsFixturePullRequest()
+	delete(fixture, "latestReviews")
+	_, err := prfindings.ParseLatestReviewsPage(reviewGraphqlResponse(t, fixture), 1)
+	if _, ok := errors.AsType[*ghcli.Error](err); !ok {
+		t.Fatalf("expected ghcli.Error for missing latestReviews, got %v", err)
+	}
+}
+
+func TestCollectThreadsWalksEveryPage(t *testing.T) {
+	pages := []prfindings.ThreadsPage{
+		{
+			Decision:   "REVIEW_REQUIRED",
+			TotalCount: 3,
+			Threads: []prfindings.ReviewThread{
+				{ID: "PRRT_1", Path: "a.go"},
+				{ID: "PRRT_2", Path: "b.go"},
+			},
+			HasNext:   true,
+			EndCursor: "CURSOR_1",
+		},
+		{
+			Decision:   "REVIEW_REQUIRED",
+			TotalCount: 3,
+			Threads: []prfindings.ReviewThread{
+				{ID: "PRRT_3", Path: "c.go"},
+			},
+		},
+	}
+	var seenCursors []string
+	threads, decision, err := prfindings.CollectThreads(func(after string) (prfindings.ThreadsPage, error) {
+		seenCursors = append(seenCursors, after)
+		return pages[len(seenCursors)-1], nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if decision != "REVIEW_REQUIRED" {
+		t.Fatalf("expected decision from first page, got %q", decision)
+	}
+	if len(threads) != 3 || threads[2].ID != "PRRT_3" {
+		t.Fatalf("expected merged threads across pages, got %+v", threads)
+	}
+	if len(seenCursors) != 2 || seenCursors[0] != "" || seenCursors[1] != "CURSOR_1" {
+		t.Fatalf("unexpected cursors: %v", seenCursors)
+	}
+}
+
+func TestCollectThreadsFailsClosedOnCountMismatch(t *testing.T) {
+	_, _, err := prfindings.CollectThreads(func(_ string) (prfindings.ThreadsPage, error) {
+		return prfindings.ThreadsPage{Decision: "REVIEW_REQUIRED", TotalCount: 2, Threads: []prfindings.ReviewThread{{ID: "PRRT_1", Path: "a.go"}}}, nil
+	})
+	var ghErr *ghcli.Error
+	if !errors.As(err, &ghErr) || !strings.Contains(ghErr.Message, "totalCount is 2") {
+		t.Fatalf("expected count-mismatch error, got %v", err)
+	}
+}
+
+func TestCollectThreadsFailsOnStalledCursor(t *testing.T) {
+	var ghErr *ghcli.Error
+	_, _, err := prfindings.CollectThreads(func(_ string) (prfindings.ThreadsPage, error) {
+		return prfindings.ThreadsPage{HasNext: true}, nil
+	})
+	if !errors.As(err, &ghErr) {
+		t.Fatalf("expected empty-cursor error, got %v", err)
+	}
+	calls := 0
+	_, _, err = prfindings.CollectThreads(func(_ string) (prfindings.ThreadsPage, error) {
+		calls++
+		return prfindings.ThreadsPage{HasNext: true, EndCursor: "SAME"}, nil
+	})
+	if !errors.As(err, &ghErr) || calls != 2 {
+		t.Fatalf("expected stalled-cursor error after two calls, got %v (calls=%d)", err, calls)
+	}
+}
+
+func TestCollectReviewsWalksEveryPage(t *testing.T) {
+	pages := []prfindings.ReviewsPage{
+		{
+			Reviews:   []prfindings.ReviewSummary{{Author: "alice", State: "CHANGES_REQUESTED", Body: "first"}},
+			HasNext:   true,
+			EndCursor: "RC_1",
+		},
+		{
+			Reviews: []prfindings.ReviewSummary{{Author: "bob", State: "COMMENTED"}},
+		},
+	}
+	var seenCursors []string
+	reviews, err := prfindings.CollectReviews(func(after string) (prfindings.ReviewsPage, error) {
+		seenCursors = append(seenCursors, after)
+		return pages[len(seenCursors)-1], nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(reviews) != 2 || reviews[1].Author != "bob" {
+		t.Fatalf("expected merged reviews across pages, got %+v", reviews)
+	}
+	if len(seenCursors) != 2 || seenCursors[0] != "" || seenCursors[1] != "RC_1" {
+		t.Fatalf("unexpected cursors: %v", seenCursors)
 	}
 }

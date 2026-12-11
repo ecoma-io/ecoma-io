@@ -171,14 +171,20 @@ func TestRenderVerdictErrorPointsAtDeviceLoginWhenAuthFailure(t *testing.T) {
 	}
 }
 
-func TestVerdictBlocksAnnounceTruncation(t *testing.T) {
+func TestVerdictBlocksAnnounceCommentTruncation(t *testing.T) {
+	thread := openThread("o")
+	thread.Truncated = true
 	verdict := prfindings.ClassifyFindings(prfindings.ReviewSnapshot{
-		Threads:          []prfindings.ReviewThread{openThread("o")},
-		ThreadsTruncated: true,
-		ReviewsTruncated: true,
+		Threads: []prfindings.ReviewThread{thread},
 	})
 	lines := prfindings.RenderVerdictFindingsOpen(verdict)
-	if !hasFragment(lines, "threads-truncated") || !hasFragment(lines, "reviews-truncated") {
-		t.Fatalf("missing truncation notes: %v", lines)
+	if !hasFragment(lines, "comments-truncated") {
+		t.Fatalf("missing comment truncation note: %v", lines)
+	}
+	clean := prfindings.ClassifyFindings(prfindings.ReviewSnapshot{
+		Threads: []prfindings.ReviewThread{openThread("o")},
+	})
+	if hasFragment(prfindings.RenderVerdictFindingsOpen(clean), "comments-truncated") {
+		t.Fatalf("unexpected comment truncation note: %v", clean)
 	}
 }

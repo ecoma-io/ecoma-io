@@ -11,15 +11,14 @@ const (
 // FindingsVerdict là kết quả adjudication một snapshot: thread nào còn mở,
 // verdict chốt, và các cờ dữ liệu render cần.
 type FindingsVerdict struct {
-	Verdict          string
-	Threads          []ReviewThread
-	OpenThreads      []ReviewThread
-	ResolvedCount    int
-	TotalThreads     int
-	Decision         string
-	ReviewsWithBody  []ReviewSummary
-	ThreadsTruncated bool
-	ReviewsTruncated bool
+	Verdict           string
+	Threads           []ReviewThread
+	OpenThreads       []ReviewThread
+	ResolvedCount     int
+	TotalThreads      int
+	Decision          string
+	ReviewsWithBody   []ReviewSummary
+	CommentsTruncated bool
 }
 
 // ExitCode là hợp đồng thoát: 1 còn việc phải làm, 0 sạch, 3 chưa có review
@@ -43,13 +42,14 @@ func (v FindingsVerdict) ExitCode() int {
 // review chưa bao giờ là verdict sạch.
 func ClassifyFindings(snapshot ReviewSnapshot) FindingsVerdict {
 	verdict := FindingsVerdict{
-		Threads:          snapshot.Threads,
-		TotalThreads:     len(snapshot.Threads),
-		Decision:         snapshot.Decision,
-		ThreadsTruncated: snapshot.ThreadsTruncated,
-		ReviewsTruncated: snapshot.ReviewsTruncated,
+		Threads:      snapshot.Threads,
+		TotalThreads: len(snapshot.Threads),
+		Decision:     snapshot.Decision,
 	}
 	for _, thread := range snapshot.Threads {
+		if thread.Truncated {
+			verdict.CommentsTruncated = true
+		}
 		if thread.Resolved {
 			verdict.ResolvedCount++
 			continue

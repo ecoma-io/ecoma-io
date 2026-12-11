@@ -22,9 +22,10 @@ these shapes:
 - Results page: reviews/threads beyond the first page are invisible to a
   single unpaged call.
 
-`pr-findings` encodes the correct read once: one GraphQL query joins threads,
-resolution, outdated anchors, replies and review summaries; the verdict keys
-on unresolved threads and the PR `reviewDecision`; output refuses to claim a
+`pr-findings` encodes the correct read once: paginated GraphQL queries join
+threads, resolution, outdated anchors, replies and review summaries and walk
+every page of both connections before deciding; the verdict keys on
+unresolved threads and the PR `reviewDecision`; output refuses to claim a
 clean state without evidence.
 
 ## Usage
@@ -58,6 +59,9 @@ review summaries that have a body. Rules:
 - `NO_REVIEWS` → request a review or proceed knowingly; bot findings may still
   arrive later — rerun after the scan workflow completes.
 - `ERROR` with an auth message → run the `gh-auth-device-login` skill flow.
+- A `NOTE comments-truncated` line means one thread has more comments than a
+  single GraphQL page — its conversation here is incomplete; read the rest of
+  that thread on GitHub before adjudicating it.
 
 ## Place in the workflow
 
