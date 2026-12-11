@@ -3,9 +3,9 @@ kind: aggregate
 title: Usage Account
 context: balance-management
 status: approved
-summary: "Tài khoản consumer ORG: Usage Balance duy nhất (âm = Usage Debt) +
+summary: 'Tài khoản consumer ORG: Usage Balance duy nhất (âm = Usage Debt) +
   absorbedTotal cho charge-off; credit trả nợ trước; phát UsageDepleted khi <=
-  0; bên cộng của conservation transfer."
+  0; bên cộng của conservation transfer.'
 relations:
   - type: contains
     target: balance-management:bounded-context:balance-management
@@ -43,6 +43,12 @@ relations:
   - type: emits
     target: balance-management:domain-event:debt-charged-off
     provenance: *a1
+  - type: emits
+    target: balance-management:domain-event:usage-depleted
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
 sourceMappings:
   - role: aggregate
     path: libs/contexts/balance-management/business/src/usage-account.ts

@@ -16,6 +16,7 @@ export const BalanceManagementEvents = {
     'domain-event',
     'consumption-debited',
   ),
+  usageDepleted: semanticId(context, 'domain-event', 'usage-depleted'),
   debtChargedOff: semanticId(context, 'domain-event', 'debt-charged-off'),
   lotRecorded: semanticId(context, 'domain-event', 'lot-recorded'),
   lotHeld: semanticId(context, 'domain-event', 'lot-held'),
