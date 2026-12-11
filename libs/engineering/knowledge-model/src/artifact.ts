@@ -43,6 +43,7 @@ export const relationTypes = [
   'aligns-with',
   'distinct-from',
   'reshapes',
+  'composes',
 ] as const;
 
 export type RelationType = (typeof relationTypes)[number];
@@ -147,6 +148,10 @@ export interface BoundedContextSpec {
   readonly ownership: string;
 }
 
+export interface ServiceSpec {
+  readonly ownership: string;
+}
+
 export interface SubdomainClassification {
   readonly tier: 'core' | 'supporting' | 'generic';
   readonly evidence: string;
@@ -197,6 +202,7 @@ export interface KnowledgeArtifact {
   readonly lifecycle?: AggregateLifecycle;
   readonly relationship?: ContextRelationshipSpec;
   readonly boundedContext?: BoundedContextSpec;
+  readonly service?: ServiceSpec;
   readonly decision?: ArchitectureDecisionSpec;
   readonly assumption?: AssumptionSpec;
   readonly hotSpot?: HotSpotSpec;
@@ -428,6 +434,18 @@ export function validateArtifactSemantics(
         'Only bounded context artifacts may declare a bounded context spec.',
     });
   }
+  if (artifact.kind === 'service' && artifact.service === undefined) {
+    findings.push({
+      path: 'service',
+      message: 'Service artifacts must declare a service spec.',
+    });
+  }
+  if (artifact.kind !== 'service' && artifact.service !== undefined) {
+    findings.push({
+      path: 'service',
+      message: 'Only service artifacts may declare a service spec.',
+    });
+  }
   if (artifact.kind === 'subdomain' && artifact.classification === undefined) {
     findings.push({
       path: 'classification',
@@ -640,6 +658,14 @@ export const knowledgeArtifactSchema = {
       },
     },
     boundedContext: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['ownership'],
+      properties: {
+        ownership: { type: 'string', minLength: 1 },
+      },
+    },
+    service: {
       type: 'object',
       additionalProperties: false,
       required: ['ownership'],

@@ -27,6 +27,7 @@ export const semanticIdKinds = [
   'scenario',
   'business-rule',
   'pivotal-event',
+  'service',
 ] as const;
 
 export type SemanticIdKind = (typeof semanticIdKinds)[number];

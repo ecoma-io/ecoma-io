@@ -46,6 +46,14 @@ describe('parseSemanticId', () => {
     });
   });
 
+  it('parses service identities', () => {
+    expect(parseSemanticId('ecoma:service:platform-api')).toEqual({
+      context: 'ecoma',
+      kind: 'service',
+      name: 'platform-api',
+    });
+  });
+
   it.each([
     'identity:aggregate',
     'identity:aggregate:name:extra',

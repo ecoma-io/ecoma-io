@@ -310,3 +310,6 @@ Hard rules:
 
 Handoff: the approved strategic baseline is the entry condition for
 tactical-domain-design, which works inside one approved bounded context.
+Deployment-unit composition is a separate decision owned by
+`service-design`, which consumes this same baseline; never encode services
+in strategic artifacts.

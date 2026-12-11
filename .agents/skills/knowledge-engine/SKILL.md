@@ -51,7 +51,7 @@ from the closed list (bounded-context, subdomain, module, aggregate, entity,
 value-object, invariant, domain-event, domain-service, port, use-case,
 command, query, architecture-decision, layer-contract, assumption, hot-spot,
 pivotal-event, verification, domain-vision, context-relationship, term,
-scenario, business-rule), a status
+scenario, business-rule, service), a status
 (draft, proposed, reviewed, approved, deprecated, superseded, rejected), a
 summary, relations, source mappings and provenance. Kind-specific structured
 specs are enforced per kind: `verification` on verification artifacts,
@@ -62,7 +62,8 @@ eventual) on invariants, `classification` (tier with evidence) on subdomains,
 (states and transitions) on aggregates, `relationship` (pattern and
 options) on context relationships, `boundedContext` (ownership; `unassigned`
 is allowed and is itself a finding to resolve) on bounded contexts,
-`decision` (decision, decidedBy, decidedAt, alternatives each with option and
+`service` (ownership; `unassigned` is allowed and is itself a finding to
+resolve) on services, `decision` (decision, decidedBy, decidedAt, alternatives each with option and
 whyNot, optional acceptedRisks each with risk and optional mitigation) on
 architecture decisions, `assumption` (claim, owner, resolvingCheckpoint, and
 when resolved a `resolvedBy` semantic id plus `resolvedAt`) on assumptions,
@@ -81,8 +82,9 @@ skill.
 ## Step 0 — Intake from design sessions
 
 Discovery methodology is owned by the design skills, not by this one:
-`strategic-domain-design` runs problem/solution-space discovery and
-`tactical-domain-design` runs modeling inside one approved context. This
+`strategic-domain-design` runs problem/solution-space discovery,
+`tactical-domain-design` runs modeling inside one approved context and
+`service-design` runs deployment-unit composition. This
 skill converts their session outputs into artifacts — a discovery run of its
 own would duplicate their work and compete with their decisions.
 
@@ -108,7 +110,10 @@ inferring business meaning from the AST alone:
    reshaping, with a concrete instance and date, registered with the
    engagement's other proposals; a projected pivotal event belongs to item 5
    as an `assumption` instead.
-7. `verification` last, and only with a real test spec (Step 5).
+7. `service` when the `service-design` skill ran — one per deployment unit,
+   with `composes` relations to the bounded contexts it composes and the
+   composition architecture decision from the same session.
+8. `verification` last, and only with a real test spec (Step 5).
 
 Granularity rules: one `bounded-context` per context; a `subdomain` is a
 problem-space slice and a `module` is a structural grouping inside it — do not
@@ -208,11 +213,13 @@ and `graph` after the loop completes. Artifact rules:
   concept), `aligns-with` / `distinct-from` (shared-language alignment:
   two terms across context boundaries mean the same thing or are an
   intentional homonym) and `reshapes` (pivotal event anchors the bounded
-  context it reshaped). Graph-level rules apply: `verifies` only from
+  context it reshaped), `composes` (a service composes a bounded context).
+  Graph-level rules apply: `verifies` only from
   verification artifacts, `replaces` only within one kind and acyclically,
   `upstream-of`
   only between bounded contexts, `reshapes` only from a pivotal event to a
-  bounded context, `names` only from term artifacts and only
+  bounded context, `composes` only from a service to a bounded context,
+  `names` only from term artifacts and only
   to model concepts, `aligns-with` and `distinct-from` only between term
   artifacts from two different contexts, and `supersededBy` must be answered
   by a
@@ -302,7 +309,8 @@ artifact to exist in `know/artifacts`. `link-relation` is the counterpart for
 relations: it writes a proposal that appends one relation (with `generated`
 provenance) to a copy of an existing artifact, enforces the guarded pair
 rules up front (`upstream-of` between two bounded contexts, `reshapes` from
-a pivotal event to a bounded context), and is idempotent on the same type and
+a pivotal event to a bounded context, `composes` from a service to a bounded
+context), and is idempotent on the same type and
 target. Both write into the engagement namespace from `--engagement` (default
 `shared`). A human reviews and promotes proposals
 into `know/artifacts/`.

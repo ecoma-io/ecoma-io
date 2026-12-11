@@ -581,6 +581,37 @@ describe('validateArtifactSemantics', () => {
     ).not.toContain('Occurred at must be an ISO date (YYYY-MM-DD).');
   });
 
+  it('requires service artifacts to declare a service spec', () => {
+    expect(
+      messages(
+        artifact({
+          id: 'ecoma:service:platform-api',
+          kind: 'service',
+          context: 'ecoma',
+        }),
+      ),
+    ).toContain('Service artifacts must declare a service spec.');
+    expect(
+      messages(
+        artifact({
+          id: 'ecoma:service:platform-api',
+          kind: 'service',
+          context: 'ecoma',
+          service: { ownership: 'platform team' },
+          relations: [],
+          sourceMappings: [],
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      messages(
+        artifact({
+          service: { ownership: 'misplaced service spec' },
+        }),
+      ),
+    ).toContain('Only service artifacts may declare a service spec.');
+  });
+
   it('requires architecture decision artifacts to declare a decision spec', () => {
     expect(
       messages(

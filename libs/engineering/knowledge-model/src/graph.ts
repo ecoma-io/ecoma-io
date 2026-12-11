@@ -176,6 +176,16 @@ export function validateGraphSemantics(
         });
       }
       if (
+        relation.type === 'composes' &&
+        (artifact.kind !== 'service' || target.kind !== 'bounded-context')
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"composes" must run from a service to a bounded context ("${id}" is ${artifact.kind}, "${target.id}" is ${target.kind}).`,
+        });
+      }
+      if (
         (relation.type === 'aligns-with' ||
           relation.type === 'distinct-from') &&
         artifact.kind === 'term' &&

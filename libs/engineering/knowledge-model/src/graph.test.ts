@@ -368,6 +368,47 @@ describe('validateGraphSemantics', () => {
     expect(validateGraphSemantics(graph)).toEqual([]);
   });
 
+  it('restricts composes to services pointing at bounded contexts', () => {
+    const graph = buildGraph([
+      artifact('ecoma:service:platform-api', 'service', {
+        context: 'ecoma',
+        relations: [
+          { type: 'composes', target: 'identity:aggregate:otp-challenge' },
+        ],
+      }),
+      artifact('identity:aggregate:otp-challenge', 'aggregate'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'ecoma:service:platform-api',
+        path: 'relations',
+        message:
+          '"composes" must run from a service to a bounded context ("ecoma:service:platform-api" is service, "identity:aggregate:otp-challenge" is aggregate).',
+      },
+    ]);
+  });
+
+  it('accepts services composing bounded contexts', () => {
+    const graph = buildGraph([
+      artifact('ecoma:service:platform-api', 'service', {
+        context: 'ecoma',
+        relations: [
+          {
+            type: 'composes',
+            target: 'balance-management:bounded-context:balance-management',
+          },
+        ],
+      }),
+      artifact(
+        'balance-management:bounded-context:balance-management',
+        'bounded-context',
+      ),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([]);
+  });
+
   it('requires replaces edges to stay inside one kind and to be unique', () => {
     const graph = buildGraph([
       artifact('identity:aggregate:otp-v1', 'aggregate', {
