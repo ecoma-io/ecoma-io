@@ -50,8 +50,8 @@ An artifact is a typed node with a semantic id `context:kind:name`, a kind
 from the closed list (bounded-context, subdomain, module, aggregate, entity,
 value-object, invariant, domain-event, domain-service, port, use-case,
 command, query, architecture-decision, layer-contract, assumption, hot-spot,
-verification, domain-vision, context-relationship, term, scenario,
-business-rule), a status
+pivotal-event, verification, domain-vision, context-relationship, term,
+scenario, business-rule), a status
 (draft, proposed, reviewed, approved, deprecated, superseded, rejected), a
 summary, relations, source mappings and provenance. Kind-specific structured
 specs are enforced per kind: `verification` on verification artifacts,
@@ -65,9 +65,12 @@ is allowed and is itself a finding to resolve) on bounded contexts,
 `decision` (decision, decidedBy, decidedAt, alternatives each with option and
 whyNot, optional acceptedRisks each with risk and optional mitigation) on
 architecture decisions, `assumption` (claim, owner, resolvingCheckpoint, and
-when resolved a `resolvedBy` semantic id plus `resolvedAt`) on assumptions
-and `hotSpot` (question, owner, evidenceNeeded, optional blocks) on hot
-spots. `supersededBy` names the replacing
+when resolved a `resolvedBy` semantic id plus `resolvedAt`) on assumptions,
+`hotSpot` (question, owner, evidenceNeeded, optional blocks) on hot
+spots and `pivotalEvent` (statement, occurredAt as an ISO date, instance,
+significance) on pivotal events — only events that already happened; a
+projected pivotal event registers as an `assumption` whose `resolvedBy` may
+point at the `pivotal-event` once it materializes. `supersededBy` names the replacing
 artifact and is required exactly when `status` is `superseded` — replacement
 is a new artifact plus a `replaces` edge, never an in-place rewrite of
 approved content. The schema, the semantic checks and the relation types live
@@ -100,7 +103,11 @@ inferring business meaning from the AST alone:
    ratification manifest's `--checkpoint` share one naming convention,
    `<engagement-slug>:<checkpoint-name>`, so an assumption joins by name to
    the manifest expected to resolve it.
-6. `verification` last, and only with a real test spec (Step 5).
+6. `pivotal-event` for past events only — one per engagement-level boundary
+   reshaping, with a concrete instance and date, registered with the
+   engagement's other proposals; a projected pivotal event belongs to item 5
+   as an `assumption` instead.
+7. `verification` last, and only with a real test spec (Step 5).
 
 Granularity rules: one `bounded-context` per context; a `subdomain` is a
 problem-space slice and a `module` is a structural grouping inside it — do not
@@ -192,12 +199,14 @@ and `graph` after the loop completes. Artifact rules:
   (rule reacts to an event), `issues` (rule issues a command), `violates`
   and `exercises` (scenario probes an invariant or walks a use case),
   `handles` (use case handles a command), `names` (term names a
-  concept) and `aligns-with` / `distinct-from` (shared-language alignment:
+  concept), `aligns-with` / `distinct-from` (shared-language alignment:
   two terms across context boundaries mean the same thing or are an
-  intentional homonym). Graph-level rules apply: `verifies` only from
+  intentional homonym) and `reshapes` (pivotal event anchors the bounded
+  context it reshaped). Graph-level rules apply: `verifies` only from
   verification artifacts, `replaces` only within one kind and acyclically,
   `upstream-of`
-  only between bounded contexts, `names` only from term artifacts and only
+  only between bounded contexts, `reshapes` only from a pivotal event to a
+  bounded context, `names` only from term artifacts and only
   to model concepts, `aligns-with` and `distinct-from` only between term
   artifacts from two different contexts, and `supersededBy` must be answered
   by a
@@ -283,8 +292,9 @@ different role updates that role, and the proposal's `createdAt` stays stable
 across re-links. `link` never edits canonical artifacts and requires the
 artifact to exist in `know/artifacts`. `link-relation` is the counterpart for
 relations: it writes a proposal that appends one relation (with `generated`
-provenance) to a copy of an existing artifact, enforces the `upstream-of`
-bounded-context pair rule up front, and is idempotent on the same type and
+provenance) to a copy of an existing artifact, enforces the guarded pair
+rules up front (`upstream-of` between two bounded contexts, `reshapes` from
+a pivotal event to a bounded context), and is idempotent on the same type and
 target. Both write into the engagement namespace from `--engagement` (default
 `shared`). A human reviews and promotes proposals
 into `know/artifacts/`.

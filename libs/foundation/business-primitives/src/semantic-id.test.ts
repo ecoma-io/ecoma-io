@@ -38,6 +38,14 @@ describe('parseSemanticId', () => {
     });
   });
 
+  it('parses pivotal-event identities', () => {
+    expect(parseSemanticId('ecoma:pivotal-event:gpu-supply-added')).toEqual({
+      context: 'ecoma',
+      kind: 'pivotal-event',
+      name: 'gpu-supply-added',
+    });
+  });
+
   it.each([
     'identity:aggregate',
     'identity:aggregate:name:extra',

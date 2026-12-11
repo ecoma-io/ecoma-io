@@ -501,6 +501,86 @@ describe('validateArtifactSemantics', () => {
     ).toContain('Only hot spot artifacts may declare a hot spot spec.');
   });
 
+  it('requires pivotal event artifacts to declare a pivotal event spec', () => {
+    expect(
+      messages(
+        artifact({
+          id: 'ecoma:pivotal-event:gpu-supply-added',
+          kind: 'pivotal-event',
+          context: 'ecoma',
+        }),
+      ),
+    ).toContain('Pivotal event artifacts must declare a pivotal event spec.');
+    expect(
+      messages(
+        artifact({
+          id: 'ecoma:pivotal-event:gpu-supply-added',
+          kind: 'pivotal-event',
+          context: 'ecoma',
+          pivotalEvent: {
+            statement: 'Ecoma added GPU supply alongside LLM listings.',
+            occurredAt: '2026-11-03',
+            instance: 'First GPU listing published on the marketplace.',
+            significance: 'Split the usage measurement family by hardware.',
+          },
+          relations: [],
+          sourceMappings: [],
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      messages(
+        artifact({
+          pivotalEvent: {
+            statement: 'Misplaced pivotal event.',
+            occurredAt: '2026-11-03',
+            instance: 'An instance.',
+            significance: 'None.',
+          },
+        }),
+      ),
+    ).toContain(
+      'Only pivotal event artifacts may declare a pivotal event spec.',
+    );
+  });
+
+  it('rejects pivotal events whose occurredAt is not an ISO date', () => {
+    expect(
+      messages(
+        artifact({
+          id: 'ecoma:pivotal-event:gpu-supply-added',
+          kind: 'pivotal-event',
+          context: 'ecoma',
+          pivotalEvent: {
+            statement: 'Ecoma added GPU supply alongside LLM listings.',
+            occurredAt: 'November 2026',
+            instance: 'First GPU listing published on the marketplace.',
+            significance: 'Split the usage measurement family by hardware.',
+          },
+          relations: [],
+          sourceMappings: [],
+        }),
+      ),
+    ).toContain('Occurred at must be an ISO date (YYYY-MM-DD).');
+    expect(
+      messages(
+        artifact({
+          id: 'ecoma:pivotal-event:gpu-supply-added',
+          kind: 'pivotal-event',
+          context: 'ecoma',
+          pivotalEvent: {
+            statement: 'Ecoma added GPU supply alongside LLM listings.',
+            occurredAt: '2026-11-03',
+            instance: 'First GPU listing published on the marketplace.',
+            significance: 'Split the usage measurement family by hardware.',
+          },
+          relations: [],
+          sourceMappings: [],
+        }),
+      ),
+    ).not.toContain('Occurred at must be an ISO date (YYYY-MM-DD).');
+  });
+
   it('requires architecture decision artifacts to declare a decision spec', () => {
     expect(
       messages(

@@ -79,6 +79,11 @@ Entry: Step 1 exit. Work (method details in
 1. Elicit business events with the domain expert: pivotal events as facts on
    a timeline, each with a concrete instance. Record hot spots (explicit
    unknowns) as `hot-spot` candidates — they are findings, not defects.
+   At Step 7, register each past pivotal event as a `pivotal-event` proposal
+   owned by the engagement area slug; a projected (future) pivotal event is
+   never one of them — it registers as an `assumption` whose `resolvingCheckpoint`
+   names the launch checkpoint, and its `resolvedBy` may point at the
+   `pivotal-event` once the event actually happens.
 2. Enumerate business capabilities as verb+noun phrases grouped by value
    stream. Capabilities are discovery material only — they stay in the
    session report and never become artifacts.

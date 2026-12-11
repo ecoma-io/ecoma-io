@@ -327,6 +327,47 @@ describe('validateGraphSemantics', () => {
     ]);
   });
 
+  it('restricts reshapes to pivotal events pointing at bounded contexts', () => {
+    const graph = buildGraph([
+      artifact('ecoma:pivotal-event:gpu-supply-added', 'pivotal-event', {
+        context: 'ecoma',
+        relations: [
+          { type: 'reshapes', target: 'identity:aggregate:otp-challenge' },
+        ],
+      }),
+      artifact('identity:aggregate:otp-challenge', 'aggregate'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'ecoma:pivotal-event:gpu-supply-added',
+        path: 'relations',
+        message:
+          '"reshapes" must run from a pivotal event to a bounded context ("ecoma:pivotal-event:gpu-supply-added" is pivotal-event, "identity:aggregate:otp-challenge" is aggregate).',
+      },
+    ]);
+  });
+
+  it('accepts pivotal events reshaping bounded contexts', () => {
+    const graph = buildGraph([
+      artifact('ecoma:pivotal-event:gpu-supply-added', 'pivotal-event', {
+        context: 'ecoma',
+        relations: [
+          {
+            type: 'reshapes',
+            target: 'compute-supply:bounded-context:compute-supply',
+          },
+        ],
+      }),
+      artifact(
+        'compute-supply:bounded-context:compute-supply',
+        'bounded-context',
+      ),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([]);
+  });
+
   it('requires replaces edges to stay inside one kind and to be unique', () => {
     const graph = buildGraph([
       artifact('identity:aggregate:otp-v1', 'aggregate', {

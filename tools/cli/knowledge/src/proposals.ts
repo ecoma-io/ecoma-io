@@ -269,6 +269,14 @@ export function linkRelation(
       `"upstream-of" must connect two bounded contexts ("${artifactId}" is ${artifact.kind}, "${relation.target}" is ${target.kind}).`,
     );
   }
+  if (
+    relation.type === 'reshapes' &&
+    (artifact.kind !== 'pivotal-event' || target.kind !== 'bounded-context')
+  ) {
+    throw new Error(
+      `"reshapes" must run from a pivotal event to a bounded context ("${artifactId}" is ${artifact.kind}, "${relation.target}" is ${target.kind}).`,
+    );
+  }
   const file = proposalPath(root, engagement, 'links', artifactId);
   const existed = existsSync(file);
   const base = existed

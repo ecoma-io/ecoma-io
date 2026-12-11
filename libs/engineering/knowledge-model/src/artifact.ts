@@ -42,6 +42,7 @@ export const relationTypes = [
   'handles',
   'aligns-with',
   'distinct-from',
+  'reshapes',
 ] as const;
 
 export type RelationType = (typeof relationTypes)[number];
@@ -115,6 +116,13 @@ export interface HotSpotSpec {
   readonly owner: string;
   readonly evidenceNeeded: string;
   readonly blocks?: string;
+}
+
+export interface PivotalEventSpec {
+  readonly statement: string;
+  readonly occurredAt: string;
+  readonly instance: string;
+  readonly significance: string;
 }
 
 export interface DecisionAlternative {
@@ -192,6 +200,7 @@ export interface KnowledgeArtifact {
   readonly decision?: ArchitectureDecisionSpec;
   readonly assumption?: AssumptionSpec;
   readonly hotSpot?: HotSpotSpec;
+  readonly pivotalEvent?: PivotalEventSpec;
   readonly supersededBy?: string;
   readonly provenance: ArtifactProvenance;
 }
@@ -351,6 +360,34 @@ export function validateArtifactSemantics(
     findings.push({
       path: 'hotSpot',
       message: 'Only hot spot artifacts may declare a hot spot spec.',
+    });
+  }
+  if (
+    artifact.kind === 'pivotal-event' &&
+    artifact.pivotalEvent === undefined
+  ) {
+    findings.push({
+      path: 'pivotalEvent',
+      message: 'Pivotal event artifacts must declare a pivotal event spec.',
+    });
+  }
+  if (
+    artifact.kind !== 'pivotal-event' &&
+    artifact.pivotalEvent !== undefined
+  ) {
+    findings.push({
+      path: 'pivotalEvent',
+      message: 'Only pivotal event artifacts may declare a pivotal event spec.',
+    });
+  }
+  if (
+    artifact.pivotalEvent !== undefined &&
+    /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(artifact.pivotalEvent.occurredAt) ===
+      false
+  ) {
+    findings.push({
+      path: 'pivotalEvent.occurredAt',
+      message: 'Occurred at must be an ISO date (YYYY-MM-DD).',
     });
   }
   if (
@@ -666,6 +703,17 @@ export const knowledgeArtifactSchema = {
         owner: { type: 'string', minLength: 1 },
         evidenceNeeded: { type: 'string', minLength: 1 },
         blocks: { type: 'string', minLength: 1 },
+      },
+    },
+    pivotalEvent: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['statement', 'occurredAt', 'instance', 'significance'],
+      properties: {
+        statement: { type: 'string', minLength: 1 },
+        occurredAt: { type: 'string', pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+        instance: { type: 'string', minLength: 1 },
+        significance: { type: 'string', minLength: 1 },
       },
     },
     supersededBy: { type: 'string', minLength: 1 },
