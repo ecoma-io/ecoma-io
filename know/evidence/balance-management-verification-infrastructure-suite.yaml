@@ -1,13 +1,13 @@
 artifactId: balance-management:verification:infrastructure-suite
 project: balance-management-infrastructure
-commit: 54a3f3d10368fc1053d3ce9d93847d18d6f2ea36a9737817ed4bf405755e7dca
-recordedAt: 2026-12-10T22:41:00.962Z
+commit: 0fc628e12699aca259eb3e794e2f3c24b81912785c246b3c0382fce1085bddcc
+recordedAt: 2026-12-11T21:55:48.945Z
 command: pnpm exec vitest run --config
   libs/contexts/balance-management/infrastructure/vitest.config.mts
-  --reporter=json --outputFile=/tmp/knowledge-evidence-0rcJdo/vitest.json
+  --reporter=json --outputFile=/tmp/knowledge-evidence-u8O8iI/vitest.json
 exitCode: 0
-artifactSha256: 31b5a59c88d7f35c7c720d2b512f2594bf0dc67d5e32ca8083a93bc508079f9b
-outputSha256: 415cc2da4a26ec1bc287c7073386d1e7ffef4ee8f8266143f3fb4b911d2e796a
+artifactSha256: 56d4fa440a3c9eb0c9132c90f2cce0d16e8eb05c4ff9f9b53f262d894472e0b8
+outputSha256: c7d46c50d388358bde5cb5c2d50e621852c215f61d757bec53802b6b0c43c46f
 sources:
   - path: libs/contexts/balance-management/infrastructure/src/earnings-account-store.ts
     sha256: eb31b45fb7327c7f7c19878d9c32900fb3f79f649da93584222466eaab41e347
@@ -18,8 +18,8 @@ sources:
   - path: libs/contexts/balance-management/infrastructure/src/usage-account-store.ts
     sha256: 06ed99025d20c3a3f5ee036d761785c6121e53222a8ecefc3513cd06c8012f6e
   - path: libs/contexts/balance-management/infrastructure/tests/balance-scenarios.test.ts
-    sha256: 63af283ec867c425a9fb76f27a743559b15b905b7c50d9e8878cfeab6bf7a6b8
-evidenceSha256: 04ffc1cecdf9fc9f8f70e8e32118d8373b230a89d50905d79f493c1710b0730d
+    sha256: 99e9731deee5ddeb550367f681350368f974e77423d44b62af77f26b93392c75
+evidenceSha256: b5e3031747bb9e4205dc23eb336888377214daf65e6272768ab2551dab2425aa
 tests:
   - name: createEarningsAccountRepository round-trips lots, holds and version
       through the store
@@ -99,9 +99,9 @@ tests:
     status: passed
   - name: records a settlement lot and exposes its maturity state
     status: passed
-  - name: earnings journeys pays out due lots only after T+30 with verified KYC
+  - name: earnings journeys pays out due lots only after T+28 with verified KYC
     status: passed
-  - name: pays out due lots only after T+30 with verified KYC
+  - name: pays out due lots only after T+28 with verified KYC
     status: passed
   - name: earnings journeys blocks payout while KYC is unverified
     status: passed
@@ -112,10 +112,10 @@ tests:
     status: passed
   - name: converts a matured lot into the owner usage balance atomically
     status: passed
-  - name: conversion journeys rejects conversion before the lot is fifteen days
+  - name: conversion journeys rejects conversion before the lot is twenty-one days
       mature
     status: passed
-  - name: rejects conversion before the lot is fifteen days mature
+  - name: rejects conversion before the lot is twenty-one days mature
     status: passed
   - name: conversion journeys rejects conversion across different ultimate identities
     status: passed

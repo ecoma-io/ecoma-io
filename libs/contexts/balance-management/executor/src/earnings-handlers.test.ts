@@ -21,8 +21,8 @@ import {
 } from './earnings-handlers.ts';
 
 const settledAt = '2026-12-04T00:00:00.000Z';
-const conversionOpenAt = new Date('2026-12-19T00:00:00.000Z');
-const payoutDueAt = new Date('2027-01-03T00:00:00.000Z');
+const conversionOpenAt = new Date('2026-12-25T00:00:00.000Z');
+const payoutDueAt = new Date('2027-01-01T00:00:00.000Z');
 
 function recordingDispatcher(): DomainEventDispatcher & {
   readonly names: string[];

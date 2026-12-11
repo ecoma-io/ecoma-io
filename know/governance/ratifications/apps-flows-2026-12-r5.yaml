@@ -1,0 +1,15 @@
+name: apps-flows-2026-12-r5
+kind: ratification-manifest
+engagement: apps-flows-2026-12
+checkpoint: apps-flows-2026-12:promotion-r2
+approvedBy: John
+approvedAt: 2026-12-11T22:06:07.467Z
+commit: 0fc628e12699aca259eb3e794e2f3c24b81912785c246b3c0382fce1085bddcc
+artifactIds:
+  - balance-management:invariant:c3-claim-hold
+  - balance-management:invariant:c4-payout-once
+  - balance-management:invariant:c5-flow-direction
+  - balance-management:invariant:c8-event-idempotency
+note: 'Re-approve the untouched balance-management invariants after the
+  INV-C2-v2 library fix: content unchanged, fresh evidence recorded on the
+  updated sources'

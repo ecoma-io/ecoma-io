@@ -102,11 +102,11 @@ verification:
       walks away
     - usage balance journeys replays the same top-up idempotently
     - earnings journeys records a settlement lot and exposes its maturity state
-    - earnings journeys pays out due lots only after T+30 with verified KYC
+    - earnings journeys pays out due lots only after T+28 with verified KYC
     - earnings journeys blocks payout while KYC is unverified
     - conversion journeys converts a matured lot into the owner usage balance
       atomically
-    - conversion journeys rejects conversion before the lot is fifteen days
+    - conversion journeys rejects conversion before the lot is twenty-one days
       mature
     - conversion journeys rejects conversion across different ultimate identities
     - conversion journeys replays the same conversion idempotently
@@ -119,7 +119,7 @@ verification:
 provenance:
   origin: authored
   author: agent
-  createdAt: 2026-12-10
+  createdAt: 2026-12-12
   approval:
     approvedBy: John Martin
-    approvedAt: 2026-12-11
+    approvedAt: 2026-12-12

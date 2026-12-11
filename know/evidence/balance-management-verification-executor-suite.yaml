@@ -1,27 +1,27 @@
 artifactId: balance-management:verification:executor-suite
 project: balance-management-executor
-commit: 54a3f3d10368fc1053d3ce9d93847d18d6f2ea36a9737817ed4bf405755e7dca
-recordedAt: 2026-12-10T22:40:57.342Z
+commit: 0fc628e12699aca259eb3e794e2f3c24b81912785c246b3c0382fce1085bddcc
+recordedAt: 2026-12-11T21:56:58.604Z
 command: pnpm exec vitest run --config
   libs/contexts/balance-management/executor/vitest.config.mts --reporter=json
-  --outputFile=/tmp/knowledge-evidence-j6IOiH/vitest.json
+  --outputFile=/tmp/knowledge-evidence-yGAai3/vitest.json
 exitCode: 0
 artifactSha256: 32c204fdf250b553925902f8acbca8b05fce143f582a42a8a6cbc791adfa8d4a
-outputSha256: 812964b68ecfaf2c90568d55f64b9ff175b36deb8d4648f00db57f4befe69a54
+outputSha256: b87f53e83fdf17cf583253696ac604d00b4ef98991c8d728d68b3483a61cc600
 sources:
   - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
     sha256: bc3ecd74f2b199832f4f83a7d4390a47c589f90a7dc4318fbda6c80532985eb8
   - path: libs/contexts/balance-management/executor/src/ports.ts
     sha256: 0a3f4bed045a58a4146cbcc2ffe856e5e18c5161140e26de5336a6f737a6e551
   - path: libs/contexts/balance-management/executor/src/query-handlers.ts
-    sha256: d01cce525cf1fe08dff92d95ebbffc82406da62827e10e5a7b4a66516ddea689
+    sha256: 588322eb6b94f066bf3aff3e3ef65c47f9b34abfdc55e92f8658239cccdad8be
   - path: libs/contexts/balance-management/executor/src/transaction.ts
     sha256: 104df9d27ed30887876828bff0e409d3447528dfc889ae51bcbfdeca37e84bc0
   - path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
     sha256: 85c14f1a604e353b573356351d053836e0d9c88942c70d2ce2cb75347989bfb5
   - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
     sha256: 87bae1cb58372e7e33c215be3c4d0ca75412923a89a100da0af1f44e4ec887f4
-evidenceSha256: a26d4af9071d33705a608521b2eadf8554d64e08007b5004132ac82509125a5b
+evidenceSha256: 2c23fb7c5a5d163be5676c26b54a917b83a8c4cd55c85e25405cfdfa55f3849a
 tests:
   - name: earnings command handlers records settlement lots into the earning balance
     status: passed

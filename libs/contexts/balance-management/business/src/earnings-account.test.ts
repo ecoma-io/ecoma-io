@@ -3,9 +3,9 @@ import { EarningsAccount } from './earnings-account.ts';
 
 const settlementDate = '2026-12-04T00:00:00.000Z';
 const atSettlementPlus7 = new Date('2026-12-11T00:00:00.000Z');
-const atSettlementPlus30 = new Date('2027-01-03T00:00:00.000Z');
-const atSettlementPlus29 = new Date('2027-01-02T23:59:59.999Z');
-const atConversionOpen = new Date('2026-12-19T00:00:00.000Z');
+const atSettlementPlus28 = new Date('2027-01-01T00:00:00.000Z');
+const atSettlementPlus28MinusOneMs = new Date('2026-12-31T23:59:59.999Z');
+const atConversionOpen = new Date('2026-12-25T00:00:00.000Z');
 
 function accountWithLot(netAmount = 1000): EarningsAccount {
   const account = EarningsAccount.open('provider-1');
@@ -157,18 +157,18 @@ describe('EarningsAccount.holdLotPortion', () => {
 
   it('rejects a hold on an unknown or already-paid lot', () => {
     const account = accountWithLot();
-    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus30 });
+    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus28 });
 
     expect(
       account.holdLotPortion(
         { claimId: 'claim-1', lotId: 'lot-unknown', amount: 100 },
-        atSettlementPlus30,
+        atSettlementPlus28,
       ),
     ).toMatchObject({ ok: false, error: { code: 'earnings.lot-not-found' } });
     expect(
       account.holdLotPortion(
         { claimId: 'claim-2', lotId: 'lot-1', amount: 100 },
-        atSettlementPlus30,
+        atSettlementPlus28,
       ),
     ).toMatchObject({
       ok: false,
@@ -182,11 +182,11 @@ describe('EarningsAccount.holdLotPortion', () => {
       { claimId: 'claim-1', lotId: 'lot-1', amount: 400 },
       atSettlementPlus7,
     );
-    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus30 });
+    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus28 });
 
     const replay = account.holdLotPortion(
       { claimId: 'claim-1', lotId: 'lot-1', amount: 400 },
-      atSettlementPlus30,
+      atSettlementPlus28,
     );
 
     expect(replay).toEqual({ ok: true, value: { applied: false } });
@@ -223,7 +223,7 @@ describe('EarningsAccount.releaseLotHold', () => {
 });
 
 describe('EarningsAccount.convertLot', () => {
-  it('refuses conversion before the lot is fifteen days mature', () => {
+  it('refuses conversion before the lot is twenty-one days mature', () => {
     const account = accountWithLot();
 
     const result = account.convertLot({
@@ -315,7 +315,7 @@ describe('EarningsAccount.convertLot', () => {
 
   it('refuses a conversion on an unknown or paid lot', () => {
     const account = accountWithLot();
-    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus30 });
+    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus28 });
 
     expect(
       account.convertLot({
@@ -323,7 +323,7 @@ describe('EarningsAccount.convertLot', () => {
         lotId: 'lot-unknown',
         amount: 100,
         targetOrgId: 'provider-1',
-        now: atSettlementPlus30,
+        now: atSettlementPlus28,
       }),
     ).toMatchObject({ ok: false, error: { code: 'earnings.lot-not-found' } });
     expect(
@@ -332,7 +332,7 @@ describe('EarningsAccount.convertLot', () => {
         lotId: 'lot-1',
         amount: 100,
         targetOrgId: 'provider-1',
-        now: atSettlementPlus30,
+        now: atSettlementPlus28,
       }),
     ).toMatchObject({
       ok: false,
@@ -349,14 +349,14 @@ describe('EarningsAccount.convertLot', () => {
       targetOrgId: 'provider-1',
       now: atConversionOpen,
     });
-    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus30 });
+    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus28 });
 
     const replay = account.convertLot({
       transferId: 'tr-1',
       lotId: 'lot-1',
       amount: 400,
       targetOrgId: 'provider-1',
-      now: atSettlementPlus30,
+      now: atSettlementPlus28,
     });
 
     expect(replay).toEqual({
@@ -546,7 +546,7 @@ describe('EarningsAccount.payDueLots', () => {
     });
     expect(account.paidOutTotal).toBe(1500);
     expect(account.earningBalance).toBe(0);
-    expect(account.payableBalance(atSettlementPlus30)).toBe(0);
+    expect(account.payableBalance(atSettlementPlus28)).toBe(0);
     expect(account.version).toBe(3);
     expect(account.peekDomainEvents().at(-1)?.name).toBe(
       'balance-management:domain-event:lot-paid-out',
@@ -567,8 +567,8 @@ describe('EarningsAccount.payDueLots', () => {
     });
     expect(account.earningBalance).toBe(1000);
     expect(account.payableBalance(atSettlementPlus7)).toBe(0);
-    expect(account.payableBalance(atSettlementPlus29)).toBe(0);
-    expect(account.payableBalance(atSettlementPlus30)).toBe(1000);
+    expect(account.payableBalance(atSettlementPlus28MinusOneMs)).toBe(0);
+    expect(account.payableBalance(atSettlementPlus28)).toBe(1000);
   });
 
   it('leaves contested lots for a later payout batch', () => {
@@ -580,17 +580,17 @@ describe('EarningsAccount.payDueLots', () => {
 
     const first = account.payDueLots({
       payoutBatchId: 'payout-1',
-      now: atSettlementPlus30,
+      now: atSettlementPlus28,
     });
     expect(first).toEqual({ ok: true, value: { applied: false, entries: [] } });
     expect(account.earningBalance).toBe(1000);
 
-    const released = account.releaseLotHold('claim-1', atSettlementPlus30);
+    const released = account.releaseLotHold('claim-1', atSettlementPlus28);
     expect(released).toEqual({ ok: true, value: { applied: true } });
 
     const second = account.payDueLots({
       payoutBatchId: 'payout-2',
-      now: atSettlementPlus30,
+      now: atSettlementPlus28,
     });
     expect(second).toEqual({
       ok: true,
@@ -610,7 +610,7 @@ describe('EarningsAccount.payDueLots', () => {
 
     const result = account.payDueLots({
       payoutBatchId: 'payout-1',
-      now: atSettlementPlus30,
+      now: atSettlementPlus28,
     });
 
     expect(result).toEqual({
@@ -622,11 +622,11 @@ describe('EarningsAccount.payDueLots', () => {
 
   it('is idempotent on a repeated payout batch id', () => {
     const account = accountWithLot(1000);
-    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus30 });
+    account.payDueLots({ payoutBatchId: 'payout-1', now: atSettlementPlus28 });
 
     const result = account.payDueLots({
       payoutBatchId: 'payout-1',
-      now: atSettlementPlus30,
+      now: atSettlementPlus28,
     });
 
     expect(result).toEqual({

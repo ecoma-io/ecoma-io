@@ -1,0 +1,11 @@
+name: apps-flows-2026-12-r3
+kind: ratification-manifest
+engagement: apps-flows-2026-12
+checkpoint: apps-flows-2026-12:promotion-r2
+approvedBy: John
+approvedAt: 2026-12-11T21:56:40.652Z
+commit: 0fc628e12699aca259eb3e794e2f3c24b81912785c246b3c0382fce1085bddcc
+artifactIds:
+  - balance-management:verification:business-suite
+note: 'Refresh the business suite verification spec after the INV-C2-v2 gate
+  rename: the convertLot maturity-rejection test now reads twenty-one days'
