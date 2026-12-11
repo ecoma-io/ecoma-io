@@ -1,9 +1,13 @@
 // Package bashparser là adapter parse shell bằng mvdan.cc/sh/v3 cho git-guard.
 //
 // Duyệt AST và chỉ chấp nhận cấu trúc an toàn: một danh sách lệnh phẳng (mỗi
-// `command` là một chuỗi argv với word/quoting đơn giản). Mọi construct khác
-// (pipeline, subshell, command substitution, heredoc, expansion biến,
-// redirection) trả opaque, và policy phía trên sẽ block (fail-closed).
+// `command` là một chuỗi argv với word/quoting đơn giản); pipeline được
+// flatten thành các SimpleCommand riêng theo thứ tự thực thi, policy phía
+// trên (isolation) lo phần mutation-phải-standalone. Redirect chỉ chấp nhận
+// dup thuần (`2>&1`, `1>&2`, `2>&-`, `2<&1` — chỉ trỏ fd đã mở, không mở
+// file cũng không inject dữ liệu). Mọi construct khác (subshell, command
+// substitution, heredoc, expansion biến, file redirect) trả opaque, và
+// policy phía trên sẽ block (fail-closed).
 //
 // Lit của mvdan giữ text thô (backslash chưa collapse) giống tree-sitter, nên
 // các rule fail-closed quanh backslash giữ nguyên. Khác tree-sitter, mvdan
@@ -51,11 +55,9 @@ func Parse(input string) (outcome ir.ParseOutcome) {
 
 	var commands []ir.SimpleCommand
 	for _, stmt := range file.Stmts {
-		command, extract := extractStmt(stmt)
-		if extract != "" {
-			return ir.ParseOutcome{Status: ir.OutcomeOpaque, Reason: extract}
+		if reason := flattenStmt(stmt, &commands); reason != "" {
+			return ir.ParseOutcome{Status: ir.OutcomeOpaque, Reason: reason}
 		}
-		commands = append(commands, command)
 	}
 
 	if len(commands) == 0 {
@@ -65,26 +67,104 @@ func Parse(input string) (outcome ir.ParseOutcome) {
 	return ir.ParseOutcome{Status: ir.OutcomeOK, Commands: commands}
 }
 
-// extractStmt kiểm tra một statement top-level và bóc ra SimpleCommand.
-// Trả về reason rỗng khi hợp lệ.
-func extractStmt(stmt *syntax.Stmt) (ir.SimpleCommand, string) {
-	// Background (kèm Semicolon tại vị trí `&`) và Semicolon (`;`, `|&`)
-	// tương đương kiểm tra anonymous node (`&`, `;`) của bản TS. Negated là
-	// `! cmd`. Redirect (kể cả heredoc) thay đổi ngữ nghĩa nên opaque bất kể
-	// body.
+// flattenStmt duyệt một statement top-level và đẩy các SimpleCommand hợp lệ
+// vào out; trả về reason rỗng khi hợp lệ. Pipeline được bóc element trái-ke,
+// mỗi element đi qua lại đầy đủ các kiểm tra như statement thường (mvdan gắn
+// redirect vào element Stmt nên check Redirs phải chạy lại ở đây, không nằm
+// trong extractStmt).
+func flattenStmt(stmt *syntax.Stmt, out *[]ir.SimpleCommand) string {
 	if stmt.Background {
-		return ir.SimpleCommand{}, "anonymous syntax node: &"
+		return "anonymous syntax node: &"
 	}
 	if stmt.Semicolon.IsValid() {
-		return ir.SimpleCommand{}, "anonymous syntax node: ;"
+		return "anonymous syntax node: ;"
 	}
 	if stmt.Negated {
-		return ir.SimpleCommand{}, "unsupported top-level construct: negation"
+		return "unsupported top-level construct: negation"
 	}
-	if len(stmt.Redirs) > 0 {
-		return ir.SimpleCommand{}, "unsupported top-level construct: redirected_statement"
+	if len(stmt.Redirs) > 0 && !allPureDups(stmt.Redirs) {
+		return "unsupported top-level construct: redirected_statement"
 	}
 
+	if binary, ok := stmt.Cmd.(*syntax.BinaryCmd); ok &&
+		(binary.Op == syntax.Pipe || binary.Op == syntax.PipeAll) {
+		for _, element := range pipeElements(binary) {
+			if reason := flattenStmt(element, out); reason != "" {
+				return reason
+			}
+		}
+		return ""
+	}
+
+	command, extract := extractStmt(stmt)
+	if extract != "" {
+		return extract
+	}
+	*out = append(*out, command)
+	return ""
+}
+
+// pipeElements phẳng hóa chuỗi pipeline trái-ke của mvdan (mỗi toán tử nest
+// một cấp) thành danh sách element theo thứ tự thực thi.
+func pipeElements(binary *syntax.BinaryCmd) []*syntax.Stmt {
+	var elements []*syntax.Stmt
+	appendPipeElements(binary, &elements)
+	return elements
+}
+
+func appendPipeElements(binary *syntax.BinaryCmd, out *[]*syntax.Stmt) {
+	if left, ok := binary.X.Cmd.(*syntax.BinaryCmd); ok &&
+		(left.Op == syntax.Pipe || left.Op == syntax.PipeAll) {
+		appendPipeElements(left, out)
+	} else {
+		*out = append(*out, binary.X)
+	}
+	*out = append(*out, binary.Y)
+}
+
+// allPureDups: redirect hợp lệ duy nhất là dup fd (`n>&m`, `n<&m`, `>&m`,
+// `n>&-`): chỉ trỏ fd đã mở, không mở file cũng không inject dữ liệu.
+func allPureDups(redirs []*syntax.Redirect) bool {
+	for _, redirect := range redirs {
+		if !isPureDup(redirect) {
+			return false
+		}
+	}
+	return true
+}
+
+func isPureDup(redirect *syntax.Redirect) bool {
+	if redirect.Op != syntax.DplOut && redirect.Op != syntax.DplIn {
+		return false
+	}
+	if redirect.N != nil && !isFdLiteral(redirect.N.Value) {
+		return false
+	}
+	if redirect.Hdoc != nil || redirect.Word == nil || len(redirect.Word.Parts) != 1 {
+		return false
+	}
+	lit, ok := redirect.Word.Parts[0].(*syntax.Lit)
+	return ok && isFdLiteral(lit.Value)
+}
+
+func isFdLiteral(value string) bool {
+	if value == "-" {
+		return true
+	}
+	if value == "" {
+		return false
+	}
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// extractStmt bóc Cmd của một statement đã qua kiểm tra stmt-level trong
+// flattenStmt thành SimpleCommand. Trả về reason rỗng khi hợp lệ.
+func extractStmt(stmt *syntax.Stmt) (ir.SimpleCommand, string) {
 	switch cmd := stmt.Cmd.(type) {
 	case *syntax.TimeClause:
 		// `time git push`: bản TS (tree-sitter) thấy `time` là word thường,

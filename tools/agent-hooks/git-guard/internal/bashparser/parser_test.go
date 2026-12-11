@@ -1,6 +1,7 @@
 package bashparser_test
 
 import (
+	"slices"
 	"testing"
 
 	"ecoma.io/tools/agent-hooks/git-guard/internal/bashparser"
@@ -76,14 +77,13 @@ func TestParseOpaqueForStandaloneVariableAssignment(t *testing.T) {
 	}
 }
 
-func TestParseOpaqueForListsPipelinesSubshellsSubstitutions(t *testing.T) {
+func TestParseOpaqueForListsSubshellsSubstitutions(t *testing.T) {
 	cases := []struct {
 		input  string
 		reason string
 	}{
 		{"git add . && git commit -m x", "unsupported top-level construct: list"},
 		{"git commit -m x || echo f", "unsupported top-level construct: list"},
-		{"git log | wc -l", "unsupported top-level construct: pipeline"},
 		{"(git commit -m x)", "unsupported top-level construct: subshell"},
 		{"echo $(git commit -m x)", "unsupported construct in command: command_substitution"},
 		{"echo ${HOME}", "unsupported construct in command: parameter_expansion"},
@@ -104,6 +104,91 @@ func TestParseOpaqueForBackgroundAndStatementSeparators(t *testing.T) {
 	}
 	if outcome := bashparser.Parse("git status; git push"); outcome.Status != ir.OutcomeOpaque || outcome.Reason != "anonymous syntax node: ;" {
 		t.Fatalf("status/reason = %q/%q, want opaque/'anonymous syntax node: ;'", outcome.Status, outcome.Reason)
+	}
+}
+
+func TestParseFlattensPipelinesIntoSeparateCommands(t *testing.T) {
+	outcome := bashparser.Parse("git log | wc -l")
+	if outcome.Status != ir.OutcomeOK {
+		t.Fatalf("status = %q, want ok (reason %q)", outcome.Status, outcome.Reason)
+	}
+	if len(outcome.Commands) != 2 {
+		t.Fatalf("commands = %d, want 2", len(outcome.Commands))
+	}
+	assertArgv(t, outcome.Commands[0], "git", "log")
+	assertArgv(t, outcome.Commands[1], "wc", "-l")
+
+	outcome = bashparser.Parse("git log | grep main | tail -1")
+	if outcome.Status != ir.OutcomeOK || len(outcome.Commands) != 3 {
+		t.Fatalf("status/commands = %q/%d, want ok/3 (reason %q)", outcome.Status, len(outcome.Commands), outcome.Reason)
+	}
+	assertArgv(t, outcome.Commands[0], "git", "log")
+	assertArgv(t, outcome.Commands[1], "grep", "main")
+	assertArgv(t, outcome.Commands[2], "tail", "-1")
+
+	outcome = bashparser.Parse("git push --quiet |& cat")
+	if outcome.Status != ir.OutcomeOK || len(outcome.Commands) != 2 {
+		t.Fatalf("status/commands = %q/%d, want ok/2 (reason %q)", outcome.Status, len(outcome.Commands), outcome.Reason)
+	}
+	assertArgv(t, outcome.Commands[1], "cat")
+}
+
+func TestParseAllowsPureDupRedirects(t *testing.T) {
+	for _, input := range []string{
+		"git status 2>&1",
+		"git status >&1",
+		"git status 1>&2",
+		"git status 2>&-",
+		"git status 2<&1",
+		"git status 2>&1 | head -60",
+	} {
+		outcome := bashparser.Parse(input)
+		if outcome.Status != ir.OutcomeOK {
+			t.Fatalf("%q: status = %q, want ok (reason %q)", input, outcome.Status, outcome.Reason)
+		}
+	}
+}
+
+func TestParseOpaqueForNonDupRedirects(t *testing.T) {
+	cases := []struct {
+		input  string
+		reason string
+	}{
+		{"git status 2>&$x", "unsupported top-level construct: redirected_statement"},
+		{"git status 2>{fd}", "unsupported top-level construct: redirected_statement"},
+		{"git status &> /tmp/f", "unsupported top-level construct: redirected_statement"},
+		{"git log > /tmp/f | head -5", "unsupported top-level construct: redirected_statement"},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.input, func(t *testing.T) {
+			outcome := bashparser.Parse(testCase.input)
+			if outcome.Status != ir.OutcomeOpaque || outcome.Reason != testCase.reason {
+				t.Fatalf("status/reason = %q/%q, want opaque/%q", outcome.Status, outcome.Reason, testCase.reason)
+			}
+		})
+	}
+}
+
+func TestParseOpaqueForUnverifiablePipelineElements(t *testing.T) {
+	cases := []struct {
+		input  string
+		reason string
+	}{
+		{"$(date) | head -1", "unsupported construct in command: command_substitution"},
+		{"(git status) | head -1", "unsupported top-level construct: subshell"},
+		{"time git log | head -1", "unsupported top-level construct: time around a non-plain command"},
+		{"! git log | head -1", "unsupported top-level construct: negation"},
+		{"git log | head -1 &", "anonymous syntax node: &"},
+		{"git log | head -1 && echo done", "unsupported top-level construct: list"},
+		{"git log | export X=1", "unsupported top-level construct: declaration"},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.input, func(t *testing.T) {
+			outcome := bashparser.Parse(testCase.input)
+			if outcome.Status != ir.OutcomeOpaque || outcome.Reason != testCase.reason {
+				t.Fatalf("status/reason = %q/%q, want opaque/%q", outcome.Status, outcome.Reason, testCase.reason)
+			}
+		})
 	}
 }
 
@@ -198,12 +283,7 @@ func assertOKCommand(t *testing.T, outcome ir.ParseOutcome, want ...string) {
 
 func assertArgv(t *testing.T, command ir.SimpleCommand, want ...string) {
 	t.Helper()
-	if len(command.Argv) != len(want) {
+	if !slices.Equal(command.Argv, want) {
 		t.Fatalf("argv = %q, want %q", command.Argv, want)
-	}
-	for i, token := range command.Argv {
-		if token != want[i] {
-			t.Fatalf("argv = %q, want %q", command.Argv, want)
-		}
 	}
 }
