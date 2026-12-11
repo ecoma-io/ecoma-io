@@ -113,7 +113,7 @@ func checkMetadata(binaryPath string, tool manifest.Tool) *string {
 		problem := fmt.Sprintf("metadata artifact checksum %s != manifest checksum %s", metadata.ArtifactSha256, asset.SHA256)
 		return &problem
 	}
-	if current := sha256File(binaryPath); current != metadata.BinarySha256 {
+	if current, _ := hashFile(binaryPath); current != metadata.BinarySha256 {
 		problem := fmt.Sprintf("binary checksum %s != metadata checksum %s", current, metadata.BinarySha256)
 		return &problem
 	}

@@ -499,7 +499,7 @@ func runInstall(args []string) int {
 		{
 			label: "schemas",
 			fn: func() installOutcome {
-				return syncSchemasStep(context.Background(), m, workspaceRoot)
+				return syncSchemasStep(context.Background(), m, workspaceRoot, ci)
 			},
 		},
 		{
@@ -562,11 +562,12 @@ func ciEnabled() bool {
 	}
 }
 
-// syncSchemasStep chạy nhánh schema sync; entry stale (mạng lỗi và không có
-// bản cache nào) là lỗi để CI exit khác 0 — file .schemas cũ vẫn được giữ
-// nguyên cho lint offline.
-func syncSchemasStep(ctx context.Context, m *manifest.Manifest, workspaceRoot string) installOutcome {
-	result, err := schemas.Sync(ctx, m, workspaceRoot)
+// syncSchemasStep chạy nhánh schema sync; CI bật Revalidate (mọi lần chạy đều
+// hỏi server), cục bộ áp fresh-TTL bỏ qua mạng trên entry còn tươi. Entry
+// stale (mạng lỗi và không có bản cache nào) là lỗi để CI exit khác 0 — file
+// .schemas cũ vẫn được giữ nguyên cho lint offline.
+func syncSchemasStep(ctx context.Context, m *manifest.Manifest, workspaceRoot string, ci bool) installOutcome {
+	result, err := schemas.Sync(ctx, m, workspaceRoot, schemas.Options{Revalidate: ci})
 	if err != nil {
 		return installOutcome{err: err}
 	}

@@ -58,10 +58,14 @@ type Dirs struct {
 }
 
 // InstallMetadata là metadata lưu cạnh binary trong cache để cache hit phải
-// verify được.
+// verify được. BinarySize là kích thước binary lúc cài: cache hit cục bộ so
+// size thay vì đọc và hash lại cả binary; BinarySha256 vẫn được ghi làm bản
+// ghi gốc để verify sâu khi cần (thuật toán verify là metadata, không phải
+// runtime path).
 type InstallMetadata struct {
 	ArtifactSha256 string `json:"artifactSha256"`
 	BinarySha256   string `json:"binarySha256"`
+	BinarySize     int64  `json:"binarySize,omitempty"`
 	Version        string `json:"version"`
 }
 
@@ -228,7 +232,21 @@ func installBinary(ctx context.Context, name string, tool manifest.Tool, dirs Di
 	metadataPath := binaryPath + ".json"
 
 	result, err := lock.With(hostDir+".lock", func() (InstallResult, error) {
-		if validCacheEntry(binaryPath, metadataPath, tool, asset) {
+		metadata, valid := validCacheEntry(binaryPath, metadataPath, tool, asset)
+		if valid {
+			// Legacy entry không có BinarySize: sau khi SHA-256 đã xác nhận
+			// binary, nâng metadata lên bản ghi có size để lần warm kế theo
+			// fast-path stat.
+			if metadata.BinarySize == 0 {
+				info, statErr := os.Stat(binaryPath)
+				if statErr != nil {
+					return "", fmt.Errorf("stat %s: %w", binaryPath, statErr)
+				}
+				metadata.BinarySize = info.Size()
+				if err := writeJSON(metadataPath, metadata); err != nil {
+					return "", err
+				}
+			}
 			if err := linkBinary(binaryPath, linkPath); err != nil {
 				return "", err
 			}
@@ -246,9 +264,11 @@ func installBinary(ctx context.Context, name string, tool manifest.Tool, dirs Di
 		if err := verifyVersion(binaryPath, tool); err != nil {
 			return "", err
 		}
+		binarySha, binarySize := hashFile(binaryPath)
 		if err := writeJSON(metadataPath, InstallMetadata{
 			ArtifactSha256: asset.SHA256,
-			BinarySha256:   sha256File(binaryPath),
+			BinarySha256:   binarySha,
+			BinarySize:     binarySize,
 			Version:        tool.Version,
 		}); err != nil {
 			return "", err
@@ -350,21 +370,27 @@ func containsDotDot(path string) bool {
 
 // validCacheEntry: cache hit chỉ khi binary + metadata cùng khớp — metadata
 // version bằng manifest version, checksum artifact trong metadata bằng
-// checksum hiện tại của manifest, và checksum binary hiện tại bằng checksum
-// đã ghi trong metadata.
-func validCacheEntry(binaryPath, metadataPath string, tool manifest.Tool, asset manifest.Asset) bool {
+// checksum hiện tại của manifest, và binary hiện tại khớp bản ghi: so size
+// (kiểm cắt cụt/corruption ở mức stat, rẻ) khi metadata có BinarySize; legacy
+// metadata không có size thì fallback so SHA-256 toàn binary để entry cũ của
+// máy không phải tải lại. Trả metadata đọc được để caller nâng cấp legacy.
+func validCacheEntry(binaryPath, metadataPath string, tool manifest.Tool, asset manifest.Asset) (InstallMetadata, bool) {
 	info, err := os.Lstat(binaryPath)
 	if err != nil || !info.Mode().IsRegular() {
-		return false
+		return InstallMetadata{}, false
 	}
 	metadata, ok := readMetadata(metadataPath)
 	if !ok {
-		return false
+		return InstallMetadata{}, false
 	}
 	if metadata.Version != tool.Version || metadata.ArtifactSha256 != asset.SHA256 {
-		return false
+		return InstallMetadata{}, false
 	}
-	return sha256File(binaryPath) == metadata.BinarySha256
+	if metadata.BinarySize != 0 {
+		return metadata, metadata.BinarySize == info.Size()
+	}
+	sha, _ := hashFile(binaryPath)
+	return metadata, sha == metadata.BinarySha256
 }
 
 // healthyVenv: binary entry point tồn tại, metadata version khớp manifest và
@@ -523,15 +549,18 @@ func sha256Hex(contents []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func sha256File(path string) string {
+// hashFile đọc một lần, trả checksum SHA-256 và kích thước nội dung; lỗi đọc
+// trả checksum rỗng — caller chỉ dùng kết quả để so với metadata nên mất hit
+// thay vì hỏng cài.
+func hashFile(path string) (string, int64) {
 	// #nosec G304 -- Why: đường dẫn ghép từ cache root + tên tool pin trong
 	// manifest, không phải input người dùng. Safety: đọc-only, checksum chỉ
 	// dùng để so với metadata. Scope: helper đọc checksum duy nhất của package.
 	raw, err := os.ReadFile(path)
 	if err != nil {
-		return ""
+		return "", 0
 	}
-	return sha256Hex(raw)
+	return sha256Hex(raw), int64(len(raw))
 }
 
 // hostDirKey là thư mục con theo nền tảng trong cache; dùng HostKey với `/`

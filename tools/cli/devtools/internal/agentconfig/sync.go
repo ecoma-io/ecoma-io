@@ -45,20 +45,90 @@ func logf(format string, args ...any) {
 }
 
 // Sync đồng bộ cấu hình agent cho repository tại dir. Idempotent: chạy lại
-// không sinh thêm thay đổi nào. Skills sync theo từng đích tuần tự; agents
-// theo từng đích tuần tự — một đích hỏng để đích còn lại nguyên vẹn và lần
-// chạy kế tiếp tự hoà chính.
+// không sinh thêm thay đổi nào. Skills validate một lần cho mọi đích rồi sync
+// theo từng đích tuần tự; agents theo từng đích tuần tự — một đích hỏng để
+// đích còn lại nguyên vẹn và lần chạy kế tiếp tự hoà chính.
 func Sync(dir string) error {
 	repoRoot, err := gitRepoRoot(dir)
 	if err != nil {
 		return err
 	}
+	checker := newIgnoreChecker(repoRoot)
+	if err := validateSkills(dir, checker); err != nil {
+		return err
+	}
 	for _, t := range targets {
-		if err := syncSkills(dir, repoRoot, t.skills); err != nil {
+		if err := syncSkills(dir, checker, t.skills); err != nil {
 			return err
 		}
 	}
-	return syncAgents(dir, repoRoot)
+	return syncAgents(dir, checker)
+}
+
+// ignoreChecker hỏi git check-ignore theo lô cho nhiều path và nhớ kết quả
+// theo path tuyệt đối trong vòng đời một lần Sync: mỗi path được đúng một
+// spawn git trong lần chạy, mọi lần hỏi lại (target thứ hai, validate) chỉ
+// tra map.
+type ignoreChecker struct {
+	repoRoot string
+	mu       sync.Mutex
+	results  map[string]bool
+}
+
+func newIgnoreChecker(repoRoot string) *ignoreChecker {
+	return &ignoreChecker{repoRoot: repoRoot, results: map[string]bool{}}
+}
+
+// ignored trả trạng thái ignore của các path tuyệt đối; các path chưa biết
+// được gom vào đúng một spawn `git check-ignore -z` (exit 1 là không path nào
+// bị ignore, kết quả hợp lệ). Kết quả trả map path → ignored, gồm cả path đã
+// có trong cache.
+func (c *ignoreChecker) ignored(paths []string) (map[string]bool, error) {
+	result := make(map[string]bool, len(paths))
+	var unknown []string
+	c.mu.Lock()
+	for _, path := range paths {
+		if v, ok := c.results[path]; ok {
+			result[path] = v
+		} else {
+			unknown = append(unknown, path)
+		}
+	}
+	c.mu.Unlock()
+	if len(unknown) == 0 {
+		return result, nil
+	}
+
+	relByPath := make(map[string]string, len(unknown))
+	var stdin strings.Builder
+	for _, path := range unknown {
+		rel, err := filepath.Rel(c.repoRoot, path)
+		if err != nil {
+			return nil, fmt.Errorf("relativize %s against %s: %w", path, c.repoRoot, err)
+		}
+		rel = filepath.ToSlash(rel)
+		relByPath[rel] = path
+		stdin.WriteString(rel)
+		stdin.WriteByte(0)
+	}
+	out, code, runErr := gitrun.Exec(context.Background(), c.repoRoot, stdin.String(), "check-ignore", "--stdin", "-z")
+	if runErr != nil && code != 1 {
+		return nil, fmt.Errorf("git check-ignore failed: %w", runErr)
+	}
+	ignoredRels := make(map[string]bool)
+	for rel := range strings.SplitSeq(out, "\x00") {
+		if rel != "" {
+			ignoredRels[rel] = true
+		}
+	}
+	c.mu.Lock()
+	for rel, path := range relByPath {
+		v := ignoredRels[rel]
+		c.results[path] = v
+		result[path] = v
+	}
+	c.mu.Unlock()
+	return result, nil
 }
 
 // gitRepoRoot trả gốc repository chứa dir; nhớ theo dir.
@@ -89,27 +159,34 @@ func gitRepoRoot(dir string) (string, error) {
 	return root, nil
 }
 
-// isIgnored: git có bỏ qua path (tương đối so với gốc repo) hay không. Hợp
-// đồng ba ngả của check-ignore -q: 0 là bị bỏ qua, 1 là không, mọi kết cục
-// khác là lỗi thật — đọc nhầm thành "không bị bỏ qua" sẽ lặng lẽ quét cả
-// node_modules.
-func isIgnored(path, repoRoot string) (bool, error) {
-	rel, err := filepath.Rel(repoRoot, path)
+// filterEffective quét một thư mục nguồn, bỏ entry gitignored và symlink
+// (kèm thông báo); trạng thái ignore được hỏi theo lô qua checker.
+func filterEffective(sourceDir string, checker *ignoreChecker, sourceLabel, base string, sourceEntries []os.DirEntry) ([]sourceEntry, error) {
+	paths := make([]string, len(sourceEntries))
+	for i, entry := range sourceEntries {
+		paths[i] = filepath.Join(sourceDir, entry.Name())
+	}
+	ignored, err := checker.ignored(paths)
 	if err != nil {
-		return false, fmt.Errorf("relativize %s against %s: %w", path, repoRoot, err)
+		return nil, err
 	}
-	rel = filepath.ToSlash(rel)
-	if rel == "." {
-		return false, nil
+	var effective []sourceEntry
+	for _, entry := range sourceEntries {
+		sourcePath := filepath.Join(sourceDir, entry.Name())
+		if ignored[sourcePath] {
+			continue
+		}
+		rel := entry.Name()
+		if base != "" {
+			rel = base + "/" + entry.Name()
+		}
+		if entry.Type()&fs.ModeSymlink != 0 {
+			logf("skipped symlink %s/%s", sourceLabel, rel)
+			continue
+		}
+		effective = append(effective, sourceEntry{entry: entry, sourcePath: sourcePath, rel: rel})
 	}
-	_, code, runErr := gitrun.Exec(context.Background(), repoRoot, "", "check-ignore", "-q", "--", rel)
-	if runErr == nil {
-		return true, nil
-	}
-	if code == 1 {
-		return false, nil
-	}
-	return false, fmt.Errorf("git check-ignore failed for %s: %w", rel, runErr)
+	return effective, nil
 }
 
 // parallelCall chạy các fn song song, trả lỗi đầu tiên; các fn còn lại vẫn chạy
@@ -326,46 +403,6 @@ type sourceEntry struct {
 	rel        string
 }
 
-// filterEffective quét song song một thư mục nguồn, bỏ entry gitignored và
-// symlink (kèm thông báo); trả entry còn hiệu lực và lỗi đầu tiên.
-func filterEffective(sourceDir, repoRoot, sourceLabel, base string, sourceEntries []os.DirEntry) ([]sourceEntry, error) {
-	var (
-		mu        sync.Mutex
-		effective []sourceEntry
-		firstErr  error
-		once      sync.Once
-		wg        sync.WaitGroup
-	)
-	for _, entry := range sourceEntries {
-		wg.Add(1)
-		go func(entry os.DirEntry) {
-			defer wg.Done()
-			sourcePath := filepath.Join(sourceDir, entry.Name())
-			ignored, err := isIgnored(sourcePath, repoRoot)
-			if err != nil {
-				once.Do(func() { firstErr = err })
-				return
-			}
-			if ignored {
-				return
-			}
-			rel := entry.Name()
-			if base != "" {
-				rel = base + "/" + entry.Name()
-			}
-			if entry.Type()&fs.ModeSymlink != 0 {
-				logf("skipped symlink %s/%s", sourceLabel, rel)
-				return
-			}
-			mu.Lock()
-			effective = append(effective, sourceEntry{entry: entry, sourcePath: sourcePath, rel: rel})
-			mu.Unlock()
-		}(entry)
-	}
-	wg.Wait()
-	return effective, firstErr
-}
-
 // removeStale xoá song song các entry đích không còn ở nguồn.
 func removeStale(destDir, destRoot, labelRoot string, effectiveNames map[string]bool, destEntries []os.DirEntry) error {
 	var staleFns []func() error
@@ -391,7 +428,7 @@ func removeStale(destDir, destRoot, labelRoot string, effectiveNames map[string]
 
 // syncEntry đồng bộ một entry nguồn sang đích: đệ quy cho thư mục, copy cho
 // file thường.
-func syncEntry(e sourceEntry, destDir, destRoot, labelRoot, repoRoot, sourceLabel string) error {
+func syncEntry(e sourceEntry, destDir, destRoot, labelRoot string, checker *ignoreChecker, sourceLabel string) error {
 	destPath := filepath.Join(destDir, e.entry.Name())
 	if e.entry.IsDir() {
 		info, exists, statErr := lstatExists(destPath)
@@ -406,7 +443,7 @@ func syncEntry(e sourceEntry, destDir, destRoot, labelRoot, repoRoot, sourceLabe
 		if err := os.MkdirAll(destPath, 0o750); err != nil {
 			return fmt.Errorf("create dir %s: %w", destPath, err)
 		}
-		return mirror(e.sourcePath, destPath, destRoot, labelRoot, repoRoot, sourceLabel, e.rel)
+		return mirror(e.sourcePath, destPath, destRoot, labelRoot, checker, sourceLabel, e.rel)
 	}
 	if e.entry.Type().IsRegular() {
 		rel, relErr := filepath.Rel(labelRoot, destPath)
@@ -422,12 +459,12 @@ func syncEntry(e sourceEntry, destDir, destRoot, labelRoot, repoRoot, sourceLabe
 // file đổi, xoá entry không còn ở nguồn. Nguồn tôn trọng .gitignore; đích thì
 // không. Entry bị bỏ qua ở nguồn không tính là có mặt nên bản sao cũ của nó ở
 // đích bị dọn.
-func mirror(sourceDir, destDir, destRoot, labelRoot, repoRoot, sourceLabel, base string) error {
+func mirror(sourceDir, destDir, destRoot, labelRoot string, checker *ignoreChecker, sourceLabel, base string) error {
 	sourceEntries, err := os.ReadDir(sourceDir)
 	if err != nil {
 		return fmt.Errorf("read dir %s: %w", sourceDir, err)
 	}
-	effective, err := filterEffective(sourceDir, repoRoot, sourceLabel, base, sourceEntries)
+	effective, err := filterEffective(sourceDir, checker, sourceLabel, base, sourceEntries)
 	if err != nil {
 		return err
 	}
@@ -447,7 +484,7 @@ func mirror(sourceDir, destDir, destRoot, labelRoot, repoRoot, sourceLabel, base
 	var entryFns []func() error
 	for _, e := range effective {
 		entryFns = append(entryFns, func() error {
-			return syncEntry(e, destDir, destRoot, labelRoot, repoRoot, sourceLabel)
+			return syncEntry(e, destDir, destRoot, labelRoot, checker, sourceLabel)
 		})
 	}
 	return parallelCall(entryFns...)
@@ -457,38 +494,58 @@ func mirror(sourceDir, destDir, destRoot, labelRoot, repoRoot, sourceLabel, base
 // SKILL.md tồn tại, là file thường, không gitignored, frontmatter hợp lệ và
 // name khớp tên thư mục. Mirror copy nguyên văn nên một skill hỏng sẽ thành
 // skill mà loader bỏ qua im lặng — lỗi phải huỷ cả lần đồng bộ, và hàm chạy
-// trước khi đích bị đụng tới.
-func validateSkills(sourceDir, repoRoot string) error {
-	entries, err := os.ReadDir(sourceDir)
+// một lần trước khi đích bị đụng tới. Nguồn vắng mặt hoặc không phải thư mục
+// là việc của syncSkills (skip/error riêng), ở đây chỉ trả nil.
+func validateSkills(dir string, checker *ignoreChecker) error {
+	source, err := assertNoSymlinkPath(dir, ".agents", "skills")
 	if err != nil {
-		return fmt.Errorf("read dir %s: %w", sourceDir, err)
+		return err
+	}
+	sourceInfo, exists, err := lstatExists(source)
+	if err != nil {
+		return err
+	}
+	if !exists || !sourceInfo.IsDir() {
+		return nil
+	}
+	entries, err := os.ReadDir(source)
+	if err != nil {
+		return fmt.Errorf("read dir %s: %w", source, err)
+	}
+	var paths []string
+	var skillDirs []string
+	for _, entry := range entries {
+		// ReadDir dùng ngữ nghĩa Lstat: symlink trỏ vào thư mục có
+		// IsDir() == false, nên điều kiện này lọc cả symlink — thứ mirror
+		// cũng bỏ qua.
+		if !entry.IsDir() {
+			continue
+		}
+		skillDir := filepath.Join(source, entry.Name())
+		skillDirs = append(skillDirs, skillDir)
+		paths = append(paths, skillDir, filepath.Join(skillDir, "SKILL.md"))
+	}
+	ignored, err := checker.ignored(paths)
+	if err != nil {
+		return err
 	}
 	var fns []func() error
-	for _, entry := range entries {
+	for _, skillDir := range skillDirs {
 		fns = append(fns, func() error {
-			return validateSkillDir(entry, sourceDir, repoRoot)
+			return validateSkillDir(skillDir, ignored[skillDir], ignored[filepath.Join(skillDir, "SKILL.md")])
 		})
 	}
 	return parallelCall(fns...)
 }
 
-// validateSkillDir kiểm contract của một skill directory.
-func validateSkillDir(entry os.DirEntry, sourceDir, repoRoot string) error {
-	skillDir := filepath.Join(sourceDir, entry.Name())
-	ignored, err := isIgnored(skillDir, repoRoot)
-	if err != nil {
-		return err
-	}
-	if ignored {
+// validateSkillDir kiểm contract của một skill directory; trạng thái ignore
+// được truyền vào từ lô của validateSkills.
+func validateSkillDir(skillDir string, dirIgnored, skillMdIgnored bool) error {
+	if dirIgnored {
 		return nil
 	}
-	// ReadDir dùng ngữ nghĩa Lstat: symlink trỏ vào thư mục có
-	// IsDir() == false, nên điều kiện này lọc cả symlink — thứ mirror
-	// cũng bỏ qua.
-	if !entry.IsDir() {
-		return nil
-	}
-	label := skillsSourceLabel + "/" + entry.Name()
+	entryName := filepath.Base(skillDir)
+	label := skillsSourceLabel + "/" + entryName
 	skillMdLabel := label + "/SKILL.md"
 	skillMdPath := filepath.Join(skillDir, "SKILL.md")
 	info, exists, err := lstatExists(skillMdPath)
@@ -504,11 +561,7 @@ func validateSkillDir(entry os.DirEntry, sourceDir, repoRoot string) error {
 	if !info.Mode().IsRegular() {
 		return fmt.Errorf("%s must be a regular file", skillMdLabel)
 	}
-	ignored, err = isIgnored(skillMdPath, repoRoot)
-	if err != nil {
-		return err
-	}
-	if ignored {
+	if skillMdIgnored {
 		return fmt.Errorf("%s is gitignored; the mirrored skill would be missing its SKILL.md", skillMdLabel)
 	}
 	contents, err := readFileLabel(skillMdPath, skillMdLabel)
@@ -519,8 +572,8 @@ func validateSkillDir(entry os.DirEntry, sourceDir, repoRoot string) error {
 	if err != nil {
 		return err
 	}
-	if skill.Name != entry.Name() {
-		return fmt.Errorf("%s: \"name\" must match the directory name (%q), got %q", label, entry.Name(), skill.Name)
+	if skill.Name != entryName {
+		return fmt.Errorf("%s: \"name\" must match the directory name (%q), got %q", label, entryName, skill.Name)
 	}
 	return nil
 }
@@ -551,8 +604,9 @@ func ensureDestDir(dir, destRel string, label string) (string, error) {
 
 // syncSkills đồng bộ `.agents/skills` sang destLabel ("a/b"). Nguồn thiếu thì
 // bỏ qua kèm thông báo và giữ nguyên đích; nguồn tồn tại (kể cả rỗng) thì đích
-// được đồng bộ thành bản sao đúng sau khi mọi skill đã validate.
-func syncSkills(dir, repoRoot, destLabel string) error {
+// được đồng bộ thành bản sao đúng sau khi mọi skill đã validate (validateSkills
+// đã chạy chung cho mọi đích trong Sync).
+func syncSkills(dir string, checker *ignoreChecker, destLabel string) error {
 	source, err := assertNoSymlinkPath(dir, ".agents", "skills")
 	if err != nil {
 		return err
@@ -568,14 +622,11 @@ func syncSkills(dir, repoRoot, destLabel string) error {
 	if !sourceInfo.IsDir() {
 		return fmt.Errorf("%s is not a directory: %s", skillsSourceLabel, source)
 	}
-	if err := validateSkills(source, repoRoot); err != nil {
-		return err
-	}
 	dest, err := ensureDestDir(dir, destLabel, destLabel)
 	if err != nil {
 		return err
 	}
-	return mirror(source, dest, dest, dir, repoRoot, skillsSourceLabel, "")
+	return mirror(source, dest, dest, dir, checker, skillsSourceLabel, "")
 }
 
 // parsedAgent là một định nghĩa agent đã validate kèm tên.
@@ -587,7 +638,7 @@ type parsedAgent struct {
 // readAgents đọc và validate mọi định nghĩa subagent trong `.agents/agents`.
 // Trả nil khi thư mục nguồn vắng mặt — khác với rỗng: nguồn rỗng hợp lệ dọn
 // sạch đích, nguồn vắng mặt giữ nguyên đích.
-func readAgents(sourceDir, repoRoot string) ([]parsedAgent, error) {
+func readAgents(sourceDir string, checker *ignoreChecker) ([]parsedAgent, error) {
 	sourceInfo, exists, err := lstatExists(sourceDir)
 	if err != nil {
 		return nil, err
@@ -602,6 +653,14 @@ func readAgents(sourceDir, repoRoot string) ([]parsedAgent, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read dir %s: %w", sourceDir, err)
 	}
+	paths := make([]string, len(entries))
+	for i, entry := range entries {
+		paths[i] = filepath.Join(sourceDir, entry.Name())
+	}
+	ignored, err := checker.ignored(paths)
+	if err != nil {
+		return nil, err
+	}
 	var (
 		mu       sync.Mutex
 		parsed   = []parsedAgent{}
@@ -609,11 +668,11 @@ func readAgents(sourceDir, repoRoot string) ([]parsedAgent, error) {
 		once     sync.Once
 		wg       sync.WaitGroup
 	)
-	for _, entry := range entries {
+	for i, entry := range entries {
 		wg.Add(1)
-		go func(entry os.DirEntry) {
+		go func(entry os.DirEntry, ignored bool) {
 			defer wg.Done()
-			agent, skip, err := parseAgentEntry(entry, sourceDir, repoRoot)
+			agent, skip, err := parseAgentEntry(entry, sourceDir, ignored)
 			if err != nil {
 				once.Do(func() { firstErr = err })
 				return
@@ -624,7 +683,7 @@ func readAgents(sourceDir, repoRoot string) ([]parsedAgent, error) {
 			mu.Lock()
 			parsed = append(parsed, agent)
 			mu.Unlock()
-		}(entry)
+		}(entry, ignored[paths[i]])
 	}
 	wg.Wait()
 	if firstErr != nil {
@@ -636,12 +695,8 @@ func readAgents(sourceDir, repoRoot string) ([]parsedAgent, error) {
 // parseAgentEntry đọc và validate một entry nguồn `.agents/agents`. skip=true
 // là bỏ qua hợp lệ (ignored, symlink, không phải .md); err khác nil là lỗi thật
 // của lần đồng bộ.
-func parseAgentEntry(entry os.DirEntry, sourceDir, repoRoot string) (parsed parsedAgent, skip bool, err error) {
+func parseAgentEntry(entry os.DirEntry, sourceDir string, ignored bool) (parsed parsedAgent, skip bool, err error) {
 	sourcePath := filepath.Join(sourceDir, entry.Name())
-	ignored, err := isIgnored(sourcePath, repoRoot)
-	if err != nil {
-		return parsedAgent{}, false, err
-	}
 	if ignored {
 		return parsedAgent{}, true, nil
 	}
@@ -675,12 +730,12 @@ func parseAgentEntry(entry os.DirEntry, sourceDir, repoRoot string) (parsed pars
 
 // syncAgents sinh định nghĩa subagent cho mọi đích. Đích là bản sao đúng của
 // nguồn: file không còn ở nguồn bị xoá. Nguồn vắng mặt thì mọi đích giữ nguyên.
-func syncAgents(dir, repoRoot string) error {
+func syncAgents(dir string, checker *ignoreChecker) error {
 	source, err := assertNoSymlinkPath(dir, ".agents", "agents")
 	if err != nil {
 		return err
 	}
-	agents, err := readAgents(source, repoRoot)
+	agents, err := readAgents(source, checker)
 	if err != nil {
 		return err
 	}
