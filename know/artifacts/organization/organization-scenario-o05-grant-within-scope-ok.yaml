@@ -1,0 +1,27 @@
+id: organization:scenario:o05-grant-within-scope-ok
+kind: scenario
+title: o05-grant-within-scope-ok
+context: organization
+status: approved
+summary: "Manager cấp quyền mình đang có: thành công."
+relations:
+  - type: exercises
+    target: organization:term:management-scope
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:invariant:g2-grant-within-scope
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

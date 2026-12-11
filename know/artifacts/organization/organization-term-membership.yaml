@@ -2,7 +2,8 @@ id: organization:term:membership
 kind: term
 title: membership
 context: organization
-status: approved
+status: superseded
+supersededBy: organization:term:membership-v2
 summary: Quan hệ user ∈ ORG với vai trò owner/member.
 relations: []
 sourceMappings: []

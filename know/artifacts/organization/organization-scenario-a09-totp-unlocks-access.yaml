@@ -1,0 +1,33 @@
+id: organization:scenario:a09-totp-unlocks-access
+kind: scenario
+title: a09-totp-unlocks-access
+context: organization
+status: approved
+summary: "Member kích hoạt TOTP: truy cập ORG mở, authentication-level đạt hai yếu tố."
+relations:
+  - type: exercises
+    target: organization:term:two-factor-mandate
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: credential:term:totp-secret
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: session:term:authentication-level
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

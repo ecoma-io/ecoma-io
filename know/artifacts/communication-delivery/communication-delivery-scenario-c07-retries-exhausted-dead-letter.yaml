@@ -1,0 +1,22 @@
+id: communication-delivery:scenario:c07-retries-exhausted-dead-letter
+kind: scenario
+title: c07-retries-exhausted-dead-letter
+context: communication-delivery
+status: approved
+summary: "Hết retry: delivery dead-lettered — trạng thái kết thúc rõ ràng, không
+  mất dấu."
+relations:
+  - type: exercises
+    target: communication-delivery:term:delivery-attempt-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

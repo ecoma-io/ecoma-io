@@ -1,0 +1,22 @@
+id: evidence-management:command:retain-evidence
+kind: command
+title: retain-evidence
+context: evidence-management
+status: approved
+summary: Nhận sealed segment từ audit-trail (AR-06) kèm retention class + anchor
+  digest → tạo evidence artifact trong store.
+relations:
+  - type: targets
+    target: evidence-management:aggregate:evidence-store
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

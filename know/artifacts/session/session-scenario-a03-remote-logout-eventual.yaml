@@ -1,0 +1,29 @@
+id: session:scenario:a03-remote-logout-eventual
+kind: scenario
+title: a03-remote-logout-eventual
+context: session
+status: approved
+summary: "Remote logout session khác: session hết hiệu lực trong cửa sổ
+  eventual; UI có thể tạm hiển thị còn sống — best-effort, không cam kết tức
+  thời."
+relations:
+  - type: exercises
+    target: session:term:remote-logout
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: session:architecture-decision:remote-logout-best-effort
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,15 @@
+id: authentication:domain-event:challenge-exhausted
+kind: domain-event
+title: challenge-exhausted
+context: authentication
+status: approved
+summary: Challenge chạm trần attempt sai — chuyển exhausted, mọi verify sau bị từ chối.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,15 @@
+id: consent-evidence:domain-event:consent-artifact-appended
+kind: domain-event
+title: consent-artifact-appended
+context: consent-evidence
+status: approved
+summary: Một artifact bằng chứng consent được append — append-only, không mutate.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

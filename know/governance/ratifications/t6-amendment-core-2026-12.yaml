@@ -1,0 +1,60 @@
+name: t6-amendment-core-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t6:amendment-core-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T08:19:33.547Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - authentication:architecture-decision:token-architecture
+  - organization:architecture-decision:break-glass-succession
+  - message-composition:architecture-decision:consent-gate-two-layer
+  - audit-trail:architecture-decision:chain-anchoring
+  - audit-trail:architecture-decision:retention-erasure
+  - communication-delivery:architecture-decision:suppression-model
+  - session:architecture-decision:remote-logout-best-effort-v2
+  - authentication:invariant:c1-challenge-single-use
+  - authentication:invariant:c2-challenge-expiry
+  - authentication:invariant:c3-challenge-attempt-ceiling
+  - authentication:invariant:c4-challenge-resend-cooldown
+  - session:invariant:s1-refresh-reuse-revokes-family
+  - communication-delivery:invariant:d1-dispatch-consent-check
+  - audit-trail:invariant:a4-segment-anchor
+  - message-composition:invariant:m1-v2-consent-gate-compose-time
+  - authentication:domain-event:challenge-issued
+  - authentication:domain-event:challenge-consumed
+  - authentication:domain-event:challenge-exhausted
+  - authentication:domain-event:impossible-travel-detected
+  - organization:domain-event:invitation-sent
+  - organization:domain-event:invitation-revoked
+  - consent-management:domain-event:consent-granted
+  - consent-management:domain-event:consent-withdrawn
+  - consent-evidence:domain-event:consent-artifact-appended
+  - communication-preferences:domain-event:preference-changed
+  - communication-delivery:domain-event:suppression-entry-added
+  - communication-delivery:domain-event:suppression-entry-removed
+  - identity:domain-event:account-suspended
+  - authentication:aggregate:challenge
+  - authentication:aggregate:risk-signal
+  - consent-management:aggregate:consent-record
+  - consent-evidence:aggregate:consent-artifact
+  - communication-preferences:aggregate:preference
+  - communication-delivery:aggregate:suppression-list
+  - organization:business-rule:tuple-projection
+  - session:business-rule:org-membership-revocation
+  - communication-delivery:business-rule:bounce-suppression
+  - authentication:business-rule:suspension-cascade
+  - message-composition:business-rule:type-registry-governance
+  - authentication:scenario:ch01-wrong-otp-rejected
+  - authentication:scenario:ch02-expired-otp-rejected
+  - authentication:scenario:ch03-replayed-otp-single-use
+  - authentication:scenario:ch04-attempts-exhausted-lockout
+  - authentication:scenario:ch05-impossible-travel-confirm-revoke
+  - organization:scenario:o14-mandate-flip-step-up-no-logout
+  - organization:scenario:o15-owner-frozen-break-glass
+  - message-composition:scenario:c08-otp-passes-suppression
+  - message-composition:scenario:c09-complaint-no-suppress-transactional
+  - consent-management:scenario:w01-withdrawal-mid-flight-blocked-at-dispatch
+  - session:scenario:a10-member-removed-sessions-revoked
+  - communication-delivery:scenario:c10-stale-otp-no-redrive
+  - communication-delivery:scenario:c11-suppression-removed-restores

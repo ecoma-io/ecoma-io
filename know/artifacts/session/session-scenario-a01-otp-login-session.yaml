@@ -1,0 +1,28 @@
+id: session:scenario:a01-otp-login-session
+kind: scenario
+title: a01-otp-login-session
+context: session
+status: approved
+summary: "Login email OTP đúng: session tạo; hiển thị city/country lần cuối,
+  hoặc Unknown khi không suy luận được từ IP."
+relations:
+  - type: exercises
+    target: session:term:session-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:term:otp
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

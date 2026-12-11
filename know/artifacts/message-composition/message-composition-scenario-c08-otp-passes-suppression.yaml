@@ -1,0 +1,22 @@
+id: message-composition:scenario:c08-otp-passes-suppression
+kind: scenario
+title: c08-otp-passes-suppression
+context: message-composition
+status: approved
+summary: Recipient nằm trong suppression vì complaint cũ nhưng OTP là class S —
+  miễn complaint-suppression, OTP vẫn đi.
+relations:
+  - type: exercises
+    target: communication-delivery:architecture-decision:suppression-model
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

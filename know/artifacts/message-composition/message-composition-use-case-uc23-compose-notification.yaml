@@ -1,0 +1,22 @@
+id: message-composition:use-case:uc23-compose-notification
+kind: use-case
+title: uc23-compose-notification
+context: message-composition
+status: approved
+summary: "Use case xử lý lệnh compose-notification: boundary gates + transaction
+  + dispatch event."
+relations:
+  - type: handles
+    target: message-composition:command:compose-notification
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

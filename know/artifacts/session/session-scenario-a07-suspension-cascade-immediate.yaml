@@ -1,0 +1,34 @@
+id: session:scenario:a07-suspension-cascade-immediate
+kind: scenario
+title: a07-suspension-cascade-immediate
+context: session
+status: approved
+summary: "Account bị suspension: cascade revoke toàn bộ session tức thời (F-63)
+  — đường revoke tuân thủ khác đường user remote-logout eventual."
+relations:
+  - type: exercises
+    target: session:term:session-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: session:architecture-decision:remote-logout-best-effort
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:business-rule:suspension-cascade
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

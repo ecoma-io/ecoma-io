@@ -1,0 +1,16 @@
+id: authorization:term:authorization-model
+kind: term
+title: authorization-model
+context: authorization
+status: approved
+summary: Mô hình authorization của một domain — tập quan hệ và quyền định nghĩa
+  theo nghiệp vụ; domain sở hữu và tiến hóa riêng (Federated Ownership).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

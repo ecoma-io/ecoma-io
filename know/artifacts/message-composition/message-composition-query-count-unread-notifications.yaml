@@ -1,0 +1,15 @@
+id: message-composition:query:count-unread-notifications
+kind: query
+title: count-unread-notifications
+context: message-composition
+status: approved
+summary: Số thông báo chưa đọc của subject — badge inbox.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

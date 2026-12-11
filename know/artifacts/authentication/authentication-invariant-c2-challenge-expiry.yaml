@@ -1,0 +1,22 @@
+id: authentication:invariant:c2-challenge-expiry
+kind: invariant
+title: challenge-expiry
+context: authentication
+status: approved
+summary: Challenge quá TTL (5 phút) bị từ chối verify bất kể OTP đúng; trạng
+  thái expired chốt tại challenge aggregate.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Challenge quá TTL (5 phút) bị từ chối verify bất kể OTP đúng; trạng
+    thái expired chốt tại challenge aggregate.
+  scope: Một challenge aggregate.
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

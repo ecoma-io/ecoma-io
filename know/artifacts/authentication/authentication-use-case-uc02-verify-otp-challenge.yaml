@@ -1,0 +1,22 @@
+id: authentication:use-case:uc02-verify-otp-challenge
+kind: use-case
+title: uc02-verify-otp-challenge
+context: authentication
+status: approved
+summary: "Use case xử lý lệnh verify-otp-challenge: boundary gates + transaction
+  + dispatch event."
+relations:
+  - type: handles
+    target: authentication:command:verify-otp-challenge
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

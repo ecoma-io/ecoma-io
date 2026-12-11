@@ -1,0 +1,15 @@
+id: communication-delivery:query:get-delivery-status
+kind: query
+title: get-delivery-status
+context: communication-delivery
+status: approved
+summary: Trạng thái một delivery kèm lịch sử attempts — cho tracking và triage.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

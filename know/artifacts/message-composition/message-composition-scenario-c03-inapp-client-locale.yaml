@@ -1,0 +1,22 @@
+id: message-composition:scenario:c03-inapp-client-locale
+kind: scenario
+title: c03-inapp-client-locale
+context: message-composition
+status: approved
+summary: "In-app notification: payload locale-agnostic; client tự render theo
+  ngôn ngữ user chọn."
+relations:
+  - type: exercises
+    target: message-composition:architecture-decision:locale-support-split
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

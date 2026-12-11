@@ -1,0 +1,15 @@
+id: organization:domain-event:member-joined
+kind: domain-event
+title: member-joined
+context: organization
+status: approved
+summary: Một account trở thành member của ORG qua invitation được chấp nhận.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

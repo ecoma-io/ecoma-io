@@ -1,0 +1,23 @@
+id: authorization:term:relation-tuple-v2
+kind: term
+title: relation-tuple-v2
+context: authorization
+status: approved
+summary: Tuple quan hệ Zanzibar-compatible (object#relation@user) — vòng đời
+  nghiệp vụ tạo/sửa/xóa do domain sở hữu object; authorization cung cấp lưu trữ
+  và check nhất quán.
+relations:
+  - type: replaces
+    target: authorization:term:relation-tuple
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

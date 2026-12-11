@@ -1,0 +1,24 @@
+id: audit-trail:invariant:a3-chain-detects-tamper
+kind: invariant
+title: chain-detects-tamper
+context: audit-trail
+status: approved
+summary: Chỉnh sửa hoặc xóa bất kỳ audit-record nào giữa chuỗi đều làm
+  verify-audit-chain fail đúng tại vị trí bị tác động.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Chỉnh sửa hoặc xóa bất kỳ audit-record nào giữa chuỗi đều làm
+    verify-audit-chain fail đúng tại vị trí bị tác động.
+  scope: Một audit-chain.
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Verify job recompute hash chain định kỳ hoặc on-demand; mismatch đầu
+    tiên được báo kèm vị trí.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

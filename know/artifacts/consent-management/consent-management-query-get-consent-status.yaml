@@ -1,0 +1,23 @@
+id: consent-management:query:get-consent-status
+kind: query
+title: get-consent-status
+context: consent-management
+status: approved
+summary: "Trạng thái consent hiệu lực theo (subject, purpose): effective |
+  withdrawn | never-asked, kèm tham chiếu artifact — nguồn cho consent-check
+  port của dispatch gate d1."
+relations:
+  - type: exercises
+    target: communication-delivery:invariant:d1-dispatch-consent-check
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

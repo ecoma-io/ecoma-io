@@ -1,0 +1,16 @@
+id: audit-trail:term:subject
+kind: term
+title: subject
+context: audit-trail
+status: approved
+summary: Đối tượng bị tác động của hành động — tham chiếu semantic id (org,
+  account, instance, claim…), không chứa dữ liệu định danh cá nhân thô.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

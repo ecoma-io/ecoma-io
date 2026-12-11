@@ -1,0 +1,28 @@
+id: authentication:scenario:a06-geo-unknown-skip
+kind: scenario
+title: a06-geo-unknown-skip
+context: authentication
+status: approved
+summary: "Một phía có geo Unknown: không phát impossible-travel — thiếu dữ liệu,
+  không đoán."
+relations:
+  - type: exercises
+    target: authentication:term:impossible-travel
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:invariant:t1-impossible-travel-eventual
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

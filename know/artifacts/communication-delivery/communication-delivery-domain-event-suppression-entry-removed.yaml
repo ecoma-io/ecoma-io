@@ -1,0 +1,16 @@
+id: communication-delivery:domain-event:suppression-entry-removed
+kind: domain-event
+title: suppression-entry-removed
+context: communication-delivery
+status: approved
+summary: Entry suppression được gỡ (sửa lỗi địa chỉ, user yêu cầu lại) — gửi
+  tiếp được restore.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

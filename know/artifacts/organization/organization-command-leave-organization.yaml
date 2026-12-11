@@ -1,0 +1,21 @@
+id: organization:command:leave-organization
+kind: command
+title: leave-organization
+context: organization
+status: approved
+summary: Member tự rời ORG không cần duyệt (g4 chặn Owner cuối).
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

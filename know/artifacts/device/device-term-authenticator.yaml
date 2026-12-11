@@ -1,0 +1,16 @@
+id: device:term:authenticator
+kind: term
+title: authenticator
+context: device
+status: approved
+summary: WebAuthn authenticator cư trú trên một device — nơi passkey sống; một
+  device có thể giữ nhiều authenticator.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

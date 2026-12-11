@@ -1,0 +1,15 @@
+id: communication-preferences:domain-event:preference-changed
+kind: domain-event
+title: preference-changed
+context: communication-preferences
+status: approved
+summary: Subject đổi opt-in/opt-out cho một class O/M theo channel.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

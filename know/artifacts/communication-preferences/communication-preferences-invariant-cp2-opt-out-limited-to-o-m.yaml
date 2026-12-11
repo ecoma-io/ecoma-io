@@ -1,0 +1,24 @@
+id: communication-preferences:invariant:cp2-opt-out-limited-to-o-m
+kind: invariant
+title: opt-out-limited-to-o-m
+context: communication-preferences
+status: approved
+summary: Lệnh thay đổi preference chỉ chấp nhận opt-out cho class O và M; class
+  S (an toàn-pháp lý) và T (giao dịch) không bao giờ được tắt — đường ghi từ
+  chối trước khi persist.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Lệnh thay đổi preference chỉ chấp nhận opt-out cho class O và M;
+    class S (an toàn-pháp lý) và T (giao dịch) không bao giờ được tắt — đường
+    ghi từ chối trước khi persist.
+  scope: Một bản ghi preference của một subject cho một cặp (class, channel).
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

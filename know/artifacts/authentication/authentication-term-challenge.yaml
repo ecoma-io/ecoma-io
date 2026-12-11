@@ -2,7 +2,8 @@ id: authentication:term:challenge
 kind: term
 title: challenge
 context: authentication
-status: approved
+status: superseded
+supersededBy: authentication:term:challenge-v2
 summary: "Lượt xác thực passwordless: OTP/passkey; OTP chứng minh kiểm soát
   email (F-60)."
 relations: []

@@ -1,0 +1,22 @@
+id: identity:command:suspend-account
+kind: command
+title: suspend-account
+context: identity
+status: approved
+summary: Khóa tài khoản (platform authority, audited, bắt buộc lý do) — phát
+  account-suspended, cascade revoke session tức thời qua policy.
+relations:
+  - type: targets
+    target: identity:aggregate:account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

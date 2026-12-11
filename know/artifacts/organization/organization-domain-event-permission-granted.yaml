@@ -1,0 +1,15 @@
+id: organization:domain-event:permission-granted
+kind: domain-event
+title: permission-granted
+context: organization
+status: approved
+summary: Một permission được cấp cho membership trong phạm vi permissions của người cấp.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

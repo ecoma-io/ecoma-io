@@ -1,0 +1,22 @@
+id: federation:term:federation-link-v2
+kind: term
+title: federation-link-v2
+context: federation
+status: approved
+summary: Liên kết identity với external-identity qua OIDC/OAuth2/JWKS (F-59) —
+  dùng chuẩn, không tự chế.
+relations:
+  - type: replaces
+    target: federation:term:federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

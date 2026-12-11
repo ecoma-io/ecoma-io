@@ -1,0 +1,22 @@
+id: session:scenario:a10-member-removed-sessions-revoked
+kind: scenario
+title: a10-member-removed-sessions-revoked
+context: session
+status: approved
+summary: Member bị remove khỏi ORG → policy revoke các session đang mở theo ORG
+  đó — không còn quyền rác trong session cũ.
+relations:
+  - type: exercises
+    target: session:business-rule:org-membership-revocation
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

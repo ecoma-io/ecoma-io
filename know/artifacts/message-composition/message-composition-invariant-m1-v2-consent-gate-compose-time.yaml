@@ -1,0 +1,34 @@
+id: message-composition:invariant:m1-v2-consent-gate-compose-time
+kind: invariant
+title: consent-gate-compose-time
+context: message-composition
+status: approved
+summary: Notification-type yêu cầu consent chỉ được tạo delivery khi subject có
+  consent effective cho purpose tương ứng TẠI THỜI ĐIỂM COMPOSE — check
+  fail-closed qua port; guarantee chỉ áp cho thời điểm compose, cửa sổ
+  compose→dispatch được đóng bởi d1-dispatch-consent-check ở
+  communication-delivery.
+relations:
+  - type: replaces
+    target: message-composition:invariant:m1-consent-gate
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+invariant:
+  statement: Notification-type yêu cầu consent chỉ được tạo delivery khi subject
+    có consent effective cho purpose tương ứng TẠI THỜI ĐIỂM COMPOSE — check
+    fail-closed qua port; guarantee chỉ áp cho thời điểm compose, cửa sổ
+    compose→dispatch được đóng bởi d1-dispatch-consent-check ở
+    communication-delivery.
+  scope: Một notification request tại thời điểm compose.
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

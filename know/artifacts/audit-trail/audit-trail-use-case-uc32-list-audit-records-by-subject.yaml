@@ -1,0 +1,22 @@
+id: audit-trail:use-case:uc32-list-audit-records-by-subject
+kind: use-case
+title: uc32-list-audit-records-by-subject
+context: audit-trail
+status: approved
+summary: "Use case xử lý lệnh list-audit-records-by-subject: boundary gates + tự
+  ghi audit-record về hành động đọc (a2)."
+relations:
+  - type: handles
+    target: audit-trail:query:list-audit-records-by-subject
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

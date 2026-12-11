@@ -1,0 +1,16 @@
+id: audit-trail:domain-event:segment-expired
+kind: domain-event
+title: segment-expired
+context: audit-trail
+status: approved
+summary: Sealed segment thuần class đã quá hạn retention được expire khỏi kho
+  hoạt động — lịch sử chain vẫn giữ mốc expire.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

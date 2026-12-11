@@ -1,0 +1,16 @@
+id: organization:domain-event:permission-revoked
+kind: domain-event
+title: permission-revoked
+context: organization
+status: approved
+summary: Một permission bị thu hồi khỏi membership; không cascade các grant do
+  người bị thu hồi đã cấp trước đó.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

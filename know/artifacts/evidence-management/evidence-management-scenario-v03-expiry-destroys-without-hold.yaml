@@ -1,0 +1,25 @@
+id: evidence-management:scenario:v03-expiry-destroys-without-hold
+kind: scenario
+title: v03-expiry-destroys-without-hold
+context: evidence-management
+status: approved
+summary: Log evidence class other hết 3 tháng, không hold → expire-evidence
+  destroy; destroy sớm (chưa quá hạn) bị từ chối (e2).
+relations:
+  - type: exercises
+    target: evidence-management:invariant:e2-destroy-only-after-expiry
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: evidence-management:aggregate:evidence-store
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,15 @@
+id: audit-trail:domain-event:audit-record-appended
+kind: domain-event
+title: audit-record-appended
+context: audit-trail
+status: approved
+summary: Một audit-record được append vào chain — idempotent theo eventId.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

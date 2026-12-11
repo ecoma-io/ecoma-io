@@ -1,0 +1,22 @@
+id: authorization:term:permission-v2
+kind: term
+title: permission-v2
+context: authorization
+status: approved
+summary: Quyền được quyết bởi check trên đồ thị relation tuples, diễn giải theo
+  authorization-schema của context sở hữu.
+relations:
+  - type: replaces
+    target: authorization:term:permission
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

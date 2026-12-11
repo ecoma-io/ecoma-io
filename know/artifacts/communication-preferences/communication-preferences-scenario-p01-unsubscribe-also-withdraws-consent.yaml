@@ -1,0 +1,23 @@
+id: communication-preferences:scenario:p01-unsubscribe-also-withdraws-consent
+kind: scenario
+title: p01-unsubscribe-also-withdraws-consent
+context: communication-preferences
+status: approved
+summary: Minh bấm Hủy nhận khuyến mãi một click → preference class M tắt +
+  consent marketing withdrawn cùng lúc — trạng thái tin nhắn và pháp lý khớp
+  nhau.
+relations:
+  - type: exercises
+    target: communication-preferences:architecture-decision:one-click-preference-and-consent
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

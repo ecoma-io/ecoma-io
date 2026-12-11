@@ -1,0 +1,16 @@
+id: organization:domain-event:owner-transferred
+kind: domain-event
+title: owner-transferred
+context: organization
+status: approved
+summary: Quyền Owner chuyển cho một member khác trong ORG — atomic; sau event
+  ORG vẫn đúng một Owner.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

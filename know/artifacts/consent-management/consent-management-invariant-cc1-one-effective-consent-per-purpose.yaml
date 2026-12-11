@@ -1,0 +1,24 @@
+id: consent-management:invariant:cc1-one-effective-consent-per-purpose
+kind: invariant
+title: one-effective-consent-per-purpose
+context: consent-management
+status: approved
+summary: Một subject có tối đa một consent effective cho một purpose tại mọi
+  thời điểm; re-consent đóng chu kỳ cũ mở chu kỳ mới — partial unique (subject,
+  purpose) WHERE status=effective.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Một subject có tối đa một consent effective cho một purpose tại mọi
+    thời điểm; grant mới khi còn hiệu lực là re-consent đóng chu kỳ cũ — partial
+    unique (subject, purpose) WHERE status=effective làm backstop.
+  scope: Một consent-record của một subject cho một purpose.
+  guarantee: transactional
+  enforcement: database-constraint
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

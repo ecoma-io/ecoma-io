@@ -1,0 +1,16 @@
+id: evidence-management:domain-event:evidence-expired
+kind: domain-event
+title: evidence-expired
+context: evidence-management
+status: approved
+summary: "Evidence artifact quá hạn retention, không hold — đã bị destroy theo
+  lịch (gap 7A: destroy ngay, không archive thêm)."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

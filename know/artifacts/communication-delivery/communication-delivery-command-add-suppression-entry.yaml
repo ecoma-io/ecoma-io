@@ -1,0 +1,22 @@
+id: communication-delivery:command:add-suppression-entry
+kind: command
+title: add-suppression-entry
+context: communication-delivery
+status: approved
+summary: Thêm suppression entry — nguồn bounce/complaint (chỉ class O/M) hoặc
+  opt-out; internal policy hoặc ops.
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:suppression-list
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

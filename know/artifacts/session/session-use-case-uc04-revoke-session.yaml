@@ -1,0 +1,22 @@
+id: session:use-case:uc04-revoke-session
+kind: use-case
+title: uc04-revoke-session
+context: session
+status: approved
+summary: "Use case xử lý lệnh revoke-session: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: session:command:revoke-session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

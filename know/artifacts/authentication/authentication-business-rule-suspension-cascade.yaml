@@ -1,0 +1,28 @@
+id: authentication:business-rule:suspension-cascade
+kind: business-rule
+title: Account suspended → cascade revoke tức thời
+context: authentication
+status: approved
+summary: account-suspended → revoke tất cả session + ghi not-before vào
+  credential states; enforcement tức thời tại chỗ validate theo F-63.
+relations:
+  - type: reacts-to
+    target: identity:domain-event:account-suspended
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: session:command:revoke-all-sessions
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

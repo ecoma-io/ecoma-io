@@ -1,0 +1,34 @@
+id: ecoma:hot-spot:iam-context-set
+kind: hot-spot
+title: Dàn context thực chất của subdomain iam theo định nghĩa 5 trách nhiệm
+context: ecoma
+status: approved
+summary: "Định nghĩa mới của expert (2026-12-11): IAM quản lý Identity,
+  Authentication, Credential, Organization, Identity Federation — device và
+  session chưa được nêu; cần checkpoint strategic xem lại implements edges."
+relations:
+  - type: documents
+    target: ecoma:subdomain:iam
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+hotSpot:
+  question: Theo định nghĩa "IAM quản lý Identity, Authentication, Credential,
+    Organization và Identity Federation" — device và session giữ vị trí bounded
+    context của iam subdomain, hay là cơ chế nội bộ của authentication (và
+    authorization đã là mối quan tâm toàn hệ thống với Zanzibar)?
+  owner: John Martin
+  evidenceNeeded: Checkpoint strategic-domain-design xem lại boundary — so sánh
+    cluster ngôn ngữ và change cadence của device/session với authentication
+    trước khi quyết supersession của implements edges.
+  blocks: Strategic supersession của implements edges (nếu có thay đổi); không
+    block T1/T2 tactical hiện tại.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

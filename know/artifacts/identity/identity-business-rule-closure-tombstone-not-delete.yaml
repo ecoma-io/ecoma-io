@@ -1,0 +1,22 @@
+id: identity:business-rule:closure-tombstone-not-delete
+kind: business-rule
+title: Closure là tombstone, không xóa dữ liệu
+context: identity
+status: approved
+summary: Đóng account chỉ đánh dấu tombstone — không tồn tại đường xóa dữ liệu;
+  xóa dữ liệu cá nhân đi qua crypto-shredding đã chốt ở audit-trail.
+relations:
+  - type: exercises
+    target: audit-trail:architecture-decision:retention-erasure
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

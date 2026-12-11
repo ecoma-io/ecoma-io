@@ -1,0 +1,11 @@
+name: t10-micro-queries-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t10:micro-queries-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T09:20:21.710Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - credential:query:list-credentials-by-subject
+  - identity:query:get-account-status
+  - communication-preferences:query:list-preferences-by-subject

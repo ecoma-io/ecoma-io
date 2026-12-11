@@ -1,0 +1,21 @@
+id: organization:scenario:o07-authority-revokes-old-grant
+kind: scenario
+title: o07-authority-revokes-old-grant
+context: organization
+status: approved
+summary: "Owner thu hồi quyền do ex-manager cấp: thành công."
+relations:
+  - type: exercises
+    target: organization:term:management-scope
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,60 @@
+name: t9-implementation-readiness-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t9:implementation-readiness-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T09:12:55.756Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - authentication:query:list-risk-signals-by-subject
+  - authentication:command:resolve-risk-signal
+  - authentication:query:list-challenges-by-subject
+  - authentication:architecture-decision:device-within-session-defer-trust-level
+  - credential:aggregate:credential-set
+  - credential:invariant:k1-totp-single-active
+  - credential:domain-event:passkey-registered
+  - credential:domain-event:passkey-revoked
+  - credential:domain-event:totp-activated
+  - credential:domain-event:totp-deactivated
+  - credential:command:revoke-passkey
+  - credential:command:reset-totp-secret
+  - credential:scenario:c01-lost-phone-revoke-one-passkey
+  - credential:scenario:c02-reset-totp-single-active
+  - identity:aggregate:account
+  - identity:invariant:i1-close-requires-settled-balance
+  - identity:command:suspend-account
+  - identity:command:close-account
+  - identity:business-rule:closure-tombstone-not-delete
+  - identity:assumption:closure-flow-legal-review
+  - identity:scenario:s01-close-with-open-balance-blocked
+  - message-composition:aggregate:inbox
+  - message-composition:domain-event:notification-read
+  - message-composition:command:mark-notification-read
+  - message-composition:command:mark-all-notifications-read
+  - message-composition:query:list-notifications-by-subject
+  - message-composition:query:count-unread-notifications
+  - message-composition:scenario:c07-inbox-mark-read-unread-count
+  - message-composition:command:register-notification-type
+  - message-composition:query:list-notification-types
+  - message-composition:architecture-decision:template-immutable-versioning
+  - message-composition:command:deactivate-template
+  - message-composition:invariant:m2-compose-idempotent-per-source-event
+  - message-composition:scenario:c10-payment-replay-one-notification
+  - consent-management:query:get-consent-status
+  - consent-management:invariant:cc1-one-effective-consent-per-purpose
+  - consent-management:scenario:w02-rapid-grant-withdraw-single-effective
+  - consent-evidence:command:append-consent-artifact
+  - consent-evidence:business-rule:grants-append-artifacts
+  - consent-evidence:invariant:cc2-every-grant-has-artifact
+  - consent-evidence:scenario:u05-grant-then-artifact-appended
+  - communication-preferences:architecture-decision:one-click-preference-and-consent
+  - communication-preferences:scenario:p01-unsubscribe-also-withdraws-consent
+  - authentication:use-case:uc03-resolve-risk-signal
+  - credential:use-case:uc01-revoke-passkey
+  - credential:use-case:uc02-reset-totp-secret
+  - identity:use-case:uc01-suspend-account
+  - identity:use-case:uc02-close-account
+  - message-composition:use-case:uc27-mark-notification-read
+  - message-composition:use-case:uc28-mark-all-notifications-read
+  - message-composition:use-case:uc29-register-notification-type
+  - message-composition:use-case:uc30-deactivate-template

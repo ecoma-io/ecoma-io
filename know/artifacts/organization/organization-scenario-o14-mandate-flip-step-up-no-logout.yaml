@@ -1,0 +1,29 @@
+id: organization:scenario:o14-mandate-flip-step-up-no-logout
+kind: scenario
+title: o14-mandate-flip-step-up-no-logout
+context: organization
+status: approved
+summary: "Một ORG bật mandate 2FA giữa chừng: user nhiều membership vẫn vào bình
+  thường các ORG khác; vào ORG mandate thì gặp step-up screen kích hoạt 2FA —
+  không logout, xong setup là vào tiếp."
+relations:
+  - type: exercises
+    target: organization:domain-event:two-factor-mandate-changed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: session:architecture-decision:remote-logout-best-effort-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

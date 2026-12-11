@@ -1,0 +1,43 @@
+id: authentication:architecture-decision:device-within-session-defer-trust-level
+kind: architecture-decision
+title: Device nằm trong session — defer trust-level
+context: authentication
+status: approved
+summary: Device info là thuộc tính của session (màn quản lý thiết bị = list
+  sessions); fingerprint chỉ là tín hiệu rủi ro; trust-level là feature riêng —
+  chỉ model khi có bài toán thật.
+relations:
+  - type: exercises
+    target: session:query:list-sessions-by-subject
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:aggregate:risk-signal
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: Device info là thuộc tính của session (màn quản lý thiết bị = list
+    sessions); fingerprint chỉ là tín hiệu rủi ro; trust-level là feature riêng
+    — chỉ model khi có bài toán thật.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Model device aggregate riêng với trust-level ngay từ đầu
+      whyNot: "Trust-level chưa có bài toán nghiệp vụ thật (chốt 1.3: defer); model
+        trước feature tạo entity không ai dùng."
+  acceptedRisks:
+    - risk: Khi có feature trust-level sẽ phải bổ sung model sau
+      mitigation: Fingerprint vẫn được thu thập như tín hiệu rủi ro tại risk-signal —
+        dữ liệu đầu vào không mất, chỉ chưa có entity.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

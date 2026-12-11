@@ -1,0 +1,15 @@
+id: organization:query:list-members
+kind: query
+title: list-members
+context: organization
+status: approved
+summary: Danh sách membership của ORG kèm roles và permissions.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

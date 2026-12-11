@@ -1,0 +1,47 @@
+id: authorization:architecture-decision:zanzibar-per-context-schema-governance
+kind: architecture-decision
+title: Zanzibar toàn hệ thống với Federated Ownership — governance quản schema,
+  domain sở hữu model
+context: authorization
+status: approved
+summary: Toàn hệ thống dùng mô hình Zanzibar thống nhất cho Authorization; mỗi
+  domain tự sở hữu và định nghĩa Authorization Model theo nghiệp vụ (Federated
+  Ownership); Authorization Governance hợp nhất schema, quản lý contracts,
+  versioning, compatibility, migration — không sở hữu semantics (chốt expert
+  2026-12-11).
+relations:
+  - type: documents
+    target: authorization:term:relation-tuple
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+decision:
+  decision: "Toàn hệ thống sử dụng mô hình Zanzibar thống nhất cho Authorization
+    theo Federated Ownership: mỗi domain tự sở hữu và định nghĩa Authorization
+    Model theo nghiệp vụ của mình, kể cả vòng đời nghiệp vụ của relationship
+    tuples. Authorization Governance là trách nhiệm quản trị xuyên domain: hợp
+    nhất schema, quản lý contracts, versioning, compatibility và migration —
+    không sở hữu authorization semantics. Authorization Schema được quản trị như
+    Database Schema."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Một schema tập trung do context authorization sở hữu toàn bộ
+      whyNot: Ngôn ngữ authorization của mỗi domain tiến hóa riêng — schema tập trung
+        thành bottleneck review và chỗ xảy ra xung đột semantics.
+    - option: Mỗi domain tự dựng store + check engine riêng
+      whyNot: Mất mô hình Zanzibar thống nhất — mỗi store phải tự giải lại bài toán
+        consistency và hiệu năng của check tập trung (B-D08).
+  acceptedRisks:
+    - risk: Governance chỉ hiệu lực khi các domain tuân thủ contract schema
+      mitigation: Contract test cho từng schema version chạy trong CI; gate merge chặn
+        schema không tương thích.
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: communication-preferences:query:list-preferences-by-subject
+kind: query
+title: list-preferences-by-subject
+context: communication-preferences
+status: approved
+summary: Danh sách lựa chọn opt-in/opt-out của subject theo class O/M và channel
+  cho màn preference center; class S/T không xuất hiện (không opt-out được).
+relations:
+  - type: exercises
+    target: communication-preferences:aggregate:preference
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

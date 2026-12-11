@@ -1,0 +1,22 @@
+id: organization:command:revoke-permission
+kind: command
+title: revoke-permission
+context: organization
+status: approved
+summary: Thu hồi một permission khỏi membership — không cascade các grant do
+  người bị thu hồi đã cấp.
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

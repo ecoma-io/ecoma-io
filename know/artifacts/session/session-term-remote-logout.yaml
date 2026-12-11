@@ -1,0 +1,17 @@
+id: session:term:remote-logout
+kind: term
+title: remote-logout
+context: session
+status: approved
+summary: Hành động chủ thể logout một session khác của mình từ xa — lan truyền
+  eventual, không cam kết tức thời; một device/browser có thể tạm thời hiển thị
+  nhiều hơn một session.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

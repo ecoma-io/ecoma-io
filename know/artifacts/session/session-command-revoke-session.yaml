@@ -1,0 +1,21 @@
+id: session:command:revoke-session
+kind: command
+title: revoke-session
+context: session
+status: approved
+summary: Revoke một session — đường logout thường.
+relations:
+  - type: targets
+    target: session:aggregate:session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

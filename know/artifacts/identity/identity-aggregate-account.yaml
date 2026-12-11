@@ -1,0 +1,41 @@
+id: identity:aggregate:account
+kind: aggregate
+title: Account
+context: identity
+status: approved
+summary: "Vòng đời tài khoản platform: active → suspended → closed (tombstone);
+  closure chỉ hoàn tất khi hết nghĩa vụ tài chính; nguồn phát
+  account-suspended/closed cho cascade."
+relations:
+  - type: contains
+    target: identity:bounded-context:identity
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: identity:invariant:i1-close-requires-settled-balance
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: identity:domain-event:account-suspended
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: identity:domain-event:account-closed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

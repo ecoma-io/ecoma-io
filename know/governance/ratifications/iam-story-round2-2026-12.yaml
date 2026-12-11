@@ -1,0 +1,18 @@
+name: iam-story-round2-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t1:story-round2-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T06:17:01.920Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - session:term:session-location
+  - session:term:remote-logout
+  - session:architecture-decision:remote-logout-best-effort
+  - authentication:term:impossible-travel
+  - authentication:architecture-decision:risk-detection-eventual
+  - organization:term:owner-transfer
+  - organization:term:management-scope
+  - organization:hot-spot:owner-exit-rule-scope
+  - message-composition:term:locale
+  - message-composition:architecture-decision:locale-support-split

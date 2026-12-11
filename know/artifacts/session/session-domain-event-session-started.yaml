@@ -1,0 +1,16 @@
+id: session:domain-event:session-started
+kind: domain-event
+title: session-started
+context: session
+status: approved
+summary: Một session được tạo sau khi authentication thành công; ghi subject,
+  device và session-location lúc tạo.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

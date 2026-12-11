@@ -2,7 +2,8 @@ id: message-composition:term:message
 kind: term
 title: message
 context: message-composition
-status: approved
+status: superseded
+supersededBy: message-composition:term:message-v2
 summary: Thông điệp đã render từ template.
 relations: []
 sourceMappings: []

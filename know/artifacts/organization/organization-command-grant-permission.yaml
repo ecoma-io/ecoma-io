@@ -1,0 +1,21 @@
+id: organization:command:grant-permission
+kind: command
+title: grant-permission
+context: organization
+status: approved
+summary: Cấp permission cho membership trong phạm vi permissions của người cấp (g2).
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

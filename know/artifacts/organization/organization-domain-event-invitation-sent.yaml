@@ -1,0 +1,16 @@
+id: organization:domain-event:invitation-sent
+kind: domain-event
+title: invitation-sent
+context: organization
+status: approved
+summary: Một invitation được gửi cho account gia nhập ORG — lifecycle độc lập
+  với membership.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

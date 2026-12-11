@@ -1,0 +1,15 @@
+id: communication-delivery:domain-event:delivery-dead-lettered
+kind: domain-event
+title: delivery-dead-lettered
+context: communication-delivery
+status: approved
+summary: Hết retry — dead-lettered, trạng thái kết thúc rõ ràng.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

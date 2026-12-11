@@ -1,0 +1,23 @@
+id: consent-management:term:consent-record-v2
+kind: term
+title: consent-record-v2
+context: consent-management
+status: approved
+summary: Quyết định consent hiện hành của subject cho một purpose theo một
+  policy-version — grant hay withdraw, tại thời điểm nào; lịch sử append-only,
+  bản ghi này là projection hiện hành.
+relations:
+  - type: replaces
+    target: consent-management:term:consent-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

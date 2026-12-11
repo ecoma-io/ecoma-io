@@ -1,0 +1,54 @@
+id: communication-delivery:architecture-decision:suppression-model
+kind: architecture-decision
+title: Ma trận class S/T/O/M và mô hình suspect-vs-suppress
+context: communication-delivery
+status: approved
+summary: "Notification-type khai báo class khi đăng ký (governance review): S/T
+  không opt-out + miễn complaint-suppression; O/M opt-in + suppressible;
+  hard-bounce S/T chỉ mark suspect; suppression single-owner ở delivery."
+relations:
+  - type: exercises
+    target: communication-delivery:aggregate:suppression-list
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: message-composition:business-rule:type-registry-governance
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Mỗi notification-type khai báo đúng một class khi đăng ký, đăng ký
+    mới/sửa class qua governance review: S security (OTP, alert an ninh) và T
+    transactional (thanh toán, settlement, claim, payout, invitation) — không
+    cho opt-out, miễn trừ complaint-suppression; O operational và M marketing —
+    opt-in, suppressible cả hai chiều. Hard-bounce: S/T chỉ mark recipient
+    suspect + warn log (tiếp tục gửi — tránh kẻ xấu khóa tài khoản victim qua
+    bounce), O/M đưa vào suppression. Complaint: chỉ suppress O/M. Suppression
+    list single-owner ở communication-delivery — compose không giữ bản sao,
+    check duy nhất một nơi."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Một class transactional duy nhất cho mọi loại
+      whyNot: Không phân biệt được marketing (cần opt-out, CAN-SPAM) với OTP (không
+        được chặn).
+    - option: Suppression check ở cả compose và dispatch
+      whyNot: Double ownership — bản sao drift, quyết định cuối không rõ chủ.
+    - option: Hard-bounce suppress mọi class kể cả S/T
+      whyNot: Attacker dùng OTP để bounce-giếng tài khoản victim — victim mất hẳn kênh
+        an ninh.
+  acceptedRisks:
+    - risk: Class S/T bị lạm dụng để gửi thứ user không muốn (không opt-out được)
+      mitigation: Mọi type mới/sửa class phải qua governance review; suspect + warn
+        log cho thấy volume bất thường.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

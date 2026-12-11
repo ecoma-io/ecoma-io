@@ -1,0 +1,16 @@
+id: message-composition:domain-event:notification-suppressed
+kind: domain-event
+title: notification-suppressed
+context: message-composition
+status: approved
+summary: "Request bị chặn trước delivery: consent gate, suppression list, hoặc
+  không có channel khả dụng."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

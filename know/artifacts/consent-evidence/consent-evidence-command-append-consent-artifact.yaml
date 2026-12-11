@@ -1,0 +1,22 @@
+id: consent-evidence:command:append-consent-artifact
+kind: command
+title: append-consent-artifact
+context: consent-evidence
+status: approved
+summary: Append một artifact bằng chứng consent (timestamp, surface, điều khoản
+  version) — internal, do policy từ consent-granted phát.
+relations:
+  - type: targets
+    target: consent-evidence:aggregate:consent-artifact
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

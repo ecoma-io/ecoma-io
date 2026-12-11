@@ -1,0 +1,22 @@
+id: session:use-case:uc06-revoke-all-sessions
+kind: use-case
+title: uc06-revoke-all-sessions
+context: session
+status: approved
+summary: "Use case xử lý lệnh revoke-all-sessions: boundary gates + transaction
+  + dispatch event."
+relations:
+  - type: handles
+    target: session:command:revoke-all-sessions
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

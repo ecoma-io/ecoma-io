@@ -1,0 +1,26 @@
+id: consent-policy:term:policy-version-v2
+kind: term
+title: policy-version-v2
+context: consent-policy
+status: approved
+summary: Phiên bản văn bản quy tắc consent công bố tại một thời điểm — consent
+  record quy chiếu version cụ thể; version mới thay đổi purpose nào thì purpose
+  đó cần re-consent.
+relations:
+  - type: replaces
+    target: consent-policy:term:policy-version
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: distinct-from
+    target: compliance-policy:term:policy-version
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

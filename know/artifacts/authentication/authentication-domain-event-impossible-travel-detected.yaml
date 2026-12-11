@@ -1,0 +1,16 @@
+id: authentication:domain-event:impossible-travel-detected
+kind: domain-event
+title: impossible-travel-detected
+context: authentication
+status: approved
+summary: Detector phát truy cập xen kẽ hai vùng địa lý trong cửa sổ ngắn —
+  signal chờ xử lý (confirm/revoke).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

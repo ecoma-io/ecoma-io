@@ -1,0 +1,22 @@
+id: organization:invariant:g4-owner-exit-gate
+kind: invariant
+title: owner-exit-gate
+context: organization
+status: approved
+summary: Owner không thể tự rời hoặc bị loại khỏi ORG khi chưa chuyển quyền
+  Owner cho người khác.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Owner không thể tự rời hoặc bị loại khỏi ORG khi chưa chuyển quyền
+    Owner cho người khác.
+  scope: "Một Organization aggregate: leave và remove-member command."
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

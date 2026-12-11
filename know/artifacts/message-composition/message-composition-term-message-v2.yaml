@@ -1,0 +1,22 @@
+id: message-composition:term:message-v2
+kind: term
+title: message-v2
+context: message-composition
+status: approved
+summary: Thông điệp đã render từ một template version với dữ liệu của một
+  notification-request — có recipient và notification-type; chưa phải lượt gửi.
+relations:
+  - type: replaces
+    target: message-composition:term:message
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

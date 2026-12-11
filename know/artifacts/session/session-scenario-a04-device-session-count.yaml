@@ -1,0 +1,22 @@
+id: session:scenario:a04-device-session-count
+kind: scenario
+title: a04-device-session-count
+context: session
+status: approved
+summary: Một device/browser mở nhiều tab có thể bị đếm thành nhiều session —
+  chấp nhận, độ chính xác đếm không phải guarantee.
+relations:
+  - type: exercises
+    target: session:architecture-decision:remote-logout-best-effort
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

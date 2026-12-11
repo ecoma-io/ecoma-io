@@ -1,0 +1,22 @@
+id: organization:command:join-organization
+kind: command
+title: join-organization
+context: organization
+status: approved
+summary: Account join ORG bằng invitation token hợp lệ — cùng đường với
+  accept-invitation.
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

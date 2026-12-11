@@ -1,0 +1,26 @@
+id: organization:invariant:g1-single-owner
+kind: invariant
+title: single-owner
+context: organization
+status: approved
+summary: Tại mọi thời điểm, một ORG có đúng một thành viên giữ vai trò Owner;
+  owner-transfer hoán đổi vai trò trong một transaction — người nhận thành
+  Owner, người chuyển mất vai trò; DB partial unique (org_id) WHERE role=owner
+  làm backstop.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Tại mọi thời điểm, một ORG có đúng một thành viên giữ vai trò Owner;
+    owner-transfer hoán đổi vai trò trong một transaction — người nhận thành
+    Owner, người chuyển mất vai trò; DB partial unique (org_id) WHERE role=owner
+    làm backstop.
+  scope: "Một aggregate instance Organization: tập membership và role."
+  guarantee: transactional
+  enforcement: atomic-transfer
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,24 @@
+id: communication-preferences:invariant:cp1-preference-unique-per-scope
+kind: invariant
+title: preference-unique-per-scope
+context: communication-preferences
+status: approved
+summary: Một subject có tối đa một bản ghi preference cho mỗi cặp (class,
+  channel); cập nhật là ghi đè trạng thái hiện có, không tạo dòng mới — unique
+  (subject, class, channel).
+relations: []
+sourceMappings: []
+invariant:
+  statement: Một subject có tối đa một bản ghi preference cho mỗi cặp (class,
+    channel); cập nhật là ghi đè trạng thái hiện có, không tạo dòng mới — unique
+    (subject, class, channel).
+  scope: Một bản ghi preference của một subject cho một cặp (class, channel).
+  guarantee: transactional
+  enforcement: database-constraint
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: authentication:query:list-risk-signals-by-subject
+kind: query
+title: list-risk-signals-by-subject
+context: authentication
+status: approved
+summary: Danh sách risk-signal của subject cho màn hình cảnh báo đăng nhập, kèm
+  trạng thái chờ confirm/revoke.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

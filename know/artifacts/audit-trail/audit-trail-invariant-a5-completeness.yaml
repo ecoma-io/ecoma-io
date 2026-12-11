@@ -1,0 +1,26 @@
+id: audit-trail:invariant:a5-completeness
+kind: invariant
+title: completeness
+context: audit-trail
+status: approved
+summary: Mọi source event phát ra trong một cửa sổ phải có đúng một
+  audit-record; reconcile job đếm đối chiếu, chênh lệch phát
+  audit-completeness-drift.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mọi source event của các context upstream trong một cửa sổ thời gian
+    phải có đúng một audit-record tương ứng; a1 đảm bảo per-event idempotent, a5
+    đảm bảo không có event nào bị mất trên đường fan-out.
+  scope: Audit pipeline của một cửa sổ (window reconcile).
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Reconcile job đếm source events vs audit records theo cửa sổ (định kỳ
+    hằng ngày); chênh lệch phát audit-completeness-drift kèm khoảng nghi vấn.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

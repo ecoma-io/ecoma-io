@@ -1,0 +1,43 @@
+name: t2-scenarios-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t2:scenario-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T06:34:11.794Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - organization:architecture-decision:org-governance-rules-uniform
+  - message-composition:architecture-decision:locale-fallback-en
+  - session:scenario:a01-otp-login-session
+  - session:scenario:a02-session-list-location
+  - session:scenario:a03-remote-logout-eventual
+  - session:scenario:a04-device-session-count
+  - authentication:scenario:a05-impossible-travel-detected
+  - authentication:scenario:a06-geo-unknown-skip
+  - session:scenario:a07-suspension-cascade-immediate
+  - organization:scenario:a08-two-factor-mandate-blocks
+  - organization:scenario:a09-totp-unlocks-access
+  - organization:scenario:o01-owner-transfer-atomic
+  - organization:scenario:o02-owner-self-leave-blocked
+  - organization:scenario:o03-owner-removal-blocked
+  - organization:scenario:o04-grant-beyond-scope-rejected
+  - organization:scenario:o05-grant-within-scope-ok
+  - organization:scenario:o06-manager-revoke-no-cascade
+  - organization:scenario:o07-authority-revokes-old-grant
+  - organization:scenario:o08-self-leave-no-approval
+  - organization:scenario:o09-reinvite-independent-lifecycle
+  - organization:scenario:o10-single-membership-invariant
+  - organization:scenario:o11-membership-multi-permission
+  - organization:scenario:o12-provider-owner-exit-blocked
+  - organization:scenario:o13-provider-self-leave-allowed
+  - message-composition:scenario:c01-otp-email-only-routing
+  - message-composition:scenario:c02-template-per-locale
+  - message-composition:scenario:c03-inapp-client-locale
+  - message-composition:scenario:c04-consent-gate-blocks-marketing
+  - communication-delivery:scenario:c05-suppression-blocks-email
+  - communication-delivery:scenario:c06-retry-backoff-delivered
+  - communication-delivery:scenario:c07-retries-exhausted-dead-letter
+  - audit-trail:scenario:u01-source-event-idempotent-append
+  - audit-trail:scenario:u02-read-access-logged
+  - audit-trail:scenario:u03-chain-verify-detects-tamper
+  - consent-evidence:scenario:u04-withdrawal-append-and-block

@@ -1,0 +1,22 @@
+id: audit-trail:use-case:uc24-verify-audit-chain
+kind: use-case
+title: uc24-verify-audit-chain
+context: audit-trail
+status: approved
+summary: "Use case xử lý lệnh verify-audit-chain: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: audit-trail:command:verify-audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

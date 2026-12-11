@@ -1,0 +1,30 @@
+id: message-composition:architecture-decision:locale-support-split
+kind: architecture-decision
+title: Đa ngôn ngữ bắt buộc cho email/push — in-app do client lo
+context: message-composition
+status: approved
+summary: Email và push phải hỗ trợ đa ngôn ngữ (template per locale); in-app
+  notification payload locale-agnostic, client tự render ngôn ngữ (chốt expert
+  2026-12-11).
+relations: []
+sourceMappings: []
+decision:
+  decision: "Email và push: template bắt buộc có đa ngôn ngữ (per locale). In-app
+    notification: payload locale-agnostic — việc chọn ngôn ngữ hiển thị do
+    client quyết định; notification-type quy định channel khả dụng (ví dụ mail
+    OTP chỉ gửi qua email)."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Server render in-app theo locale của user
+      whyNot: Server phải biết ngôn ngữ UI hiện thời — thông tin chỉ client có; cứng
+        hóa việc đổi ngôn ngữ runtime và tăng payload.
+    - option: Một locale duy nhất toàn platform
+      whyNot: Vi phạm trực tiếp yêu cầu đa ngôn ngữ bắt buộc cho email và push.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

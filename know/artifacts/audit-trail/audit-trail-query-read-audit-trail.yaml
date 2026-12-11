@@ -1,0 +1,22 @@
+id: audit-trail:query:read-audit-trail
+kind: query
+title: read-audit-trail
+context: audit-trail
+status: approved
+summary: Đọc audit trail của một context theo segment; mỗi lần thực thi tự sinh
+  audit-record về chính hành động đọc (a2 — reads-are-logged).
+relations:
+  - type: exercises
+    target: audit-trail:aggregate:audit-chain
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

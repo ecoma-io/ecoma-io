@@ -1,0 +1,16 @@
+id: message-composition:query:list-notification-types
+kind: query
+title: list-notification-types
+context: message-composition
+status: approved
+summary: Danh sách notification-type đã đăng ký kèm class và trạng thái — bảng
+  governance review.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

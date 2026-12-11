@@ -1,0 +1,28 @@
+id: organization:scenario:o13-provider-self-leave-allowed
+kind: scenario
+title: o13-provider-self-leave-allowed
+context: organization
+status: approved
+summary: "Provider ORG: member tự rời không cần duyệt — quy tắc áp đồng nhất với
+  Consumer (chốt Cách A)."
+relations:
+  - type: exercises
+    target: organization:architecture-decision:org-governance-rules-uniform
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:term:membership-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

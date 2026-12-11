@@ -1,0 +1,16 @@
+id: evidence-management:domain-event:evidence-retained
+kind: domain-event
+title: evidence-retained
+context: evidence-management
+status: approved
+summary: Một sealed segment từ audit-trail đã được retain thành evidence
+  artifact kèm class + anchor digest.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

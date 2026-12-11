@@ -1,0 +1,28 @@
+id: organization:scenario:o04-grant-beyond-scope-rejected
+kind: scenario
+title: o04-grant-beyond-scope-rejected
+context: organization
+status: approved
+summary: "Manager cấp quyền mình không có (dù có quyền quản lý thành viên): từ
+  chối — grant-within-scope."
+relations:
+  - type: exercises
+    target: organization:term:management-scope
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:invariant:g2-grant-within-scope
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

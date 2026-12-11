@@ -1,0 +1,22 @@
+id: audit-trail:scenario:u07-completeness-drift-reconciled
+kind: scenario
+title: u07-completeness-drift-reconciled
+context: audit-trail
+status: approved
+summary: Publisher sập 5 phút — 200 event không đến trail; reconcile job đếm
+  lệch → audit-completeness-drift kèm khoảng nghi vấn.
+relations:
+  - type: exercises
+    target: audit-trail:invariant:a5-completeness
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

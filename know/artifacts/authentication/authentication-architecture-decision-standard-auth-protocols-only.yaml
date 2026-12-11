@@ -1,0 +1,34 @@
+id: authentication:architecture-decision:standard-auth-protocols-only
+kind: architecture-decision
+title: Dùng tiêu chuẩn xác thực generic — không tự sáng tạo phương thức
+context: authentication
+status: approved
+summary: OIDC, OAuth2, WebAuthn, TOTP, JWKS — tận dụng tiêu chuẩn hiện có cho
+  mọi phương thức xác thực và federation (chốt expert 2026-12-11; F-59 đã ratify
+  cho federation).
+relations:
+  - type: documents
+    target: federation:term:federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+decision:
+  decision: Toàn bộ IAM tận dụng tiêu chuẩn generic hiện có — OIDC, OAuth2,
+    WebAuthn (passkey), TOTP (RFC 6238), JWKS — không sáng tạo lại phương thức
+    xác thực hay định dạng token nào.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Tự thiết kế challenge/token format riêng tối ưu cho Ecoma
+      whyNot: Tự chế phương thức mất khả năng audit lỗ hổng của cộng đồng, mất
+        ecosystem tooling (client library, IdP, authenticator) và tạo ngôn ngữ
+        riêng phải dạy cho mỗi bên tích hợp.
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

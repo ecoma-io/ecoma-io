@@ -1,0 +1,22 @@
+id: message-composition:use-case:uc28-mark-all-notifications-read
+kind: use-case
+title: uc28-mark-all-notifications-read
+context: message-composition
+status: approved
+summary: "Use case xử lý lệnh mark-all-notifications-read: boundary gates +
+  transaction + dispatch event."
+relations:
+  - type: handles
+    target: message-composition:command:mark-all-notifications-read
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

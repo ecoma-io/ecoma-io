@@ -1,0 +1,21 @@
+id: organization:command:revoke-invitation
+kind: command
+title: revoke-invitation
+context: organization
+status: approved
+summary: Phía ORG thu hồi invitation pending — phát invitation-revoked.
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

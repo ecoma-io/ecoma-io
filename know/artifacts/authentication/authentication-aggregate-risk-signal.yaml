@@ -1,0 +1,36 @@
+id: authentication:aggregate:risk-signal
+kind: aggregate
+title: Risk Signal
+context: authentication
+status: approved
+summary: "Signal rủi ro xác thực bất thường của một subject
+  (impossible-travel...): detector phát signal eventual; consumer xử lý theo
+  play-book — confirm là chính chủ thì giữ session, không confirm thì revoke;
+  device fingerprint chỉ là tín hiệu đầu vào, không phải định danh."
+relations:
+  - type: contains
+    target: authentication:bounded-context:authentication
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: authentication:invariant:t1-impossible-travel-eventual
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: authentication:domain-event:impossible-travel-detected
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

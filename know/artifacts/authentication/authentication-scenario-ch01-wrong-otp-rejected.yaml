@@ -1,0 +1,27 @@
+id: authentication:scenario:ch01-wrong-otp-rejected
+kind: scenario
+title: ch01-wrong-otp-rejected
+context: authentication
+status: approved
+summary: Verify OTP sai → từ chối, attempt counter tăng, challenge còn dùng được.
+relations:
+  - type: exercises
+    target: authentication:invariant:c3-challenge-attempt-ceiling
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:term:otp
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

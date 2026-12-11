@@ -1,0 +1,22 @@
+id: communication-delivery:command:record-delivery-attempt
+kind: command
+title: record-delivery-attempt
+context: communication-delivery
+status: approved
+summary: Ghi một lần thử gửi kèm kết quả — internal từ channel adapter, nuôi
+  retry state machine.
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:delivery
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

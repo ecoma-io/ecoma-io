@@ -1,0 +1,22 @@
+id: audit-trail:command:expire-sealed-segment
+kind: command
+title: expire-sealed-segment
+context: audit-trail
+status: approved
+summary: Job định kỳ expire sealed segment thuần class đã quá hạn retention của
+  class đó; segment trộn hoặc chưa hết hạn bị từ chối.
+relations:
+  - type: targets
+    target: audit-trail:aggregate:audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

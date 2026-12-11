@@ -1,0 +1,16 @@
+id: authentication:domain-event:challenge-issued
+kind: domain-event
+title: challenge-issued
+context: authentication
+status: approved
+summary: Một OTP challenge được issue cho (subject, purpose) — payload có TTL và
+  cooldown context.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

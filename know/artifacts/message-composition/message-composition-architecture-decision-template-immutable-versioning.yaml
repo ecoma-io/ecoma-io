@@ -1,0 +1,37 @@
+id: message-composition:architecture-decision:template-immutable-versioning
+kind: architecture-decision
+title: Template bất biến theo version
+context: message-composition
+status: approved
+summary: Template không sửa nóng; type trỏ đúng một version; deactivate chỉ chặn
+  compose mới — notification đã compose gửi nốt bằng version cũ.
+relations:
+  - type: exercises
+    target: message-composition:term:template-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: Template không sửa nóng; type trỏ đúng một version; deactivate chỉ
+    chặn compose mới — notification đã compose gửi nốt bằng version cũ.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Sửa nóng template đang hoạt động
+      whyNot: Notification đang trong hàng chờ retry sẽ nhảy nội dung giữa chừng —
+        không truy vết được đã gửi gì cho user.
+    - option: Ngừng dùng template và xóa luôn
+      whyNot: Các notification đã compose vẫn cần đọc version cũ để audit và gửi nốt.
+  acceptedRisks:
+    - risk: Thay đổi text phải tạo version mới mỗi lần
+      mitigation: Số version tăng nhưng chi phí thấp; version cũ tự ngừng dùng khi
+        không còn type tham chiếu và hết notification trỏ tới.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

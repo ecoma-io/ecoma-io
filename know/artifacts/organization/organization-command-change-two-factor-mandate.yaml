@@ -1,0 +1,22 @@
+id: organization:command:change-two-factor-mandate
+kind: command
+title: change-two-factor-mandate
+context: organization
+status: approved
+summary: Owner bật/tắt yêu cầu 2FA bắt buộc của ORG — owner-only authority; flip
+  giữa chừng không logout ai (o14).
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

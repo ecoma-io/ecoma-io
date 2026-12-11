@@ -1,0 +1,22 @@
+id: audit-trail:query:list-audit-records-by-subject
+kind: query
+title: list-audit-records-by-subject
+context: audit-trail
+status: approved
+summary: Mọi audit-record của một subject-id — phục vụ DSAR (Art. 15) và điều
+  tra sự cố; tự sinh audit-record về hành động đọc (a2).
+relations:
+  - type: exercises
+    target: audit-trail:aggregate:audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

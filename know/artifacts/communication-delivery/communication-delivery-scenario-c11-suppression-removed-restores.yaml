@@ -1,0 +1,28 @@
+id: communication-delivery:scenario:c11-suppression-removed-restores
+kind: scenario
+title: c11-suppression-removed-restores
+context: communication-delivery
+status: approved
+summary: Entry suppression bị gỡ (sửa địa chỉ, user yêu cầu lại) → các message
+  class O/M gửi được trở lại từ entry kế.
+relations:
+  - type: exercises
+    target: communication-delivery:domain-event:suppression-entry-removed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: communication-delivery:architecture-decision:suppression-model
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

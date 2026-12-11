@@ -1,0 +1,16 @@
+id: message-composition:term:notification-request
+kind: term
+title: notification-request
+context: message-composition
+status: approved
+summary: Yêu cầu gửi thông báo do một producer context phát, gắn một
+  notification-type và một source-event — đầu vào duy nhất của composition.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

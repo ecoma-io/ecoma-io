@@ -1,0 +1,22 @@
+id: identity:assumption:closure-flow-legal-review
+kind: assumption
+title: Flow khóa/đóng account chưa qua review pháp lý
+context: identity
+status: approved
+summary: Nghĩa vụ thông báo + lý do + khiếu nại (NĐ 13/2023, NĐ 147/2024, GDPR
+  nếu có user EU) chưa được counsel đối chiếu trước production.
+relations: []
+sourceMappings: []
+assumption:
+  claim: Flow suspend/close account do expert thiết kế (tombstone + balance gate +
+    thông báo lý do) chưa được counsel pháp lý đối chiếu NĐ 13/2023/NĐ-CP, NĐ
+    147/2024/NĐ-CP và GDPR (nếu phục vụ user EU) trước khi chạy production.
+  owner: John Martin
+  resolvingCheckpoint: iam-engagement:legal-review
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

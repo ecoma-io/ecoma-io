@@ -1,0 +1,22 @@
+id: authentication:command:issue-otp-challenge
+kind: command
+title: issue-otp-challenge
+context: authentication
+status: approved
+summary: Issue một OTP challenge cho (subject, purpose) — áp cooldown c4; phát
+  challenge-issued, OTP đi qua channel class S.
+relations:
+  - type: targets
+    target: authentication:aggregate:challenge
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,35 @@
+id: communication-delivery:aggregate:suppression-list
+kind: aggregate
+title: Suppression List
+context: communication-delivery
+status: approved
+summary: "Suppression single-owner ở communication-delivery per
+  recipient×channel: nguồn từ hard-bounce/complaint (chỉ class O/M) và opt-out;
+  class S/T miễn complaint-suppression, hard-bounce chỉ mark suspect + warn."
+relations:
+  - type: contains
+    target: communication-delivery:bounded-context:communication-delivery
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:suppression-entry-added
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:suppression-entry-removed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

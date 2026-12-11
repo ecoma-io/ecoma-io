@@ -1,0 +1,33 @@
+id: organization:scenario:o02-owner-self-leave-blocked
+kind: scenario
+title: o02-owner-self-leave-blocked
+context: organization
+status: approved
+summary: "Owner tự rời khi chưa chuyển quyền: từ chối."
+relations:
+  - type: exercises
+    target: organization:term:owner-transfer
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:term:membership-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:invariant:g4-owner-exit-gate
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: message-composition:query:list-notifications-by-subject
+kind: query
+title: list-notifications-by-subject
+context: message-composition
+status: approved
+summary: Danh sách thông báo in-app của subject (composed join read-state) cho
+  màn inbox.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

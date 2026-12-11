@@ -1,0 +1,17 @@
+name: t3-invariants-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t3:invariant-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T06:41:51.771Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - organization:invariant:g1-single-owner
+  - organization:invariant:g2-grant-within-scope
+  - organization:invariant:g3-single-membership-per-org
+  - organization:invariant:g4-owner-exit-gate
+  - audit-trail:invariant:a1-append-idempotent
+  - audit-trail:invariant:a2-reads-are-logged
+  - audit-trail:invariant:a3-chain-detects-tamper
+  - authentication:invariant:t1-impossible-travel-eventual
+  - message-composition:invariant:m1-consent-gate

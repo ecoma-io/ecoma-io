@@ -1,0 +1,73 @@
+name: t7-amendment-surface-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t7:amendment-surface-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T08:22:25.355Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - authorization:command:write-relation-tuple
+  - authorization:command:delete-relation-tuple
+  - authentication:command:issue-otp-challenge
+  - authentication:command:verify-otp-challenge
+  - session:command:start-session
+  - session:command:revoke-session
+  - session:command:revoke-session-remotely
+  - session:command:revoke-all-sessions
+  - session:command:revoke-org-sessions
+  - organization:command:invite-member
+  - organization:command:accept-invitation
+  - organization:command:revoke-invitation
+  - organization:command:transfer-ownership
+  - organization:command:leave-organization
+  - organization:command:remove-member
+  - organization:command:grant-permission
+  - organization:command:revoke-permission
+  - organization:command:join-organization
+  - organization:command:change-two-factor-mandate
+  - organization:command:force-owner-transfer
+  - consent-management:command:grant-consent
+  - consent-management:command:withdraw-consent
+  - consent-management:command:re-consent
+  - communication-preferences:command:change-preference
+  - communication-delivery:command:dispatch-delivery
+  - communication-delivery:command:record-delivery-attempt
+  - communication-delivery:command:add-suppression-entry
+  - communication-delivery:command:remove-suppression-entry
+  - message-composition:command:compose-notification
+  - audit-trail:command:append-audit-record
+  - audit-trail:command:verify-audit-chain
+  - credential:command:register-passkey
+  - credential:command:activate-totp-secret
+  - session:query:list-sessions-by-subject
+  - organization:query:list-members
+  - organization:query:get-member-permissions
+  - audit-trail:query:read-audit-trail
+  - communication-delivery:query:get-delivery-status
+  - communication-delivery:query:list-dead-letters
+  - authentication:use-case:uc01-issue-otp-challenge
+  - authentication:use-case:uc02-verify-otp-challenge
+  - session:use-case:uc03-start-session
+  - session:use-case:uc04-revoke-session
+  - session:use-case:uc05-revoke-session-remotely
+  - session:use-case:uc06-revoke-all-sessions
+  - organization:use-case:uc07-invite-member
+  - organization:use-case:uc08-accept-invitation
+  - organization:use-case:uc09-revoke-invitation
+  - organization:use-case:uc10-transfer-ownership
+  - organization:use-case:uc11-leave-organization
+  - organization:use-case:uc12-remove-member
+  - organization:use-case:uc13-grant-permission
+  - organization:use-case:uc14-revoke-permission
+  - organization:use-case:uc15-join-organization
+  - organization:use-case:uc16-change-two-factor-mandate
+  - organization:use-case:uc17-force-owner-transfer
+  - consent-management:use-case:uc18-grant-consent
+  - consent-management:use-case:uc19-withdraw-consent
+  - consent-management:use-case:uc20-re-consent
+  - communication-preferences:use-case:uc21-change-preference
+  - communication-delivery:use-case:uc22-dispatch-delivery
+  - message-composition:use-case:uc23-compose-notification
+  - audit-trail:use-case:uc24-verify-audit-chain
+  - credential:use-case:uc25-register-passkey
+  - credential:use-case:uc26-activate-totp-secret

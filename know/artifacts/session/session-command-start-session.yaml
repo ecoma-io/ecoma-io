@@ -1,0 +1,22 @@
+id: session:command:start-session
+kind: command
+title: start-session
+context: session
+status: approved
+summary: Tạo session sau khi authentication thành công; ghi device và
+  session-location best-effort lúc tạo.
+relations:
+  - type: targets
+    target: session:aggregate:session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

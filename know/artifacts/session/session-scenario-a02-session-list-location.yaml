@@ -1,0 +1,22 @@
+id: session:scenario:a02-session-list-location
+kind: scenario
+title: a02-session-list-location
+context: session
+status: approved
+summary: "User xem danh sách session trong profile: mỗi session có
+  session-location lần cuối; Unknown hiển thị trung thực thay vì đoán."
+relations:
+  - type: exercises
+    target: session:term:session-location
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,52 @@
+id: message-composition:architecture-decision:consent-gate-two-layer
+kind: architecture-decision
+title: "Consent gate hai lớp: compose best-effort + dispatch authoritative"
+context: message-composition
+status: approved
+summary: "Consent check fail-closed hai lần: compose (m1-v2) và dispatch (d1 ở
+  communication-delivery); cửa sổ compose→dispatch là rủi ro dư đã chấp nhận."
+relations:
+  - type: exercises
+    target: message-composition:invariant:m1-v2-consent-gate-compose-time
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: communication-delivery:invariant:d1-dispatch-consent-check
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Consent check chạy hai lớp: compose-time fail-closed qua port
+    (invariant m1-v2, guarantee chỉ cho thời điểm compose) và dispatch-time
+    authoritative re-check (invariant d1 ở communication-delivery, fail-closed —
+    consent port lỗi thì hoãn, không gửi). Handoff compose→delivery đồng bộ qua
+    context-relationship. Cửa sổ compose→dispatch chấp nhận là rủi ro dư:
+    withdrawal luôn prospective (GDPR Art.7) — message compose trước withdrawal
+    đã qua dispatch gate trước khi withdrawal ghi nhận thì vẫn gửi, các message
+    sau bị chặn."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Chỉ check ở compose (m1 cũ)
+      whyNot: Retry queue có thể làm delivery trễ hàng giờ sau compose — consent có
+        thể đã withdrawn.
+    - option: Chỉ check ở dispatch
+      whyNot: Phí công compose message rồi vứt; không có signal compose-time cho UX.
+    - option: Chờ consent-sync event xác nhận trước khi gửi
+      whyNot: Thêm trễ vào OTP và thông báo giao dịch — availability kém.
+  acceptedRisks:
+    - risk: In-flight message compose trước withdrawal vẫn gửi nếu kịp qua dispatch
+        gate
+      mitigation: "Chuẩn ngành: withdrawal prospective-only; mọi message sau bị chặn
+        tại dispatch gate."
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,34 @@
+id: consent-evidence:scenario:u04-withdrawal-append-and-block
+kind: scenario
+title: u04-withdrawal-append-and-block
+context: consent-evidence
+status: approved
+summary: "Withdraw consent: consent-artifact append; flow marketing sau đó bị
+  chặn — cross-link consent sang communication."
+relations:
+  - type: exercises
+    target: consent-evidence:term:consent-artifact-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-management:term:withdrawal
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-evidence:aggregate:consent-artifact
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

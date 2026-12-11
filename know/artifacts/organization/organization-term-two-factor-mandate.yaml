@@ -1,0 +1,16 @@
+id: organization:term:two-factor-mandate
+kind: term
+title: two-factor-mandate
+context: organization
+status: approved
+summary: "Yêu cầu của một ORG (Consumer hoặc Provider): mọi thành viên phải kích
+  hoạt 2FA — chưa kích hoạt thì không thể truy cập ORG đó."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: audit-trail:command:seal-chain-segment
+kind: command
+title: seal-chain-segment
+context: audit-trail
+status: approved
+summary: Seal chain-segment khi đủ 5.000 record cùng class (a6) — ghi digest ra
+  WORM rồi mới mở segment kế; chạy tự động theo job.
+relations:
+  - type: targets
+    target: audit-trail:aggregate:audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

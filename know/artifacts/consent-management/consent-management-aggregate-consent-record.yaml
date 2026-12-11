@@ -1,0 +1,35 @@
+id: consent-management:aggregate:consent-record
+kind: aggregate
+title: Consent Record
+context: consent-management
+status: approved
+summary: "Trạng thái consent hiện tại của một subject cho một purpose: grant /
+  withdraw / re-consent; withdrawal luôn prospective — không retract message đã
+  gửi."
+relations:
+  - type: contains
+    target: consent-management:bounded-context:consent-management
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: consent-management:domain-event:consent-granted
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: consent-management:domain-event:consent-withdrawn
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: organization:command:force-owner-transfer
+kind: command
+title: force-owner-transfer
+context: organization
+status: approved
+summary: Break-glass chuyển Owner cho member hiện hữu — chỉ platform authority,
+  audited bắt buộc, chỉ cho deadlock Owner (AD break-glass-succession).
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

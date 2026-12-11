@@ -1,0 +1,22 @@
+id: organization:use-case:uc07-invite-member
+kind: use-case
+title: uc07-invite-member
+context: organization
+status: approved
+summary: "Use case xử lý lệnh invite-member: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: organization:command:invite-member
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

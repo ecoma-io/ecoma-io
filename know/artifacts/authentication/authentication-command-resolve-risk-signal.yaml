@@ -1,0 +1,23 @@
+id: authentication:command:resolve-risk-signal
+kind: command
+title: resolve-risk-signal
+context: authentication
+status: approved
+summary: 'User xác nhận hoặc phủ nhận một risk-signal của chính mình: "Là tôi" →
+  đóng signal; "Không phải tôi" → revoke toàn bộ session qua denylist gần tức
+  thời.'
+relations:
+  - type: targets
+    target: authentication:aggregate:risk-signal
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

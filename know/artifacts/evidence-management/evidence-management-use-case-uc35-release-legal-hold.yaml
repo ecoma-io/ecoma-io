@@ -1,0 +1,22 @@
+id: evidence-management:use-case:uc35-release-legal-hold
+kind: use-case
+title: uc35-release-legal-hold
+context: evidence-management
+status: approved
+summary: "Use case xử lý lệnh release-legal-hold: kiểm tra compliance authority
+  + transaction + dispatch event."
+relations:
+  - type: handles
+    target: evidence-management:command:release-legal-hold
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

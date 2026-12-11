@@ -1,0 +1,38 @@
+id: session:architecture-decision:remote-logout-best-effort
+kind: architecture-decision
+title: Remote logout là best-effort eventual
+context: session
+status: superseded
+summary: Logout từ xa lan truyền eventual, không cam kết tức thời; đếm session
+  trên một device có thể tạm thiếu chính xác (chốt expert 2026-12-11). Riêng
+  suspension cascade giữ revoke tức thời theo F-63.
+relations: []
+sourceMappings: []
+decision:
+  decision: Remote logout của user lan truyền eventual — không cam kết session hết
+    hiệu lực tức thời trên mọi nơi validate; hệ thống chấp nhận cửa sổ trễ và
+    chấp nhận một device/browser tạm thời bị đếm thành nhiều session. Riêng
+    suspension cascade (F-63) giữ revoke tức thời — hai đường revoke khác nhau.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Revoke đồng bộ tức thời hai pha tới mọi nơi validate
+      whyNot: Cam kết tức thời toàn cục đánh đổi availability — một node chậm treo
+        hành động logout của user — mà vẫn không vô hiệu được token đã cache ở
+        client.
+    - option: Chỉ để session chết khi hết TTL, không có remote logout
+      whyNot: User thấy session lạ cần kênh hành động chủ động — bỏ mất là lỗ hổng
+        trải nghiệm an ninh nghiêm trọng.
+  acceptedRisks:
+    - risk: Token của session bị logout từ xa vẫn còn dùng được trong cửa sổ lan
+        truyền
+      mitigation: Mọi request vẫn đối chiếu trạng thái session tại nguồn khi validate;
+        UI hiển thị trạng thái nguồn thay vì trạng thái cục bộ.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11
+supersededBy: session:architecture-decision:remote-logout-best-effort-v2

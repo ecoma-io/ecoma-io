@@ -1,0 +1,16 @@
+id: authentication:query:list-challenges-by-subject
+kind: query
+title: list-challenges-by-subject
+context: authentication
+status: approved
+summary: Lịch sử OTP challenge của một subject cho ops triage — không lộ OTP,
+  chỉ trạng thái và thời gian.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

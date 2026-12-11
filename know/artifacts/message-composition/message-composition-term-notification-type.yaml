@@ -1,0 +1,17 @@
+id: message-composition:term:notification-type
+kind: term
+title: notification-type
+context: message-composition
+status: approved
+summary: Phân loại mục đích thông báo — transactional (gửi bắt buộc, không cần
+  consent) hay marketing/operational (cần opt-in) — quyết định consent gate và
+  channel khả dụng.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

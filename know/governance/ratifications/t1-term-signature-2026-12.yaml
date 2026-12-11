@@ -1,0 +1,52 @@
+name: t1-term-signature-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t1:expert-term-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T05:42:36.528Z
+commit: efe7f1c0861b23507ff7810e31e8d60412fbdb5dd42972dd8de1a7435d0b4031
+artifactIds:
+  - audit-trail:term:actor
+  - audit-trail:term:subject
+  - audit-trail:term:source-event
+  - audit-trail:term:audit-chain
+  - audit-trail:term:audit-record-v2
+  - message-composition:term:notification-request
+  - message-composition:term:notification-type
+  - message-composition:term:recipient
+  - message-composition:term:message-v2
+  - message-composition:term:template-v2
+  - communication-delivery:term:delivery
+  - communication-delivery:term:suppression
+  - communication-delivery:term:channel-v2
+  - communication-delivery:term:delivery-attempt-v2
+  - communication-preferences:term:preference-change
+  - communication-preferences:term:preference-v2
+  - consent-policy:term:policy-version-v2
+  - consent-management:term:purpose
+  - consent-management:term:withdrawal
+  - consent-management:term:re-consent
+  - consent-management:term:consent-record-v2
+  - consent-evidence:term:consent-artifact-v2
+  - authentication:term:login-method
+  - authentication:term:otp
+  - authentication:term:second-factor
+  - authentication:term:challenge-v2
+  - credential:term:passkey
+  - credential:term:totp-secret
+  - credential:term:credential-v2
+  - device:term:authenticator
+  - device:term:device-v2
+  - device:term:trust-level-v2
+  - session:term:authentication-level
+  - session:term:session-v2
+  - organization:term:two-factor-mandate
+  - organization:term:membership-v2
+  - organization:term:role-v2
+  - authorization:term:authorization-model
+  - authorization:term:authorization-schema
+  - authorization:term:authorization-governance
+  - authorization:term:relation-tuple-v2
+  - authorization:term:permission-v2
+  - federation:term:external-identity
+  - federation:term:federation-link-v2

@@ -1,0 +1,22 @@
+id: audit-trail:command:verify-audit-chain
+kind: command
+title: verify-audit-chain
+context: audit-trail
+status: approved
+summary: Verify hash chain theo segment (a3) và đối chiếu digest với anchor
+  ngoài (a4); mismatch phát audit-chain-broken.
+relations:
+  - type: targets
+    target: audit-trail:aggregate:audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: audit-trail:invariant:a2-reads-are-logged
+kind: invariant
+title: reads-are-logged
+context: audit-trail
+status: approved
+summary: Mọi lệnh đọc audit trail tự động sinh một audit-record về chính hành
+  động đọc đó (log-reads-logged); không tồn tại đường đọc không ghi.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mọi lệnh đọc audit trail tự động sinh một audit-record về chính hành
+    động đọc đó (log-reads-logged); không tồn tại đường đọc không ghi.
+  scope: Read port của audit-trail context.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

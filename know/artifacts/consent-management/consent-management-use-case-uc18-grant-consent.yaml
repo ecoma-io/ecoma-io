@@ -1,0 +1,22 @@
+id: consent-management:use-case:uc18-grant-consent
+kind: use-case
+title: uc18-grant-consent
+context: consent-management
+status: approved
+summary: "Use case xử lý lệnh grant-consent: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: consent-management:command:grant-consent
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

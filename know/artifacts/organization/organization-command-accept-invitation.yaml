@@ -1,0 +1,22 @@
+id: organization:command:accept-invitation
+kind: command
+title: accept-invitation
+context: organization
+status: approved
+summary: Account chấp nhận invitation hợp lệ → member-joined; invitation đã
+  revoked thì từ chối.
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

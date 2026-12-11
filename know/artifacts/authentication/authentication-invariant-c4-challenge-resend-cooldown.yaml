@@ -1,0 +1,23 @@
+id: authentication:invariant:c4-challenge-resend-cooldown
+kind: invariant
+title: challenge-resend-cooldown
+context: authentication
+status: approved
+summary: Hai lần issue OTP cho cùng (subject, purpose) phải cách nhau tối thiểu
+  cooldown (60 giây); issue sớm hơn bị từ chối — chống flood SMS/email.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Hai lần issue OTP cho cùng (subject, purpose) phải cách nhau tối
+    thiểu cooldown (60 giây); issue sớm hơn bị từ chối — chống flood SMS/email.
+  scope: Một challenge aggregate khi issue, kiểm tra lịch sử issue của (subject,
+    purpose).
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

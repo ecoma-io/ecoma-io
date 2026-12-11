@@ -2,7 +2,8 @@ id: device:term:trust-level
 kind: term
 title: trust-level
 context: device
-status: approved
+status: superseded
+supersededBy: device:term:trust-level-v2
 summary: Mức tin của device.
 relations: []
 sourceMappings: []

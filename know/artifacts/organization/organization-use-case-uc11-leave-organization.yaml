@@ -1,0 +1,22 @@
+id: organization:use-case:uc11-leave-organization
+kind: use-case
+title: uc11-leave-organization
+context: organization
+status: approved
+summary: "Use case xử lý lệnh leave-organization: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: organization:command:leave-organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: consent-management:term:re-consent
+kind: term
+title: re-consent
+context: consent-management
+status: approved
+summary: Yêu cầu subject xác nhận lại khi policy-version mới thay đổi quy tắc
+  của một purpose đang được grant.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

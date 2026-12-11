@@ -1,0 +1,22 @@
+id: organization:use-case:uc13-grant-permission
+kind: use-case
+title: uc13-grant-permission
+context: organization
+status: approved
+summary: "Use case xử lý lệnh grant-permission: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: organization:command:grant-permission
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

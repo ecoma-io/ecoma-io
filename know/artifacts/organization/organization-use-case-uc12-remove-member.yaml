@@ -1,0 +1,22 @@
+id: organization:use-case:uc12-remove-member
+kind: use-case
+title: uc12-remove-member
+context: organization
+status: approved
+summary: "Use case xử lý lệnh remove-member: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: organization:command:remove-member
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

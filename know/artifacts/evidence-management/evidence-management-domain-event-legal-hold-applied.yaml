@@ -1,0 +1,16 @@
+id: evidence-management:domain-event:legal-hold-applied
+kind: domain-event
+title: legal-hold-applied
+context: evidence-management
+status: approved
+summary: Compliance authority đặt legal hold lên một evidence artifact kèm lý do
+  + mã vụ việc.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

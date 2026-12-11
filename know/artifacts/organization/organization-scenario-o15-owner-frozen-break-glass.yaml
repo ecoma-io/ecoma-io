@@ -1,0 +1,29 @@
+id: organization:scenario:o15-owner-frozen-break-glass
+kind: scenario
+title: o15-owner-frozen-break-glass
+context: organization
+status: approved
+summary: Owner duy nhất bị frozen mất truy cập → ORG deadlock → platform
+  authority chạy force-owner-transfer cho member hiện hữu; audit-record ghi lý
+  do.
+relations:
+  - type: exercises
+    target: organization:architecture-decision:break-glass-succession
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:invariant:g1-single-owner
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

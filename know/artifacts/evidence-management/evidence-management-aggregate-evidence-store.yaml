@@ -1,0 +1,41 @@
+id: evidence-management:aggregate:evidence-store
+kind: aggregate
+title: Evidence Store
+context: evidence-management
+status: approved
+summary: "Kho evidence append-only theo retention class: retain sealed segment
+  từ audit-trail (AR-06), quản lý legal hold và expire — không xóa trước hạn,
+  không giữ quá hạn."
+relations:
+  - type: contains
+    target: evidence-management:bounded-context:evidence-management
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: evidence-management:invariant:e1-legal-hold-outranks-expiry
+    provenance: *a1
+  - type: enforces
+    target: evidence-management:invariant:e2-destroy-only-after-expiry
+    provenance: *a1
+  - type: emits
+    target: evidence-management:domain-event:evidence-retained
+    provenance: *a1
+  - type: emits
+    target: evidence-management:domain-event:legal-hold-applied
+    provenance: *a1
+  - type: emits
+    target: evidence-management:domain-event:legal-hold-released
+    provenance: *a1
+  - type: emits
+    target: evidence-management:domain-event:evidence-expired
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

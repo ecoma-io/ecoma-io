@@ -1,0 +1,28 @@
+id: message-composition:aggregate:inbox
+kind: aggregate
+title: Inbox
+context: message-composition
+status: approved
+summary: "Trạng thái đọc in-app của một subject: tập notification đã đọc; list
+  inbox = notification đã compose join read-state."
+relations:
+  - type: contains
+    target: message-composition:bounded-context:message-composition
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: message-composition:domain-event:notification-read
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

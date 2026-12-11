@@ -1,0 +1,22 @@
+id: identity:use-case:uc02-close-account
+kind: use-case
+title: uc02-close-account
+context: identity
+status: approved
+summary: "Use case xử lý lệnh close-account: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: identity:command:close-account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

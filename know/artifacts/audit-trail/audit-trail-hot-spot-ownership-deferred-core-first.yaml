@@ -1,0 +1,31 @@
+id: audit-trail:hot-spot:ownership-deferred-core-first
+kind: hot-spot
+title: Ownership hai context audit chưa xác định
+context: audit-trail
+status: approved
+summary: Service nào compose audit-trail + evidence-management đang mở — hiện
+  chỉ xây core business slices trước, gán ownership khi platform service ops
+  định hình (chốt expert 2026-12-11).
+relations:
+  - type: documents
+    target: ecoma:hot-spot:service-operations-subdomain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+hotSpot:
+  question: Service nào sẽ giữ application composition root cho audit-trail và
+    evidence-management (ownership đang unassigned trên cả hai bounded context).
+  owner: John Martin
+  evidenceNeeded: Bản đồ service composition sau các slice core; quyết định
+    service operations subdomain (hot-spot ecoma:service-operations-subdomain).
+  blocks: Gán ownership và wiring composition root; không block thiết kế và triển
+    khai business slices.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11
