@@ -77,3 +77,6 @@ records:
   - baseline: payment-tactical-final
     adoptedBy: John Martin
     adoptedAt: 2026-12-11T14:00:10.650Z
+  - baseline: apps-flows-2026-12-r1
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T21:32:54.623Z
