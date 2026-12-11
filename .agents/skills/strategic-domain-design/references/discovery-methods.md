@@ -59,7 +59,7 @@ a human can promote it.
 
 One page, sections in this order: outcome and decision at stake; stakeholders
 and decision rights; pivotal events timeline; capability list; language
-conflicts; facts / assumptions / open questions. The report lives in the project's
-gitignored `tmp/` directory — nothing about the session is committed; only
-artifacts, proposals and manifests are. It is input to the
-artifacts, not an artifact itself.
+conflicts; facts / assumptions / open questions. The report lives in the
+project's gitignored `tmp/` directory — no verbatim session record is
+committed; the session survives only as artifacts, proposals and manifests.
+It is input to the artifacts, not an artifact itself.
