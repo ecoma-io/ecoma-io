@@ -1,0 +1,17 @@
+id: inference-access:business-rule:limit-error-contract
+kind: business-rule
+title: limit-error-contract
+context: inference-access
+summary: 'Hợp đồng lỗi billing cho consumer: bị giới hạn concurrency trả 429 nói
+  rõ lý do — chạm ngưỡng request limit do low usage balance, kèm gợi ý nạp tiền
+  để tránh gián đoạn dịch vụ, KHÔNG có retry-after cho case này. Khi hết hoặc âm
+  usage balance trả 402 Insufficient Balance. Chốt ngày 2026-12-12 — John
+  Martin.'
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

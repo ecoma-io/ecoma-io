@@ -1,0 +1,20 @@
+id: authentication:hot-spot:new-device-stepup
+kind: hot-spot
+title: Step-up khi login thiết bị lạ
+context: authentication
+summary: Login từ thiết bị lạ có step-up xác minh hay không và Trust Level có
+  gate action nhạy cảm chưa thể chốt ở vòng này.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Login từ thiết bị lạ có step-up xác minh không (OTP lại, 2FA, phê
+    duyệt từ thiết bị tin)? Trust Level của device có gate action nhạy cảm (rút
+    tiền, đổi payout account, đổi email) không?
+  owner: John Martin
+  evidenceNeeded: Tactical design IAM Authentication + Device — chốt theo threat model thực tế.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

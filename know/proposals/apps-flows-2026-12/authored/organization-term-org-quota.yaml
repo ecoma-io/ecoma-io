@@ -1,0 +1,20 @@
+id: organization:term:org-quota
+kind: term
+title: org-quota
+context: organization
+summary: Hạn mức gắn trực tiếp ORG (hierarchy ORG→api key) sau khi khái niệm
+  workspace bị bỏ. Story ngày 2026-12-12 — John Martin.
+relations:
+  - type: replaces
+    target: organization:term:workspace-quota
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

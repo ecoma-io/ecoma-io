@@ -1,0 +1,16 @@
+id: balance-management:term:cleared-balance
+kind: term
+title: cleared-balance
+context: balance-management
+summary: 'Tiền provider dispute-free từ hạn chót giải quyết dispute (T+14 kể từ
+  ngày dùng) đến payable maturity (settlement+21): không thể bị trừ vì bất kỳ lý
+  do gì, chỉ chờ chín sang Payable. View trên settlement lot. Chốt ngày
+  2026-12-12 — John Martin.'
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

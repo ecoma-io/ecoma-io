@@ -1,0 +1,16 @@
+id: organization:business-rule:surface-onboarding
+kind: business-rule
+title: surface-onboarding
+context: organization
+summary: 'Onboard khởi tạo ORG theo surface: đăng nhập rồi nhưng chưa có ORG
+  đúng loại cho surface (Consumer ORG cho console, Provider ORG cho provider)
+  thì hệ thống onboard khởi tạo ORG đó. Khái niệm workspace đã bỏ — chỉ còn ORG.
+  Story ngày 2026-12-12 — John Martin.'
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

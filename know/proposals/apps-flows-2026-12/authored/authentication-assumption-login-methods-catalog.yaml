@@ -1,0 +1,23 @@
+id: authentication:assumption:login-methods-catalog
+kind: assumption
+title: Catalog phương thức đăng nhập
+context: authentication
+summary: Email OTP passwordless là phương thức mặc định và đầu tiên; các hình
+  thức khác bổ sung sau.
+relations: []
+sourceMappings: []
+assumption:
+  claim:
+    Đăng nhập passwordless qua email OTP là phương pháp mặc định và đầu tiên;
+    các hình thức khác gồm passkey/WebAuthn, TOTP, backup codes và social
+    account (GitHub/Google).
+  owner: John Martin
+  resolvingCheckpoint:
+    IAM tactical design — chốt thứ tự ưu tiên và phạm vi phương
+    thức của từng tier user trước khi publish contract.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

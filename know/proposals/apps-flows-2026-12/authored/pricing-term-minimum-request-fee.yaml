@@ -1,0 +1,17 @@
+id: pricing:term:minimum-request-fee
+kind: term
+title: minimum-request-fee
+context: pricing
+summary: "Loại phí sàn 'phí xử lý yêu cầu tối thiểu' áp per-request: tối thiểu
+  1đ với LLM text; theo modality (video/image/embedding/decision) và theo loại
+  GPU (spot/reserved) có mức tối thiểu khác nhau. Nội dung hóa fee-type catalog
+  (Story 4). Con số cụ thể từng modality chờ tactical. Story ngày 2026-12-12 —
+  John Martin."
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null
