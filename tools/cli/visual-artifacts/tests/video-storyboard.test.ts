@@ -216,6 +216,15 @@ async function buildStoryboard(workspaceRoot: string, outputPath: string) {
   });
 }
 
+interface SharedBuild {
+  workspaceRoot: string;
+  sourceTreeHash: string;
+  outputPath: string;
+  summary: Awaited<ReturnType<typeof buildStoryboard>>;
+}
+
+let sharedBuild: SharedBuild;
+
 beforeAll(async () => {
   const result = await run(hyperframesSpawnArgv(['browser', 'ensure']), {
     timeoutMs: BROWSER_ENSURE_TIMEOUT_MS,
@@ -232,7 +241,12 @@ beforeAll(async () => {
       `could not provision the hyperframes render browser ('hyperframes browser ensure' ${detail}); run 'pnpm exec hyperframes browser ensure' once manually and check HYPERFRAMES_CACHE_DIR permissions (the cache directory must not be group-writable)`,
     );
   }
-}, BROWSER_ENSURE_TIMEOUT_MS);
+  const workspaceRoot = writeFixture();
+  const sourceTreeHash = treeHash(workspaceRoot);
+  const outputPath = join(workspaceRoot, 'out', 'story.mp4');
+  const summary = await buildStoryboard(workspaceRoot, outputPath);
+  sharedBuild = { workspaceRoot, sourceTreeHash, outputPath, summary };
+}, BROWSER_ENSURE_TIMEOUT_MS + 240_000);
 
 afterAll(() => {
   for (const parent of parents) {
@@ -241,15 +255,12 @@ afterAll(() => {
 });
 
 describe('storyboard video build', () => {
-  it('compiles a two-scene storyboard into a validated mp4 with captions and narration audio', async () => {
-    const workspaceRoot = writeFixture();
-    const before = treeHash(workspaceRoot);
-    const outputPath = join(workspaceRoot, 'out', 'story.mp4');
-    const summary = await buildStoryboard(workspaceRoot, outputPath);
+  it('compiles a two-scene storyboard into a validated mp4 with captions and narration audio', () => {
+    const { workspaceRoot, sourceTreeHash, outputPath, summary } = sharedBuild;
 
     expect(summary.written).toBe(true);
     expect(summary.findings).toEqual([]);
-    expect(treeHash(workspaceRoot)).toBe(before);
+    expect(treeHash(workspaceRoot)).toBe(sourceTreeHash);
 
     const bytes = readFileSync(outputPath);
     expect(bytes.subarray(4, 8).toString('ascii')).toBe('ftyp');
@@ -298,11 +309,9 @@ describe('storyboard video build', () => {
   it.skipIf(envFlag('VA_VIDEO_DOCKER'))(
     'renders the same stream signature across two local builds of the same storyboard',
     async () => {
-      const firstRoot = writeFixture();
+      const firstPath = sharedBuild.outputPath;
       const secondRoot = writeFixture();
-      const firstPath = join(firstRoot, 'first.mp4');
       const secondPath = join(secondRoot, 'second.mp4');
-      await buildStoryboard(firstRoot, firstPath);
       await buildStoryboard(secondRoot, secondPath);
       expect(videoFingerprint(probeVideo(secondPath))).toEqual(
         videoFingerprint(probeVideo(firstPath)),

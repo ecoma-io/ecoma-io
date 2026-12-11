@@ -1,4 +1,4 @@
-import Ajv from 'ajv/dist/2020';
+import Ajv from 'ajv/dist/2020.js';
 import type { ValidateFunction, SchemaObject } from 'ajv/dist/types';
 import type { JSONSchemaType } from 'ajv/dist/types/json-schema';
 

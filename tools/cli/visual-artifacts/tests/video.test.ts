@@ -111,9 +111,28 @@ async function ensureRenderBrowser(): Promise<void> {
   }
 }
 
+interface SharedRender {
+  projectDir: string;
+  fingerprintsBefore: Record<string, string>;
+  outputPath: string;
+  summary: Awaited<ReturnType<typeof buildVideo>>;
+}
+
+let sharedRender: SharedRender;
+
 beforeAll(async () => {
   await ensureRenderBrowser();
-}, BROWSER_ENSURE_TIMEOUT_MS);
+  const projectDir = copyFixture();
+  const fingerprintsBefore = contentFingerprintsOf(projectDir);
+  const outputPath = join(OUT_DIR, 'artifact.mp4');
+  const summary = await buildVideo(projectDir, outputPath);
+  sharedRender = {
+    projectDir,
+    fingerprintsBefore,
+    outputPath,
+    summary,
+  };
+}, BROWSER_ENSURE_TIMEOUT_MS + 120_000);
 
 function contentFingerprintsOf(dir: string): Record<string, string> {
   const entries: Record<string, string> = {};
@@ -252,14 +271,12 @@ describe('video source gate', () => {
 
 describe('video build', () => {
   it('renders the mini fixture into a real mp4 and leaves the source project untouched', async () => {
-    const projectDir = copyFixture();
-    const before = contentFingerprintsOf(projectDir);
-    const outputPath = join(OUT_DIR, 'artifact.mp4');
-    const summary = await buildVideo(projectDir, outputPath);
+    const { projectDir, fingerprintsBefore, outputPath, summary } =
+      sharedRender;
     expect(summary.written).toBe(true);
     expect(summary.findings).toEqual([]);
     expect(existsSync(outputPath)).toBe(true);
-    expect(contentFingerprintsOf(projectDir)).toEqual(before);
+    expect(contentFingerprintsOf(projectDir)).toEqual(fingerprintsBefore);
 
     const bytes = readFileSync(outputPath);
     expect(bytes.subarray(4, 8).toString('ascii')).toBe('ftyp');
@@ -485,10 +502,7 @@ describe('video build', () => {
   }, 120_000);
 
   it('reports VA-VIDEO-OUTPUT-INVALID when the render patch disagrees with the mp4 bytes', async () => {
-    const projectDir = copyFixture();
-    const outputPath = join(OUT_DIR, 'tampered.mp4');
-    await buildVideo(projectDir, outputPath);
-    const bytes = readFileSync(outputPath);
+    const bytes = readFileSync(sharedRender.outputPath);
     const renderBlock = {
       engine: 'hyperframes',
       engine_version: '0.10.25',

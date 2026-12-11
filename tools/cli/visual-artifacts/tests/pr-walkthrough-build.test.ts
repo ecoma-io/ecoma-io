@@ -4,7 +4,6 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { gitEnv } from '@workspace/process';
 import { createGitRepo } from '@workspace/test-utils';
 
+import { bundledCliPath } from './helpers/cli-bundle';
 import { build } from '../src/domain/build';
 import {
   registerArtifactType,
@@ -34,7 +34,6 @@ registerRenderer(prWalkthroughHtmlRenderer);
 registerValidator(htmlOutputValidator);
 
 const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
-const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
 const TSCONFIG = join(WORKSPACE_ROOT, 'tsconfig.json');
 const SRC_ROOT = join(import.meta.dirname, '../src');
 
@@ -115,8 +114,8 @@ function git(args: string[], date?: string): string {
 function runCli(args: string[]): CliResult {
   try {
     const stdout = execFileSync(
-      TSX,
-      ['--tsconfig', TSCONFIG, entryPath, ...args],
+      process.execPath,
+      [bundledCliPath(entryPath, TSCONFIG), ...args],
       {
         cwd: repo.dir,
         encoding: 'utf8',
@@ -161,11 +160,6 @@ beforeAll(() => {
   headOid = git(['rev-parse', 'HEAD']).trim();
   workspace = mkdtempSync(join(tmpdir(), 'visual-artifacts-walk-e2e-out-'));
   entryDir = mkdtempSync(join(tmpdir(), 'visual-artifacts-walk-entry-'));
-  symlinkSync(
-    join(WORKSPACE_ROOT, 'node_modules'),
-    join(entryDir, 'node_modules'),
-    'dir',
-  );
   entryPath = join(entryDir, 'walkthrough-cli-entry.mts');
   writeFileSync(
     entryPath,

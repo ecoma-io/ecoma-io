@@ -15,6 +15,7 @@ import { gitEnv } from '@workspace/process';
 import { createGitRepo } from '@workspace/test-utils';
 
 import { UI_FOUNDATION_TOKENS_PATH } from '../src/sources/ui-foundation';
+import { bundledCliPath } from './helpers/cli-bundle';
 
 const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
 const HARNESS_SCRIPT = join(
@@ -26,7 +27,6 @@ const SNAPSHOTS_DIR = join(
   'tools/cli/visual-artifacts/tests/.snapshots',
 );
 const CLI_ENTRY = join(WORKSPACE_ROOT, 'tools/cli/visual-artifacts/index.ts');
-const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
 const TSCONFIG = join(WORKSPACE_ROOT, 'tsconfig.json');
 const INLINE_FIXTURE_TYPES = [
   'security-report',
@@ -203,7 +203,13 @@ function runHarness(args: string[]): CommandResult {
 }
 
 function buildArtifact(source: string, out: string): CommandResult {
-  return runCommand(TSX, [CLI_ENTRY, 'build', source, '--out', out]);
+  return runCommand(process.execPath, [
+    bundledCliPath(CLI_ENTRY),
+    'build',
+    source,
+    '--out',
+    out,
+  ]);
 }
 
 function runCommandIn(
@@ -443,8 +449,8 @@ beforeAll(() => {
     }
   }
   if (tokensAvailable) {
-    const built = runCommand(TSX, [
-      CLI_ENTRY,
+    const built = runCommand(process.execPath, [
+      bundledCliPath(CLI_ENTRY),
       'build',
       '--source-type',
       'ui-foundation',
@@ -503,10 +509,8 @@ beforeAll(() => {
     join(repoDir, 'interpretation.json'),
     JSON.stringify(walkthroughInterpretation()),
   );
-  const walkthroughBuild = runCommandIn(repoDir, TSX, [
-    '--tsconfig',
-    TSCONFIG,
-    CLI_ENTRY,
+  const walkthroughBuild = runCommandIn(repoDir, process.execPath, [
+    bundledCliPath(CLI_ENTRY, TSCONFIG),
     'build',
     '--source-type',
     'git-pr',
