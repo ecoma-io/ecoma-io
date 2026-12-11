@@ -32,6 +32,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"ecoma.io/tools/cli/devtools/internal/download"
 	"ecoma.io/tools/cli/devtools/internal/gitrun"
@@ -82,9 +83,21 @@ type Result struct {
 
 // CacheState là validator HTTP lưu trong state.json của cache chung.
 type CacheState struct {
-	ETag         string `json:"etag,omitempty"`
-	LastModified string `json:"lastModified,omitempty"`
+	ETag         string    `json:"etag,omitempty"`
+	LastModified string    `json:"lastModified,omitempty"`
+	SyncedAt     time.Time `json:"syncedAt,omitzero"`
 }
+
+// Options điều hành một lần Sync: Revalidate tắt fresh-TTL và luôn hỏi server
+// (CI); cục bộ để false để chạy warm không đụng mạng.
+type Options struct {
+	Revalidate bool
+}
+
+// freshTTL là tuổi tối đa của cache entry được coi là tươi: trong TTL, sync
+// cục bộ bỏ qua mạng và copy từ cache chung. Sau TTL, conditional GET chạy
+// lại như thường.
+const freshTTL = 24 * time.Hour
 
 // InterpolateVersion thay `{{version}}` trong template URL pin bằng version
 // của tool.
@@ -414,8 +427,9 @@ func ExtractSchemaDependencies(contents, downloadURL string) []string {
 // Sync đồng bộ: tải schema vào cache chung (conditional GET, lock per-URL để
 // nhiều working tree sync song song an toàn, download song song + retry),
 // copy bản mới nhất vào `.schemas/`, ghi catalog.json, prune file không còn
-// tham chiếu.
-func Sync(ctx context.Context, m *manifest.Manifest, root string) (Result, error) {
+// tham chiếu. Khi opts.Revalidate tắt và entry còn tươi trong freshTTL, mạng
+// bị bỏ qua hẳn: nội dung copy từ cache chung như nhánh 304.
+func Sync(ctx context.Context, m *manifest.Manifest, root string, opts Options) (Result, error) {
 	dirs := toolchain.ResolveDirs(root)
 	cacheDir := filepath.Join(dirs.CacheRoot, "schemas")
 	schemasDir := filepath.Join(root, ".schemas")
@@ -436,7 +450,7 @@ func Sync(ctx context.Context, m *manifest.Manifest, root string) (Result, error
 	}
 
 	state := readCacheState(cacheDir)
-	entries, catalog, queue, err := drainQueue(ctx, cacheDir, schemasDir, plan, state)
+	entries, catalog, queue, err := drainQueue(ctx, cacheDir, schemasDir, plan, state, opts.Revalidate)
 	if err != nil {
 		return Result{}, err
 	}
@@ -468,7 +482,7 @@ func Sync(ctx context.Context, m *manifest.Manifest, root string) (Result, error
 // dung tải được (đẩy dep mới vào cuối hàng đợi); trả entries, catalog đầy đủ
 // (kèm alias dep), hàng đợi cuối cùng (plan + deps, cho keep-set của prune)
 // và lỗi fatal đầu tiên.
-func drainQueue(ctx context.Context, cacheDir, schemasDir string, plan Plan, state map[string]CacheState) ([]Entry, map[string]string, []Download, error) {
+func drainQueue(ctx context.Context, cacheDir, schemasDir string, plan Plan, state map[string]CacheState, revalidate bool) ([]Entry, map[string]string, []Download, error) {
 	var (
 		mu      sync.Mutex
 		fileURL = make(map[string]string)
@@ -500,7 +514,7 @@ func drainQueue(ctx context.Context, cacheDir, schemasDir string, plan Plan, sta
 			cursor++
 			mu.Unlock()
 
-			entry, content, syncErr := syncOne(ctx, client, cacheDir, schemasDir, item, state, &stateMu)
+			entry, content, syncErr := syncOne(ctx, client, cacheDir, schemasDir, item, state, &stateMu, revalidate)
 			mu.Lock()
 			entries = append(entries, entry)
 			if syncErr != nil {
@@ -571,10 +585,11 @@ func pruneStaleEntries(schemasDir string, entries []Entry, queue []Download) (bo
 }
 
 // syncOne tải một URL vào cache chung với conditional GET rồi copy vào
-// `.schemas/`; trả nội dung (nếu đọc được) để caller khai thác $ref. Lỗi mạng
-// không phải fatal: trả entry stale và nil content (stale-while-error); lỗi
-// đọc/ghi đĩa là fatal.
-func syncOne(ctx context.Context, client *download.Client, cacheDir, schemasDir string, item Download, state map[string]CacheState, stateMu *sync.Mutex) (Entry, []byte, error) {
+// `.schemas/`; trả nội dung (nếu đọc được) để caller khai thác $ref — kể cả
+// nhánh fresh-skip, để keep-set của prune không mất dep. Lỗi mạng không phải
+// fatal: trả entry stale và nil content (stale-while-error); lỗi đọc/ghi đĩa
+// là fatal.
+func syncOne(ctx context.Context, client *download.Client, cacheDir, schemasDir string, item Download, state map[string]CacheState, stateMu *sync.Mutex, revalidate bool) (Entry, []byte, error) {
 	key := cacheKeyFor(item.URL)
 	cachedPath := filepath.Join(cacheDir, key+".json")
 
@@ -585,11 +600,19 @@ func syncOne(ctx context.Context, client *download.Client, cacheDir, schemasDir 
 		validator := state[key]
 		stateMu.Unlock()
 
-		if cached, err := readCacheEntry(cachedPath); err != nil || len(cached) == 0 {
+		cached, cachedErr := readCacheEntry(cachedPath)
+		if cachedErr != nil || len(cached) == 0 {
 			// Nội dung cache mất (xóa tay) hoặc rỗng (artifact bị cắt cụt —
 			// schema thật không bao giờ rỗng) mà state còn → validator cũ sai
 			// (server sẽ trả 304 cho nội dung ta không còn) nên tải lại từ đầu.
 			validator = CacheState{}
+		}
+
+		if !revalidate && !validator.SyncedAt.IsZero() && time.Since(validator.SyncedAt) < freshTTL {
+			if err := writeFileIfChanged(filepath.Join(schemasDir, item.File), cached); err != nil {
+				return syncOneResult{entry: Entry{URL: item.URL, File: item.File}}, err
+			}
+			return syncOneResult{entry: Entry{URL: item.URL, File: item.File, Status: Unchanged}, content: cached}, nil
 		}
 
 		newValidator, content, notModified, fetchErr := fetchToCache(ctx, client, item.URL, cacheDir, validator)
@@ -614,8 +637,15 @@ func syncOne(ctx context.Context, client *download.Client, cacheDir, schemasDir 
 			}
 			content = fresh
 			status = Unchanged
+			// 304 là một lần revalidate thành công: làm mới SyncedAt giữ
+			// nguyên validator để fresh-TTL tính lại từ bây giờ.
+			stateMu.Lock()
+			refreshed := state[key]
+			refreshed.SyncedAt = time.Now().UTC()
+			state[key] = refreshed
+			stateMu.Unlock()
 		}
-		if err := writeFileAtomic(filepath.Join(schemasDir, item.File), content); err != nil {
+		if err := writeFileIfChanged(filepath.Join(schemasDir, item.File), content); err != nil {
 			return syncOneResult{entry: Entry{URL: item.URL, File: item.File}}, err
 		}
 		return syncOneResult{entry: Entry{URL: item.URL, File: item.File, Status: status}, content: content}, nil
@@ -670,10 +700,10 @@ func fetchToCache(ctx context.Context, client *download.Client, url, cacheDir st
 	}
 	// Nội dung ghi trước, state cập nhật sau: nếu CLI chết giữa chừng, lần
 	// sync sau chỉ tải lại (state cũ), không bao giờ bỏ sót nội dung mới.
-	if err := writeFileAtomic(filepath.Join(cacheDir, cacheKeyFor(url)+".json"), body); err != nil {
+	if err := writeFileIfChanged(filepath.Join(cacheDir, cacheKeyFor(url)+".json"), body); err != nil {
 		return nil, nil, false, err
 	}
-	return &CacheState{ETag: header.Get("Etag"), LastModified: header.Get("Last-Modified")}, body, false, nil
+	return &CacheState{ETag: header.Get("Etag"), LastModified: header.Get("Last-Modified"), SyncedAt: time.Now().UTC()}, body, false, nil
 }
 
 // cacheKeyFor: hash ngắn của URL để tên file ổn định giữa các lần chạy,
@@ -731,10 +761,7 @@ func writeCatalog(path string, catalog map[string]string) error {
 	if err != nil {
 		return fmt.Errorf("marshal catalog: %w", err)
 	}
-	if err := os.WriteFile(path, append(raw, '\n'), 0o600); err != nil {
-		return fmt.Errorf("write %s: %w", path, err)
-	}
-	return nil
+	return writeFileIfChanged(path, append(raw, '\n'))
 }
 
 func writeJSONIndent(path string, value any) error {
@@ -742,10 +769,20 @@ func writeJSONIndent(path string, value any) error {
 	if err != nil {
 		return fmt.Errorf("marshal %s: %w", path, err)
 	}
-	if err := os.WriteFile(path, append(raw, '\n'), 0o600); err != nil {
-		return fmt.Errorf("write %s: %w", path, err)
+	return writeFileIfChanged(path, append(raw, '\n'))
+}
+
+// writeFileIfChanged ghi contents vào path chỉ khi nội dung đang có khác;
+// lần sync warm không đụng mtime của file không đổi.
+func writeFileIfChanged(path string, contents []byte) error {
+	// #nosec G304 -- Why: path ghép từ cache root/schema dir cố định + tên file
+	// pin trong manifest hoặc suy từ URL, không phải input người dùng. Safety:
+	// đọc-only để so nội dung; nội dung khác mới ghi đè bằng temp + rename.
+	// Scope: helper so-no-op duy nhất của mọi lần ghi trong package.
+	if existing, err := os.ReadFile(path); err == nil && string(existing) == string(contents) {
+		return nil
 	}
-	return nil
+	return writeFileAtomic(path, contents)
 }
 
 func writeFileAtomic(path string, contents []byte) error {

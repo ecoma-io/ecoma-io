@@ -2,6 +2,7 @@ package schemas_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"ecoma.io/libs/engineering/test-utils-go"
 	"ecoma.io/tools/cli/devtools/internal/manifest"
@@ -104,7 +106,7 @@ func TestSyncDownloadsDeclaredSchemaWritesFileAndCatalog(t *testing.T) {
 	repo.Commit("init")
 	isolate(t, repo.Dir)
 
-	result, err := schemas.Sync(context.Background(), minimalManifest(), repo.Dir)
+	result, err := schemas.Sync(context.Background(), minimalManifest(), repo.Dir, schemas.Options{})
 	if err != nil {
 		t.Fatalf("Sync: %v", err)
 	}
@@ -130,10 +132,10 @@ func TestSyncSecondRunIsUnchangedViaETag(t *testing.T) {
 	isolate(t, repo.Dir)
 	ctx := context.Background()
 
-	if _, err := schemas.Sync(ctx, minimalManifest(), repo.Dir); err != nil {
+	if _, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{Revalidate: true}); err != nil {
 		t.Fatalf("first Sync: %v", err)
 	}
-	result, err := schemas.Sync(ctx, minimalManifest(), repo.Dir)
+	result, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{Revalidate: true})
 	if err != nil {
 		t.Fatalf("second Sync: %v", err)
 	}
@@ -160,7 +162,7 @@ func TestSyncDownloadsDiscoveredDependencyRefs(t *testing.T) {
 	})
 	isolate(t, repo.Dir)
 
-	result, err := schemas.Sync(context.Background(), minimalManifest(), repo.Dir)
+	result, err := schemas.Sync(context.Background(), minimalManifest(), repo.Dir, schemas.Options{})
 	if err != nil {
 		t.Fatalf("Sync: %v", err)
 	}
@@ -180,7 +182,7 @@ func TestSyncPrunesUnreferencedSchemas(t *testing.T) {
 	repo.Commit("init")
 	isolate(t, repo.Dir)
 
-	result, err := schemas.Sync(context.Background(), minimalManifest(), repo.Dir)
+	result, err := schemas.Sync(context.Background(), minimalManifest(), repo.Dir, schemas.Options{})
 	if err != nil {
 		t.Fatalf("Sync: %v", err)
 	}
@@ -202,12 +204,12 @@ func TestSyncSurvivesNetworkOutageWithCache(t *testing.T) {
 	isolate(t, repo.Dir)
 	ctx := context.Background()
 
-	if _, err := schemas.Sync(ctx, minimalManifest(), repo.Dir); err != nil {
+	if _, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{Revalidate: true}); err != nil {
 		t.Fatalf("first Sync: %v", err)
 	}
 	srv.srv.Close()
 
-	result, err := schemas.Sync(ctx, minimalManifest(), repo.Dir)
+	result, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{Revalidate: true})
 	if err != nil {
 		t.Fatalf("stale sync must not fail: %v", err)
 	}
@@ -219,6 +221,179 @@ func TestSyncSurvivesNetworkOutageWithCache(t *testing.T) {
 	}
 	if got := readSchemaFile(t, repo.Dir, "k.json"); got != `{"type":"object"}` {
 		t.Fatalf("existing .schemas file was clobbered: %q", got)
+	}
+}
+
+func TestSyncSkipsNetworkWhileFreshWithinTTL(t *testing.T) {
+	testutils.ScrubGitEnv()
+	repo := testutils.NewGitRepo(t)
+	srv := newSchemaServer(t)
+	srv.setBodies(map[string]string{"/a.json": `{"type":"object"}`})
+	repo.Write("a.json", `{"$schema": "`+srv.URL+`/a.json"}`)
+	repo.Commit("init")
+	isolate(t, repo.Dir)
+	ctx := context.Background()
+
+	if _, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{}); err != nil {
+		t.Fatalf("first Sync: %v", err)
+	}
+	schemaPath := filepath.Join(repo.Dir, ".schemas", "a.json")
+	schemaBefore, err := os.Stat(schemaPath) // #nosec G304 -- Why: đường dẫn trong repo fixture t.TempDir. Safety: chỉ đọc metadata file. Scope: một dòng test.
+	if err != nil {
+		t.Fatalf("stat schema: %v", err)
+	}
+	catalogBefore, err := os.Stat(filepath.Join(repo.Dir, ".schemas", "catalog.json"))
+	if err != nil {
+		t.Fatalf("stat catalog: %v", err)
+	}
+
+	result, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{})
+	if err != nil {
+		t.Fatalf("second Sync: %v", err)
+	}
+	if srv.requestCount() != 1 {
+		t.Fatalf("requests = %d, want 1 (fresh entry must skip the network)", srv.requestCount())
+	}
+	if len(result.Entries) != 1 || result.Entries[0].Status != schemas.Unchanged {
+		t.Fatalf("entries = %+v, want unchanged", result.Entries)
+	}
+	schemaAfter, err := os.Stat(schemaPath)
+	if err != nil {
+		t.Fatalf("stat schema: %v", err)
+	}
+	if !schemaAfter.ModTime().Equal(schemaBefore.ModTime()) {
+		t.Fatal("fresh sync must not rewrite the unchanged .schemas file")
+	}
+	catalogAfter, err := os.Stat(filepath.Join(repo.Dir, ".schemas", "catalog.json"))
+	if err != nil {
+		t.Fatalf("stat catalog: %v", err)
+	}
+	if !catalogAfter.ModTime().Equal(catalogBefore.ModTime()) {
+		t.Fatal("fresh sync must not rewrite the unchanged catalog.json")
+	}
+}
+
+func TestSyncFreshSkipKeepsDependencyInPruneKeepSet(t *testing.T) {
+	testutils.ScrubGitEnv()
+	repo := testutils.NewGitRepo(t)
+	srv := newSchemaServer(t)
+	repo.Write("x.json", `{"$schema": "`+srv.URL+`/main.json"}`)
+	repo.Commit("init")
+	srv.setBodies(map[string]string{
+		"/main.json":     `{"$id": "` + srv.URL + `/base/", "oneOf": [{"$ref": "sub.json"}]}`,
+		"/base/sub.json": `{"type":"string"}`,
+	})
+	isolate(t, repo.Dir)
+	ctx := context.Background()
+
+	if _, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{}); err != nil {
+		t.Fatalf("first Sync: %v", err)
+	}
+	result, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{})
+	if err != nil {
+		t.Fatalf("second Sync: %v", err)
+	}
+	if srv.requestCount() != 2 {
+		t.Fatalf("requests = %d, want 2 (both fresh entries skip the network)", srv.requestCount())
+	}
+	if len(result.Pruned) != 0 {
+		t.Fatalf("pruned = %v, want none (dep must stay in the keep-set on fresh skip)", result.Pruned)
+	}
+	if got := readSchemaFile(t, repo.Dir, "base-sub.json"); got != `{"type":"string"}` {
+		t.Fatalf("dep file = %q", got)
+	}
+}
+
+func TestSyncStaleBeyondTTLRevalidatesConditionally(t *testing.T) {
+	testutils.ScrubGitEnv()
+	repo := testutils.NewGitRepo(t)
+	srv := newSchemaServer(t)
+	srv.setBodies(map[string]string{"/a.json": `{"type":"object"}`})
+	repo.Write("a.json", `{"$schema": "`+srv.URL+`/a.json"}`)
+	repo.Commit("init")
+	isolate(t, repo.Dir)
+	ctx := context.Background()
+
+	if _, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{}); err != nil {
+		t.Fatalf("first Sync: %v", err)
+	}
+	statePath := filepath.Join(repo.Dir, ".cache", "ecoma-io", "toolchain", "schemas", "state.json")
+	raw, err := os.ReadFile(statePath) // #nosec G304 -- Why: đường dẫn cache fixture trong t.TempDir. Safety: đọc-only test data tự dựng. Scope: một dòng test.
+	if err != nil {
+		t.Fatalf("read state: %v", err)
+	}
+	var state map[string]schemas.CacheState
+	if err := json.Unmarshal(raw, &state); err != nil {
+		t.Fatalf("parse state: %v", err)
+	}
+	if len(state) != 1 {
+		t.Fatalf("state keys = %d, want 1", len(state))
+	}
+	for key, validator := range state {
+		validator.SyncedAt = time.Now().UTC().Add(-25 * time.Hour)
+		state[key] = validator
+	}
+	patched, err := json.Marshal(state)
+	if err != nil {
+		t.Fatalf("marshal state: %v", err)
+	}
+	if err := os.WriteFile(statePath, patched, 0o600); err != nil { // #nosec G306 -- Why: file state trong cache fixture của test. Safety: dữ liệu test, không có secret. Scope: một dòng test.
+		t.Fatalf("write state: %v", err)
+	}
+
+	result, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{})
+	if err != nil {
+		t.Fatalf("second Sync: %v", err)
+	}
+	if srv.requestCount() != 2 {
+		t.Fatalf("requests = %d, want 2 (expired entry must revalidate)", srv.requestCount())
+	}
+	if len(result.Entries) != 1 || result.Entries[0].Status != schemas.Unchanged {
+		t.Fatalf("entries = %+v, want unchanged via 304", result.Entries)
+	}
+	if got := srv.lastIfNoneMatch(); got != `"v1"` {
+		t.Fatalf("revalidation If-None-Match = %q, want \"v1\"", got)
+	}
+	raw, err = os.ReadFile(statePath) // #nosec G304 -- Why: đường dẫn cache fixture trong t.TempDir. Safety: đọc-only test data tự dựng. Scope: một dòng test.
+	if err != nil {
+		t.Fatalf("reread state: %v", err)
+	}
+	var refreshed map[string]schemas.CacheState
+	if err := json.Unmarshal(raw, &refreshed); err != nil {
+		t.Fatalf("parse state: %v", err)
+	}
+	for _, validator := range refreshed {
+		if time.Since(validator.SyncedAt) > time.Hour {
+			t.Fatalf("syncedAt = %v, want refreshed by the 304", validator.SyncedAt)
+		}
+	}
+}
+
+func TestSyncRevalidateFlagAlwaysAsksServer(t *testing.T) {
+	testutils.ScrubGitEnv()
+	repo := testutils.NewGitRepo(t)
+	srv := newSchemaServer(t)
+	srv.setBodies(map[string]string{"/a.json": `{"type":"object"}`})
+	repo.Write("a.json", `{"$schema": "`+srv.URL+`/a.json"}`)
+	repo.Commit("init")
+	isolate(t, repo.Dir)
+	ctx := context.Background()
+
+	if _, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{}); err != nil {
+		t.Fatalf("first Sync: %v", err)
+	}
+	result, err := schemas.Sync(ctx, minimalManifest(), repo.Dir, schemas.Options{Revalidate: true})
+	if err != nil {
+		t.Fatalf("second Sync: %v", err)
+	}
+	if srv.requestCount() != 2 {
+		t.Fatalf("requests = %d, want 2 (revalidate must bypass the fresh TTL)", srv.requestCount())
+	}
+	if len(result.Entries) != 1 || result.Entries[0].Status != schemas.Unchanged {
+		t.Fatalf("entries = %+v, want unchanged via 304", result.Entries)
+	}
+	if got := srv.lastIfNoneMatch(); got != `"v1"` {
+		t.Fatalf("revalidation If-None-Match = %q, want \"v1\"", got)
 	}
 }
 

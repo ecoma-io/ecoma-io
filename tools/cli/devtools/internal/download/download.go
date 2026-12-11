@@ -200,19 +200,22 @@ func (c *Client) Get(ctx context.Context, url string) ([]byte, error) {
 
 // getRanged tải phần còn lại [len(first), size) theo chunk song song vào
 // buffer đã cấp phát; retry mỗi chunk độc lập, một chunk hỏng hủy kết quả.
+// Số chunk = min(maxChunks, ceil(remaining/chunkSize)); vượt ngân sách chunk
+// thì cân lại size sao cho mọi chunk gần bằng nhau thay vì phình chunk cuối.
 func (c *Client) getRanged(ctx context.Context, url string, first []byte, size int64) ([]byte, error) {
 	buf := make([]byte, size)
 	copy(buf, first)
 
+	remaining := size - int64(len(first))
+	count := int(min(int64(c.maxChunks()), (remaining+int64(c.chunkSize())-1)/int64(c.chunkSize())))
+	spanSize := (remaining + int64(count) - 1) / int64(count)
+
 	var spans []chunk
-	for start := int64(len(first)); start < size && len(spans) < c.maxChunks(); start += int64(c.chunkSize()) {
-		end := min(start+int64(c.chunkSize()), size) - 1
+	start := int64(len(first))
+	for range count {
+		end := min(start+spanSize, size) - 1
 		spans = append(spans, chunk{index: len(spans), start: start, end: end})
-	}
-	// Vượt maxChunks: chunk cuối gộp phần còn lại (chunk size phình ra thay
-	// vì bỏ sót đuôi file).
-	if last := spans[len(spans)-1]; last.end < size-1 {
-		spans[len(spans)-1].end = size - 1
+		start = end + 1
 	}
 
 	jobs := make(chan chunk)

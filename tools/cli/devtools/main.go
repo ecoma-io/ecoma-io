@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -455,12 +456,14 @@ type installStep struct {
 	fn    func() installOutcome
 }
 
-// runInstall chuẩn bị repository: bốn nhánh chạy song song — cài toolchain
+// runInstall chuẩn bị repository: năm nhánh chạy song song — cài toolchain
 // (download song song per-tool, multiparts + retry), sync schema, sync agent
-// config, cài shim git hook theo bảng githooks của manifest. Agent config và
-// git hook chỉ có ý nghĩa ở môi trường dev nên bị bỏ qua khi CI env bật;
-// schema sync vẫn chạy ở CI vì `.schemas/` bị gitignore (lỗi mạng → exit 1,
-// đúng ý thiết kế).
+// config, cài shim git hook theo bảng githooks của manifest, chạy các target
+// `prepare` của workspace qua nx (nuxt prepare sinh `.nuxt/` cho typecheck).
+// Agent config và git hook chỉ có ý nghĩa ở môi trường dev nên bị bỏ qua khi
+// CI env bật; schema sync và nx prepare vẫn chạy ở CI vì `.schemas/` bị
+// gitignore và typecheck phụ thuộc artifact prepare (lỗi mạng → exit 1, đúng
+// ý thiết kế).
 func runInstall(args []string) int {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	root := fs.String("root", ".", "workspace root")
@@ -499,7 +502,7 @@ func runInstall(args []string) int {
 		{
 			label: "schemas",
 			fn: func() installOutcome {
-				return syncSchemasStep(context.Background(), m, workspaceRoot)
+				return syncSchemasStep(context.Background(), m, workspaceRoot, ci)
 			},
 		},
 		{
@@ -527,6 +530,12 @@ func runInstall(args []string) int {
 				return installOutcome{detail: fmt.Sprintf("%d hooks installed", installed)}
 			},
 		},
+		{
+			label: "nx prepare",
+			fn: func() installOutcome {
+				return runNxPrepare(workspaceRoot)
+			},
+		},
 	}
 
 	start := time.Now()
@@ -550,6 +559,34 @@ func runInstall(args []string) int {
 	return 0
 }
 
+// prepareBudget là ngân sách một lần chạy nx prepare (nuxt prepare lần đầu
+// trên workspace lạnh có thể mất vài phút).
+const prepareBudget = 10 * time.Minute
+
+// runNxPrepare chạy nhánh nx prepare: spawn trực tiếp binary nx của
+// node_modules với Dir = workspace root, tương đương `pnpm exec nx run-many
+// -t prepare --parallel=6` của script prepare cũ nhưng song song với các
+// nhánh install khác. Nhánh bỏ qua khi node_modules chưa có — devtools
+// install có thể được chạy trực tiếp trước pnpm install trên clone mới.
+func runNxPrepare(workspaceRoot string) installOutcome {
+	nxBin := filepath.Join(workspaceRoot, "node_modules", ".bin", "nx")
+	if _, err := os.Stat(nxBin); err != nil {
+		return installOutcome{detail: "skipped (nx not installed)"}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), prepareBudget)
+	defer cancel()
+	// #nosec G204 -- Why: nxBin ghép từ workspace root do cờ --root của
+	// devtools chọn, argv còn lại là hằng số của CLI. Safety: exec trực tiếp
+	// không qua shell, ngân sách thời gian giới hạn process treo. Scope: một
+	// spawn duy nhất của nhánh nx prepare.
+	cmd := exec.CommandContext(ctx, nxBin, "run-many", "-t", "prepare", "--parallel=6")
+	cmd.Dir = workspaceRoot
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return installOutcome{err: fmt.Errorf("nx prepare: %s: %w", strings.TrimSpace(string(out)), err)}
+	}
+	return installOutcome{detail: "prepare targets ran"}
+}
+
 // ciEnabled nhận diện môi trường CI: các CI provider lớn đặt "true"; chữ
 // "false"/"0" là opt-out tường minh của developer cục bộ, chỉ env rỗng mới
 // tính là không-CI.
@@ -562,11 +599,12 @@ func ciEnabled() bool {
 	}
 }
 
-// syncSchemasStep chạy nhánh schema sync; entry stale (mạng lỗi và không có
-// bản cache nào) là lỗi để CI exit khác 0 — file .schemas cũ vẫn được giữ
-// nguyên cho lint offline.
-func syncSchemasStep(ctx context.Context, m *manifest.Manifest, workspaceRoot string) installOutcome {
-	result, err := schemas.Sync(ctx, m, workspaceRoot)
+// syncSchemasStep chạy nhánh schema sync; CI bật Revalidate (mọi lần chạy đều
+// hỏi server), cục bộ áp fresh-TTL bỏ qua mạng trên entry còn tươi. Entry
+// stale (mạng lỗi và không có bản cache nào) là lỗi để CI exit khác 0 — file
+// .schemas cũ vẫn được giữ nguyên cho lint offline.
+func syncSchemasStep(ctx context.Context, m *manifest.Manifest, workspaceRoot string, ci bool) installOutcome {
+	result, err := schemas.Sync(ctx, m, workspaceRoot, schemas.Options{Revalidate: ci})
 	if err != nil {
 		return installOutcome{err: err}
 	}

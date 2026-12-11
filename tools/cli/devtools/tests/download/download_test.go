@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -32,29 +34,7 @@ func testClient() *download.Client {
 func rangedServer(t *testing.T, body []byte) *httptest.Server {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Range") == "" {
-			_, _ = w.Write(body)
-			return
-		}
-		start, end := 0, len(body)-1
-		spec := strings.TrimPrefix(r.Header.Get("Range"), "bytes=")
-		if spec != "0-" {
-			parts := strings.Split(spec, "-")
-			var err error
-			start, err = strconv.Atoi(parts[0])
-			if err != nil {
-				t.Errorf("bad range start %q: %v", parts[0], err)
-				return
-			}
-			end, err = strconv.Atoi(parts[1])
-			if err != nil {
-				t.Errorf("bad range end %q: %v", parts[1], err)
-				return
-			}
-		}
-		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(body)))
-		w.WriteHeader(http.StatusPartialContent)
-		_, _ = w.Write(body[start : end+1])
+		serveRange(t, w, r, body)
 	}))
 	t.Cleanup(srv.Close)
 	return srv
@@ -172,6 +152,109 @@ func TestGetNotFoundIsNotRetried(t *testing.T) {
 	if attempts != 1 {
 		t.Fatalf("attempts=%d, want 1 (404 must not retry)", attempts)
 	}
+}
+
+func TestGetBalancesSpansBeyondChunkBudget(t *testing.T) {
+	// 40 byte với chunk 4, max 8: probe [0,4) còn 36 byte = 9 chunk theo
+	// chunkSize → vượt maxChunks; span phải cân về 8 chunk gần bằng (≤5 byte)
+	// thay vì phình chunk cuối thành 8 byte.
+	body := []byte("0123456789012345678901234567890123456789")
+	var ranges []string
+	srv := rangedServerRecording(t, body, &ranges)
+	t.Cleanup(srv.Close)
+
+	got, err := testClient().Get(context.Background(), srv.URL)
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if string(got) != string(body) {
+		t.Fatalf("Get got %q, want %q", got, body)
+	}
+	chunks := ranges[1:]
+	if len(chunks) != 8 {
+		t.Fatalf("chunk requests=%d (%v), want 8", len(chunks), chunks)
+	}
+	slices.SortFunc(chunks, func(a, b string) int {
+		aStart, _, _ := parseRange(a)
+		bStart, _, _ := parseRange(b)
+		return int(aStart - bStart)
+	})
+	prevEnd := int64(3)
+	for _, spec := range chunks {
+		start, end, err := parseRange(spec)
+		if err != nil {
+			t.Fatalf("bad range %q: %v", spec, err)
+		}
+		if start != prevEnd+1 {
+			t.Fatalf("range %q starts at %d, want %d (contiguous)", spec, start, prevEnd+1)
+		}
+		if end-start+1 > 5 {
+			t.Fatalf("range %q spans %d bytes, want ≤5 (balanced)", spec, end-start+1)
+		}
+		prevEnd = end
+	}
+	if prevEnd != int64(len(body))-1 {
+		t.Fatalf("last range ends at %d, want %d (full coverage)", prevEnd, len(body)-1)
+	}
+}
+
+// rangedServerRecording ghi lại mọi header Range nhận được (theo thứ tự đến)
+// rồi phục vụ như rangedServer.
+func rangedServerRecording(t *testing.T, body []byte, ranges *[]string) *httptest.Server {
+	t.Helper()
+	var mu sync.Mutex
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if spec := r.Header.Get("Range"); spec != "" {
+			mu.Lock()
+			*ranges = append(*ranges, strings.TrimPrefix(spec, "bytes="))
+			mu.Unlock()
+		}
+		serveRange(t, w, r, body)
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// serveRange phản hồi 206 + Content-Range cho mọi request có header Range và
+// body nguyên vẹn khi không có.
+func serveRange(t *testing.T, w http.ResponseWriter, r *http.Request, body []byte) {
+	t.Helper()
+	if r.Header.Get("Range") == "" {
+		_, _ = w.Write(body)
+		return
+	}
+	start, end := 0, len(body)-1
+	spec := strings.TrimPrefix(r.Header.Get("Range"), "bytes=")
+	if spec != "0-" {
+		parts := strings.Split(spec, "-")
+		var err error
+		start, err = strconv.Atoi(parts[0])
+		if err != nil {
+			t.Errorf("bad range start %q: %v", parts[0], err)
+			return
+		}
+		end, err = strconv.Atoi(parts[1])
+		if err != nil {
+			t.Errorf("bad range end %q: %v", parts[1], err)
+			return
+		}
+	}
+	w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(body)))
+	w.WriteHeader(http.StatusPartialContent)
+	_, _ = w.Write(body[start : end+1])
+}
+
+func parseRange(spec string) (int64, int64, error) {
+	idx := strings.IndexByte(spec, '-')
+	start, err := strconv.ParseInt(spec[:idx], 10, 64)
+	if err != nil {
+		return 0, 0, fmt.Errorf("parse range start: %w", err)
+	}
+	end, err := strconv.ParseInt(spec[idx+1:], 10, 64)
+	if err != nil {
+		return 0, 0, fmt.Errorf("parse range end: %w", err)
+	}
+	return start, end, nil
 }
 
 func TestGetRetriesFailedChunksIndependently(t *testing.T) {
