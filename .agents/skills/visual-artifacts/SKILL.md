@@ -557,7 +557,7 @@ Pick the source type, then build:
   edges sorted by endpoints.
 - `nx-architecture`: no `<source>` argument; the adapter reads the live Nx
   workspace graph and maps each root bucket (`apps`, `libs`, `tools`,
-  `iac`/`infras`, `e2e`) to a software system with the projects as
+  `iac`, `e2e`) to a software system with the projects as
   containers. Emits an `architecture-map` payload.
 - `package-graph`: `<source>` is a JSON file listing workspace packages — a
   plain array of `{ name, path, dependencies }` entries or a pnpm

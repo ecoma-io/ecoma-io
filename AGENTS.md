@@ -26,7 +26,7 @@ The project is a polyglot monorepo (Go, Rust, TypeScript) managed with Nx. The e
     projects tagged `layer:*`; the `application` composition root lives in the
     deploying service under `apps/services` (one service may compose several
     contexts); see the `domain-foundation` skill.
-- infras: infrastructure container images or IaC.
+- iac: infrastructure container images or IaC.
 - tools: internal tooling and plugins.
 - e2e: E2E test projects.
 

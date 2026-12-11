@@ -81,6 +81,9 @@ func AffectedProjects(ctx context.Context, workspaceRoot string, files []string)
 		if !touched {
 			continue
 		}
+		if !ownership.HasManifest(workspaceRoot, root) {
+			continue
+		}
 		name := ownership.ProjectName(workspaceRoot, root)
 		if !seen[name] {
 			seen[name] = true

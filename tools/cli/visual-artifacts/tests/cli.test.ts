@@ -447,7 +447,7 @@ describe('visual-artifacts CLI payload schema versions', () => {
               id: 'store',
               label: 'store',
               kind: 'infra',
-              group: 'infras',
+              group: 'iac',
               description: 'Postgres.',
             },
             {

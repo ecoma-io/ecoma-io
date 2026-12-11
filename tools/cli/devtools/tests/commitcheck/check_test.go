@@ -60,6 +60,23 @@ func TestCheckPullRequestPassesAlignedTitleAndScopes(t *testing.T) {
 	}
 }
 
+func TestCheckPullRequestIgnoresProjectRootsRenamedAwayByTheCommit(t *testing.T) {
+	repo := setupRepo(t)
+	repo.Write("apps/webs/console-site/project.json", `{"name": "store-front"}`)
+	repo.Commit("chore(console-site): declare the project name")
+	base := baseBefore(repo)
+	repo.Git("mv", "apps/webs/console-site", "apps/webs/storefront")
+	repo.Commit("refactor(store-front): rename the project directory")
+
+	problems, err := commitcheck.CheckPullRequest(context.Background(), repo.Dir, "refactor(store-front): rename the project directory", base, "HEAD")
+	if err != nil {
+		t.Fatalf("CheckPullRequest: %v", err)
+	}
+	if len(problems) != 0 {
+		t.Fatalf("problems = %v, want none", problems)
+	}
+}
+
 func TestCheckPullRequestRejectsTitleTypeBelowCommits(t *testing.T) {
 	repo := setupRepo(t)
 	base := baseBefore(repo)

@@ -29,7 +29,6 @@ const KIND_BY_ROOT_PREFIX: Record<string, CodebaseMapNodeKind> = {
   apps: 'app',
   libs: 'lib',
   tools: 'tool',
-  infras: 'infra',
   iac: 'infra',
   e2e: 'e2e',
 };

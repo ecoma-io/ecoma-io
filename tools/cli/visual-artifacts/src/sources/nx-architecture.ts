@@ -38,7 +38,6 @@ const SYSTEM_BY_ROOT_PREFIX: Record<string, string> = {
   apps: 'applications',
   libs: 'libraries',
   tools: 'tooling',
-  infras: 'infrastructure',
   iac: 'infrastructure',
   e2e: 'end-to-end-tests',
 };
