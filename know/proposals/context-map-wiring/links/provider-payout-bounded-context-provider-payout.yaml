@@ -1,0 +1,34 @@
+id: provider-payout:bounded-context:provider-payout
+kind: bounded-context
+title: Provider Payout
+context: provider-payout
+status: proposed
+summary: Withdrawal Request từ Payable Balance sau T+30; bank account phải khớp
+  KYC provider (F-39, AR-10).
+boundedContext:
+  ownership: unassigned
+relations:
+  - type: implements
+    target: ecoma:subdomain:financial
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: upstream-of
+    target: ledger:bounded-context:ledger
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: message-composition:bounded-context:message-composition
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
+  approval: null

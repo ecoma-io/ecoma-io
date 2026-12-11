@@ -1,0 +1,28 @@
+id: message-composition:bounded-context:message-composition
+kind: bounded-context
+title: Message Composition
+context: message-composition
+status: proposed
+summary: Render message từ template theo notification request của các producer
+  context (AR-06).
+boundedContext:
+  ownership: unassigned
+relations:
+  - type: implements
+    target: ecoma:subdomain:communication
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: upstream-of
+    target: communication-delivery:bounded-context:communication-delivery
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
+  approval: null

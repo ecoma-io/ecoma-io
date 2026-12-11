@@ -1,0 +1,47 @@
+id: identity:bounded-context:identity
+kind: bounded-context
+title: Identity
+context: identity
+status: proposed
+summary: 'Account = shared authn identity: email↔≤1 Account, suspension đảo
+  ngược được với ownership cascade, email change giữ nguyên identity/history;
+  audit tham chiếu Account (F-58/F-61..F-64, P-D34).'
+boundedContext:
+  ownership: unassigned
+relations:
+  - type: implements
+    target: ecoma:subdomain:iam
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: upstream-of
+    target: authorization:bounded-context:authorization
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: credential:bounded-context:credential
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: organization:bounded-context:organization
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: session:bounded-context:session
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
+  approval: null
