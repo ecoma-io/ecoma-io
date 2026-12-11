@@ -69,6 +69,10 @@ tells you what to do; `NOTE` lines teach the trap that applies. Rules:
   chain, not the top-level assertion. Rerun-once is per failure MODE, not per
   run (`gh run rerun --failed <run-id>`; find runs with
   `gh run list --commit <head-sha>`).
+- A terminal CI verdict does NOT cover review findings: findings never fail
+  CI. After a PR-mode CI_SUCCESS/MERGED, run the `gh-pr-review-findings`
+  skill (`devtools pr-findings <pr>`) to fetch and adjudicate them (run mode
+  has no PR, so no findings gate applies there).
 
 ## Failure-mode triage (rerun or fix?)
 
@@ -83,10 +87,6 @@ tells you what to do; `NOTE` lines teach the trap that applies. Rules:
 
 ## Related hard rules (one-shot gh commands)
 
-- A terminal CI verdict does NOT cover review findings: findings never fail
-  CI. After a PR-mode CI_SUCCESS/MERGED, run the `gh-pr-review-findings`
-  skill (`devtools pr-findings <pr>`) to fetch and adjudicate them (run mode
-  has no PR, so no findings gate applies there).
 - `gh pr view --json` has NO `merged` and NO `mergeQueueEntry` — use
   `mergedAt`/`state`; queue state only via GraphQL.
 - Backticks inside `-f body="..."` are command-substituted by zsh — post
