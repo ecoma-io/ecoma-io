@@ -383,7 +383,7 @@ const V2_PAYLOAD = {
       id: 'user-store',
       label: 'user-store',
       kind: 'infra',
-      group: 'infras',
+      group: 'iac',
       description: 'Postgres.',
     },
     {
