@@ -30,12 +30,15 @@ proposals, manifests and CLI-owned state. Working notes — the session
 report, inventories, candidate lists — live in the project's gitignored
 `tmp/` directory and are disposable. Discovery writes straight into `know/`:
 every decision-shaped output is registered as a proposal in the engagement
-namespace (`know propose --engagement <slug>`) as soon as it exists,
+namespace (`know propose --engagement <slug>`) as soon as it exists and
 unknowns register as `assumption` / `hot-spot` artifacts at the moment they
-are spoken, and each checkpoint's approved set is recorded as a ratification
-manifest (`know governance ratify`). What cannot be typed yet stays in
-`tmp/` and is expected to be lost — if losing it would hurt, it is not
-working state, it is knowledge, and it belongs in `know/`.
+are spoken. Each checkpoint's approved set is recorded as a ratification
+manifest (`know governance ratify`) as soon as those ids exist — a manifest
+cannot name artifacts that are not yet registered, so early checkpoints
+ratify when Step 7 promotion lands their ids, and later checkpoints ratify
+at the checkpoint itself. What cannot be typed yet stays in `tmp/` and is
+expected to be lost — if losing it would hurt, it is not working state, it
+is knowledge, and it belongs in `know/`.
 
 ## Step 1 — Frame the problem
 
@@ -79,6 +82,11 @@ Entry: Step 1 exit. Work (method details in
 1. Elicit business events with the domain expert: pivotal events as facts on
    a timeline, each with a concrete instance. Record hot spots (explicit
    unknowns) as `hot-spot` candidates — they are findings, not defects.
+   At Step 7, register each past pivotal event as a `pivotal-event` proposal
+   owned by the engagement area slug; a projected (future) pivotal event is
+   never one of them — it registers as an `assumption` whose `resolvingCheckpoint`
+   names the launch checkpoint, and its `resolvedBy` may point at the
+   `pivotal-event` once the event actually happens.
 2. Enumerate business capabilities as verb+noun phrases grouped by value
    stream. Capabilities are discovery material only — they stay in the
    session report and never become artifacts.
@@ -261,16 +269,21 @@ Entry: all drafts exist. Work:
 2. Register every approved draft with `know propose` — candidates held out
    in Step 5 stay out — then run `know validate` and
    `know graph` as a schema gate — proposals' relations are not resolved,
-   so a green pre-promotion run proves little about the final graph. At
+   so a green pre-promotion run proves little about the final graph. A past
+   pivotal event leaves the report as a `pivotal-event` proposal carrying
+   its `reshapes` edge to the bounded context it reshaped — the edge is
+   part of the artifact, not an afterthought. At
    engagement scale, register through the knowledge-engine's sanctioned
    scripted loop (one `propose` per file, resumable by existing proposal
    file); the gate stays this batch-level validate and graph.
 3. The human promotes approved artifacts (knowledge-engine promotion
-   procedure), then creates the strategic snapshot with
-   `know baseline create <name> --by <approver>` and adopts it:
-   `know baseline adopt <name> --by <approver>`. After promotion re-run
-   `know validate` and `know graph` — both must be clean over canonical
-   artifacts.
+   procedure), then ratifies the promoted set with `know governance ratify`
+   (this is also where earlier checkpoints' approved ids land, because
+   ratify cannot name ids that are not yet registered), then creates the
+   strategic snapshot with `know baseline create <name>` and adopts it —
+   `know baseline adopt <name> --by <the human who decided to adopt>`.
+   After promotion re-run `know validate` and `know graph` — both must be
+   clean over canonical artifacts.
 
 Exit (completion criteria):
 
@@ -279,9 +292,10 @@ Exit (completion criteria):
    generic and a minority of core, or an explained exception.
 3. Every approved context has its term set; every integration edge has a
    context-relationship artifact.
-4. Every open question and assumption from Steps 1–6 is either resolved in
-   an artifact or registered as an `assumption` / `hot-spot` artifact still
-   visible as unresolved — no unknown got silently dropped.
+4. Every past pivotal event carries its `reshapes` edge; every open question
+   and assumption from Steps 1–6 is either resolved in an artifact or
+   registered as an `assumption` / `hot-spot` artifact still visible as
+   unresolved — no unknown got silently dropped.
 5. `know baseline verify --adopted` exits 0.
 
 Hard rules:

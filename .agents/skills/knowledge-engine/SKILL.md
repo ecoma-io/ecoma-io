@@ -50,8 +50,8 @@ An artifact is a typed node with a semantic id `context:kind:name`, a kind
 from the closed list (bounded-context, subdomain, module, aggregate, entity,
 value-object, invariant, domain-event, domain-service, port, use-case,
 command, query, architecture-decision, layer-contract, assumption, hot-spot,
-verification, domain-vision, context-relationship, term, scenario,
-business-rule), a status
+pivotal-event, verification, domain-vision, context-relationship, term,
+scenario, business-rule), a status
 (draft, proposed, reviewed, approved, deprecated, superseded, rejected), a
 summary, relations, source mappings and provenance. Kind-specific structured
 specs are enforced per kind: `verification` on verification artifacts,
@@ -65,9 +65,12 @@ is allowed and is itself a finding to resolve) on bounded contexts,
 `decision` (decision, decidedBy, decidedAt, alternatives each with option and
 whyNot, optional acceptedRisks each with risk and optional mitigation) on
 architecture decisions, `assumption` (claim, owner, resolvingCheckpoint, and
-when resolved a `resolvedBy` semantic id plus `resolvedAt`) on assumptions
-and `hotSpot` (question, owner, evidenceNeeded, optional blocks) on hot
-spots. `supersededBy` names the replacing
+when resolved a `resolvedBy` semantic id plus `resolvedAt`) on assumptions,
+`hotSpot` (question, owner, evidenceNeeded, optional blocks) on hot
+spots and `pivotalEvent` (statement, occurredAt as an ISO date, instance,
+significance) on pivotal events — only events that already happened; a
+projected pivotal event registers as an `assumption` whose `resolvedBy` may
+point at the `pivotal-event` once it materializes. `supersededBy` names the replacing
 artifact and is required exactly when `status` is `superseded` — replacement
 is a new artifact plus a `replaces` edge, never an in-place rewrite of
 approved content. The schema, the semantic checks and the relation types live
@@ -98,9 +101,14 @@ inferring business meaning from the AST alone:
    as the session marks them — they are first-class knowledge, not residue
    in a working report. An assumption's `resolvingCheckpoint` and a
    ratification manifest's `--checkpoint` share one naming convention,
-   `<engagement-slug>:<checkpoint-name>`, so an assumption joins by name to
-   the manifest expected to resolve it.
-6. `verification` last, and only with a real test spec (Step 5).
+   `<engagement-slug>:<checkpoint-name>`, so a reader can see which manifest
+   is expected to resolve the assumption; the join is by convention only —
+   no command checks the format or matches the two.
+6. `pivotal-event` for past events only — one per engagement-level boundary
+   reshaping, with a concrete instance and date, registered with the
+   engagement's other proposals; a projected pivotal event belongs to item 5
+   as an `assumption` instead.
+7. `verification` last, and only with a real test spec (Step 5).
 
 Granularity rules: one `bounded-context` per context; a `subdomain` is a
 problem-space slice and a `module` is a structural grouping inside it — do not
@@ -123,18 +131,22 @@ pnpm exec tsx tools/cli/knowledge/index.ts validate
 Exit 0 means: every canonical artifact and every proposal passes the JSON
 Schema and the semantic checks, and each set has no internal duplicate ids.
 Exit 1 prints findings — fix the source YAML, never the check. Scope limits
-you must know: relation resolution and duplicate detection run over canonical
-artifacts only; a proposal's relations are not resolved and a proposal may
-share an id with the canonical artifact it refines (`link` does that by
-design). Canonical artifacts must therefore never depend on a target that
+you must know: relation resolution runs over canonical artifacts only, and
+duplicate detection runs within each set but never across sets — a proposal
+may share an id with the canonical artifact it refines (`link` does that by
+design), and a single leftover proposal copy after an incomplete promotion is
+invisible to `validate` (only two leftover copies of one id collide).
+Canonical artifacts must therefore never depend on a target that
 exists only as a proposal. Validation fails closed: a missing `know/artifacts`
 directory or an unreadable file is a finding, not an empty result.
 
-Once the first baseline exists, CI runs the gates (in
-`.github/workflows/_ci-validation.yaml`): `validate`, `baseline verify
---adopted` (`--latest` before the first adoption) and `impact --diff
-<merge-base> --review-scoped` — the review-scoped mode fails on `mustReview`
-and `mustReverify` and ignores `unknown`. Knowledge goes first and code
+CI runs the gates (in `.github/workflows/_ci-validation.yaml`) on affected
+pull-request runs: `validate`, `baseline verify --adopted` and `impact
+--diff <merge-base> --review-scoped` — the review-scoped mode fails on
+`mustReview` and `mustReverify` and ignores `unknown`. There is no
+`--latest` fallback: until a baseline is adopted (a human decision, Step 6),
+`baseline verify --adopted` fails in CI, so adopt before opening pull
+requests that touch `know/`. Knowledge goes first and code
 follows: discovery is independent of implementation, so an `unknown` changed
 path is undiscovered backlog, not a violation — `--fail-on-impact` as-is
 denies everything outside the map and would fail every pull request,
@@ -177,9 +189,10 @@ and `graph` after the loop completes. Artifact rules:
   re-export is not a declaration — link the file that declares the symbol.
   `propose` trusts the draft here; `link` is what enforces it, with a
   TypeScript AST for `.ts`, `.mts` and `.cts` and word-boundary matching for
-  other extensions (including `.tsx`, Go, Rust); `reconcile`, `evidence` and
-  `baseline create` re-check it later. Verify the symbol by reading the file
-  yourself.
+  other extensions (including `.tsx`, Go, Rust); `reconcile` re-checks the
+  symbol on drift, while `evidence` and `baseline create` re-check only the
+  file path and hash — a renamed symbol inside an unchanged file passes both.
+  Verify the symbol by reading the file yourself.
 - Relations point at semantic ids and use a relation type from the closed
   list. Prefer `contains` for structural membership, `documents` for
   knowledge about a subject, `depends-on` for a runtime/logical dependency,
@@ -192,12 +205,14 @@ and `graph` after the loop completes. Artifact rules:
   (rule reacts to an event), `issues` (rule issues a command), `violates`
   and `exercises` (scenario probes an invariant or walks a use case),
   `handles` (use case handles a command), `names` (term names a
-  concept) and `aligns-with` / `distinct-from` (shared-language alignment:
+  concept), `aligns-with` / `distinct-from` (shared-language alignment:
   two terms across context boundaries mean the same thing or are an
-  intentional homonym). Graph-level rules apply: `verifies` only from
+  intentional homonym) and `reshapes` (pivotal event anchors the bounded
+  context it reshaped). Graph-level rules apply: `verifies` only from
   verification artifacts, `replaces` only within one kind and acyclically,
   `upstream-of`
-  only between bounded contexts, `names` only from term artifacts and only
+  only between bounded contexts, `reshapes` only from a pivotal event to a
+  bounded context, `names` only from term artifacts and only
   to model concepts, `aligns-with` and `distinct-from` only between term
   artifacts from two different contexts, and `supersededBy` must be answered
   by a
@@ -227,8 +242,10 @@ Promotion is a human decision executed as: copy the proposal file into
 `know/artifacts/<context>/`, set `status: approved` and fill
 `provenance.approval` (`approvedBy`, `approvedAt`), delete **every** proposal
 file carrying that artifact id under `know/proposals/**` (`authored/`,
-`links/`, `reconcile/` and `source-scan/` can each hold one; a leftover copy
-is a duplicate id and `validate` fails closed), then re-run `validate` and
+`links/`, `reconcile/` and `source-scan/` can each hold one; duplicate
+detection is per set, so one forgotten copy sits next to the canonical
+artifact without a finding — only a second leftover copy collides), then
+re-run `validate` and
 follow the completion criteria. Promote a closed dependency set — an artifact
 plus the peers its canonical relations target — before running `validate`:
 canonical relation resolution never reaches across into a proposal, so
@@ -283,8 +300,9 @@ different role updates that role, and the proposal's `createdAt` stays stable
 across re-links. `link` never edits canonical artifacts and requires the
 artifact to exist in `know/artifacts`. `link-relation` is the counterpart for
 relations: it writes a proposal that appends one relation (with `generated`
-provenance) to a copy of an existing artifact, enforces the `upstream-of`
-bounded-context pair rule up front, and is idempotent on the same type and
+provenance) to a copy of an existing artifact, enforces the guarded pair
+rules up front (`upstream-of` between two bounded contexts, `reshapes` from
+a pivotal event to a bounded context), and is idempotent on the same type and
 target. Both write into the engagement namespace from `--engagement` (default
 `shared`). A human reviews and promotes proposals
 into `know/artifacts/`.
@@ -415,6 +433,11 @@ Supersession is the sanctioned exception to "canonical files are never
 hand-edited": the old artifact is edited in place only to set `status:
 superseded` and `supersededBy`, the replacement is a new artifact with a
 `replaces` edge, and the old artifact's content is otherwise untouched.
+This is also how an `assumption` resolves: when the checkpoint it named
+arrives, register the artifact that answers it (for a projected pivotal
+event, the `pivotal-event` artifact — promote it first, because `resolvedBy`
+may only point at a canonical id), propose a replacement `assumption` whose
+`resolvedBy` names that id, supersede the old one, and ratify the new ids.
 That edit immediately stales the adopted baseline, so the flow continues
 with `baseline create` and `baseline adopt` — a supersession that stops
 before the new baseline is unfinished.

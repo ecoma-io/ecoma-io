@@ -1,0 +1,47 @@
+name: ecoma-strategic-2026-12-context-map-wiring
+kind: ratification-manifest
+engagement: ecoma-strategic-2026-12
+checkpoint: ecoma-strategic-2026-12:context-map-wiring
+approvedBy: John Martin
+approvedAt: 2026-12-11T03:35:19.455Z
+commit: dadbdb51f3d5ec5e1e38b67e0e85dcbf9ba7b7eaea4d073f771319b6c6b4aa0f
+artifactIds:
+  - audit-trail:bounded-context:audit-trail
+  - balance-management:bounded-context:balance-management
+  - communication-preferences:bounded-context:communication-preferences
+  - compliance-assessment:bounded-context:compliance-assessment
+  - compute-listing:bounded-context:compute-listing
+  - compute-rental:bounded-context:compute-rental
+  - compute-supply:bounded-context:compute-supply
+  - consent-management:bounded-context:consent-management
+  - credential:bounded-context:credential
+  - dispute-decision:bounded-context:dispute-decision
+  - identity:bounded-context:identity
+  - incentive-program:bounded-context:incentive-program
+  - inference-access:bounded-context:inference-access
+  - instance-lifecycle:bounded-context:instance-lifecycle
+  - ledger:bounded-context:ledger
+  - listing-management:bounded-context:listing-management
+  - llm-listing:bounded-context:llm-listing
+  - llm-supply:bounded-context:llm-supply
+  - market-catalog:bounded-context:market-catalog
+  - message-composition:bounded-context:message-composition
+  - model-routing:bounded-context:model-routing
+  - organization:bounded-context:organization
+  - payment:bounded-context:payment
+  - pricing:bounded-context:pricing
+  - provider-payout:bounded-context:provider-payout
+  - provider-relationship:bounded-context:provider-relationship
+  - risk-assessment:bounded-context:risk-assessment
+  - settlement:bounded-context:settlement
+  - supply-agreement:bounded-context:supply-agreement
+  - usage-measurement-gpu:bounded-context:usage-measurement-gpu
+  - usage-measurement-llm:bounded-context:usage-measurement-llm
+  - usage-rating-gpu:bounded-context:usage-rating-gpu
+  - usage-rating-llm:bounded-context:usage-rating-llm
+  - llm-listing:term:offer
+  - compute-listing:term:listing
+  - evidence-management:term:evidence-artifact
+note: 'Batch approval 2026-12-11: promote the 63 upstream-of edges from the
+  context-map-wiring proposals into canonical bounded contexts, and register the
+  Offer/Listing/Evidence homonym distinct-from edges'

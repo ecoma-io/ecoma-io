@@ -15,6 +15,30 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-10
+  - type: upstream-of
+    target: authorization:bounded-context:authorization
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: credential:bounded-context:credential
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: organization:bounded-context:organization
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: session:bounded-context:session
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored

@@ -4,7 +4,13 @@ title: evidence-artifact
 context: evidence-management
 status: approved
 summary: Artifact evidence đã retain theo retention policy.
-relations: []
+relations:
+  - type: distinct-from
+    target: consent-evidence:term:consent-artifact
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored

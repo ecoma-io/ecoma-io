@@ -166,6 +166,16 @@ export function validateGraphSemantics(
         });
       }
       if (
+        relation.type === 'reshapes' &&
+        (artifact.kind !== 'pivotal-event' || target.kind !== 'bounded-context')
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"reshapes" must run from a pivotal event to a bounded context ("${id}" is ${artifact.kind}, "${target.id}" is ${target.kind}).`,
+        });
+      }
+      if (
         (relation.type === 'aligns-with' ||
           relation.type === 'distinct-from') &&
         artifact.kind === 'term' &&

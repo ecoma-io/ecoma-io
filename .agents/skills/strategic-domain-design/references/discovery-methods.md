@@ -18,7 +18,10 @@ context. Depth inversion is the most common way a strategic session produces
 nothing strategic.
 
 Pivotal events are the events the business cannot run without; they become the
-timeline skeleton. Everything else hangs off them. When the expert cannot say
+timeline skeleton. Everything else hangs off them. At Step 7 a past pivotal
+event leaves the report as a `pivotal-event` proposal (it becomes an artifact
+only when the human promotes it); a projected one never does — it registers
+as an assumption with a resolving checkpoint. When the expert cannot say
 which events are pivotal, the outcome framing from Step 1 is too vague — go
 back.
 
