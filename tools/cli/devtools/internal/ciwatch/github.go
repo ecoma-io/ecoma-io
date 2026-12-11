@@ -1,21 +1,15 @@
 package ciwatch
 
 import (
-	"bytes"
-	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"os/exec"
 	"strings"
+
+	"ecoma.io/tools/cli/devtools/internal/ghcli"
 )
 
 // GhResult là kết quả thô của một lần gọi gh CLI.
-type GhResult struct {
-	OK     bool
-	Stdout string
-	Stderr string
-}
+type GhResult = ghcli.Result
 
 // PrSnapshot là ảnh chụp trạng thái CI của một target (PR hoặc run).
 type PrSnapshot struct {
@@ -29,13 +23,22 @@ type PrSnapshot struct {
 
 // SnapshotError là lỗi lấy snapshot; AuthFailure true khi stderr khớp dấu hiệu
 // chưa login và verdict ERROR sẽ trỏ sang flow device-login.
-type SnapshotError struct {
-	Message     string
-	AuthFailure bool
+type SnapshotError = ghcli.Error
+
+func runGh(args []string) GhResult {
+	return ghcli.Run(args)
 }
 
-func (e *SnapshotError) Error() string {
-	return e.Message
+func resolveRepo(repo string) (string, error) {
+	slug, err := ghcli.ResolveRepo(repo)
+	if err != nil {
+		return "", fmt.Errorf("resolve repo: %w", err)
+	}
+	return slug, nil
+}
+
+func authOrGhError(stderr, fallback string) error {
+	return fmt.Errorf("%s: %w", fallback, ghcli.AuthOrError(stderr, fallback))
 }
 
 const rollupQuery = `
@@ -58,54 +61,6 @@ query($owner: String!, $name: String!, $number: Int!) {
     }
   }
 }`
-
-var authFailureSignatures = []string{
-	"To get started with GitHub CLI",
-	"gh auth login",
-	"authentication required",
-}
-
-func runGh(args []string) GhResult {
-	// #nosec G204 -- Why: tên binary "gh" là hằng số, argv do package này tự
-	// dựng từ flag đã validate, không có input ngoài ghép vào câu lệnh.
-	// Safety: exec không qua shell nên không có vector injection; argv chỉ
-	// chứa query/slug/number đã kiểm tra format ở tầng command.
-	// Scope: đã là mức nhỏ nhất — mỗi lần gọi gh một dòng.
-	cmd := exec.CommandContext(context.Background(), "gh", args...)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		message := stderr.String()
-		var exitErr *exec.ExitError
-		if !errors.As(err, &exitErr) && message == "" {
-			message = err.Error()
-		}
-		return GhResult{OK: false, Stdout: stdout.String(), Stderr: message}
-	}
-	return GhResult{OK: true, Stdout: stdout.String()}
-}
-
-func repoSlug() (string, error) {
-	result := runGh([]string{"repo", "view", "--json", "nameWithOwner"})
-	if !result.OK {
-		return "", authOrGhError(result.Stderr, "gh repo view failed")
-	}
-	var parsed struct {
-		NameWithOwner string `json:"nameWithOwner"`
-	}
-	if err := json.Unmarshal([]byte(result.Stdout), &parsed); err != nil || parsed.NameWithOwner == "" {
-		return "", &SnapshotError{Message: "gh repo view returned no nameWithOwner"}
-	}
-	return parsed.NameWithOwner, nil
-}
-
-func resolveRepo(repo string) (string, error) {
-	if repo != "" {
-		return repo, nil
-	}
-	return repoSlug()
-}
 
 func fetchSnapshot(pr int, repo string) (PrSnapshot, error) {
 	slug, err := resolveRepo(repo)
@@ -259,19 +214,4 @@ func ParseJobsResponse(stdout string) []CheckNode {
 		checks = checks[:jobsFirst]
 	}
 	return checks
-}
-
-func authOrGhError(stderr, fallback string) error {
-	authFailure := false
-	for _, signature := range authFailureSignatures {
-		if strings.Contains(stderr, signature) {
-			authFailure = true
-			break
-		}
-	}
-	message := strings.TrimSpace(stderr)
-	if message == "" {
-		message = fallback
-	}
-	return &SnapshotError{Message: message, AuthFailure: authFailure}
 }

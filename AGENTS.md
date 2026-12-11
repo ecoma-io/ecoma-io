@@ -190,5 +190,6 @@ Classify every test by what runs real — its dependency graph and execution bou
 ### Ship
 
 - Commits follow Conventional Commits, enforced by commitlint: English-only, present-imperative subject, ASCII-only header, scope = the Nx project the change belongs to (or `release`/`deps`).
+- Review findings never fail CI: after CI goes green (and before/at merge), fetch and adjudicate them via the `gh-pr-review-findings` skill (`devtools pr-findings <pr>`).
 - PR titles are validated by the same commitlint rules in CI — write them like a commit subject. PR body must write in vietnamese
 - Before `gh pr create`, preflight the draft title and body locally with the same gates CI applies (title owner: the commitlint step of `.github/workflows/_ci-validation.yaml`; body owner: the `language-policy` CLI `--pr-body-file` mode, which the CI "Check pull request body language" step and the git-guard pre-create hook both call — keep this restatement in sync with the owners). Title, from the workspace root: `echo "<title>" | pnpm exec commitlint --verbose`. Body: `pnpm exec tsx tools/cli/language-policy/index.ts --pr-body-file /tmp/pr-body.md` — REVIEW fails, empty body fails.

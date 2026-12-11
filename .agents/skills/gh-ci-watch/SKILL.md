@@ -83,6 +83,9 @@ tells you what to do; `NOTE` lines teach the trap that applies. Rules:
 
 ## Related hard rules (one-shot gh commands)
 
+- A terminal CI verdict does NOT cover review findings: findings never fail
+  CI. After CI_SUCCESS/MERGED, run the `gh-pr-review-findings` skill
+  (`devtools pr-findings <pr>`) to fetch and adjudicate them.
 - `gh pr view --json` has NO `merged` and NO `mergeQueueEntry` — use
   `mergedAt`/`state`; queue state only via GraphQL.
 - Backticks inside `-f body="..."` are command-substituted by zsh — post

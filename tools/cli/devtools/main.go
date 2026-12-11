@@ -1,7 +1,7 @@
 // Command devtools: định tuyến file vào class theo toolchain.yaml và chạy
 // pipeline format/lint tương ứng, cài pinned toolchain binary, sync JSON
-// Schema, đồng bộ cấu hình agent, cài shim git hook và chạy job hook qua
-// subcommand githook.
+// Schema, đồng bộ cấu hình agent, cài shim git hook, chạy job hook qua
+// subcommand githook, theo dõi CI và adjudicate review findings của PR.
 package main
 
 import (
@@ -27,6 +27,7 @@ import (
 	"ecoma.io/tools/cli/devtools/internal/gitrun"
 	"ecoma.io/tools/cli/devtools/internal/manifest"
 	"ecoma.io/tools/cli/devtools/internal/ownership"
+	"ecoma.io/tools/cli/devtools/internal/prfindings"
 	"ecoma.io/tools/cli/devtools/internal/schemas"
 	"ecoma.io/tools/cli/devtools/internal/signing"
 	"ecoma.io/tools/cli/devtools/internal/toolchain"
@@ -61,6 +62,8 @@ func run(args []string) int {
 		return runWhich(args[1:])
 	case "ci-watch":
 		return ciwatch.RunWatchCommand(args[1:])
+	case "pr-findings":
+		return prfindings.RunReviewCommand(args[1:])
 	case "--help", "-h":
 		writeUsage(os.Stdout)
 		return 0
@@ -261,6 +264,7 @@ func writeUsage(w *os.File) {
   devtools which [--root DIR] <tool>
   devtools ci-watch [--once] <pr|run> [--run] [--pr] [--repo OWNER/NAME]
                     [--interval S] [--timeout S] [--no-checks-grace S]
+  devtools pr-findings <pr> [--repo OWNER/NAME]
 `)
 }
 

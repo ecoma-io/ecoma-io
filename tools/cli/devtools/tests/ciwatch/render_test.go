@@ -90,6 +90,9 @@ func TestRenderVerdictCiSuccessExplainsTerminalTestAndAuthoritativeSource(t *tes
 	if !hasLine(lines, "WHY all 3 checks") || !hasFragment(lines, "authoritative-source=statusCheckRollup") || !strings.HasPrefix(lines[len(lines)-1], "NEXT ") {
 		t.Fatalf("missing required lines: %v", lines)
 	}
+	if !hasFragment(lines, "fetch and adjudicate them via devtools pr-findings") {
+		t.Fatalf("missing review-findings pointer in NEXT: %v", lines)
+	}
 }
 
 func TestRenderVerdictCiSuccessZeroPassingWarnsNothingVerified(t *testing.T) {
@@ -161,6 +164,9 @@ func TestRenderVerdictMergedKeysOnMergedAt(t *testing.T) {
 	}
 	if !hasFragment(lines, "mergedAt=2026-12-02T00:00:00Z") || !hasFragment(lines, "mergeQueueEntry is NOT") {
 		t.Fatalf("missing mergedAt teaching in %v", lines)
+	}
+	if !hasFragment(lines, "fetch and adjudicate any review findings left behind via devtools pr-findings") {
+		t.Fatalf("missing review-findings pointer in NEXT: %v", lines)
 	}
 }
 
