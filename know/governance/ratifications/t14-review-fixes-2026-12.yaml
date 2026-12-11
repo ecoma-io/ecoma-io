@@ -1,0 +1,81 @@
+name: t14-review-fixes-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t14:review-fixes-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T11:32:07.529Z
+commit: 9017aa8c0da4b8be8d275862ee9bb89d7102d2a5768f17ab402bb9f4f8bb6e3d
+artifactIds:
+  - audit-trail:business-rule:segment-seal-policy
+  - audit-trail:business-rule:segment-expiry-policy
+  - audit-trail:business-rule:audit-chain-verification
+  - audit-trail:business-rule:audit-signal-escalation
+  - evidence-management:business-rule:segment-retention
+  - audit-trail:use-case:uc50-append-audit-record
+  - audit-trail:use-case:uc51-seal-chain-segment
+  - audit-trail:use-case:uc52-expire-sealed-segment
+  - evidence-management:use-case:uc53-retain-evidence
+  - evidence-management:use-case:uc54-expire-evidence
+  - consent-evidence:command:shred-subject-key
+  - consent-evidence:command:expire-consent-artifacts
+  - consent-evidence:business-rule:artifact-retention-jobs
+  - consent-evidence:business-rule:subject-erasure
+  - consent-evidence:use-case:uc49-append-consent-artifact
+  - consent-management:domain-event:consent-confirmation-expired
+  - consent-management:command:resend-consent-confirmation
+  - consent-management:use-case:uc44-resend-consent-confirmation
+  - consent-management:use-case:uc48-flag-purposes-for-re-consent
+  - consent-policy:invariant:cp2-one-effective-version
+  - consent-policy:invariant:cp3-class-m-requires-double
+  - consent-policy:command:draft-policy-version
+  - consent-policy:domain-event:policy-version-drafted
+  - consent-policy:use-case:uc37-draft-policy-version
+  - consent-policy:term:purpose-class
+  - consent-management:term:guardian-link
+  - consent-management:context-relationship:consent-policy
+  - consent-management:context-relationship:consent-evidence
+  - message-composition:context-relationship:consent-management
+  - identity:invariant:i2-registration-age-gate
+  - identity:command:register-account
+  - identity:domain-event:account-registered
+  - identity:use-case:uc45-register-account
+  - identity:command:reinstate-account
+  - identity:domain-event:account-reinstated
+  - identity:use-case:uc46-reinstate-account
+  - identity:domain-event:account-closure-pending
+  - credential:business-rule:suspension-cascade
+  - credential:command:revoke-credential-set
+  - credential:domain-event:credential-set-revoked
+  - credential:command:rename-passkey
+  - credential:domain-event:passkey-renamed
+  - credential:hot-spot:api-key-lifecycle
+  - device:command:provision-device
+  - device:domain-event:device-provisioned
+  - device:use-case:uc43-provision-device
+  - device:use-case:uc44-verify-device
+  - device:use-case:uc45-revoke-device
+  - federation:domain-event:external-identity-materialized
+  - federation:business-rule:partner-tuple-projection
+  - federation:context-relationship:identity
+  - federation:context-relationship:organization
+  - federation:context-relationship:authorization
+  - federation:command:reactivate-federation-link
+  - federation:domain-event:link-reactivated
+  - federation:domain-event:link-verification-failed
+  - federation:use-case:uc44-suspend-federation-link
+  - federation:use-case:uc45-remove-federation-link
+  - authentication:domain-event:risk-signal-resolved
+  - authentication:business-rule:risk-signal-timeout
+  - authentication:domain-event:challenge-expired
+  - organization:hot-spot:workspace-governance
+  - communication-delivery:invariant:d2-preference-filter
+  - communication-delivery:domain-event:recipient-marked-suspect
+  - communication-delivery:command:mark-recipient-suspect
+  - communication-delivery:business-rule:compose-handoff
+  - communication-delivery:domain-event:delivery-deferred
+  - communication-delivery:domain-event:complaint-received
+  - message-composition:business-rule:compose-triggers
+  - communication-preferences:business-rule:one-click-unsubscribe
+  - communication-preferences:command:purge-subject-preferences
+  - communication-preferences:domain-event:preferences-purged
+  - communication-preferences:business-rule:subject-erasure-prefs

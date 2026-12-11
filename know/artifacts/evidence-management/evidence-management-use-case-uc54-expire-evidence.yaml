@@ -1,0 +1,22 @@
+id: evidence-management:use-case:uc54-expire-evidence
+kind: use-case
+title: uc54-expire-evidence
+context: evidence-management
+status: approved
+summary: "Use case xử lý expire-evidence: kiểm tra legal hold (e1) rồi destroy
+  sau expiry (e2), dispatch evidence-expired."
+relations:
+  - type: handles
+    target: evidence-management:command:expire-evidence
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

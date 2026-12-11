@@ -2,7 +2,8 @@ id: federation:term:federation-link
 kind: term
 title: federation-link
 context: federation
-status: approved
+status: superseded
+supersededBy: federation:term:federation-link-v2
 summary: Liên kết identity với IdP ngoài qua OIDC/OAuth2/JWKS.
 relations: []
 sourceMappings: []

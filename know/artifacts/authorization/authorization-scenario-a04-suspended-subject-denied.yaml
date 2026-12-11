@@ -1,0 +1,26 @@
+id: authorization:scenario:a04-suspended-subject-denied
+kind: scenario
+title: a04-suspended-subject-denied
+context: authorization
+status: approved
+summary: Identity suspend account của Hoa — check-permission mọi surface trả
+  deny trong reconcile window; tuple grants giữ nguyên để account-active lại là
+  quyền trả về như cũ.
+relations:
+  - type: exercises
+    target: authorization:invariant:au2-suspended-subject-denied
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authorization:business-rule:suspension-cascade-denies
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

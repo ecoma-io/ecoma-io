@@ -1,0 +1,24 @@
+id: organization:invariant:g2-grant-within-scope
+kind: invariant
+title: grant-within-scope
+context: organization
+status: approved
+summary: Một chủ thể không thể cấp/thay đổi/thu hồi cho member khác một
+  permission mà chính chủ thể không đang có — kể cả khi chủ thể có quyền quản lý
+  thành viên.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Một chủ thể không thể cấp/thay đổi/thu hồi cho member khác một
+    permission mà chính chủ thể không đang có — kể cả khi chủ thể có quyền quản
+    lý thành viên.
+  scope: "Một Organization aggregate: mọi mutation permission của membership."
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,25 @@
+id: consent-policy:invariant:cp1-version-immutable
+kind: invariant
+title: version-immutable
+context: consent-policy
+status: approved
+summary: Policy-version đã publish không bao giờ sửa — mọi thay đổi tạo version
+  mới supersede; snapshot trong consent-artifact phải truy được đúng văn bản
+  thời điểm đó.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Một policy-version đã published không bao giờ bị sửa nội dung hay
+    danh sách purpose; mọi thay đổi tạo version mới supersede version cũ.
+    consent-artifact quy chiếu version bằng id nên văn bản thời điểm consent
+    phải truy được theo retention (GDPR Art. 7(1)).
+  scope: Một policy-version đã published.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

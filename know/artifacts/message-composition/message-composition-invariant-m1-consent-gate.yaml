@@ -1,0 +1,23 @@
+id: message-composition:invariant:m1-consent-gate
+kind: invariant
+title: consent-gate
+context: message-composition
+status: superseded
+summary: Notification-type yêu cầu consent chỉ được tạo delivery khi subject có
+  consent effective cho purpose tương ứng tại thời điểm compose.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Notification-type yêu cầu consent chỉ được tạo delivery khi subject
+    có consent effective cho purpose tương ứng tại thời điểm compose.
+  scope: Một notification request.
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11
+supersededBy: message-composition:invariant:m1-v2-consent-gate-compose-time

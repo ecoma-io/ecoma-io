@@ -1,0 +1,16 @@
+id: audit-trail:domain-event:audit-completeness-drift
+kind: domain-event
+title: audit-completeness-drift
+context: audit-trail
+status: approved
+summary: Reconcile phát chênh lệch giữa source events và audit records trong một
+  cửa sổ — cần truy vết fan-out.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

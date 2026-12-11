@@ -1,0 +1,43 @@
+id: message-composition:aggregate:notification-request
+kind: aggregate
+title: Notification Request
+context: message-composition
+status: approved
+summary: Một request = routing + consent decision tại compose; hand-off delivery
+  qua event (notification-composed → compose-handoff của
+  communication-delivery); consent gate check trước khi phát (m1-v2), idempotent
+  theo source event (m2). Quyết định suppression lúc delivery không thuộc
+  aggregate này — single-owner tại communication-delivery.
+relations:
+  - type: contains
+    target: message-composition:bounded-context:message-composition
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: message-composition:domain-event:notification-composed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: message-composition:domain-event:notification-suppressed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: message-composition:invariant:m1-v2-consent-gate-compose-time
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

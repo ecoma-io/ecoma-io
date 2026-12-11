@@ -1,0 +1,23 @@
+id: payment:business-rule:chargeback-reversal-binding
+kind: business-rule
+title: chargeback-reversal-binding
+context: payment
+summary: Chargeback reversal chỉ được ghi nhận trên channel có capability
+  chargeback; reversal phải tham chiếu đúng một money-in transaction đã credited
+  (cùng provider, cùng provider transaction id) và ghi đúng một lần (pt4). Event
+  reversal phát cho balance-management mang debit basis = gross gốc của giao
+  dịch bị chargeback — số tiền scheme/provider pull về toàn bộ giao dịch.
+  Credit gốc không bị sửa (append-only) — reversal là record đối ứng, không phải
+  chỉnh sửa credit. `payment-succeeded` payload phải mang provider transaction
+  id để reversal trace được về credit. Channel không hỗ trợ chargeback (VietQR,
+  QRGlobal) về nguyên tắc không bao giờ nhận reversal.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

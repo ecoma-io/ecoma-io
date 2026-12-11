@@ -1,0 +1,22 @@
+id: consent-management:use-case:uc19-withdraw-consent
+kind: use-case
+title: uc19-withdraw-consent
+context: consent-management
+status: approved
+summary: "Use case xử lý lệnh withdraw-consent: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: consent-management:command:withdraw-consent
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

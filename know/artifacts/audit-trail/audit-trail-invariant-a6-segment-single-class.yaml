@@ -1,0 +1,23 @@
+id: audit-trail:invariant:a6-segment-single-class
+kind: invariant
+title: segment-single-class
+context: audit-trail
+status: approved
+summary: Seal từ chối segment trộn class — mỗi segment chỉ chứa record cùng
+  retention class để expire segment-level đúng hạn.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Lệnh seal-chain-segment chỉ thực thi khi mọi record trong segment
+    cùng một retention class; segment trộn class bị từ chối trước khi ghi
+    (chain-anchoring-v2).
+  scope: Một chain-segment tại thời điểm seal.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

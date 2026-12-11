@@ -1,0 +1,22 @@
+id: evidence-management:invariant:e1-legal-hold-outranks-expiry
+kind: invariant
+title: legal-hold-outranks-expiry
+context: evidence-management
+status: approved
+summary: Artifact còn legal hold hiệu lực thì expire/destroy bị từ chối — hold
+  đè lên mọi lịch hết hạn.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Lệnh expire-evidence bị từ chối với bất kỳ artifact nào đang có legal
+    hold hiệu lực; hold chỉ hết giá trị chặn khi được release.
+  scope: Một evidence artifact có hold.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

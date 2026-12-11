@@ -1,0 +1,23 @@
+id: audit-trail:use-case:uc51-seal-chain-segment
+kind: use-case
+title: uc51-seal-chain-segment
+context: audit-trail
+status: approved
+summary: "Use case xử lý seal-chain-segment: đóng chain, tính anchor cuối, ghi
+  vào WORM và dispatch segment-sealed (mở cửa sổ retention ở
+  evidence-management)."
+relations:
+  - type: handles
+    target: audit-trail:command:seal-chain-segment
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

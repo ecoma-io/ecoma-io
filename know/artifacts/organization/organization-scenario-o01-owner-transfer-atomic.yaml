@@ -1,0 +1,28 @@
+id: organization:scenario:o01-owner-transfer-atomic
+kind: scenario
+title: o01-owner-transfer-atomic
+context: organization
+status: approved
+summary: "Owner chuyển quyền cho member trong ORG: nguyên tử — sau giao dịch
+  đúng một Owner (người nhận), người chuyển thành member thường."
+relations:
+  - type: exercises
+    target: organization:term:owner-transfer
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:invariant:g1-single-owner
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

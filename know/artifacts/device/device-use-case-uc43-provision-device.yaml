@@ -1,0 +1,22 @@
+id: device:use-case:uc43-provision-device
+kind: use-case
+title: uc43-provision-device
+context: device
+status: approved
+summary: "Use case xử lý provision-device: gate org authority + enrollment
+  token, transaction và dispatch device-provisioned."
+relations:
+  - type: handles
+    target: device:command:provision-device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

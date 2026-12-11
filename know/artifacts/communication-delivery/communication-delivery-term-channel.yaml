@@ -2,7 +2,8 @@ id: communication-delivery:term:channel
 kind: term
 title: channel
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:term:channel-v2
 summary: Kênh gửi (email/push/...).
 relations: []
 sourceMappings: []

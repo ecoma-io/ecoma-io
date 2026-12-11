@@ -1,0 +1,34 @@
+id: audit-trail:scenario:u02-read-access-logged
+kind: scenario
+title: u02-read-access-logged
+context: audit-trail
+status: approved
+summary: "Staff đọc audit trail: hành động đọc được ghi thành record
+  (log-reads-logged)."
+relations:
+  - type: exercises
+    target: audit-trail:term:actor
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: audit-trail:term:audit-record-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: audit-trail:invariant:a2-reads-are-logged
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

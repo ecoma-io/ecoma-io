@@ -1,0 +1,34 @@
+id: audit-trail:scenario:u01-source-event-idempotent-append
+kind: scenario
+title: u01-source-event-idempotent-append
+context: audit-trail
+status: approved
+summary: "payment-succeeded replay hai lần: audit-record append đúng một lần
+  (idempotent)."
+relations:
+  - type: exercises
+    target: audit-trail:term:source-event
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: audit-trail:term:audit-record-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: audit-trail:invariant:a1-append-idempotent
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

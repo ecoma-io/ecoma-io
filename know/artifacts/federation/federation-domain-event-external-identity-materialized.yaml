@@ -1,0 +1,16 @@
+id: federation:domain-event:external-identity-materialized
+kind: domain-event
+title: external-identity-materialized
+context: federation
+status: approved
+summary: Lần sign-in hợp lệ đầu tiên qua link active — external-identity JIT tạo
+  từ id-token claims; nguồn cho partner-tuple-projection.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

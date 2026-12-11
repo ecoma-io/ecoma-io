@@ -1,0 +1,48 @@
+name: t11-audit-domain-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t11:audit-domain-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T10:04:09.931Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - audit-trail:architecture-decision:chain-anchoring-v2
+  - audit-trail:invariant:a5-completeness
+  - audit-trail:invariant:a6-segment-single-class
+  - audit-trail:invariant:a7-shred-requires-legal-clearance
+  - audit-trail:domain-event:segment-sealed
+  - audit-trail:domain-event:segment-expired
+  - audit-trail:domain-event:subject-erased
+  - audit-trail:domain-event:audit-completeness-drift
+  - audit-trail:command:seal-chain-segment
+  - audit-trail:command:expire-sealed-segment
+  - audit-trail:command:crypto-shred-subject
+  - audit-trail:query:list-audit-records-by-subject
+  - audit-trail:scenario:u04-anchor-mismatch-detects-rewrite
+  - audit-trail:scenario:u05-segment-expire-on-schedule
+  - audit-trail:scenario:u06-crypto-shred-preserves-chain
+  - audit-trail:scenario:u07-completeness-drift-reconciled
+  - audit-trail:use-case:uc31-read-audit-trail
+  - audit-trail:use-case:uc32-list-audit-records-by-subject
+  - audit-trail:use-case:uc33-crypto-shred-subject
+  - evidence-management:term:retention-class
+  - evidence-management:term:legal-hold
+  - evidence-management:invariant:e1-legal-hold-outranks-expiry
+  - evidence-management:invariant:e2-destroy-only-after-expiry
+  - evidence-management:aggregate:evidence-store
+  - evidence-management:domain-event:evidence-retained
+  - evidence-management:domain-event:legal-hold-applied
+  - evidence-management:domain-event:legal-hold-released
+  - evidence-management:domain-event:evidence-expired
+  - evidence-management:command:retain-evidence
+  - evidence-management:command:apply-legal-hold
+  - evidence-management:command:release-legal-hold
+  - evidence-management:command:expire-evidence
+  - evidence-management:query:list-evidence-by-retention
+  - evidence-management:business-rule:hold-authority
+  - evidence-management:architecture-decision:evidence-store-worm-separate
+  - evidence-management:scenario:v01-finance-evidence-retained-10y
+  - evidence-management:scenario:v02-legal-hold-blocks-expiry
+  - evidence-management:scenario:v03-expiry-destroys-without-hold
+  - evidence-management:use-case:uc34-apply-legal-hold
+  - evidence-management:use-case:uc35-release-legal-hold

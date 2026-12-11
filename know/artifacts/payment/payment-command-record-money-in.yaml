@@ -1,0 +1,29 @@
+id: payment:command:record-money-in
+kind: command
+title: record-money-in
+context: payment
+summary: "Ingress một money-in từ provider (webhook theo route channel hoặc pull
+  đối soát): chỉ nhận tiền vào — transferType out (hoặc tương đương theo channel)
+  bị từ chối không ghi, amount phải số nguyên VND dương; dedupe (provider,
+  provider transaction id) — insert-ignore, replay trả cùng verdict (pt1); match
+  theo code/subAccount (match-by-session-reference, không amount+time, không
+  parse memo); matched → transition matched → credited đúng một credit (pt2) ghi
+  gross/fee/net theo fee schedule (pt3) và phát payment-succeeded; không khớp →
+  unmatched vào hàng đợi review. Verdict 200 success true/false quyết
+  in-request."
+relations:
+  - type: targets
+    target: payment:aggregate:money-in-transaction
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: federation:query:get-external-identity
+kind: query
+title: get-external-identity
+context: federation
+status: approved
+summary: Tra external-identity theo cặp (issuer, subject) — dùng bởi sign-in
+  gate và tuple-projection khi gán partner tuples.
+relations:
+  - type: exercises
+    target: federation:aggregate:federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

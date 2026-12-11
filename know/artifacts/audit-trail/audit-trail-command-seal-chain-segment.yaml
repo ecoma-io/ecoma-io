@@ -1,0 +1,23 @@
+id: audit-trail:command:seal-chain-segment
+kind: command
+title: seal-chain-segment
+context: audit-trail
+status: approved
+summary: Seal chain-segment khi đủ 5.000 record cùng class (a6) hoặc segment đạt
+  30 ngày tuổi — điều kiện nào tới trước; ghi digest ra WORM rồi mới mở segment
+  kế. Điều hành tự động bởi BR segment-seal-policy (timer), không seal thủ công.
+relations:
+  - type: targets
+    target: audit-trail:aggregate:audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

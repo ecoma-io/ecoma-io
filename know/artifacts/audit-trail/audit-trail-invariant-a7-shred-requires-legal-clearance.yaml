@@ -1,0 +1,23 @@
+id: audit-trail:invariant:a7-shred-requires-legal-clearance
+kind: invariant
+title: shred-requires-legal-clearance
+context: audit-trail
+status: approved
+summary: crypto-shred-subject chỉ thực thi khi có clearance pháp lý (mã vụ việc)
+  — erasure là hành động một chiều nên phải qua review trước.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Lệnh crypto-shred-subject bị từ chối nếu không kèm clearance pháp lý
+    (reference vụ review); drop key per-subject là một chiều không đảo ngược nên
+    đường ghi chặn trước khi persist (retention-erasure mitigation).
+  scope: Một lệnh crypto-shred-subject.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

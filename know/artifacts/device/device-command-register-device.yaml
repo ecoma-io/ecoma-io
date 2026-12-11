@@ -1,0 +1,21 @@
+id: device:command:register-device
+kind: command
+title: register-device
+context: device
+status: approved
+summary: Subject đăng ký device mới vào tài khoản — device khởi tạo unverified.
+relations:
+  - type: targets
+    target: device:aggregate:device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

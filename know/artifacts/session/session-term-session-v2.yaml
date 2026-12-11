@@ -1,0 +1,22 @@
+id: session:term:session-v2
+kind: term
+title: session-v2
+context: session
+status: approved
+summary: Phiên đăng nhập mang authentication-level; revocation tức thời khi
+  suspension (F-63); device binding.
+relations:
+  - type: replaces
+    target: session:term:session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: session:term:session-location
+kind: term
+title: session-location
+context: session
+status: approved
+summary: Thành phố/quốc gia ước lượng từ IP của lần hoạt động cuối của một
+  session — best-effort; hiển thị Unknown khi không suy luận được.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

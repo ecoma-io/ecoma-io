@@ -1,0 +1,28 @@
+id: communication-delivery:scenario:c10-stale-otp-no-redrive
+kind: scenario
+title: c10-stale-otp-no-redrive
+context: communication-delivery
+status: approved
+summary: Delivery OTP dead-letter hết retry → KHÔNG redrive OTP cũ (sẽ hết
+  hạn/sai context); user request challenge mới thay thế.
+relations:
+  - type: exercises
+    target: communication-delivery:domain-event:delivery-dead-lettered
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:aggregate:challenge
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

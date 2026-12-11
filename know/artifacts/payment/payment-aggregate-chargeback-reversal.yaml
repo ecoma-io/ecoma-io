@@ -1,0 +1,36 @@
+id: payment:aggregate:chargeback-reversal
+kind: aggregate
+title: ChargebackReversal
+context: payment
+summary: "Reversal record append-only đối ứng một money-in transaction đã
+  credited trên channel có capability chargeback; định danh (provider, provider
+  transaction id) — nhiều nhất một reversal per giao dịch, replay cùng event trả
+  cùng record. Event phát cho balance-management mang debit basis = gross gốc."
+relations:
+  - type: contains
+    target: payment:bounded-context:payment
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: payment:invariant:pt4-reversal-recorded-once
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: payment:domain-event:payment-reversed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

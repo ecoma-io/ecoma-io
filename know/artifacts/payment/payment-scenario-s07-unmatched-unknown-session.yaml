@@ -1,0 +1,23 @@
+id: payment:scenario:s07-unmatched-unknown-session
+kind: scenario
+title: s07-unmatched-unknown-session
+context: payment
+summary: "Webhook có code hợp cấu trúc nhưng không tồn tại session tương ứng
+  (code gõ sai trong memo): record unmatched, không credit, reply
+  success:false."
+relations:
+  - type: exercises
+    target: payment:business-rule:unmatched-goes-to-review
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

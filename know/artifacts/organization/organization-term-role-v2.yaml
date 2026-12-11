@@ -1,0 +1,22 @@
+id: organization:term:role-v2
+kind: term
+title: role-v2
+context: organization
+status: approved
+summary: Vai trò quyền trong ORG — biểu diễn qua relation tuples của
+  authorization-schema ORG.
+relations:
+  - type: replaces
+    target: organization:term:role
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

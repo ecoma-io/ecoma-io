@@ -1,0 +1,21 @@
+id: federation:command:register-federation-link
+kind: command
+title: register-federation-link
+context: federation
+status: approved
+summary: Org-level admin đăng ký link tới issuer OIDC đối tác — link khởi tạo requested.
+relations:
+  - type: targets
+    target: federation:aggregate:federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

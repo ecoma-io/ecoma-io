@@ -1,0 +1,48 @@
+id: organization:architecture-decision:org-governance-rules-uniform
+kind: architecture-decision
+title: Quy tắc governance ORG áp đồng nhất Consumer và Provider
+context: organization
+status: approved
+summary: "Chốt Cách A: toàn bộ quy tắc governance ORG áp đồng nhất cho Consumer
+  ORG và Provider ORG theo model chung F-32/F-33 (chốt expert 2026-12-11, trả
+  lời hot-spot owner-exit-rule-scope)."
+relations:
+  - type: exercises
+    target: organization:hot-spot:owner-exit-rule-scope
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:term:owner-transfer
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: Tất cả quy tắc governance ORG — owner không thể rời/bị loại khi chưa
+    chuyển quyền, member tự rời không cần duyệt, owner-transfer nguyên tử,
+    management-scope, một account tối đa một membership, re-invite không thời
+    gian chờ — áp dụng đồng nhất cho Consumer ORG và Provider ORG theo model
+    chung F-32/F-33.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: "Khác biệt có chủ đích: Provider ORG ràng buộc chặt hơn (bắt buộc người
+        kế nhiệm trước khi rời)"
+      whyNot: Chưa có bằng chứng nhu cầu thực tế; model chung với một bộ invariant duy
+        nhất dễ enforce và kiểm thử — thêm nhánh riêng là chi phí không cần
+        thiết.
+  acceptedRisks:
+    - risk: Provider ORG owner rời đột ngột có thể ảnh hưởng hợp đồng cung ứng đang
+        hiệu lực
+      mitigation: Quy tắc owner-exit đã chặn rời khi chưa transfer; nếu nhu cầu ràng
+        buộc hợp đồng xuất hiện, revisit bằng AD mới.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

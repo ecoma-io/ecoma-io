@@ -1,0 +1,54 @@
+id: audit-trail:architecture-decision:retention-erasure
+kind: architecture-decision
+title: "Retention và erasure trên chain bất biến: sealed-expiry + crypto-shredding"
+context: audit-trail
+status: approved
+summary: "Hết retention expire/archive TOÀN bộ sealed segment, không xóa giữa
+  chuỗi; GDPR erasure bằng crypto-shredding: subject-id là token, key
+  per-subject, erasure = drop key + tombstone."
+relations:
+  - type: exercises
+    target: audit-trail:term:audit-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: audit-trail:invariant:a2-reads-are-logged
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Giữ chain append-only tuyệt đối. Retention: hết hạn lưu trữ thì
+    expire/archive TOÀN BỘ sealed segment (cả segment cùng một class retention),
+    không bao giờ xóa record giữa chuỗi. Erasure dữ liệu cá nhân (GDPR):
+    subject-id trong audit-record là token thay cho PII, các field PII mã hóa
+    bằng key per-subject; erasure = drop key subject + ghi tombstone — chain vẫn
+    verify được, dữ liệu không còn khôi phục được (crypto-shredding theo NIST
+    800-88). Class retention của record kế thừa source-event-type; audit-record
+    sinh từ hành động đọc (a2) class thấp nhất (other / 3 tháng)."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Xóa record giữa chain khi hết retention / có yêu cầu erasure
+      whyNot: Gãy hash chain — mất chính tính chống tamper của audit trail.
+    - option: Giữ vĩnh viễn mọi record
+      whyNot: Vi phạm GDPR storage-limitation; rủi ro pháp lý tăng theo thời gian.
+    - option: Chỉ pseudo-anonymize, không mã hóa
+      whyNot: PII vẫn khôi phục được qua context khác — không đạt chuẩn erasure.
+  acceptedRisks:
+    - risk: Mất key subject = mất dữ liệu vĩnh viễn kể cả cho mục đích hợp pháp
+      mitigation: Key escrow kỹ thuật + chỉ drop key sau review pháp lý; erasure là
+        hành động một chiều có audit.
+    - risk: Crypto-shredding phức tạp hơn hard-delete
+      mitigation: Chỉ áp cho field PII; phần còn lại của record plaintext, verify
+        không phụ thuộc key.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

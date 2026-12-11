@@ -1,0 +1,22 @@
+id: message-composition:use-case:uc30-deactivate-template
+kind: use-case
+title: uc30-deactivate-template
+context: message-composition
+status: approved
+summary: "Use case xử lý lệnh deactivate-template: boundary gates + transaction
+  + dispatch event."
+relations:
+  - type: handles
+    target: message-composition:command:deactivate-template
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

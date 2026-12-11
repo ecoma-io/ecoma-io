@@ -1,0 +1,42 @@
+id: session:aggregate:session
+kind: aggregate
+title: Session
+context: session
+status: approved
+summary: "Một session của một subject trên một device: authentication-level,
+  trạng thái revoke, session-location best-effort. Revoke hai đường — suspension
+  cascade tức thời qua jti denylist ≤15 phút (F-63) và user remote-logout
+  best-effort (AD remote-logout-best-effort-v2)."
+relations:
+  - type: contains
+    target: session:bounded-context:session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: session:domain-event:session-started
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: session:domain-event:session-revoked
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: session:invariant:s1-refresh-reuse-revokes-family
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

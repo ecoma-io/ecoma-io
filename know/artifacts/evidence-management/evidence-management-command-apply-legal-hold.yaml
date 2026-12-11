@@ -1,0 +1,22 @@
+id: evidence-management:command:apply-legal-hold
+kind: command
+title: apply-legal-hold
+context: evidence-management
+status: approved
+summary: Compliance authority đặt legal hold kèm lý do + mã vụ việc; thao tác
+  phát event fan-out vào audit trail.
+relations:
+  - type: targets
+    target: evidence-management:aggregate:evidence-store
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

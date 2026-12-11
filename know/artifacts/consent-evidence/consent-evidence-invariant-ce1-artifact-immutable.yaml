@@ -1,0 +1,26 @@
+id: consent-evidence:invariant:ce1-artifact-immutable
+kind: invariant
+title: artifact-immutable
+context: consent-evidence
+status: approved
+summary: Consent-artifact append-only tuyệt đối — không tồn tại đường update hay
+  delete; sửa consent = artifact mới.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Artifact row append-only — không update hay xoá nội dung sau khi
+    append (mọi thay đổi consent là artifact mới); erasure (DSAR) đáp ứng bằng
+    crypto-shred subject key (shred-subject-key) khiến artifact không đọc lại
+    được mà không phá row; hết hạn retention thì destroy qua đường
+    expire-consent-artifacts sau legal clearance — immutability ràng buộc nội
+    dung row, không cấm lifecycle hết hạn có kiểm.
+  scope: Kho consent-artifact.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

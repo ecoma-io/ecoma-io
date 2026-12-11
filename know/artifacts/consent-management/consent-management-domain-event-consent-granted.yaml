@@ -1,0 +1,15 @@
+id: consent-management:domain-event:consent-granted
+kind: domain-event
+title: consent-granted
+context: consent-management
+status: approved
+summary: Subject cấp consent cho một purpose — hiệu lực prospective.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

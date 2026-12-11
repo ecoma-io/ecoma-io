@@ -1,0 +1,22 @@
+id: communication-delivery:term:channel-v2
+kind: term
+title: channel-v2
+context: communication-delivery
+status: approved
+summary: Kênh gửi (email, SMS, push, in-app) — mỗi kênh có adapter riêng và ràng
+  buộc riêng về băng thông và format.
+relations:
+  - type: replaces
+    target: communication-delivery:term:channel
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

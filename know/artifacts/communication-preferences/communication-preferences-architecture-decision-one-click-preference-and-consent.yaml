@@ -1,0 +1,43 @@
+id: communication-preferences:architecture-decision:one-click-preference-and-consent
+kind: architecture-decision
+title: Một click hủy = preference + consent cùng lúc
+context: communication-preferences
+status: approved
+summary: 'Preference center: nút "Hủy nhận khuyến mãi" thực hiện cả
+  change-preference (tắt class M/O) lẫn withdraw-consent (rút đồng ý xử lý dữ
+  liệu marketing) — tránh trạng thái "tắt tin nhưng consent còn".'
+relations:
+  - type: exercises
+    target: communication-preferences:term:preference-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-management:term:withdrawal
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: 'Preference center: nút "Hủy nhận khuyến mãi" thực hiện cả
+    change-preference (tắt class M/O) lẫn withdraw-consent (rút đồng ý xử lý dữ
+    liệu marketing) — tránh trạng thái "tắt tin nhưng consent còn".'
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: "Tách hai màn hình: đổi preference và rút consent riêng"
+      whyNot: User dễ chỉ làm một nửa — ra trạng thái "đã tắt tin nhưng consent vẫn
+        còn" gây hiểu nhầm pháp lý.
+  acceptedRisks:
+    - risk: User rút consent nhưng không nhận ra mình cũng tắt hẳn tin
+      mitigation: Màn hình hiển thị rõ cả hai hệ quả trong một xác nhận; hai hành động
+        ghi log riêng để đối chiếu.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

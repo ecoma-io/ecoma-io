@@ -1,0 +1,15 @@
+id: audit-trail:domain-event:audit-chain-broken
+kind: domain-event
+title: audit-chain-broken
+context: audit-trail
+status: approved
+summary: Verify phát hiện tamper — signal kèm vị trí mismatch đầu tiên trong chain.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

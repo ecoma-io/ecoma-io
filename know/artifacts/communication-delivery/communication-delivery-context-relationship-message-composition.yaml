@@ -9,6 +9,7 @@ sourceMappings: []
 relationship:
   pattern: customer-supplier
   contractOwner: upstream
+  coordination: event-driven
 provenance:
   origin: authored
   author: agent

@@ -1,0 +1,45 @@
+id: session:architecture-decision:remote-logout-best-effort-v2
+kind: architecture-decision
+title: Remote logout bounded bởi token architecture (≤ 15 phút, thường tức thời)
+context: session
+status: approved
+summary: Cửa sổ remote logout tối đa bằng TTL access token (15 phút); jti
+  denylist per-session rút còn gần tức thời; suspension cascade vẫn tức thời
+  (F-63). Thay thế AD eventual-unbounded.
+relations:
+  - type: replaces
+    target: session:architecture-decision:remote-logout-best-effort
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Remote logout không còn eventual-unbounded: access token JWT TTL 15
+    phút chốt trần cửa sổ; revoke session ghi jti vào denylist per-session
+    (entry TTL = 15 phút) nên request kế của session bị từ chối gần tức thời;
+    refresh token opaque bị revoke tại nguồn nên không đổi được token mới.
+    Suspension cascade giữ revoke tức thời theo F-63 kèm not-before stamp. Kiến
+    trúc chi tiết ở AD token-architecture của authentication."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Giữ eventual-unbounded (AD v1)
+      whyNot: Cửa sổ quá rộng cho lost-device case — user không chấp nhận token lạ còn
+        dùng được vô thời hạn.
+    - option: Revoke hai pha đồng bộ tới mọi node validate
+      whyNot: Cam kết toàn cục đánh đổi availability, vẫn không vô hiệu được token đã
+        cache ở client.
+  acceptedRisks:
+    - risk: Access token đã cấp còn dùng được tối đa 15 phút
+      mitigation: Denylist rút xuống gần tức thời với session active; 15 phút chỉ là
+        trần lý thuyết cho token đã rời server.
+    - risk: Denylist là state thêm phải tra cứu per request
+      mitigation: Entry TTL = access TTL giữ bảng nhỏ và bounded theo số session active.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

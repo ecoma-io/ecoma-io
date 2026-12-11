@@ -1,0 +1,17 @@
+id: authorization:term:authorization-schema
+kind: term
+title: authorization-schema
+context: authorization
+status: approved
+summary: Khai báo kỹ thuật (zanzibar namespace) triển khai authorization-model
+  của một domain — versioned, quản như database schema; thay đổi chạy Expand →
+  Shadow Delete → Real Delete.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

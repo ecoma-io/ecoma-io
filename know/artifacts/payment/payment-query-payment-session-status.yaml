@@ -1,0 +1,16 @@
+id: payment:query:payment-session-status
+kind: query
+title: payment-session-status
+context: payment
+summary: "Trạng thái một payment session cho consumer polling: đã nhận tiền chưa,
+  transaction nào đã credited về session."
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

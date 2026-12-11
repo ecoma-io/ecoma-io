@@ -1,0 +1,26 @@
+id: payment:invariant:pt5-session-code-unique
+kind: invariant
+title: Session code unique
+context: payment
+summary: Reference code của payment session unique vĩnh viễn trên một channel
+  account — không tái sử dụng, kể cả sau khi session hết hạn; khớp lệnh theo
+  code không bao giờ mơ hồ.
+relations: []
+sourceMappings: []
+invariant:
+  statement: "Trên một payment channel account, một reference code chỉ được gắn
+    với nhiều nhất một payment session trong toàn bộ lịch sử — unique (channel
+    account, code) không phụ thuộc trạng thái hết hạn; tạo session trùng code bị
+    từ chối. Không tái sử dụng code sau expiry: transfer muộn khớp code cũ phải
+    quy về đúng session cũ, không bao giờ quy nhầm về session mới."
+  scope: Payment sessions trên một payment channel account.
+  guarantee: transactional
+  enforcement: database-constraint
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

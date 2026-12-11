@@ -1,0 +1,16 @@
+id: consent-policy:domain-event:policy-version-superseded
+kind: domain-event
+title: policy-version-superseded
+context: consent-policy
+status: approved
+summary: Policy-version bị thay bởi version mới — purposes thay đổi được đánh
+  dấu cần re-consent.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

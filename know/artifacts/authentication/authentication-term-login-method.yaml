@@ -1,0 +1,16 @@
+id: authentication:term:login-method
+kind: term
+title: login-method
+context: authentication
+status: approved
+summary: Phương thức đăng nhập — email OTP (mặc định), passkey, hoặc email OTP +
+  second factor khi 2FA có mandate.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

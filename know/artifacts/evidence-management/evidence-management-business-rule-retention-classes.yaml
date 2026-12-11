@@ -1,0 +1,17 @@
+id: evidence-management:business-rule:retention-classes
+kind: business-rule
+title: Bốn lớp retention theo loại dữ liệu
+context: evidence-management
+status: approved
+summary: Tài chính 10 năm; phục vụ quản lý điều hành 5 năm; truy vết điều tra an
+  ninh mạng 1 năm; khác 3 tháng. Không xóa trước hạn, không giữ quá hạn; legal
+  hold đè lên expire (chốt expert 2026-12-11).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,28 @@
+id: authentication:scenario:ch04-attempts-exhausted-lockout
+kind: scenario
+title: ch04-attempts-exhausted-lockout
+context: authentication
+status: approved
+summary: Chạm trần attempt sai → exhausted; resend bị chặn bởi cooldown —
+  brute-force vía kín hai đầu.
+relations:
+  - type: exercises
+    target: authentication:invariant:c3-challenge-attempt-ceiling
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:invariant:c4-challenge-resend-cooldown
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

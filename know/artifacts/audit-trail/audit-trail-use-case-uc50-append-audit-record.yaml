@@ -1,0 +1,22 @@
+id: audit-trail:use-case:uc50-append-audit-record
+kind: use-case
+title: uc50-append-audit-record
+context: audit-trail
+status: approved
+summary: "Use case xử lý append-audit-record: idempotent theo source-event id,
+  gắn vào chain đang mở, hash-link và dispatch audit-record-appended."
+relations:
+  - type: handles
+    target: audit-trail:command:append-audit-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: authentication:term:second-factor
+kind: term
+title: second-factor
+context: authentication
+status: approved
+summary: Yếu tố xác thực thứ hai — TOTP hoặc passkey; tùy chọn trừ khi ORG áp
+  two-factor-mandate.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

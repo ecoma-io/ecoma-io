@@ -1,0 +1,22 @@
+id: session:command:revoke-all-sessions
+kind: command
+title: revoke-all-sessions
+context: session
+status: approved
+summary: Revoke mọi session của subject — dùng cho suspension cascade (kèm
+  not-before) và user "logout tất cả device".
+relations:
+  - type: targets
+    target: session:aggregate:session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

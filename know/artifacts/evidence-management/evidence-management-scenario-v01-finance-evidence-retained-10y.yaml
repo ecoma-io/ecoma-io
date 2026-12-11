@@ -1,0 +1,25 @@
+id: evidence-management:scenario:v01-finance-evidence-retained-10y
+kind: scenario
+title: v01-finance-evidence-retained-10y
+context: evidence-management
+status: approved
+summary: "Sealed segment financial được retain 10 năm: qua 3 mốc expire của
+  class other/security mà không bị đụng đến."
+relations:
+  - type: exercises
+    target: evidence-management:aggregate:evidence-store
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: evidence-management:business-rule:retention-classes
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

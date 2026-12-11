@@ -1,0 +1,101 @@
+id: organization:aggregate:organization
+kind: aggregate
+title: Organization
+context: organization
+status: approved
+summary: "Toàn bộ ORG là một aggregate: membership set + roles + permissions
+  trong cùng transactional boundary — mọi governance op (transfer, join, leave,
+  remove, grant, revoke) serialize trên instance ORG."
+relations:
+  - type: contains
+    target: organization:bounded-context:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: organization:invariant:g1-single-owner
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: organization:invariant:g2-grant-within-scope
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: organization:invariant:g3-single-membership-per-org
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: organization:invariant:g4-owner-exit-gate
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:owner-transferred
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:member-joined
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:member-left
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:member-removed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:permission-granted
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:permission-revoked
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:two-factor-mandate-changed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:invitation-sent
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: organization:domain-event:invitation-revoked
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

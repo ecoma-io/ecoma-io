@@ -1,0 +1,16 @@
+id: message-composition:domain-event:type-deactivated
+kind: domain-event
+title: type-deactivated
+context: message-composition
+status: approved
+summary: Notification-type bị hủy kích hoạt — compose mới theo type này bị từ
+  chối; notification-request đã gửi không bị thu hồi.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,23 @@
+id: audit-trail:business-rule:segment-expiry-policy
+kind: business-rule
+title: Hết hạn segment theo retention class
+context: audit-trail
+status: approved
+summary: "Timer rà các segment đã seal: khi quá hạn retention của class chưa qua
+  legal hold thì expire — điều hành expire-sealed-segment theo lịch, không thủ
+  công."
+relations:
+  - type: issues
+    target: audit-trail:command:expire-sealed-segment
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

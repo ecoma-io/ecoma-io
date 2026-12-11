@@ -1,0 +1,32 @@
+id: federation:scenario:fd01-partner-jit-signin
+kind: scenario
+title: fd01-partner-jit-signin
+context: federation
+status: approved
+summary: Nhân viên Acme sign-in qua link OIDC active — home-realm redirect về
+  IdP Acme, id-token hợp lệ → external-identity materialize JIT → authorization
+  thấy partner-reader tuple → grant.
+relations:
+  - type: exercises
+    target: federation:invariant:f2-external-identity-matches-active-link
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: federation:architecture-decision:jit-provisioning-oidc-claims
+    provenance: *a1
+  - type: exercises
+    target: federation:business-rule:partner-tuple-projection
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

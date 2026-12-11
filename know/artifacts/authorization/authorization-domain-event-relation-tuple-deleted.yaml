@@ -1,0 +1,16 @@
+id: authorization:domain-event:relation-tuple-deleted
+kind: domain-event
+title: relation-tuple-deleted
+context: authorization
+status: approved
+summary: Một relation tuple bị gỡ (shadow-delete phase hoặc domain thu hồi quan
+  hệ) khỏi store.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

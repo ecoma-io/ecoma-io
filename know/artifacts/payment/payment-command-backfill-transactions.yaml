@@ -1,0 +1,25 @@
+id: payment:command:backfill-transactions
+kind: command
+title: backfill-transactions
+context: payment
+summary: "Reconciliation pull từ provider API theo cursor since_id: áp cùng
+  command record-money-in cho từng transaction — cùng dedupe, cùng match, cùng
+  transition; webhook muộn đến sau nhận cùng verdict qua same-transfer
+  comparison, không credit thứ hai (rc01). Webhook id ≠ API transaction id —
+  không dedupe chéo."
+relations:
+  - type: targets
+    target: payment:aggregate:money-in-transaction
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

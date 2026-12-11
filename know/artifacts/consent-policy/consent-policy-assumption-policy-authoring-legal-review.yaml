@@ -1,0 +1,22 @@
+id: consent-policy:assumption:policy-authoring-legal-review
+kind: assumption
+title: Nội dung policy-version chưa qua review pháp lý
+context: consent-policy
+status: approved
+summary: Danh sách purpose, mô tả và opt-in mode do platform soạn — cần counsel
+  đối chiếu GDPR + NĐ 13/2023 + NĐ 91/2020 trước khi publish production.
+relations: []
+sourceMappings: []
+assumption:
+  claim: Nội dung purposes, mô tả điều khoản và opt-in mode của các policy-version
+    do platform soạn nhưng chưa được counsel pháp lý đối chiếu (GDPR, NĐ
+    13/2023, NĐ 91/2020). Publish production chỉ xảy ra sau khi review hoàn tất.
+  owner: John Martin
+  resolvingCheckpoint: consent-engagement:legal-review
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

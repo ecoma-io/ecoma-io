@@ -1,0 +1,15 @@
+id: organization:domain-event:two-factor-mandate-changed
+kind: domain-event
+title: two-factor-mandate-changed
+context: organization
+status: approved
+summary: ORG bật hoặc tắt yêu cầu 2FA bắt buộc cho member.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,21 @@
+id: communication-delivery:command:remove-suppression-entry
+kind: command
+title: remove-suppression-entry
+context: communication-delivery
+status: approved
+summary: Gỡ một suppression entry — sửa lỗi địa chỉ hoặc user yêu cầu gửi lại.
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:suppression-list
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

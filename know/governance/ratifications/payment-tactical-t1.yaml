@@ -1,0 +1,27 @@
+name: payment-tactical-t1
+kind: ratification-manifest
+engagement: payment-tactical
+checkpoint: payment-tactical:T1
+approvedBy: John Martin
+approvedAt: 2026-12-11T12:59:35.056Z
+commit: 04f0b7480c4fe6fe3a74e5792592ac82946f042394fe914daada374839c9dc13
+artifactIds:
+  - payment:term:payment-channel
+  - payment:term:fee-schedule
+  - payment:term:payment-fee
+  - payment:term:gross-received
+  - payment:term:net-credited
+  - payment:term:payment-session
+  - payment:term:money-in-transaction
+  - payment:invariant:pt1-transaction-recorded-once
+  - payment:invariant:pt2-credit-once-per-matched-transaction
+  - payment:invariant:pt3-net-recorded-with-fee-basis
+  - payment:business-rule:match-by-session-reference
+  - payment:business-rule:unmatched-goes-to-review
+  - payment:business-rule:reconciliation-backfill
+  - payment:business-rule:chargeback-reversal-binding
+  - payment:assumption:fee-schedule-values-from-provider-terms
+  - payment:assumption:chargeback-debit-amount-policy
+  - payment:hot-spot:channel-identification-from-event
+  - payment:hot-spot:unmatched-disposition-owner
+  - balance-management:term:chargeback

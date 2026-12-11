@@ -1,0 +1,16 @@
+id: federation:domain-event:link-verification-failed
+kind: domain-event
+title: link-verification-failed
+context: federation
+status: approved
+summary: Metadata/JWKS/test-token verification không pass — link ở requested,
+  kèm lý do để retry; sign-in không thể xảy ra (f2 không có link active).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

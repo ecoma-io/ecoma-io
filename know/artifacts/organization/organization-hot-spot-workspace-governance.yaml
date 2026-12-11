@@ -1,0 +1,24 @@
+id: organization:hot-spot:workspace-governance
+kind: hot-spot
+title: Workspace governance
+context: organization
+status: approved
+summary: Thiết kế workspace (unit quản lý tài nguyên trong org) — phân quyền
+  per-workspace, delegation, lifecycle — khi nhu cầu multi-team thật xuất hiện.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Workspace là first-class aggregate trong organization hay delegation
+    của org? Phân quyền per-workspace thiết kế thế nào khi có team thật dùng?
+  owner: John Martin
+  evidenceNeeded: Nhu cầu multi-team thật + đối chiếu pattern workspace/project
+    của cloud console.
+  blocks: Slice workspace governance; không block org-level membership và
+    federation-link.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

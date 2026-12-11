@@ -1,0 +1,55 @@
+id: authorization:architecture-decision:authorization-store-database-parity
+kind: architecture-decision
+title: Authorization store độc lập như database + compatibility gate
+context: authorization
+status: approved
+summary: "Relation-store là project/deployment unit độc lập như database: schema
+  versioned, migration tooling, breaking-change lint gate, hai version song song
+  qua canary."
+relations:
+  - type: exercises
+    target: authorization:invariant:au3-breaking-change-requires-migration-plan
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authorization:invariant:au4-tuple-carries-schema-version
+    provenance: *a1
+  - type: exercises
+    target: authorization:term:authorization-schema
+    provenance: *a1
+  - type: exercises
+    target: authorization:architecture-decision:authorization-schema-migration-expand-shadow-real-delete
+    provenance: *a1
+sourceMappings: []
+decision:
+  decision: "Relation-store vận hành như một database sản phẩm độc lập: mỗi
+    context-schema là namespace riêng, schema versioned và quản như DB schema
+    (theo AD Federated Ownership đã ratify); chỉ tuple-projection ghi được tuple
+    (không có đường ghi thủ công — AD đã ratify). Mọi diff schema phải qua
+    breaking-change lint (term schema-compatibility): compatible cho phép merge
+    thẳng; breaking chỉ merge khi kèm migration plan 3-phase. Tuple luôn ghi
+    schema-version nên evaluator version N-1 và N chạy song song qua canary
+    deploy đều evaluate đúng dữ liệu — nâng cấp granular không downtime."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Một service authorization chung, schema chia sẻ cho mọi domain
+      whyNot: Deploy skew giữa các domain — thay đổi schema của domain này ép canary
+        toàn cục; vi phạm Federated Ownership đã chốt.
+    - option: Lint compatibility khuyến nghị, không chặn merge
+      whyNot: Một breaking change lọt qua là tuple cũ không evaluate được dưới
+        evaluator mới — canary sập đúng lúc tăng traffic; gate phải fail-closed.
+  acceptedRisks:
+    - risk: Migration 3-phase kéo dài khi tuple số lượng lớn (shadow delete từng loạt)
+      mitigation: Projection chạy theo loạt có checkpoint; cửa sổ hai relation song
+        song chỉ trong phase transition, gate từ chối breaking mới chồng lên
+        migration chưa xong.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

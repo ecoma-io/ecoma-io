@@ -1,0 +1,36 @@
+id: audit-trail:architecture-decision:audit-scope-single-pipeline
+kind: architecture-decision
+title: Một pipeline duy nhất cho cả business và security events
+context: audit-trail
+status: approved
+summary: Audit trail nhận MỘT pipeline duy nhất cho cả business events và
+  security/auth events (IAM, session, credential) từ mọi context — conformist
+  theo contract chung fan-out (chốt expert 2026-12-11).
+relations:
+  - type: documents
+    target: audit-trail:context-relationship:all-platform-contexts
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+decision:
+  decision: Audit trail ingest qua một pipeline duy nhất cho cả business events và
+    security/auth events (IAM, session, credential) từ mọi context — một
+    contract conformist, một nơi đối chiếu completeness.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Chỉ business events, security events đi kênh vận hành riêng
+      whyNot: Mất nguồn cho lớp truy vết điều tra an ninh mạng (retention 1 năm) —
+        IAM/session/credential events không bao giờ vào trail.
+    - option: Hai pipeline tách theo lớp event
+      whyNot: Hai ingest path là hai nơi có thể mất event và hai chỗ đối chiếu
+        completeness — mâu thuẫn fan-out edge 23 đã ratify một contract chung.
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

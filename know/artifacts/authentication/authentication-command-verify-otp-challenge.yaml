@@ -1,0 +1,22 @@
+id: authentication:command:verify-otp-challenge
+kind: command
+title: verify-otp-challenge
+context: authentication
+status: approved
+summary: Verify OTP cho một challenge — áp single-use c1 / expiry c2 / trần
+  attempt c3; thành công chuyển consumed.
+relations:
+  - type: targets
+    target: authentication:aggregate:challenge
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

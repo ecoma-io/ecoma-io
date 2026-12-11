@@ -1,0 +1,16 @@
+id: consent-management:domain-event:consent-confirmation-expired
+kind: domain-event
+title: consent-confirmation-expired
+context: consent-management
+status: approved
+summary: Pending consent không được confirm trong window — record chuyển hết
+  hạn, consumer phải grant lại; không tự resend.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

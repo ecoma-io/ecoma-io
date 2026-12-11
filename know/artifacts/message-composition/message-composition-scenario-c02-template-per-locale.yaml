@@ -1,0 +1,28 @@
+id: message-composition:scenario:c02-template-per-locale
+kind: scenario
+title: c02-template-per-locale
+context: message-composition
+status: approved
+summary: "Notification cho recipient locale vi: email và push dùng template đúng
+  locale vi."
+relations:
+  - type: exercises
+    target: message-composition:term:template-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: message-composition:term:locale
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

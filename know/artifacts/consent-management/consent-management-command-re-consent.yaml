@@ -1,0 +1,23 @@
+id: consent-management:command:re-consent
+kind: command
+title: re-consent
+context: consent-management
+status: approved
+summary: "Subject cấp lại consent sau withdrawal hoặc sau re-consent flag — đi
+  theo opt-in mode của purpose (AD opt-in-mode-per-purpose): double → tạo record
+  pending chờ confirm, single → effective ngay, mở chu kỳ hiệu lực mới."
+relations:
+  - type: targets
+    target: consent-management:aggregate:consent-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

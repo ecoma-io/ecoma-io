@@ -1,0 +1,22 @@
+id: session:command:revoke-session-remotely
+kind: command
+title: revoke-session-remotely
+context: session
+status: approved
+summary: User revoke một session từ xa qua màn hình quản lý device — jti
+  denylist rút hiệu lực còn gần tức thời.
+relations:
+  - type: targets
+    target: session:aggregate:session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

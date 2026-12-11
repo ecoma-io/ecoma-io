@@ -1,0 +1,15 @@
+id: communication-delivery:query:list-dead-letters
+kind: query
+title: list-dead-letters
+context: communication-delivery
+status: approved
+summary: Danh sách delivery dead-lettered cho ops triage — không redrive tự động (c10).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

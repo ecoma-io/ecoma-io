@@ -1,0 +1,24 @@
+id: authentication:invariant:c1-challenge-single-use
+kind: invariant
+title: challenge-single-use
+context: authentication
+status: approved
+summary: Một OTP challenge chỉ xác thực thành công đúng một lần — sau consumed,
+  mọi lần verify lại bị từ chối; unique constraint trên consumption marker làm
+  backstop.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Một OTP challenge chỉ xác thực thành công đúng một lần — sau
+    consumed, mọi lần verify lại bị từ chối; unique constraint trên consumption
+    marker làm backstop.
+  scope: Một challenge aggregate.
+  guarantee: transactional
+  enforcement: database-constraint
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

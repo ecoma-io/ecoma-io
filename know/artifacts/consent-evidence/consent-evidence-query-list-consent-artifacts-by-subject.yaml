@@ -1,0 +1,23 @@
+id: consent-evidence:query:list-consent-artifacts-by-subject
+kind: query
+title: list-consent-artifacts-by-subject
+context: consent-evidence
+status: approved
+summary: "Consent receipt của một subject theo dạng machine-readable (Kantara
+  CR): purpose, policy-version, hành động, thời điểm, surface — phục vụ GDPR
+  Art. 7(1), Art. 15 và màn quyền riêng tư."
+relations:
+  - type: exercises
+    target: consent-evidence:aggregate:consent-artifact
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: device:term:device-v2
+kind: term
+title: device-v2
+context: device
+status: approved
+summary: Thiết bị truy cập được gán trust — nơi authenticator cư trú; device
+  binding cho session.
+relations:
+  - type: replaces
+    target: device:term:device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

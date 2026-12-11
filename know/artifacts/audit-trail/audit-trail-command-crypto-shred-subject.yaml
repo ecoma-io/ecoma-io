@@ -1,0 +1,22 @@
+id: audit-trail:command:crypto-shred-subject
+kind: command
+title: crypto-shred-subject
+context: audit-trail
+status: approved
+summary: Drop key per-subject + ghi tombstone — dữ liệu cá nhân không còn khôi
+  phục được, chain vẫn verify; từ chối nếu thiếu clearance pháp lý (a7).
+relations:
+  - type: targets
+    target: audit-trail:aggregate:audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

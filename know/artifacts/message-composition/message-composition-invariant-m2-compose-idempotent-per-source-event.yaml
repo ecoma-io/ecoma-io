@@ -1,0 +1,24 @@
+id: message-composition:invariant:m2-compose-idempotent-per-source-event
+kind: invariant
+title: compose-idempotent-per-source-event
+context: message-composition
+status: approved
+summary: Cùng một source eventId chỉ compose thành đúng một
+  notification-request; replay trả về request đã có thay vì tạo bản sao — unique
+  theo source eventId.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Cùng một source eventId chỉ compose thành đúng một
+    notification-request; replay cùng eventId trả applied:false hoặc trả request
+    đã có — không bao giờ tạo notification kép.
+  scope: Một notification request.
+  guarantee: transactional
+  enforcement: database-constraint
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: authentication:domain-event:risk-signal-resolved
+kind: domain-event
+title: risk-signal-resolved
+context: authentication
+status: approved
+summary: Risk signal được resolve (user confirm chính mình hoặc hệ thống xác
+  định false positive) — đóng vòng xử lý risk, không revoke thêm.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

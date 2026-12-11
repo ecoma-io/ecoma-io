@@ -1,0 +1,24 @@
+id: payment:scenario:cb04-reversal-balance-spent-goes-debt
+kind: scenario
+title: cb04-reversal-balance-spent-goes-debt
+context: payment
+summary: "Chargeback thành công khi consumer đã tiêu hết balance: payment vẫn
+  ghi reversal + phát event; balance-management debit rơi vào usage-debt
+  (machinery c6 credit-repays-debt, p7 debt charge-off có sẵn). Seam expectation
+  — thiết kế debit chi tiết thuộc round balance-management."
+relations:
+  - type: exercises
+    target: payment:business-rule:chargeback-reversal-binding
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

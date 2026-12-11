@@ -2,7 +2,8 @@ id: session:term:session
 kind: term
 title: session
 context: session
-status: approved
+status: superseded
+supersededBy: session:term:session-v2
 summary: Phiên đăng nhập có thể revoke tức thời.
 relations: []
 sourceMappings: []

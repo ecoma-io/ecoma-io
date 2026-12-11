@@ -1,0 +1,22 @@
+id: organization:use-case:uc17-force-owner-transfer
+kind: use-case
+title: uc17-force-owner-transfer
+context: organization
+status: approved
+summary: "Use case xử lý lệnh force-owner-transfer: boundary gates + transaction
+  + dispatch event."
+relations:
+  - type: handles
+    target: organization:command:force-owner-transfer
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,46 @@
+id: communication-preferences:aggregate:preference
+kind: aggregate
+title: Preference
+context: communication-preferences
+status: approved
+summary: Lựa chọn opt-in/opt-out của subject cho class O/M theo channel; class
+  S/T không có preference vì không cho opt-out.
+relations:
+  - type: contains
+    target: communication-preferences:bounded-context:communication-preferences
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-preferences:domain-event:preference-changed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: communication-preferences:invariant:cp1-preference-unique-per-scope
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: communication-preferences:invariant:cp2-opt-out-limited-to-o-m
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-preferences:domain-event:preferences-purged
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

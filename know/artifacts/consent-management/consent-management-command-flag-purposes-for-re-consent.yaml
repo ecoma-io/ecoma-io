@@ -1,0 +1,22 @@
+id: consent-management:command:flag-purposes-for-re-consent
+kind: command
+title: flag-purposes-for-re-consent
+context: consent-management
+status: approved
+summary: Platform job đánh dấu các purpose thay đổi giữa hai policy-version —
+  consent-record phát consent-re-consent-required theo subject (eventual).
+relations:
+  - type: targets
+    target: consent-management:aggregate:consent-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

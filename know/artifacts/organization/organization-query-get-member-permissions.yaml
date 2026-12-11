@@ -1,0 +1,16 @@
+id: organization:query:get-member-permissions
+kind: query
+title: get-member-permissions
+context: organization
+status: approved
+summary: Permissions effective của một membership trong ORG — nguồn cho
+  authorization check.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

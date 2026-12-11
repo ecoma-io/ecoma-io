@@ -1,0 +1,16 @@
+id: evidence-management:term:legal-hold
+kind: term
+title: legal-hold
+context: evidence-management
+status: approved
+summary: Khoá pháp lý trên một evidence artifact — hold đang hiệu lực thì
+  expire/destroy bị chặn cho đến khi được gỡ.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,29 @@
+id: evidence-management:business-rule:hold-authority
+kind: business-rule
+title: Chỉ compliance authority đặt/gỡ legal hold, mọi thao tác có audit
+context: evidence-management
+status: approved
+summary: apply/release-legal-hold chỉ dành cho compliance authority (platform
+  role), bắt buộc lý do + mã vụ việc; không có đường ghi riêng — hold/release
+  phát event qua fan-out, audit trail tự ghi.
+relations:
+  - type: reacts-to
+    target: evidence-management:domain-event:legal-hold-applied
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: evidence-management:domain-event:legal-hold-released
+    provenance: *a1
+  - type: issues
+    target: audit-trail:command:append-audit-record
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

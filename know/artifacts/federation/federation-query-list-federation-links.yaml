@@ -1,0 +1,22 @@
+id: federation:query:list-federation-links
+kind: query
+title: list-federation-links
+context: federation
+status: approved
+summary: Danh sách federation-link của org kèm trạng thái lifecycle — nguồn màn
+  quản lý đối tác.
+relations:
+  - type: exercises
+    target: federation:aggregate:federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,27 @@
+id: authentication:scenario:ch03-replayed-otp-single-use
+kind: scenario
+title: ch03-replayed-otp-single-use
+context: authentication
+status: approved
+summary: Dùng lại OTP đã verify thành công → từ chối; single-use giữ đúng một lần.
+relations:
+  - type: exercises
+    target: authentication:invariant:c1-challenge-single-use
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:term:challenge-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

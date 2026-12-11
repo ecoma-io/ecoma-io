@@ -1,0 +1,16 @@
+id: message-composition:term:recipient
+kind: term
+title: recipient
+context: message-composition
+status: approved
+summary: Người nhận của một message — tham chiếu semantic id (account, org
+  membership), không chứa dữ liệu định danh cá nhân thô.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

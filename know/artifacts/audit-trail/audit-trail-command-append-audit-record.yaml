@@ -1,0 +1,21 @@
+id: audit-trail:command:append-audit-record
+kind: command
+title: append-audit-record
+context: audit-trail
+status: approved
+summary: Append một audit-record vào chain — idempotent theo eventId (a1).
+relations:
+  - type: targets
+    target: audit-trail:aggregate:audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

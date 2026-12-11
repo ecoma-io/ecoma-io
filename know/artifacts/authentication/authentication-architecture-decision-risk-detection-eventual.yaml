@@ -1,0 +1,33 @@
+id: authentication:architecture-decision:risk-detection-eventual
+kind: architecture-decision
+title: Phát hiện rủi ro tài khoản chạy eventual
+context: authentication
+status: approved
+summary: Phát hiện đăng nhập trái phép (impossible travel) không tức thời —
+  eventual detection, cảnh báo và điều tra sau (chốt expert 2026-12-11).
+relations: []
+sourceMappings: []
+decision:
+  decision: "Phát hiện rủi ro đăng nhập trái phép (ví dụ impossible travel: hai
+    thành phố/quốc gia khác nhau xen kẽ trong 5 phút) chạy eventual — không chặn
+    tức thời tại login; kết quả là tín hiệu cho cảnh báo và điều tra."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Chặn ngay tại login khi phát hiện anomaly
+      whyNot: False positive cao (VPN, chuyển mạng di động, di chuyển thật) chặn user
+        thật — quyết định chặn cần căn cứ đầy đủ hơn hai điểm geo thô.
+    - option: Phát hiện realtime theo stream
+      whyNot: Chi phí hạ tầng stream không tương xứng giá trị cho năng lực generic —
+        eventual đủ cho cảnh báo và điều tra.
+  acceptedRisks:
+    - risk: Cửa sổ trễ giữa truy cập bất thường và cảnh báo
+      mitigation: Khi cảnh báo được xác nhận, revocation tức thời chạy theo cơ chế
+        cascade F-63 sẵn có.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

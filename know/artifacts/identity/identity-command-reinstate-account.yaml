@@ -1,0 +1,23 @@
+id: identity:command:reinstate-account
+kind: command
+title: reinstate-account
+context: identity
+status: approved
+summary: Gỡ suspension — account active trở lại, cascade denied của
+  authorization tự mở theo reconcile (au2), sessions và credentials khôi phục
+  theo chính sách revoke-then-reauth.
+relations:
+  - type: targets
+    target: identity:aggregate:account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

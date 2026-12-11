@@ -1,0 +1,27 @@
+id: payment:scenario:cb01-chargeback-reverses-credit
+kind: scenario
+title: cb01-chargeback-reverses-credit
+context: payment
+summary: "Gateway thẻ quốc tế báo chargeback thành công cho một giao dịch đã
+  credited (provider transaction id tham chiếu khớp): reversal record ghi
+  append-only — replay reversal vẫn một record — event phát cho
+  balance-management debit credit của giao dịch gốc; credit gốc không bị sửa."
+relations:
+  - type: exercises
+    target: payment:business-rule:chargeback-reversal-binding
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: payment:invariant:pt4-reversal-recorded-once
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

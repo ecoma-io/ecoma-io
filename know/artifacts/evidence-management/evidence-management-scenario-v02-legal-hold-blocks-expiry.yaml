@@ -1,0 +1,25 @@
+id: evidence-management:scenario:v02-legal-hold-blocks-expiry
+kind: scenario
+title: v02-legal-hold-blocks-expiry
+context: evidence-management
+status: approved
+summary: Hóa đơn 2016 hết hạn 2026 nhưng đang là bằng chứng vụ kiện — compliance
+  đặt hold, expire-evidence bị từ chối (e1).
+relations:
+  - type: exercises
+    target: evidence-management:invariant:e1-legal-hold-outranks-expiry
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: evidence-management:term:legal-hold
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

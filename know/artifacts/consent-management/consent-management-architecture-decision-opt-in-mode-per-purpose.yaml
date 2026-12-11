@@ -1,0 +1,47 @@
+id: consent-management:architecture-decision:opt-in-mode-per-purpose
+kind: architecture-decision
+title: Opt-in mode khai báo per-purpose trong policy-version
+context: consent-management
+status: approved
+summary: Double opt-in bắt buộc cho purpose class M (marketing), single cho còn
+  lại — mode nằm trong policy-version nên đổi mode là version mới + re-consent.
+relations:
+  - type: exercises
+    target: consent-management:invariant:cc4-double-opt-in-requires-confirmation
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-policy:term:policy-version-v2
+    provenance: *a1
+sourceMappings: []
+decision:
+  decision: "Mỗi purpose trong policy-version khai báo opt-in mode: single (grant
+    → effective ngay) hoặc double (grant → pending, chỉ effective sau khi
+    subject xác nhận qua link/token gửi vào kênh contact trong 24 giờ; quá hạn
+    về never-asked). Double opt-in bắt buộc cho purpose class M — email xác nhận
+    là bằng chứng kép cho yêu cầu đồng ý trước khi gửi tin (NĐ 91/2020). Mode
+    nằm trong policy-version: đổi mode của một purpose là version mới và purpose
+    đó cần re-consent."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Single opt-in cho mọi purpose
+      whyNot: Bằng chứng chỉ một bước — đối thủ hoặc người khác subscribe hộ không
+        phát hiện được; yếu khi khiếu nại "tôi không từng đồng ý".
+    - option: Double opt-in cho mọi purpose
+      whyNot: Thừa cho purpose vận hành (thông báo tài khoản, hóa đơn) — thêm friction
+        trên consent không bắt buộc, giảm tỷ lệ phản hồi hợp lệ.
+  acceptedRisks:
+    - risk: Token xác nhận quá hạn hoặc vào spam → consent rơi về never-asked dù
+        subject có ý muốn
+      mitigation: Màn quản lý consent hiển thị trạng thái pending với nút gửi lại xác
+        nhận; token có hạn 24 giờ.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

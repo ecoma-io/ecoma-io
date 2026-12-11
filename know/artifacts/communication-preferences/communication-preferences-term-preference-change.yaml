@@ -1,0 +1,16 @@
+id: communication-preferences:term:preference-change
+kind: term
+title: preference-change
+context: communication-preferences
+status: approved
+summary: Hành động subject đổi preference — lịch sử khi nào đổi từ gì sang gì,
+  để đối chiếu chéo với consent evidence.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

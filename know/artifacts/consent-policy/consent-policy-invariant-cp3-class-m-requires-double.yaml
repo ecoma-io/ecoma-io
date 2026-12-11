@@ -1,0 +1,23 @@
+id: consent-policy:invariant:cp3-class-m-requires-double
+kind: invariant
+title: class-m-requires-double
+context: consent-policy
+status: approved
+summary: Purpose khai báo class M trong policy-version bắt buộc opt-in mode
+  double — quyết định class là của policy, consent-management thi hành.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mọi purpose khai báo class M (monetary/marketing nhạy cảm) trong
+    policy-version phải cấu hình opt-in mode double; cấu hình class M với mode
+    single bị từ chối khi publish — class và mode nhất quán tại nguồn sự thật.
+  scope: Mọi purpose trong một policy-version.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

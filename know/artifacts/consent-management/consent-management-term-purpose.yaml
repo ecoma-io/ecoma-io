@@ -1,0 +1,16 @@
+id: consent-management:term:purpose
+kind: term
+title: purpose
+context: consent-management
+status: approved
+summary: Mục đích xử lý dữ liệu mà consent quy chiếu — consent luôn per-purpose,
+  không blanket.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

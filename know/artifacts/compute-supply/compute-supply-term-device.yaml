@@ -6,7 +6,7 @@ status: approved
 summary: Thiết bị GPU trên host.
 relations:
   - type: distinct-from
-    target: device:term:device
+    target: device:term:device-v2
     provenance:
       origin: authored
       author: agent

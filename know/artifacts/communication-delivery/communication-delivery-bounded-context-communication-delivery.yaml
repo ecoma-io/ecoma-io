@@ -3,8 +3,9 @@ kind: bounded-context
 title: Communication Delivery
 context: communication-delivery
 status: approved
-summary: "Delivery Attempt qua Channel: retry, eventual; preference filter +
-  consent gate đầu vào."
+summary: "Delivery Attempt qua Channel: retry có backoff, eventual; deferred
+  (delivery-deferred, re-drive được) khác dead-letter (hết retry); preference
+  filter (d2) + consent gate (d1) đầu vào, đều transactional qua read đồng bộ."
 boundedContext:
   ownership: unassigned
 relations:

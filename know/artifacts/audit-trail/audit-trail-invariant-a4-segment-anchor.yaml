@@ -1,0 +1,26 @@
+id: audit-trail:invariant:a4-segment-anchor
+kind: invariant
+title: segment-anchor
+context: audit-trail
+status: approved
+summary: Mỗi chain-segment khi seal phải có digest được neo ra kho ngoài DB
+  trước khi segment kế mở; verify-audit-chain đối chiếu digest lưu với anchor —
+  sai lệch chứng tỏ rewrite cả chuỗi gồm anchor nội bộ.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mỗi chain-segment khi seal phải có digest được neo ra kho ngoài DB
+    trước khi segment kế mở; verify-audit-chain đối chiếu digest lưu với anchor
+    — sai lệch chứng tỏ rewrite cả chuỗi gồm anchor nội bộ.
+  scope: Một audit-chain theo segment.
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Verify job định kỳ lấy anchor ngoài so với digest segment đang lưu;
+    mismatch phát audit-chain-broken kèm segment id.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,28 @@
+id: message-composition:scenario:c01-otp-email-only-routing
+kind: scenario
+title: c01-otp-email-only-routing
+context: message-composition
+status: approved
+summary: "Yêu cầu OTP: chỉ route email kể cả khi user bật push —
+  notification-type quyết định channel khả dụng."
+relations:
+  - type: exercises
+    target: message-composition:term:notification-type
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: message-composition:architecture-decision:locale-support-split
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,24 @@
+id: consent-policy:invariant:cp2-one-effective-version
+kind: invariant
+title: one-effective-version
+context: consent-policy
+status: approved
+summary: Tại mỗi thời điểm chỉ một policy-version effective cho toàn catalog —
+  supersede là transition duy nhất giữa các version.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Tại mọi thời điểm, đúng một policy-version ở trạng thái effective;
+    publish version mới chỉ hợp lệ khi version effective hiện tại chuyển sang
+    superseded trong cùng transition — không tồn tại hai version effective song
+    song.
+  scope: Một policy-catalog aggregate.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

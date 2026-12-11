@@ -1,0 +1,15 @@
+id: organization:domain-event:member-left
+kind: domain-event
+title: member-left
+context: organization
+status: approved
+summary: Member tự rời ORG không cần Owner duyệt.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

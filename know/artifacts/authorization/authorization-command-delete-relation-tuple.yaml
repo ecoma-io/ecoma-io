@@ -1,0 +1,22 @@
+id: authorization:command:delete-relation-tuple
+kind: command
+title: delete-relation-tuple
+context: authorization
+status: approved
+summary: Xóa relation tuple khi projection của Organization event yêu cầu
+  (revoke permission, member rời ORG).
+relations:
+  - type: targets
+    target: authorization:aggregate:relation-store
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

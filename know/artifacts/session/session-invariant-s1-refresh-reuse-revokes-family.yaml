@@ -1,0 +1,24 @@
+id: session:invariant:s1-refresh-reuse-revokes-family
+kind: invariant
+title: refresh-reuse-revokes-family
+context: session
+status: approved
+summary: Refresh token đã rotate mà bị dùng lại (reuse) thì hệ thống revoke toàn
+  bộ token family của session ngay tại request — không cấp token mới, trả tín
+  hiệu nghi trộm.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Refresh token đã rotate mà bị dùng lại (reuse) thì hệ thống revoke
+    toàn bộ token family của session ngay tại request — không cấp token mới, trả
+    tín hiệu nghi trộm.
+  scope: Một session và token family của nó.
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,15 @@
+id: identity:domain-event:account-registered
+kind: domain-event
+title: account-registered
+context: identity
+status: approved
+summary: Một account được đăng ký thành công — nguồn cho provisioning downstream.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

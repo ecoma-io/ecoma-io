@@ -1,0 +1,27 @@
+id: authentication:scenario:ch02-expired-otp-rejected
+kind: scenario
+title: ch02-expired-otp-rejected
+context: authentication
+status: approved
+summary: Verify sau TTL → từ chối bất kể OTP đúng; challenge chuyển expired.
+relations:
+  - type: exercises
+    target: authentication:invariant:c2-challenge-expiry
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authentication:term:challenge-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,25 @@
+id: authentication:business-rule:risk-signal-timeout
+kind: business-rule
+title: Risk signal không resolve trong window
+context: authentication
+status: approved
+summary: "Risk signal mở quá window mà không có resolve → coi là xác thực bị
+  chiếm: revoke mọi session của subject (fail-safe) — user thật đăng nhập lại."
+relations:
+  - type: reacts-to
+    target: authentication:domain-event:impossible-travel-detected
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: session:command:revoke-all-sessions
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

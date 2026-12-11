@@ -1,0 +1,19 @@
+id: payment:term:payment-session
+kind: term
+title: payment-session
+context: payment
+summary: Session khớp lệnh + hiển thị QR/link thanh toán cho một lần nạp của
+  Consumer ORG; provider nhận diện session qua reference (code trong memo hoặc
+  subAccount của VA) và trả về trong event. Amount trên QR chỉ để hiển thị —
+  không phải điều kiện ghi nhận; session hết hạn vẫn nhận tiền và vẫn credit
+  (không có luồng reopen).
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

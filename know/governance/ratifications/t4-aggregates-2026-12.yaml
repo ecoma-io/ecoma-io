@@ -1,0 +1,31 @@
+name: t4-aggregates-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t4:aggregate-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T06:56:21.378Z
+commit: 33c5129b3083114988704009686713a32be27e90696c7e3965ddf1239362ad31
+artifactIds:
+  - audit-trail:term:chain-segment
+  - session:domain-event:session-started
+  - session:domain-event:session-revoked
+  - organization:domain-event:owner-transferred
+  - organization:domain-event:member-joined
+  - organization:domain-event:member-left
+  - organization:domain-event:member-removed
+  - organization:domain-event:permission-granted
+  - organization:domain-event:permission-revoked
+  - organization:domain-event:two-factor-mandate-changed
+  - audit-trail:domain-event:audit-record-appended
+  - audit-trail:domain-event:audit-chain-broken
+  - message-composition:domain-event:notification-composed
+  - message-composition:domain-event:notification-suppressed
+  - communication-delivery:domain-event:delivery-dispatched
+  - communication-delivery:domain-event:delivery-attempted
+  - communication-delivery:domain-event:delivery-delivered
+  - communication-delivery:domain-event:delivery-dead-lettered
+  - session:aggregate:session
+  - organization:aggregate:organization
+  - audit-trail:aggregate:audit-chain
+  - message-composition:aggregate:notification-request
+  - communication-delivery:aggregate:delivery

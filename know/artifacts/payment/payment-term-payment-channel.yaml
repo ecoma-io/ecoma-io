@@ -1,0 +1,20 @@
+id: payment:term:payment-channel
+kind: term
+title: payment-channel
+context: payment
+summary: "Kênh thanh toán — cặp (provider, method) mà tiền đi vào hệ thống (ví
+  dụ VietQR qua SePay, QRGlobal qua SePay, thẻ quốc tế qua gateway quốc tế). Mỗi
+  channel có một fee schedule riêng và mang capability chargeback: hỗ trợ
+  chargeback hay không (thẻ quốc tế: có; VietQR/QRGlobal: không) — capability
+  quyết định reversal event có thể xảy ra trên channel đó. Channel được xác định
+  khi ghi nhận giao dịch tiền vào để áp đúng phí."
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

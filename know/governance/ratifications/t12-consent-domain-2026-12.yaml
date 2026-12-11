@@ -1,0 +1,39 @@
+name: t12-consent-domain-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t12:consent-domain-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T10:18:30.590Z
+commit: 9017aa8c0da4b8be8d275862ee9bb89d7102d2a5768f17ab402bb9f4f8bb6e3d
+artifactIds:
+  - consent-management:term:opt-in-mode
+  - consent-management:domain-event:consent-requested
+  - consent-management:domain-event:consent-re-consented
+  - consent-management:domain-event:consent-re-consent-required
+  - consent-management:invariant:cc3-purpose-defined-in-policy
+  - consent-management:invariant:cc4-double-opt-in-requires-confirmation
+  - consent-management:invariant:cc5-minor-consent-requires-guardian
+  - consent-management:architecture-decision:opt-in-mode-per-purpose
+  - consent-management:architecture-decision:child-consent-age-gate
+  - consent-management:assumption:no-child-product-policy
+  - consent-management:hot-spot:guardian-consent-flow
+  - consent-management:command:confirm-consent
+  - consent-management:command:flag-purposes-for-re-consent
+  - consent-management:use-case:uc39-confirm-consent
+  - consent-management:scenario:w03-double-opt-in-confirm-gates-effective
+  - consent-policy:aggregate:policy-catalog
+  - consent-policy:invariant:cp1-version-immutable
+  - consent-policy:architecture-decision:policy-version-lifecycle
+  - consent-policy:assumption:policy-authoring-legal-review
+  - consent-policy:command:publish-policy-version
+  - consent-policy:query:get-current-policy-version
+  - consent-policy:query:list-policy-versions
+  - consent-policy:domain-event:policy-version-published
+  - consent-policy:domain-event:policy-version-superseded
+  - consent-policy:business-rule:stale-purposes-flagged-on-supersede
+  - consent-policy:use-case:uc36-publish-policy-version
+  - consent-policy:scenario:p01-new-purpose-requires-re-consent
+  - consent-evidence:invariant:ce1-artifact-immutable
+  - consent-evidence:query:list-consent-artifacts-by-subject
+  - consent-evidence:architecture-decision:artifact-retention-operational
+  - consent-evidence:use-case:uc38-list-consent-artifacts-by-subject

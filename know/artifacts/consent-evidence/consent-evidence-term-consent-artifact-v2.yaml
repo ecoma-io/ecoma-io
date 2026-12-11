@@ -1,0 +1,27 @@
+id: consent-evidence:term:consent-artifact-v2
+kind: term
+title: consent-artifact-v2
+context: consent-evidence
+status: approved
+summary: Bằng chứng append-only của một hành động consent
+  (grant/withdraw/re-consent) — snapshot policy-version, hành động, thời điểm,
+  nguồn (channel/flow) — đủ để controller chứng minh GDPR Art.7(1); không chứa
+  nội dung dữ liệu được xử lý.
+relations:
+  - type: replaces
+    target: consent-evidence:term:consent-artifact
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: distinct-from
+    target: evidence-management:term:evidence-artifact
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: communication-delivery:use-case:uc22-dispatch-delivery
+kind: use-case
+title: uc22-dispatch-delivery
+context: communication-delivery
+status: approved
+summary: "Use case xử lý lệnh dispatch-delivery: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: communication-delivery:command:dispatch-delivery
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

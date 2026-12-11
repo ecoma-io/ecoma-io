@@ -1,0 +1,24 @@
+id: consent-evidence:command:append-consent-artifact
+kind: command
+title: append-consent-artifact
+context: consent-evidence
+status: approved
+summary: Append một artifact bằng chứng consent (timestamp, surface, điều khoản
+  version, receipt Kantara) — internal, xử lý bởi uc49-append-consent-artifact
+  do policy từ consent-granted phát; artifact bất biến theo ce1, lifecycle hết
+  hạn qua expire-consent-artifacts.
+relations:
+  - type: targets
+    target: consent-evidence:aggregate:consent-artifact
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

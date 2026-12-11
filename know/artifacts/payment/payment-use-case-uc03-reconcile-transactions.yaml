@@ -1,0 +1,23 @@
+id: payment:use-case:uc03-reconcile-transactions
+kind: use-case
+title: uc03-reconcile-transactions
+context: payment
+summary: "Use case xử lý backfill-transactions: pull provider API theo cursor,
+  gọi record-money-in cho từng transaction — cùng dedupe + transition với
+  webhook (rc01)."
+relations:
+  - type: handles
+    target: payment:command:backfill-transactions
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

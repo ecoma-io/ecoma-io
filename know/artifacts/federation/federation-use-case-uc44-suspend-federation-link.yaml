@@ -1,0 +1,22 @@
+id: federation:use-case:uc44-suspend-federation-link
+kind: use-case
+title: uc44-suspend-federation-link
+context: federation
+status: approved
+summary: "Use case xử lý suspend-federation-link: gate platform/org authority,
+  transaction và dispatch link-suspended (f3 denies sign-in eventual)."
+relations:
+  - type: handles
+    target: federation:command:suspend-federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: consent-management:domain-event:consent-withdrawn
+kind: domain-event
+title: consent-withdrawn
+context: consent-management
+status: approved
+summary: Subject rút consent cho một purpose — prospective-only, không retract
+  message đã gửi.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

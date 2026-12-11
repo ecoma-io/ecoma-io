@@ -1,0 +1,15 @@
+id: authentication:domain-event:challenge-consumed
+kind: domain-event
+title: challenge-consumed
+context: authentication
+status: approved
+summary: Challenge được verify thành công đúng một lần — chuyển consumed.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

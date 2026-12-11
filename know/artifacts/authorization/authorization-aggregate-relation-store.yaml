@@ -1,0 +1,44 @@
+id: authorization:aggregate:relation-store
+kind: aggregate
+title: Relation Store
+context: authorization
+status: approved
+summary: Kho relation-tuple per context-schema — mỗi schema một aggregate
+  namespace riêng, tuple ghi kèm schema-version; là store độc lập như database
+  cho domain sở hữu object.
+relations:
+  - type: contains
+    target: authorization:bounded-context:authorization
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: authorization:invariant:au1-tuple-in-published-schema
+    provenance: *a1
+  - type: enforces
+    target: authorization:invariant:au2-suspended-subject-denied
+    provenance: *a1
+  - type: enforces
+    target: authorization:invariant:au3-breaking-change-requires-migration-plan
+    provenance: *a1
+  - type: enforces
+    target: authorization:invariant:au4-tuple-carries-schema-version
+    provenance: *a1
+  - type: emits
+    target: authorization:domain-event:relation-tuple-written
+    provenance: *a1
+  - type: emits
+    target: authorization:domain-event:relation-tuple-deleted
+    provenance: *a1
+  - type: emits
+    target: authorization:domain-event:schema-version-published
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

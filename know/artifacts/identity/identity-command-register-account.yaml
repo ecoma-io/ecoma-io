@@ -1,0 +1,22 @@
+id: identity:command:register-account
+kind: command
+title: register-account
+context: identity
+status: approved
+summary: Đăng ký account mới (email binding + ngày sinh cho age gate i2) — phát
+  account-registered; tuổi <14 đi luồng guardian.
+relations:
+  - type: targets
+    target: identity:aggregate:account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

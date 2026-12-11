@@ -1,0 +1,22 @@
+id: message-composition:term:template-v2
+kind: term
+title: template-v2
+context: message-composition
+status: approved
+summary: Mẫu nội dung theo notification-type, versioned, áp cho một channel và
+  một locale; biến render từ payload của source-event.
+relations:
+  - type: replaces
+    target: message-composition:term:template
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

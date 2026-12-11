@@ -1,0 +1,22 @@
+id: organization:invariant:g3-single-membership-per-org
+kind: invariant
+title: single-membership-per-org
+context: organization
+status: approved
+summary: Một account có tối đa một membership trong một ORG; membership chứa
+  được nhiều permission.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Một account có tối đa một membership trong một ORG; membership chứa
+    được nhiều permission.
+  scope: "Một Organization aggregate: cặp (orgId, accountId) duy nhất."
+  guarantee: transactional
+  enforcement: database-constraint
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

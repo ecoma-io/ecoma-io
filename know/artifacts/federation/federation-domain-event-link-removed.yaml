@@ -1,0 +1,15 @@
+id: federation:domain-event:link-removed
+kind: domain-event
+title: link-removed
+context: federation
+status: approved
+summary: Link bị gỡ vĩnh viễn — external-identity materialized từ link chuyển tombstone.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

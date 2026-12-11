@@ -1,0 +1,22 @@
+id: organization:command:remove-member
+kind: command
+title: remove-member
+context: organization
+status: approved
+summary: "ORG loại một member (g4 chặn Owner; o06: revoke của người bị remove
+  không cascade)."
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

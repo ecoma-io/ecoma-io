@@ -1,0 +1,50 @@
+id: organization:architecture-decision:break-glass-succession
+kind: architecture-decision
+title: Thoát deadlock Owner mất truy cập qua force-owner-transfer
+context: organization
+status: approved
+summary: Command force-owner-transfer chỉ platform-authority dùng được cho ORG
+  kẹt Owner; audited; theo pattern break-glass GitHub/AWS Organizations.
+relations:
+  - type: exercises
+    target: organization:invariant:g1-single-owner
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:invariant:g4-owner-exit-gate
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Thêm command force-owner-transfer mà CHỈ platform authority (internal
+    ops) dùng được — không thuộc bất kỳ permission set nào trong ORG; chỉ hợp lệ
+    khi ORG rơi deadlock: Owner duy nhất bị frozen/closed hoặc mất truy cập
+    không thể khôi phục; mọi lần chạy bắt buộc ghi audit-record riêng kèm lý do
+    và người chạy; member nhận quyền phải là member hiện hữu của ORG. Giữ nguyên
+    rào g1/g4 — command đi qua cùng Organization aggregate nên single-owner vẫn
+    atomic."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Để ORG chết theo Owner
+      whyNot: Mất tài sản ORG, mọi member kẹt không quản trị được — không chấp nhận.
+    - option: Auto-transfer cho member hoạt động nhất
+      whyNot: Chọn sai người không cần thiết; quyền Owner quá nhạy cảm để auto.
+    - option: Khôi phục qua email Owner
+      whyNot: Owner mất hẳn email thì kẹt vĩnh viễn — chính là case break-glass cần xử
+        lý.
+  acceptedRisks:
+    - risk: Lạm dụng quyền platform để chiếm ORG
+      mitigation: Audit bắt buộc + chỉ chạy khi chứng minh được deadlock; quyền không
+        nằm trong permission set nên không grant/inherit được.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

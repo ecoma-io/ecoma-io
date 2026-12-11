@@ -1,0 +1,16 @@
+id: session:term:authentication-level
+kind: term
+title: authentication-level
+context: session
+status: approved
+summary: Mức xác thực mà session đã đạt (một hay hai yếu tố) — quyết định
+  session có đáp ứng two-factor-mandate của ORG hay cần step-up.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

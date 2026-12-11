@@ -1,0 +1,27 @@
+id: organization:scenario:o03-owner-removal-blocked
+kind: scenario
+title: o03-owner-removal-blocked
+context: organization
+status: approved
+summary: "Owner bị loại khi chưa chuyển quyền: từ chối."
+relations:
+  - type: exercises
+    target: organization:term:owner-transfer
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:invariant:g4-owner-exit-gate
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

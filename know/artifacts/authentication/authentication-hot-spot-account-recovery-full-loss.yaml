@@ -1,0 +1,33 @@
+id: authentication:hot-spot:account-recovery-full-loss
+kind: hot-spot
+title: Recovery khi mất cả email lẫn mọi second factor
+context: authentication
+status: approved
+summary: "Passwordless không có mật khẩu dự phòng: mất kiểm soát hộp thư đồng
+  thời mất mọi passkey/TOTP là mất account — cần thiết kế recovery flow trước
+  production."
+relations:
+  - type: documents
+    target: identity:term:suspension
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+hotSpot:
+  question: Account recovery hoạt động thế nào khi subject mất đồng thời kiểm soát
+    email và mọi second factor (passkey, TOTP) — recovery flow nào vừa chống
+    takeover vừa không bỏ rơi người dùng thật?
+  owner: John Martin
+  evidenceNeeded: Threat model recovery (tác nhân nào đủ bằng chứng để cấp lại
+    quyền truy cập) + tác động cascade của việc mất account (F-63 suspension
+    cascade, balance freeze) để cân bằng giữa mở khóa an toàn và rủi ro
+    takeover.
+  blocks: Chạy production slice authentication; không block thiết kế business model.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

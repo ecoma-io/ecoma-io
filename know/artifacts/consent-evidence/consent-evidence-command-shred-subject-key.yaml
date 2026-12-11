@@ -1,0 +1,22 @@
+id: consent-evidence:command:shred-subject-key
+kind: command
+title: shred-subject-key
+context: consent-evidence
+status: approved
+summary: Crypto-shred subject key của subject erased — artifact bất biến không
+  xoá được nhưng mất key là không đọc lại được (đường erasure của ce1).
+relations:
+  - type: targets
+    target: consent-evidence:aggregate:consent-artifact
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

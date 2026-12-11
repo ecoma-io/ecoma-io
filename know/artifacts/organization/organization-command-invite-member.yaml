@@ -1,0 +1,22 @@
+id: organization:command:invite-member
+kind: command
+title: invite-member
+context: organization
+status: approved
+summary: Owner/manager mời một account vào ORG — phát invitation-sent, lifecycle
+  độc lập membership.
+relations:
+  - type: targets
+    target: organization:aggregate:organization
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

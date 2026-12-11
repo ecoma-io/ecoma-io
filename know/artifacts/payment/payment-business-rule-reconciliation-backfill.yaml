@@ -1,0 +1,19 @@
+id: payment:business-rule:reconciliation-backfill
+kind: business-rule
+title: reconciliation-backfill
+context: payment
+summary: Đối soát định kỳ pull danh sách giao dịch từ provider API (cursor theo
+  giao dịch mới nhất), áp cùng transition với webhook cho từng money-in;
+  re-drive các transaction kẹt chưa xử lý. Webhook là push realtime, đối soát là
+  lưới an toàn bắt buộc (webhook miss, timeout, retry hết) — không phải option.
+  Timer-driven, không phụ thuộc event nào.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

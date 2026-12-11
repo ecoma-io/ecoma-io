@@ -2,7 +2,8 @@ id: authorization:term:relation-tuple
 kind: term
 title: relation-tuple
 context: authorization
-status: approved
+status: superseded
+supersededBy: authorization:term:relation-tuple-v2
 summary: Tuple quan hệ Zanzibar-compatible (subject-relation-object).
 relations: []
 sourceMappings: []

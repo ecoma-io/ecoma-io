@@ -1,0 +1,23 @@
+id: audit-trail:business-rule:segment-seal-policy
+kind: business-rule
+title: Seal segment theo kích thước hoặc thời gian
+context: audit-trail
+status: approved
+summary: "Timer kiểm tra audit-chain đang mở: seal khi đạt 5000 bản ghi hoặc 30
+  ngày tuổi, điều kiện nào tới trước — bảo đảm không có chain mở vô hạn,
+  retention có mốc tính."
+relations:
+  - type: issues
+    target: audit-trail:command:seal-chain-segment
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

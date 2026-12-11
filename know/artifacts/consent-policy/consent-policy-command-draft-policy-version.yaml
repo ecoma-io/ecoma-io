@@ -1,0 +1,22 @@
+id: consent-policy:command:draft-policy-version
+kind: command
+title: draft-policy-version
+context: consent-policy
+status: approved
+summary: Soạn policy-version mới ở trạng thái draft (kèm class cho từng purpose)
+  — draft sửa được tự do, publish mới khoá bất biến (cp1).
+relations:
+  - type: targets
+    target: consent-policy:aggregate:policy-catalog
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

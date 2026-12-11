@@ -1,0 +1,16 @@
+id: communication-delivery:term:suppression
+kind: term
+title: suppression
+context: communication-delivery
+status: approved
+summary: Điểm chặn gửi tới một địa chỉ recipient — hard bounce, spam complaint,
+  opt-out kênh; kiểm tra trước mọi delivery attempt.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

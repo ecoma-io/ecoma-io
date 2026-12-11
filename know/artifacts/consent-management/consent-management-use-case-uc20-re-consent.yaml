@@ -1,0 +1,22 @@
+id: consent-management:use-case:uc20-re-consent
+kind: use-case
+title: uc20-re-consent
+context: consent-management
+status: approved
+summary: "Use case xử lý lệnh re-consent: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: consent-management:command:re-consent
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

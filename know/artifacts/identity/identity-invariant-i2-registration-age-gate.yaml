@@ -1,0 +1,24 @@
+id: identity:invariant:i2-registration-age-gate
+kind: invariant
+title: registration-age-gate
+context: identity
+status: approved
+summary: Đăng ký khai báo ngày sinh dưới 14 tuổi bị chuyển vào luồng guardian
+  (hot-spot guardian-consent-flow) — không tạo account độc lập.
+relations: []
+sourceMappings: []
+invariant:
+  statement: "Lệnh register-account với ngày sinh cho ra tuổi dưới 14 không tạo
+    account độc lập: yêu cầu guardian-link hợp lệ (account guardian phụ trách)
+    trước khi account trẻ kích hoạt; thiếu guardian-link thì registration bị từ
+    chối và chuyển sang pending guardian flow."
+  scope: Một lệnh register-account.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

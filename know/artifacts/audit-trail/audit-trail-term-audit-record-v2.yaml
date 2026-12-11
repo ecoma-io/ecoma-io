@@ -1,0 +1,23 @@
+id: audit-trail:term:audit-record-v2
+kind: term
+title: audit-record-v2
+context: audit-trail
+status: approved
+summary: Bản ghi bất biến về một hành động trên platform — ai (actor), làm gì
+  (action), lên đối tượng nào (subject), khi nào (occurredAt), nguồn từ event
+  nào (sourceEvent) — append vào trail, không bao giờ sửa hay xóa.
+relations:
+  - type: replaces
+    target: audit-trail:term:audit-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

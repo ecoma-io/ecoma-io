@@ -1,0 +1,46 @@
+id: audit-trail:architecture-decision:chain-anchoring-v2
+kind: architecture-decision
+title: Chain-segment phân theo retention class, anchor per segment
+context: audit-trail
+status: approved
+summary: Chain-segment chỉ chứa audit-record cùng một retention class (N=5.000
+  per class-segment) — expire toàn segment đúng hạn từng class mà không gãy
+  chain; anchor WORM per segment giữ nguyên.
+relations:
+  - type: replaces
+    target: audit-trail:architecture-decision:chain-anchoring
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: evidence-management:term:retention-class
+    provenance: *a1
+sourceMappings: []
+decision:
+  decision: "Chain-segment của một context được phân theo retention class: một
+    segment chỉ chứa record cùng class (financial / operational / security /
+    other), mỗi segment tối đa N = 5.000 record. Seal, hash nối tiếp và neo
+    digest ra WORM chạy per segment như cũ — chuỗi tổng vẫn liên tục qua ranh
+    giới class. Expire hết hạn retention là thao tác segment-level thuần: cả
+    segment cùng class hết hạn cùng lúc, không bao giờ xóa record giữa chuỗi."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Giữ segment trộn class, expire khi class dài nhất hết hạn
+      whyNot: Record class other (3 tháng) bị giữ đến 10 năm — vi phạm GDPR
+        storage-limitation; expire sớm thì xóa evidence tài chính trước hạn.
+    - option: Neo anchor per record
+      whyNot: Số ghi ngoài tương đương số record — quá đắt và mất ý nghĩa batch;
+        per-class-segment đã đủ chống rewrite.
+  acceptedRisks:
+    - risk: Nhiều class → nhiều segment nhỏ, nhiều anchor object hơn
+      mitigation: Anchor chỉ 1 object per 5.000 record — volume vẫn nhỏ so với số
+        record; seal job gộp ghi anchor.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

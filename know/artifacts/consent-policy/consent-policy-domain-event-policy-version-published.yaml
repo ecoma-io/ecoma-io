@@ -1,0 +1,16 @@
+id: consent-policy:domain-event:policy-version-published
+kind: domain-event
+title: policy-version-published
+context: consent-policy
+status: approved
+summary: Một policy-version được platform authority publish và trở thành version
+  hiệu lực duy nhất.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

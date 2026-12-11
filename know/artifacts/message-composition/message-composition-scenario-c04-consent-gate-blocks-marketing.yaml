@@ -1,0 +1,34 @@
+id: message-composition:scenario:c04-consent-gate-blocks-marketing
+kind: scenario
+title: c04-consent-gate-blocks-marketing
+context: message-composition
+status: approved
+summary: "Marketing notification mà subject không có consent cho purpose: chặn
+  trước delivery."
+relations:
+  - type: exercises
+    target: message-composition:term:notification-type
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-management:term:purpose
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: message-composition:invariant:m1-v2-consent-gate-compose-time
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

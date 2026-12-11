@@ -1,0 +1,15 @@
+id: device:domain-event:device-registered
+kind: domain-event
+title: device-registered
+context: device
+status: approved
+summary: Subject đăng ký một device mới — device ở trạng thái unverified.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

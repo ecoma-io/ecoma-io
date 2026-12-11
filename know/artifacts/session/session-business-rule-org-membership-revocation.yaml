@@ -1,0 +1,34 @@
+id: session:business-rule:org-membership-revocation
+kind: business-rule
+title: Mất membership ORG thì revoke sessions theo ORG đó
+context: session
+status: approved
+summary: Member bị remove hoặc tự leave khỏi ORG → policy revoke các session
+  đang mở theo ORG đó (dọn quyền rác sau khi mất membership).
+relations:
+  - type: reacts-to
+    target: organization:domain-event:member-removed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: organization:domain-event:member-left
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: session:command:revoke-org-sessions
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

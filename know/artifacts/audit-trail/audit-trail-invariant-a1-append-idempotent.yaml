@@ -1,0 +1,22 @@
+id: audit-trail:invariant:a1-append-idempotent
+kind: invariant
+title: append-idempotent
+context: audit-trail
+status: approved
+summary: Mỗi source event được append thành đúng một audit-record; replay cùng
+  eventId trả applied:false thay vì lỗi hoặc bản ghi kép.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mỗi source event được append thành đúng một audit-record; replay cùng
+    eventId trả applied:false thay vì lỗi hoặc bản ghi kép.
+  scope: Một audit trail của một context.
+  guarantee: transactional
+  enforcement: database-constraint
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

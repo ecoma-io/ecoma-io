@@ -1,0 +1,15 @@
+id: communication-delivery:domain-event:suppression-entry-added
+kind: domain-event
+title: suppression-entry-added
+context: communication-delivery
+status: approved
+summary: Một entry suppression được thêm (hard-bounce/complaint cho O/M, hoặc opt-out).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,43 @@
+id: authorization:architecture-decision:authorization-schema-migration-expand-shadow-real-delete
+kind: architecture-decision
+title: Lifecycle schema chạy Expand → Shadow Delete → Real Delete
+context: authorization
+status: approved
+summary: "Thay đổi Authorization Schema áp quy trình ba bước như database schema
+  migration: expand song song, shadow delete đóng ghi mới trong cửa sổ an toàn,
+  real delete gỡ vật lý sau khi xác nhận không còn phụ thuộc (chốt expert
+  2026-12-11)."
+relations:
+  - type: documents
+    target: authorization:architecture-decision:zanzibar-per-context-schema-governance
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+decision:
+  decision: "Mọi thay đổi authorization-schema chạy quy trình ba bước — Expand:
+    thêm schema version mới song song, ghi nhận cả hai version trong cửa sổ
+    chuyển tiếp; Shadow Delete: chặn ghi mới theo version cũ (chỉ còn đọc) để
+    quan sát không còn phụ thuộc; Real Delete: gỡ vật lý version cũ sau khi cửa
+    sổ an toàn kết thúc."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Thay đổi in-place breaking trên schema hiện hành
+      whyNot: Check và tuple đang chạy theo định nghĩa cũ có thể fail giữa chừng,
+        không có đường rollback.
+    - option: Giữ version cũ song song vô thời hạn
+      whyNot: Version trôi dần thành hai nguồn sự thật — chi phí duy trì hai version
+        sống mãi mà không có điều kiện kết thúc rõ ràng.
+  acceptedRisks:
+    - risk: Cửa sổ shadow delete kéo dài gây dual-write phức tạp
+      mitigation: Cửa sổ shadow có time-box; điều kiện real delete là bộ đếm phụ thuộc
+        còn lại về 0 — hết phụ thuộc mới gỡ vật lý.
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

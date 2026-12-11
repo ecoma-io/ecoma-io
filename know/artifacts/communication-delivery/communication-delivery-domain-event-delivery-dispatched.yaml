@@ -1,0 +1,15 @@
+id: communication-delivery:domain-event:delivery-dispatched
+kind: domain-event
+title: delivery-dispatched
+context: communication-delivery
+status: approved
+summary: Delivery được đẩy ra channel adapter để gửi.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

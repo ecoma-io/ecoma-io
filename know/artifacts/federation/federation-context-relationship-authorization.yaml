@@ -1,0 +1,21 @@
+id: federation:context-relationship:authorization
+kind: context-relationship
+title: federation → authorization
+context: federation
+status: approved
+summary: "Federation là upstream sở hữu tuple partner: viết relation-tuple qua
+  tuple-projection khi external-identity materialize — authorization chỉ đọc
+  (check-permission)."
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

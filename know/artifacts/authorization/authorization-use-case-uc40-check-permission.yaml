@@ -1,0 +1,23 @@
+id: authorization:use-case:uc40-check-permission
+kind: use-case
+title: uc40-check-permission
+context: authorization
+status: approved
+summary: "Use case xử lý check-permission: chọn mode consistency theo zookie,
+  traverse đồ thị relation qua rewrites, áp denial suspended + device signal,
+  trả allow/deny."
+relations:
+  - type: handles
+    target: authorization:query:check-permission
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

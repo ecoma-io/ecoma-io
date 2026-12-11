@@ -1,0 +1,23 @@
+id: authorization:command:publish-schema-version
+kind: command
+title: publish-schema-version
+context: authorization
+status: approved
+summary: Governance publish schema-version mới cho một context-schema sau khi
+  compatibility gate pass — version cũ vẫn evaluate được qua tuple-version
+  (au4).
+relations:
+  - type: targets
+    target: authorization:aggregate:relation-store
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

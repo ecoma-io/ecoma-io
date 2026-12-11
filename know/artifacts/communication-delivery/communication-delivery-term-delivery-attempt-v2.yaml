@@ -1,0 +1,23 @@
+id: communication-delivery:term:delivery-attempt-v2
+kind: term
+title: delivery-attempt-v2
+context: communication-delivery
+status: approved
+summary: Một lượt gửi một message qua một channel — outcome delivered hay
+  failed; thất bại tạm thời retry với backoff theo policy, hết lượt thì
+  dead-lettered.
+relations:
+  - type: replaces
+    target: communication-delivery:term:delivery-attempt
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,25 @@
+id: payment:term:fee-schedule
+kind: term
+title: fee-schedule
+context: payment
+summary: "Biểu phí của một payment channel — cấu hình riêng theo channel, gồm 4
+  dạng composition có thể xảy ra: percent + minimum, percent + fixed amount,
+  chỉ fixed amount, chỉ percent. Fee của một giao dịch tính theo composition
+  của schedule: percent × gross (làm tròn theo rounding mode khai báo trong
+  schedule) cộng thêm fixed nếu có, áp sàn minimum nếu có; kết quả số nguyên
+  VND. Fee là giá dịch vụ Ecoma tự thu trên từng channel — độc lập với chi phí
+  thực tế provider thu, có thể lớn hơn hoặc nhỏ hơn; payment không ghi nhận chi
+  phí provider. Giá trị biểu phí là quyết định định giá của Ecoma
+  (product-owned config), không derive từ terms của provider; thay đổi biểu phí
+  chỉ áp dụng cho giao dịch ghi nhận sau thay đổi, không tính lại giao dịch đã
+  ghi."
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

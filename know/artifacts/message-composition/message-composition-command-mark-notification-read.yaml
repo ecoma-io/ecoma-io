@@ -1,0 +1,21 @@
+id: message-composition:command:mark-notification-read
+kind: command
+title: mark-notification-read
+context: message-composition
+status: approved
+summary: User đánh dấu một thông báo in-app là đã đọc.
+relations:
+  - type: targets
+    target: message-composition:aggregate:inbox
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,36 @@
+id: payment:scenario:s14-unmatched-attach-session-credits
+kind: scenario
+title: s14-unmatched-attach-session-credits
+context: payment
+summary: "Reviewer ERP thấy một transaction unmatched trong hàng đợi
+  (unmatched-transactions), tra evidence (payload gốc là audit record) và gán về
+  đúng payment-session bằng resolve-unmatched attach-session — kể cả khi
+  auto-match criteria không pass (override có chủ đích của reviewer): transaction
+  chạy tiếp transition matched → credited bình thường (pt2) — gross/fee/net theo
+  pt3, phát payment-succeeded; nếu transaction đã credited từ trước (webhook muộn
+  về đúng session), attach là no-op — không credit thứ hai."
+relations:
+  - type: exercises
+    target: payment:command:resolve-unmatched
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: payment:use-case:uc05-review-unmatched
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: payment:invariant:pt2-credit-once-per-matched-transaction
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

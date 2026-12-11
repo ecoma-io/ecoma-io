@@ -1,0 +1,30 @@
+id: payment:hot-spot:unmatched-disposition-owner
+kind: hot-spot
+title: unmatched-disposition-owner
+context: payment
+summary: "ĐÃ ĐÓNG 2026-12-11: unmatched vào hàng đợi nội bộ của payment, ERP
+  (erp-site) xử lý thủ công qua API nội bộ — attach-session hoặc close. Xem
+  payment:architecture-decision:unmatched-disposition-erp-manual-queue."
+relations:
+  - type: references
+    target: payment:architecture-decision:unmatched-disposition-erp-manual-queue
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+hotSpot:
+  question: "Tiền unmatched (không quy được về session nào): hệ thống không có
+    refund — xử lý bằng cơ chế nào (thủ công ngoài product, ghi nhận nội bộ, cơ
+    chế khác) và ai sở hữu?"
+  owner: John Martin
+  evidenceNeeded: Quyết định disposition tiền unmatched trước khi chốt seam handoff.
+  blocks: Chốt seam handoff tiền unmatched ra ngoài payment (Step 5).
+status: deprecated
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

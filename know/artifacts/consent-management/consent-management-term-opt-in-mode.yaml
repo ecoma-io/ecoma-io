@@ -1,0 +1,18 @@
+id: consent-management:term:opt-in-mode
+kind: term
+title: opt-in-mode
+context: consent-management
+status: approved
+summary: single | double — khai báo trong policy-version cho từng purpose;
+  double opt-in yêu cầu subject xác nhận qua kênh contact trước khi consent
+  effective (Google Consent Mode pattern ở tầng tag, NĐ 91/2020 ở tầng
+  marketing).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

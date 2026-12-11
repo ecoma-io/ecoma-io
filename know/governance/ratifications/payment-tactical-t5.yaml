@@ -1,0 +1,11 @@
+name: payment-tactical-t5
+kind: ratification-manifest
+engagement: payment-tactical
+checkpoint: payment-tactical:T5
+approvedBy: John Martin
+approvedAt: 2026-12-11T14:00:03.353Z
+commit: 04f0b7480c4fe6fe3a74e5792592ac82946f042394fe914daada374839c9dc13
+artifactIds:
+  - payment:scenario:s14-unmatched-attach-session-credits
+  - payment:scenario:s15-open-session-returns-qr
+  - payment:scenario:s16-double-reversal-rejected

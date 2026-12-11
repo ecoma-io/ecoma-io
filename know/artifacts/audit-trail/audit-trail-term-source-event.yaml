@@ -1,0 +1,17 @@
+id: audit-trail:term:source-event
+kind: term
+title: source-event
+context: audit-trail
+status: approved
+summary: Event gốc đã commit ở context nguồn mà record phản ánh — định danh
+  (context nguồn, event id). Một record phản ánh đúng một source-event;
+  idempotency ingest dựa trên cặp này.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

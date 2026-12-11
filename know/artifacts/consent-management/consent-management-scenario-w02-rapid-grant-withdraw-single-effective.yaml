@@ -1,0 +1,22 @@
+id: consent-management:scenario:w02-rapid-grant-withdraw-single-effective
+kind: scenario
+title: w02-rapid-grant-withdraw-single-effective
+context: consent-management
+status: approved
+summary: Minh bấm Đồng ý rồi Từ chối liên tục trong vài giây → chỉ một trạng
+  thái hiệu lực cuối cùng tồn tại, không có hai chu kỳ song song.
+relations:
+  - type: exercises
+    target: consent-management:invariant:cc1-one-effective-consent-per-purpose
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

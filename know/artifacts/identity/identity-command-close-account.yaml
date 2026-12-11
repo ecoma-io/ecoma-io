@@ -1,0 +1,23 @@
+id: identity:command:close-account
+kind: command
+title: close-account
+context: identity
+status: approved
+summary: "Đóng tài khoản vĩnh viễn (platform authority): chỉ tombstone không xóa
+  dữ liệu; phải qua balance gate i1 — còn nghĩa vụ tài chính thì dừng ở
+  freeze-pending."
+relations:
+  - type: targets
+    target: identity:aggregate:account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

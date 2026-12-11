@@ -1,0 +1,22 @@
+id: communication-preferences:command:change-preference
+kind: command
+title: change-preference
+context: communication-preferences
+status: approved
+summary: Subject đổi opt-in/opt-out cho một class O/M theo channel; S/T không có
+  preference.
+relations:
+  - type: targets
+    target: communication-preferences:aggregate:preference
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

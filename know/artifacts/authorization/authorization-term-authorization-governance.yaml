@@ -1,0 +1,17 @@
+id: authorization:term:authorization-governance
+kind: term
+title: authorization-governance
+context: authorization
+status: approved
+summary: "Trách nhiệm quản trị xuyên domain: hợp nhất schema từ các domain, quản
+  lý contracts, versioning, compatibility, migration — không sở hữu
+  authorization semantics."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

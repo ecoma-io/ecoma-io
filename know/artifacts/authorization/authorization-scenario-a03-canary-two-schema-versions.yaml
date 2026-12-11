@@ -1,0 +1,29 @@
+id: authorization:scenario:a03-canary-two-schema-versions
+kind: scenario
+title: a03-canary-two-schema-versions
+context: authorization
+status: approved
+summary: "Marketplace thêm relation vào schema: canary fleet 50/50 evaluator
+  v1/v2 — tuple mới viết dưới v2 vẫn check đúng từ evaluator v1 nhờ
+  tuple-carries-schema-version; lint chặn diff breaking không plan."
+relations:
+  - type: exercises
+    target: authorization:invariant:au4-tuple-carries-schema-version
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authorization:invariant:au3-breaking-change-requires-migration-plan
+    provenance: *a1
+  - type: exercises
+    target: authorization:architecture-decision:authorization-store-database-parity
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

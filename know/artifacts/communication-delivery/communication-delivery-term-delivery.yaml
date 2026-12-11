@@ -1,0 +1,16 @@
+id: communication-delivery:term:delivery
+kind: term
+title: delivery
+context: communication-delivery
+status: approved
+summary: Trạng thái tổng của việc đưa một message tới recipient trên một channel
+  — kết thúc ở delivered hoặc dead-lettered.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

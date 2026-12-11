@@ -1,0 +1,71 @@
+id: authentication:aggregate:challenge
+kind: aggregate
+title: Challenge
+context: authentication
+status: approved
+summary: "Một OTP challenge của (subject, purpose): OTP hash, TTL, attempt
+  counter, trạng thái issued → consumed | expired | exhausted; mọi verify OTP đi
+  qua instance này."
+relations:
+  - type: contains
+    target: authentication:bounded-context:authentication
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: authentication:invariant:c1-challenge-single-use
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: authentication:invariant:c2-challenge-expiry
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: authentication:invariant:c3-challenge-attempt-ceiling
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: authentication:invariant:c4-challenge-resend-cooldown
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: authentication:domain-event:challenge-issued
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: authentication:domain-event:challenge-consumed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: authentication:domain-event:challenge-exhausted
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: authentication:domain-event:challenge-expired
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

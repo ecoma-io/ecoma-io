@@ -1,0 +1,22 @@
+id: device:query:list-devices-by-subject
+kind: query
+title: list-devices-by-subject
+context: device
+status: approved
+summary: Danh sách device của subject kèm trust-level và trạng thái — nguồn màn
+  quản lý thiết bị.
+relations:
+  - type: exercises
+    target: device:aggregate:device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

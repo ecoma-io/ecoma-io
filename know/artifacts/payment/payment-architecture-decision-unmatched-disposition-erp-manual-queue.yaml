@@ -1,0 +1,60 @@
+id: payment:architecture-decision:unmatched-disposition-erp-manual-queue
+kind: architecture-decision
+title: Unmatched disposition via ERP manual queue
+context: payment
+summary: "Transaction unmatched nằm trong hàng đợi nội bộ của payment, ERP
+  (erp-site) hiển thị cho staff xử lý thủ công qua API nội bộ của payment
+  service — không có đường credit tự động cho unmatched. resolve-unmatched có
+  hai outcome: (a) attach-session — reviewer gán transaction về đúng
+  payment-session khi có đủ evidence, transaction chạy tiếp transition matched →
+  credited bình thường (vẫn tuân pt2/pt3); (b) close — đóng với lý do, tiền
+  không credit vào balance, xử lý kế toán ngoài product. Quyền quyết thuộc
+  reviewer, không phải hệ thống."
+relations:
+  - type: references
+    target: payment:business-rule:unmatched-goes-to-review
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Unmatched được xử lý thủ công qua hàng đợi nội bộ của payment; ERP
+    (erp-site) consume API nội bộ của payment service: query
+    unmatched-transactions cho queue, resolve-unmatched cho quyết — attach-session
+    hoặc close. Không có đường credit tự động cho unmatched."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: >-
+        Auto-match mở rộng (amount + thời gian, tên người chuyển).
+      whyNot: >-
+        Trả lời đã bác bỏ ở match-by-session-reference: hai buyer cùng số tiền
+        trong phút gần nhau là chuyện bình thường — auto-match theo amount
+        credit nhầm cho consumer khác.
+    - option: >-
+        Hàng đợi riêng trong một bounded context operations mới.
+      whyNot: >-
+        Cần một BC + một surface mới chỉ cho một hàng đợi review nhỏ; ERP đã là
+        công cụ nội bộ có sẵn cho staff.
+    - option: >-
+        Bỏ qua (không ghi nhận tiền unmatched).
+      whyNot: >-
+        Tiền thật vào tài khoản provider — mất ghi nhận là mất audit trail của
+        tiền thật.
+  acceptedRisks:
+    - risk: >-
+        attach-session được vượt auto-match criteria (quyết John Martin
+        2026-12-11) — reviewer có thể credit nhầm nếu evidence sai.
+      mitigation: >-
+        Quyết định thuộc con người có trách nhiệm, raw payload gốc lưu làm audit
+        record cho mọi attach; đường duy nhất cứu tiền consumer khi code sai —
+        thay vì để mọi case sai code rơi vào close và mất credit.
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

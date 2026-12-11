@@ -2,7 +2,8 @@ id: organization:term:role
 kind: term
 title: role
 context: organization
-status: approved
+status: superseded
+supersededBy: organization:term:role-v2
 summary: Vai trò quyền trong ORG.
 relations: []
 sourceMappings: []

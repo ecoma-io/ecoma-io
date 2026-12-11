@@ -1,0 +1,15 @@
+id: consent-policy:domain-event:policy-version-drafted
+kind: domain-event
+title: policy-version-drafted
+context: consent-policy
+status: approved
+summary: Một policy-version draft được tạo — audit mốc soạn thảo, chưa effective.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

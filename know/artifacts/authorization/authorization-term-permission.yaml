@@ -2,7 +2,8 @@ id: authorization:term:permission
 kind: term
 title: permission
 context: authorization
-status: approved
+status: superseded
+supersededBy: authorization:term:permission-v2
 summary: Quyền được check tập trung qua relation tuples (B-D08).
 relations: []
 sourceMappings: []

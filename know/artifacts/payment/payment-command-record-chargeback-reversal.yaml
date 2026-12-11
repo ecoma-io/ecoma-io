@@ -1,0 +1,25 @@
+id: payment:command:record-chargeback-reversal
+kind: command
+title: record-chargeback-reversal
+context: payment
+summary: "Ingress chargeback reversal từ gateway (channel phải có capability
+  chargeback): tham chiếu đúng một money-in transaction đã credited (cùng
+  provider, cùng provider transaction id) — nhiều nhất một reversal per giao
+  dịch, replay trả cùng record (pt4); phát payment-reversed mang debit basis =
+  gross gốc. Fail-closed khi tham chiếu không tồn tại hoặc chưa credited."
+relations:
+  - type: targets
+    target: payment:aggregate:chargeback-reversal
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: federation:domain-event:link-reactivated
+kind: domain-event
+title: link-reactivated
+context: federation
+status: approved
+summary: Link suspended quay lại active sau verification thành công — sign-in
+  path mở lại.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

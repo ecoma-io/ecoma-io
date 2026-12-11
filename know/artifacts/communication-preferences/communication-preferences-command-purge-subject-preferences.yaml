@@ -1,0 +1,22 @@
+id: communication-preferences:command:purge-subject-preferences
+kind: command
+title: purge-subject-preferences
+context: communication-preferences
+status: approved
+summary: Xoá toàn bộ preference của subject erased — sạch dữ liệu preference
+  theo DSAR, phát preferences-purged.
+relations:
+  - type: targets
+    target: communication-preferences:aggregate:preference
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,57 @@
+id: authentication:architecture-decision:token-architecture
+kind: architecture-decision
+title: "Kiến trúc token: opaque refresh 90 ngày sliding + JWT access 15 phút"
+context: authentication
+status: approved
+summary: Refresh token opaque 90 ngày sliding vô hạn kèm rotation +
+  reuse-detection; access JWT 15 phút; jti denylist per-session; not-before cho
+  cascade suspension.
+relations:
+  - type: exercises
+    target: session:aggregate:session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: session:architecture-decision:remote-logout-best-effort-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Refresh token opaque, TTL 90 ngày sliding vô hạn — mỗi lần đổi token
+    là một rotation cấp cửa sổ 90 ngày mới, user đang hoạt động không bao giờ
+    phải login lại; token bỏ không 90 ngày tự hết hạn. Mỗi lần dùng refresh là
+    rotation: token cũ vô hiệu, phát token mới; phát hiện token đã rotate bị
+    dùng lại (reuse) → revoke cả token family (nghi bị đánh cắp). Refresh gắn
+    device-record nhưng device fingerprint chỉ là tín hiệu rủi ro, không phải
+    định danh. Access token JWT TTL 15 phút; jti denylist per-session với entry
+    TTL = 15 phút; suspension cascade ghi not-before để revoke tức thời (F-63).
+    Remote logout: cửa sổ tối đa 15 phút, thường tức thời qua denylist. Model
+    theo OAuth 2.0 BCP + Keycloak (opaque rotating refresh + not-before) +
+    per-session jti denylist."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Refresh token JWT dài hạn (stateless, ví dụ 365 ngày)
+      whyNot: Không revoke được tức thời; phải bù bằng denylist toàn cục — mất lợi thế
+        stateless mà vẫn giữ chi phí.
+    - option: Access token TTL dài (30–60 phút) không denylist
+      whyNot: Cửa sổ logout từ xa quá rộng với lost-device case.
+    - option: Refresh TTL tuyệt đối (không sliding), ví dụ 90 ngày cứng
+      whyNot: Active user bị đá ra login định kỳ — trải nghiệm user từ chối.
+  acceptedRisks:
+    - risk: Token đánh cắp đang được dùng liên tục không tự hết hạn (sliding vô hạn)
+      mitigation: "Rotation + reuse-detection: legit client rotate tiếp theo làm reuse
+        của kẻ trộm lộ ra → revoke family."
+    - risk: Denylist thêm một lần tra cứu per request
+      mitigation: Entry TTL = 15 phút (bằng access TTL) giữ bảng nhỏ và bounded.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

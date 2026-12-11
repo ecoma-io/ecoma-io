@@ -1,0 +1,22 @@
+id: authentication:use-case:uc03-resolve-risk-signal
+kind: use-case
+title: uc03-resolve-risk-signal
+context: authentication
+status: approved
+summary: "Use case xử lý lệnh resolve-risk-signal: boundary gates + transaction
+  + dispatch event."
+relations:
+  - type: handles
+    target: authentication:command:resolve-risk-signal
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

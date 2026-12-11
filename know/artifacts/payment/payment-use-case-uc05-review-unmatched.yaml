@@ -1,0 +1,22 @@
+id: payment:use-case:uc05-review-unmatched
+kind: use-case
+title: uc05-review-unmatched
+context: payment
+summary: "Use case xử lý resolve-unmatched: reviewer ERP attach-session hoặc
+  close; attach-session chạy tiếp transition matched → credited bình thường."
+relations:
+  - type: handles
+    target: payment:command:resolve-unmatched
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

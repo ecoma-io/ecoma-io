@@ -1,0 +1,24 @@
+id: consent-management:command:withdraw-consent
+kind: command
+title: withdraw-consent
+context: consent-management
+status: approved
+summary: "Subject rút consent cho một purpose ở bất kỳ trạng thái nào (effective
+  hoặc pending): effective → withdrawn và consent-withdrawn chặn mọi dispatch
+  sau; pending → huỷ luôn record pending. Prospective-only, không xoá artifact
+  đã append."
+relations:
+  - type: targets
+    target: consent-management:aggregate:consent-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

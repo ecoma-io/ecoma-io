@@ -1,0 +1,16 @@
+id: consent-management:term:guardian-link
+kind: term
+title: guardian-link
+context: consent-management
+status: approved
+summary: Liên kết guardianship giữa account trẻ <14 và account guardian phụ
+  trách — nguồn quyết định cc5; hết hiệu lực khi trẻ đủ tuổi hoặc gỡ link.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

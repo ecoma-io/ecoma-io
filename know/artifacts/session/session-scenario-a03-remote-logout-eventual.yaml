@@ -1,0 +1,30 @@
+id: session:scenario:a03-remote-logout-eventual
+kind: scenario
+title: a03-remote-logout-eventual
+context: session
+status: approved
+summary: "Remote logout session khác: revoke phát jti vào denylist (TTL ≤15
+  phút) — access token cũ bị chặn ngay từ lần check kế tiếp; UI node khác còn
+  hiển thị session sống thêm một lúc (best-effort propagation), không cam kết
+  tức thời trên mọi node."
+relations:
+  - type: exercises
+    target: session:term:remote-logout
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: session:architecture-decision:remote-logout-best-effort-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

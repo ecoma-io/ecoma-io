@@ -1,0 +1,28 @@
+id: communication-delivery:scenario:c05-suppression-blocks-email
+kind: scenario
+title: c05-suppression-blocks-email
+context: communication-delivery
+status: approved
+summary: "Recipient từng hard-bounce: email attempt bị chặn theo suppression
+  list; push vẫn đi."
+relations:
+  - type: exercises
+    target: communication-delivery:term:suppression
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: communication-delivery:architecture-decision:suppression-model
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

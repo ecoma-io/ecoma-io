@@ -1,0 +1,26 @@
+id: authorization:scenario:a02-revoke-fresh-zookie-denies
+kind: scenario
+title: a02-revoke-fresh-zookie-denies
+context: authorization
+status: approved
+summary: Minh thu hồi share — session cũ của Hoa còn token stale; mọi surface
+  ghi mở lại check mode consistent kèm zookie → deny ngay dù cache stale vẫn trả
+  allow cho view đọc.
+relations:
+  - type: exercises
+    target: authorization:term:zookie
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authorization:query:check-permission
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

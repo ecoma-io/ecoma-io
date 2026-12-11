@@ -1,0 +1,16 @@
+id: device:domain-event:trust-level-changed
+kind: domain-event
+title: trust-level-changed
+context: device
+status: approved
+summary: Trust-level của device thay đổi (nâng qua verification hoặc hạ bởi
+  subject/admin).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

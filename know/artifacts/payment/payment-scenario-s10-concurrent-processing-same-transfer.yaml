@@ -1,0 +1,24 @@
+id: payment:scenario:s10-concurrent-processing-same-transfer
+kind: scenario
+title: s10-concurrent-processing-same-transfer
+context: payment
+summary: "Webhook và reconciliation xử lý cùng một transfer gần đồng thời
+  (race): đúng một credit được phát — chỉ request đổi được trạng thái matched →
+  credited thắng; request thua ghi nhận kết quả của request thắng và trả verdict
+  paid, không phát credit thứ hai."
+relations:
+  - type: exercises
+    target: payment:invariant:pt2-credit-once-per-matched-transaction
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

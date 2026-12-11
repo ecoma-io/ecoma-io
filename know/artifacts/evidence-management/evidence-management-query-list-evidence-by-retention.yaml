@@ -1,0 +1,22 @@
+id: evidence-management:query:list-evidence-by-retention
+kind: query
+title: list-evidence-by-retention
+context: evidence-management
+status: approved
+summary: "Dashboard ops: evidence artifacts theo class, sắp hết hạn, đang hold —
+  dùng cho compliance review."
+relations:
+  - type: exercises
+    target: evidence-management:aggregate:evidence-store
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

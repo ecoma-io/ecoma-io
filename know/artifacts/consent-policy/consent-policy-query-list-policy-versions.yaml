@@ -1,0 +1,22 @@
+id: consent-policy:query:list-policy-versions
+kind: query
+title: list-policy-versions
+context: consent-policy
+status: approved
+summary: Lịch sử policy-version với thời điểm publish/supersede — truy vết đúng
+  văn bản snapshot mà một artifact quy chiếu.
+relations:
+  - type: exercises
+    target: consent-policy:aggregate:policy-catalog
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

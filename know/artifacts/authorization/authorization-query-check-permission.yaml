@@ -1,0 +1,30 @@
+id: authorization:query:check-permission
+kind: query
+title: check-permission
+context: authorization
+status: approved
+summary: "Check (user, relation, object) qua đồ thị relation + rewrite: mode
+  stale-allowed mặc định cho p95 thấp, mode consistent kèm zookie cho
+  revoke/share; deny khi subject suspended (au2); device trust làm signal qua
+  device context."
+relations:
+  - type: exercises
+    target: authorization:aggregate:relation-store
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authorization:term:zookie
+    provenance: *a1
+  - type: exercises
+    target: device:query:get-device-trust-status
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

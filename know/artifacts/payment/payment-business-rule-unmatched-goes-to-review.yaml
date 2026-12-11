@@ -1,0 +1,20 @@
+id: payment:business-rule:unmatched-goes-to-review
+kind: business-rule
+title: unmatched-goes-to-review
+context: payment
+summary: "Giao dịch tiền vào không quy được về payment-session nào (không
+  code/subAccount, hoặc session không tồn tại) được lưu trạng thái unmatched để
+  người review — không đoán session, không phát credit. Phản hồi về provider là
+  thất bại xác thực (không retry). Hệ thống không có refund: xử lý tiền
+  unmatched là nghiệp vụ thủ công ngoài luồng product, owner chưa quyết
+  (hot-spot unmatched-disposition-owner)."
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

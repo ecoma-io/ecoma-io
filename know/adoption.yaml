@@ -14,6 +14,66 @@ records:
   - baseline: usage-depleted-emits-edge-2026-12
     adoptedBy: John Martin
     adoptedAt: 2026-12-11T05:01:41.114Z
+  - baseline: t1-terms-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T05:42:53.644Z
   - baseline: usage-depleted-emits-edge-2026-12-r2
     adoptedBy: John Martin
     adoptedAt: 2026-12-11T06:06:12.000Z
+  - baseline: iam-story-round2-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T06:17:20.535Z
+  - baseline: t2-scenarios-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T06:34:22.474Z
+  - baseline: t3-invariants-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T06:42:00.720Z
+  - baseline: t4-aggregates-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T06:56:31.612Z
+  - baseline: amendment-t6-readiness-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T08:22:47.567Z
+  - baseline: t8-round1-proposals-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T08:29:56.958Z
+  - baseline: t9-implementation-readiness-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T09:13:11.593Z
+  - baseline: t10-micro-queries-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T09:20:32.315Z
+  - baseline: t10b-preference-invariants-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T09:22:37.887Z
+  - baseline: t11-audit-domain-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T10:04:22.730Z
+  - baseline: t12-consent-domain-2026-12
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T10:18:43.545Z
+  - baseline: t13
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T10:39:09.404Z
+  - baseline: t13b
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T10:42:36.976Z
+  - baseline: t14
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T11:35:10.903Z
+  - baseline: payment-tactical-t1
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T13:00:05.987Z
+  - baseline: payment-tactical-t2
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T13:17:12.043Z
+  - baseline: payment-tactical-t3
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T13:31:04.013Z
+  - baseline: payment-tactical-t4
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T13:34:52.306Z
+  - baseline: payment-tactical-final
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T14:00:10.650Z

@@ -2,7 +2,8 @@ id: message-composition:term:template
 kind: term
 title: template
 context: message-composition
-status: approved
+status: superseded
+supersededBy: message-composition:term:template-v2
 summary: Mẫu nội dung theo loại notification.
 relations: []
 sourceMappings: []

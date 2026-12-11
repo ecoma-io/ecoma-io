@@ -1,0 +1,23 @@
+id: evidence-management:invariant:e2-destroy-only-after-expiry
+kind: invariant
+title: destroy-only-after-expiry
+context: evidence-management
+status: approved
+summary: Destroy chỉ được phép khi artifact đã quá hạn retention và không còn
+  hold — mọi đường xóa khác từ chối.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Lệnh expire-evidence chỉ destroy artifact khi thời điểm hiện tại đã
+    quá hạn retention class của nó và không có legal hold; destroy sớm bị từ
+    chối trước khi persist.
+  scope: Một evidence artifact.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

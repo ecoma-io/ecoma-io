@@ -1,0 +1,15 @@
+id: organization:domain-event:member-removed
+kind: domain-event
+title: member-removed
+context: organization
+status: approved
+summary: Member bị ORG loại bỏ.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: organization:use-case:uc09-revoke-invitation
+kind: use-case
+title: uc09-revoke-invitation
+context: organization
+status: approved
+summary: "Use case xử lý lệnh revoke-invitation: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: organization:command:revoke-invitation
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

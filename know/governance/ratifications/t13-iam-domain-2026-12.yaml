@@ -1,0 +1,64 @@
+name: t13-iam-domain-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t13:iam-domain-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T10:38:52.148Z
+commit: 9017aa8c0da4b8be8d275862ee9bb89d7102d2a5768f17ab402bb9f4f8bb6e3d
+artifactIds:
+  - authorization:term:zookie
+  - authorization:term:schema-compatibility
+  - authorization:aggregate:relation-store
+  - authorization:domain-event:relation-tuple-written
+  - authorization:domain-event:relation-tuple-deleted
+  - authorization:domain-event:schema-version-published
+  - authorization:invariant:au1-tuple-in-published-schema
+  - authorization:invariant:au2-suspended-subject-denied
+  - authorization:invariant:au3-breaking-change-requires-migration-plan
+  - authorization:invariant:au4-tuple-carries-schema-version
+  - authorization:business-rule:suspension-cascade-denies
+  - authorization:architecture-decision:authorization-store-database-parity
+  - authorization:command:publish-schema-version
+  - authorization:query:check-permission
+  - authorization:query:list-objects-by-user
+  - authorization:query:list-users-by-object
+  - authorization:use-case:uc40-check-permission
+  - authorization:use-case:uc41-publish-schema-version
+  - authorization:scenario:a01-folder-readers-implied-relation
+  - authorization:scenario:a02-revoke-fresh-zookie-denies
+  - authorization:scenario:a03-canary-two-schema-versions
+  - authorization:scenario:a04-suspended-subject-denied
+  - device:aggregate:device
+  - device:domain-event:device-registered
+  - device:domain-event:device-verified
+  - device:domain-event:trust-level-changed
+  - device:domain-event:device-revoked
+  - device:invariant:dv1-trust-level-rises-only-via-verification
+  - device:invariant:dv2-revoked-device-denied
+  - device:architecture-decision:three-tier-trust-model
+  - device:hot-spot:device-posture-signals
+  - device:command:register-device
+  - device:command:verify-device
+  - device:command:revoke-device
+  - device:query:list-devices-by-subject
+  - device:query:get-device-trust-status
+  - device:use-case:uc42-register-device
+  - device:scenario:dv01-new-device-step-up
+  - device:scenario:dv02-revoked-device-denied
+  - federation:aggregate:federation-link
+  - federation:domain-event:link-requested
+  - federation:domain-event:link-verified
+  - federation:domain-event:link-suspended
+  - federation:domain-event:link-removed
+  - federation:invariant:f1-link-active-requires-verified-jwks
+  - federation:invariant:f2-external-identity-matches-active-link
+  - federation:invariant:f3-suspended-link-denies-signin
+  - federation:architecture-decision:jit-provisioning-oidc-claims
+  - federation:command:register-federation-link
+  - federation:command:suspend-federation-link
+  - federation:command:remove-federation-link
+  - federation:query:list-federation-links
+  - federation:query:get-external-identity
+  - federation:use-case:uc43-register-federation-link
+  - federation:scenario:fd01-partner-jit-signin
+  - federation:scenario:fd02-suspended-org-denied

@@ -1,0 +1,22 @@
+id: device:scenario:dv02-revoked-device-denied
+kind: scenario
+title: dv02-revoked-device-denied
+context: device
+status: approved
+summary: Minh mất điện thoại → revoke-device; access decision từ device đó deny
+  trong propagation window, step-up gate chặn re-use cho tới verify lại.
+relations:
+  - type: exercises
+    target: device:invariant:dv2-revoked-device-denied
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

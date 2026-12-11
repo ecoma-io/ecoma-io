@@ -1,0 +1,16 @@
+id: session:query:list-sessions-by-subject
+kind: query
+title: list-sessions-by-subject
+context: session
+status: approved
+summary: Danh sách session active của subject kèm device và session-location —
+  cho màn hình quản lý device và remote logout.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

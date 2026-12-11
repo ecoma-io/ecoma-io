@@ -1,0 +1,22 @@
+id: audit-trail:use-case:uc52-expire-sealed-segment
+kind: use-case
+title: uc52-expire-sealed-segment
+context: audit-trail
+status: approved
+summary: "Use case xử lý expire-sealed-segment: kiểm tra legal hold + legal
+  clearance, crypto-shred payload giữ chain, dispatch segment-expired."
+relations:
+  - type: handles
+    target: audit-trail:command:expire-sealed-segment
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

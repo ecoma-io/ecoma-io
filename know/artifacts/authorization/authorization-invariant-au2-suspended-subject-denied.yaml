@@ -1,0 +1,27 @@
+id: authorization:invariant:au2-suspended-subject-denied
+kind: invariant
+title: suspended-subject-denied
+context: authorization
+status: approved
+summary: Account suspended ở identity thì mọi check-permission với subject đó
+  trả deny — cascade suspension qua eventual denial propagation.
+relations: []
+sourceMappings: []
+invariant:
+  statement: check-permission trả deny cho mọi subject có account đang suspended
+    tại identity (context-relationship identity→authorization); denial
+    propagation là eventual với reconcile window — trong window, surface nhạy
+    cảm vẫn an toàn vì step-up gate đọc trạng thái trực tiếp.
+  scope: Mọi lệnh check-permission của subject suspended.
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Reconcile job so denial cache của authorization với trạng thái
+    account tại identity theo window cố định; subject suspended vẫn allow bị
+    phát hiện và repair ngay trong lần chạy kế tiếp.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

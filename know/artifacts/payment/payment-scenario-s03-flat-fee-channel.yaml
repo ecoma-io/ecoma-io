@@ -1,0 +1,23 @@
+id: payment:scenario:s03-flat-fee-channel
+kind: scenario
+title: s03-flat-fee-channel
+context: payment
+summary: "Consumer chuyển 50.000đ qua channel tính fee cố định 2.000đ/giao dịch
+  (ví dụ một kênh quốc tế): fee = 2.000đ flat, không nhân percent → net 48.000đ.
+  Kiểm tra nhánh cố định của fee-schedule."
+relations:
+  - type: exercises
+    target: payment:invariant:pt3-net-recorded-with-fee-basis
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

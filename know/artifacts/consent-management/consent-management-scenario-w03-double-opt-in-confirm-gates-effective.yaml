@@ -1,0 +1,29 @@
+id: consent-management:scenario:w03-double-opt-in-confirm-gates-effective
+kind: scenario
+title: w03-double-opt-in-confirm-gates-effective
+context: consent-management
+status: approved
+summary: Minh tick "nhận khuyến mãi" (purpose double opt-in) → record pending +
+  email xác nhận; trước khi confirm get-consent-status trả pending và dispatch
+  chặn; Minh click link → effective.
+relations:
+  - type: exercises
+    target: consent-management:invariant:cc4-double-opt-in-requires-confirmation
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-management:term:opt-in-mode
+    provenance: *a1
+  - type: exercises
+    target: consent-management:architecture-decision:opt-in-mode-per-purpose
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

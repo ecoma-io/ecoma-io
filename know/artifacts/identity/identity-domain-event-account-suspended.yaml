@@ -1,0 +1,16 @@
+id: identity:domain-event:account-suspended
+kind: domain-event
+title: account-suspended
+context: identity
+status: approved
+summary: Account bị suspension — trigger cascade revoke session tức thời kèm
+  not-before (F-63).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

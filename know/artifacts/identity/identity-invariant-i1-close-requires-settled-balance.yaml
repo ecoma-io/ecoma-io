@@ -1,0 +1,25 @@
+id: identity:invariant:i1-close-requires-settled-balance
+kind: invariant
+title: close-requires-settled-balance
+context: identity
+status: approved
+summary: close-account chỉ hoàn tất khi balance-port trả tất cả
+  settlement/balance đã xử lý; còn dư thì closure dừng ở freeze-pending và phải
+  chạy lại sau khi tất toán.
+relations: []
+sourceMappings: []
+invariant:
+  statement: close-account bị từ chối khi subject còn balance đang in-flight (chưa
+    về 0 và chưa phân loại cuối); balance đã charged-off (nợ xấu phân loại xong)
+    không chặn close — walkaway kèm nợ là path hợp lệ được ghi nhận tombstone,
+    còn nghĩa vụ thu hồi nợ theo P7 của balance-management.
+  scope: Một account aggregate khi thực hiện close-account.
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

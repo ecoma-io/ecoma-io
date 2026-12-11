@@ -1,0 +1,23 @@
+id: message-composition:business-rule:type-registry-governance
+kind: business-rule
+title: Đăng ký notification-type qua governance review
+context: message-composition
+status: approved
+summary: "Thêm mới hoặc sửa notification-type yêu cầu governance review khai
+  báo: class (S/T/O/M), consent requirement per purpose, channels; class quyết
+  định exemption suppression và opt-out."
+relations:
+  - type: exercises
+    target: message-composition:term:notification-type
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

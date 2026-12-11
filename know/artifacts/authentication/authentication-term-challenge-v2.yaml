@@ -1,0 +1,22 @@
+id: authentication:term:challenge-v2
+kind: term
+title: challenge-v2
+context: authentication
+status: approved
+summary: "Lượt xác thực passwordless một-lần: phát sinh, hết hạn, consumed khi
+  thành công; dạng mặc định là OTP qua email."
+relations:
+  - type: replaces
+    target: authentication:term:challenge
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

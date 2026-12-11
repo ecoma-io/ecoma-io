@@ -1,0 +1,59 @@
+id: communication-delivery:aggregate:delivery
+kind: aggregate
+title: Delivery
+context: communication-delivery
+status: approved
+summary: Một delivery = notification request × channel; attempts là child
+  entities ghi lịch sử retry; state machine kết thúc ở delivered hoặc
+  dead-lettered.
+relations:
+  - type: contains
+    target: communication-delivery:bounded-context:communication-delivery
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:delivery-dispatched
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:delivery-attempted
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:delivery-delivered
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:delivery-dead-lettered
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: communication-delivery:invariant:d1-dispatch-consent-check
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:delivery-deferred
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

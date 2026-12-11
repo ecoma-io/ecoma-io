@@ -1,0 +1,22 @@
+id: evidence-management:command:expire-evidence
+kind: command
+title: expire-evidence
+context: evidence-management
+status: approved
+summary: Job định kỳ destroy artifact đã quá hạn và không hold (e2); artifact
+  còn hold bị từ chối (e1); kết quả phát evidence-expired.
+relations:
+  - type: targets
+    target: evidence-management:aggregate:evidence-store
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,25 @@
+id: organization:hot-spot:owner-exit-rule-scope
+kind: hot-spot
+title: Quy tắc rời ORG áp cho Consumer hay cả Provider?
+context: organization
+status: approved
+summary: Các quy tắc owner không thể rời/bị loại khi chưa chuyển quyền và member
+  tự rời không cần duyệt được nêu cho Consumer ORG — model ORG là chung
+  (F-32/F-33), cần xác nhận phạm vi áp dụng.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Quy tắc owner-exit (không rời/bị loại trước khi chuyển quyền) và
+    member self-leave (không cần duyệt) được nêu cho Consumer ORG — áp dụng đồng
+    nhất cho Provider ORG theo model chung F-32/F-33, hay có khác biệt có chủ
+    đích giữa hai loại ORG?
+  owner: John Martin
+  evidenceNeeded: Xác nhận của expert tại review T2 slice organization — đối chiếu
+    nhu cầu quản trị của provider (ràng buộc hợp đồng cung ứng) với consumer.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

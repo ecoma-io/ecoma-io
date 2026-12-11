@@ -1,0 +1,28 @@
+id: audit-trail:scenario:u03-chain-verify-detects-tamper
+kind: scenario
+title: u03-chain-verify-detects-tamper
+context: audit-trail
+status: approved
+summary: "Verify audit-chain: pass khi nguyên vẹn; sau khi tamper một record,
+  verify broken đúng tại vị trí đó."
+relations:
+  - type: exercises
+    target: audit-trail:term:audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: audit-trail:invariant:a3-chain-detects-tamper
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

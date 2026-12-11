@@ -1,0 +1,22 @@
+id: organization:scenario:o06-manager-revoke-no-cascade
+kind: scenario
+title: o06-manager-revoke-no-cascade
+context: organization
+status: approved
+summary: "Thu hồi quyền quản lý của manager: các quyền manager đã cấp trước đó
+  vẫn còn — non-cascade."
+relations:
+  - type: exercises
+    target: organization:term:management-scope
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

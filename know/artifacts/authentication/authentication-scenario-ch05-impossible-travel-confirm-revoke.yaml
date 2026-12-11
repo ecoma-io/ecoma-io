@@ -1,0 +1,28 @@
+id: authentication:scenario:ch05-impossible-travel-confirm-revoke
+kind: scenario
+title: ch05-impossible-travel-confirm-revoke
+context: authentication
+status: approved
+summary: Impossible-travel signal → alert cho user; không confirm kịp → revoke
+  sessions của subject; confirm là chính chủ → giữ.
+relations:
+  - type: exercises
+    target: authentication:invariant:t1-impossible-travel-eventual
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: session:term:remote-logout
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

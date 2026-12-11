@@ -1,0 +1,23 @@
+name: payment-tactical-t2
+kind: ratification-manifest
+engagement: payment-tactical
+checkpoint: payment-tactical:T2
+approvedBy: John Martin
+approvedAt: 2026-12-11T13:17:03.215Z
+commit: 04f0b7480c4fe6fe3a74e5792592ac82946f042394fe914daada374839c9dc13
+artifactIds:
+  - payment:scenario:s01-transfer-matches-session-credits-net
+  - payment:scenario:s02-small-transfer-minimum-fee-floor
+  - payment:scenario:s03-flat-fee-channel
+  - payment:scenario:s04-replay-same-provider-id
+  - payment:scenario:s05-two-transfers-same-session
+  - payment:scenario:s06-unmatched-no-code
+  - payment:scenario:s07-unmatched-unknown-session
+  - payment:scenario:s08-never-match-by-amount-time
+  - payment:scenario:s09-session-expired-still-credits
+  - payment:scenario:s10-concurrent-processing-same-transfer
+  - payment:scenario:rc01-reconciliation-backfill-no-double
+  - payment:scenario:cb01-chargeback-reverses-credit
+  - payment:scenario:cb02-reversal-unknown-transaction
+  - payment:scenario:cb03-reversal-non-capability-channel
+  - payment:scenario:cb04-reversal-balance-spent-goes-debt

@@ -1,0 +1,22 @@
+id: authentication:invariant:c3-challenge-attempt-ceiling
+kind: invariant
+title: challenge-attempt-ceiling
+context: authentication
+status: approved
+summary: Số lần verify OTP sai của một challenge có trần (5 lần); chạm trần →
+  challenge chuyển exhausted, mọi verify sau đó bị từ chối dù OTP đúng.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Số lần verify OTP sai của một challenge có trần (5 lần); chạm trần →
+    challenge chuyển exhausted, mọi verify sau đó bị từ chối dù OTP đúng.
+  scope: "Một challenge aggregate: attempt counter."
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

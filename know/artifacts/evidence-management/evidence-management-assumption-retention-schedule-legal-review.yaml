@@ -1,0 +1,24 @@
+id: evidence-management:assumption:retention-schedule-legal-review
+kind: assumption
+title: Bảng retention chưa qua review pháp lý
+context: evidence-management
+status: approved
+summary: Bảng retention expert chốt 2026-12-11 (10/5 năm, 1 năm, 3 tháng) chưa
+  được counsel đối chiếu văn bản quy phạm pháp luật.
+relations: []
+sourceMappings: []
+assumption:
+  claim: Bảng retention (tài chính 10 năm, quản lý điều hành 5 năm, truy vết điều
+    tra an ninh mạng 1 năm, khác 3 tháng) do expert chốt ngày 2026-12-11 nhưng
+    chưa được counsel pháp lý đối chiếu văn bản (Luật Kế toán, quy định chứng từ
+    và hóa đơn điện tử, quy định lưu trữ dữ liệu điện tử).
+  owner: John Martin
+  resolvingCheckpoint: audit-engagement:legal-review — review pháp lý trước khi
+    slice evidence retention chạy production.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

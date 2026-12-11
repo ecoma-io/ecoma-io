@@ -1,0 +1,26 @@
+id: authentication:invariant:t1-impossible-travel-eventual
+kind: invariant
+title: impossible-travel-eventual
+context: authentication
+status: approved
+summary: Truy cập xen kẽ từ hai thành phố/quốc gia khác nhau trong cửa sổ 5 phút
+  được phát hiện thành impossible-travel signal trong cửa sổ eventual — chỉ khi
+  cả hai phía có geo suy luận được.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Truy cập xen kẽ từ hai thành phố/quốc gia khác nhau trong cửa sổ 5
+    phút được phát hiện thành impossible-travel signal trong cửa sổ eventual —
+    chỉ khi cả hai phía có geo suy luận được.
+  scope: Risk detector của authentication.
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Batch detector so sánh các truy cập gần nhau theo thời gian; thiếu
+    geo ở một phía thì skip, không đoán.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

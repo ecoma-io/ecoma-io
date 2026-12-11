@@ -1,0 +1,22 @@
+id: session:command:revoke-org-sessions
+kind: command
+title: revoke-org-sessions
+context: session
+status: approved
+summary: Revoke các session đang mở theo một ORG — internal, do policy
+  org-membership-revocation phát khi member mất membership.
+relations:
+  - type: targets
+    target: session:aggregate:session
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,65 @@
+id: organization:business-rule:tuple-projection
+kind: business-rule
+title: Tuples là projection của Organization events
+context: organization
+status: approved
+summary: "Relation tuples của ORG không phải bookkeeping thứ hai: policy chiếu
+  Organization events sang tuple write/delete trên authorization — một nguồn sự
+  thật, Zanzibar-style."
+relations:
+  - type: reacts-to
+    target: organization:domain-event:permission-granted
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: organization:domain-event:permission-revoked
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: organization:domain-event:owner-transferred
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: organization:domain-event:member-joined
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: organization:domain-event:member-left
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: organization:domain-event:member-removed
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: authorization:command:write-relation-tuple
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: authorization:command:delete-relation-tuple
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

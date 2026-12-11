@@ -1,0 +1,24 @@
+id: consent-evidence:invariant:cc2-every-grant-has-artifact
+kind: invariant
+title: every-grant-has-artifact
+context: consent-evidence
+status: approved
+summary: Mỗi consent-granted phải có consent-artifact tương ứng trong kho bằng
+  chứng; grant thiếu artifact bị phát hiện trong cửa sổ eventual để vá lại.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mỗi consent-granted phải có đúng một consent-artifact tương ứng trong
+    kho bằng chứng; sự thiếu hụt được phát hiện trong cửa sổ eventual.
+  scope: Kho bằng chứng consent theo subject.
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Reconcile job định kỳ đối chiếu consent-granted với artifact store;
+    grant chưa có artifact được báo ra để append bù.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

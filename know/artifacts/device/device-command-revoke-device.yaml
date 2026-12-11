@@ -1,0 +1,22 @@
+id: device:command:revoke-device
+kind: command
+title: revoke-device
+context: device
+status: approved
+summary: Subject hoặc admin thu hồi device — phát device-revoked cho mọi access
+  decision.
+relations:
+  - type: targets
+    target: device:aggregate:device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

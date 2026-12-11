@@ -1,0 +1,54 @@
+id: audit-trail:architecture-decision:chain-anchoring
+kind: architecture-decision
+title: Neo digest segment ra kho ngoài DB (WORM)
+context: audit-trail
+status: superseded
+summary: Digest của chain-segment khi seal được neo ra kho ngoài DB
+  (object-lock); N = 5.000 record/segment; verify đối chiếu anchor — chống cả
+  full-DB rewrite.
+relations:
+  - type: exercises
+    target: audit-trail:term:chain-segment
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: audit-trail:invariant:a3-chain-detects-tamper
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: Khi seal một chain-segment, digest cuối của segment được ghi ra kho
+    lưu trữ ngoài DB chính (object storage object-lock / WORM) trước khi segment
+    kế mở; kích thước segment chọn N = 5.000 audit-record (trong khoảng đã khảo
+    sát 1.000–10.000). Verify-audit-chain ngoài recompute hash còn đối chiếu
+    digest với anchor ngoài — attacker có full write vào DB vẫn bị phát hiện nếu
+    không đụng được anchor. Pattern theo QLDB digest anchoring / Certificate
+    Transparency log.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Chain chỉ nằm trong DB
+      whyNot: Full-DB attacker rewrite toàn bộ chuỗi và cập nhật anchor nội bộ —
+        tamper không ai thấy.
+    - option: Neo mỗi record một entry ngoài
+      whyNot: Số ghi ngoài tương đương số record — quá đắt, mất ý nghĩa batch của
+        segment.
+    - option: Ký số HSM per-record
+      whyNot: Nặng vận hành và chi phí; anchoring per-segment đủ chống rewrite ở quy
+        mô hiện tại.
+  acceptedRisks:
+    - risk: Anchor store cũng bị compromise cùng lúc DB
+      mitigation: Object-lock/immutability + credential tách biệt DB; trường hợp đồng
+        thời cả hai là cực hiếm và nằm ngoài threat model hiện tại.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11
+supersededBy: audit-trail:architecture-decision:chain-anchoring-v2

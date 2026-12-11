@@ -1,0 +1,16 @@
+id: payment:query:unmatched-transactions
+kind: query
+title: unmatched-transactions
+context: payment
+summary: "Hàng đợi review: danh sách transaction unmatched (phân trang, lọc
+  channel/khoảng thời gian) cho ERP staff."
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

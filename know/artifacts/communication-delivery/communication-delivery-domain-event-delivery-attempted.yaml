@@ -1,0 +1,15 @@
+id: communication-delivery:domain-event:delivery-attempted
+kind: domain-event
+title: delivery-attempted
+context: communication-delivery
+status: approved
+summary: Một lần thử gửi được ghi nhận kèm kết quả (thành công hoặc lỗi).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

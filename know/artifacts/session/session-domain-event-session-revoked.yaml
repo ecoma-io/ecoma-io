@@ -1,0 +1,16 @@
+id: session:domain-event:session-revoked
+kind: domain-event
+title: session-revoked
+context: session
+status: approved
+summary: "Một session kết thúc; payload ghi rõ đường revoke: logout thường,
+  remote-logout, hay suspension cascade."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -2,7 +2,8 @@ id: communication-delivery:term:delivery-attempt
 kind: term
 title: delivery-attempt
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:term:delivery-attempt-v2
 summary: Một lượt gửi qua channel, có retry.
 relations: []
 sourceMappings: []

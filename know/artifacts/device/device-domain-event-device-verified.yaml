@@ -1,0 +1,16 @@
+id: device:domain-event:device-verified
+kind: domain-event
+title: device-verified
+context: device
+status: approved
+summary: Authenticator challenge thành công trên device — device đạt trust-level
+  verified.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

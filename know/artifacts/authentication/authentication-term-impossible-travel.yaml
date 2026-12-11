@@ -1,0 +1,17 @@
+id: authentication:term:impossible-travel
+kind: term
+title: impossible-travel
+context: authentication
+status: approved
+summary: "Tín hiệu rủi ro tài khoản: các truy cập xen kẽ từ hai thành phố/quốc
+  gia khác nhau trong cùng cửa sổ 5 phút — phát hiện eventual, không chặn tức
+  thời."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

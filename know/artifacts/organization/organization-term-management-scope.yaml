@@ -1,0 +1,18 @@
+id: organization:term:management-scope
+kind: term
+title: management-scope
+context: organization
+status: approved
+summary: Phạm vi quyền của người quản lý thành viên — chỉ có thể cấp/thay
+  đổi/thu hồi quyền trong phạm vi mình đang có (không cấp quyền mình không có);
+  thu hồi quyền quản lý không tự thu hồi các quyền người đó đã cấp trước đó —
+  các quyền này tồn tại đến khi một chủ thể có thẩm quyền thay đổi.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

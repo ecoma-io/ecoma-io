@@ -2,7 +2,8 @@ id: device:term:device
 kind: term
 title: device
 context: device
-status: approved
+status: superseded
+supersededBy: device:term:device-v2
 summary: Thiết bị truy cập được gán trust.
 relations: []
 sourceMappings: []

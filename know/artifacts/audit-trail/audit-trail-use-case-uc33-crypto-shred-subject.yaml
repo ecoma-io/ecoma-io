@@ -1,0 +1,22 @@
+id: audit-trail:use-case:uc33-crypto-shred-subject
+kind: use-case
+title: uc33-crypto-shred-subject
+context: audit-trail
+status: approved
+summary: "Use case xử lý lệnh crypto-shred-subject: kiểm tra clearance pháp lý
+  (a7) + drop key + tombstone + dispatch subject-erased."
+relations:
+  - type: handles
+    target: audit-trail:command:crypto-shred-subject
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

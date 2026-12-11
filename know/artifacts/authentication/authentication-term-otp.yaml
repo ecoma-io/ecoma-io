@@ -1,0 +1,16 @@
+id: authentication:term:otp
+kind: term
+title: otp
+context: authentication
+status: approved
+summary: Mã một lần gửi qua email, chứng minh kiểm soát hộp thư (F-60) — first
+  factor mặc định; hết hạn, consumed khi dùng thành công.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

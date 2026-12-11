@@ -1,0 +1,22 @@
+id: consent-policy:query:get-current-policy-version
+kind: query
+title: get-current-policy-version
+context: consent-policy
+status: approved
+summary: Version đang hiệu lực + danh sách purpose kèm opt-in mode và mô tả —
+  nguồn hiển thị màn consent và gate cho grant (cc3).
+relations:
+  - type: exercises
+    target: consent-policy:aggregate:policy-catalog
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

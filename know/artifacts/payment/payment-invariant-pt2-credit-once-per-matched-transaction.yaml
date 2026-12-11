@@ -1,0 +1,25 @@
+id: payment:invariant:pt2-credit-once-per-matched-transaction
+kind: invariant
+title: Credit once per matched transaction
+context: payment
+summary: Mỗi matched money-in phát đúng một credit instruction cho net amount;
+  credit chỉ phát cho giao dịch đã match được payment-session theo reference.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Credit instruction chỉ phát khi money-in đã match một payment-session
+    theo reference (code/subAccount) mà provider trả về; phát là conditional
+    transition đổi trạng thái matched → credited — chỉ request thay đổi được row
+    mới phát, replay phát đúng 0. Hai chuyển khoản cho cùng session là hai
+    credit riêng biệt, mỗi transaction một credit.
+  scope: Một money-in-transaction record và credit instruction nó phát.
+  guarantee: transactional
+  enforcement: database-constraint
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

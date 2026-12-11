@@ -1,0 +1,18 @@
+id: authorization:term:schema-compatibility
+kind: term
+title: schema-compatibility
+context: authorization
+status: approved
+summary: "Phân loại diff authorization-schema giữa hai version: compatible (thêm
+  relation/type, mở rộng type-restriction) hoặc breaking (narrow restriction,
+  remove relation/type còn tuple). Breaking chỉ được merge khi kèm migration
+  plan Expand → Shadow Delete → Real Delete."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

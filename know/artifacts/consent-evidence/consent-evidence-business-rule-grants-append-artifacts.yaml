@@ -1,0 +1,46 @@
+id: consent-evidence:business-rule:grants-append-artifacts
+kind: business-rule
+title: Grant phát artifact bằng chứng (eventual)
+context: consent-evidence
+status: approved
+summary: consent-granted → append-consent-artifact trên kho bằng chứng; grant
+  không chờ artifact ghi xong (không sync hai context).
+relations:
+  - type: reacts-to
+    target: consent-management:domain-event:consent-granted
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: consent-evidence:command:append-consent-artifact
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: consent-management:domain-event:consent-requested
+    provenance: &a1
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: consent-management:domain-event:consent-withdrawn
+    provenance: *a1
+  - type: reacts-to
+    target: consent-management:domain-event:consent-re-consented
+    provenance: *a1
+  - type: reacts-to
+    target: consent-management:domain-event:consent-re-consent-required
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

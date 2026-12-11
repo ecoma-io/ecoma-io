@@ -1,0 +1,22 @@
+id: device:query:get-device-trust-status
+kind: query
+title: get-device-trust-status
+context: device
+status: approved
+summary: Trust-status hiện tại của một device cho access decision — signal đầu
+  vào check-permission và step-up gate.
+relations:
+  - type: exercises
+    target: device:aggregate:device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

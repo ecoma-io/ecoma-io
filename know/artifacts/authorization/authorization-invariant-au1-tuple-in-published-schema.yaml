@@ -1,0 +1,25 @@
+id: authorization:invariant:au1-tuple-in-published-schema
+kind: invariant
+title: tuple-in-published-schema
+context: authorization
+status: approved
+summary: Tuple chỉ ghi được vào relation đã khai báo trong schema-version đang
+  hiệu lực của context đó — AD Federated Ownership trở thành bắt buộc tại đường
+  ghi.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Lệnh write-relation-tuple bị từ chối nếu (namespace, relation) không
+    tồn tại trong authorization-schema version đang hiệu lực của context sở hữu,
+    hoặc kiểu user/object vi phạm type-restriction; purpose mới chỉ sinh ra qua
+    publish-schema-version.
+  scope: Một lệnh ghi relation-tuple.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

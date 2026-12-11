@@ -1,0 +1,17 @@
+id: organization:term:owner-transfer
+kind: term
+title: owner-transfer
+context: organization
+status: approved
+summary: "Chuyển quyền Owner của ORG cho một thành viên khác của ORG — nguyên
+  tử: người nhận thành Owner, người chuyển mất vai trò Owner; tại mọi thời điểm
+  một ORG có đúng một Owner."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

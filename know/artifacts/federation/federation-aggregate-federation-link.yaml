@@ -1,0 +1,55 @@
+id: federation:aggregate:federation-link
+kind: aggregate
+title: Federation Link
+context: federation
+status: approved
+summary: "Liên kết OIDC với một IdP bên ngoài: requested → verified (metadata
+  discovery + JWKS) → active → suspended → removed."
+relations:
+  - type: contains
+    target: federation:bounded-context:federation
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: federation:invariant:f1-link-active-requires-verified-jwks
+    provenance: *a1
+  - type: enforces
+    target: federation:invariant:f2-external-identity-matches-active-link
+    provenance: *a1
+  - type: enforces
+    target: federation:invariant:f3-suspended-link-denies-signin
+    provenance: *a1
+  - type: emits
+    target: federation:domain-event:link-requested
+    provenance: *a1
+  - type: emits
+    target: federation:domain-event:link-verified
+    provenance: *a1
+  - type: emits
+    target: federation:domain-event:link-suspended
+    provenance: *a1
+  - type: emits
+    target: federation:domain-event:link-removed
+    provenance: *a1
+  - type: emits
+    target: federation:domain-event:external-identity-materialized
+    provenance: &a2
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: federation:domain-event:link-reactivated
+    provenance: *a2
+  - type: emits
+    target: federation:domain-event:link-verification-failed
+    provenance: *a2
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,83 @@
+id: audit-trail:aggregate:audit-chain
+kind: aggregate
+title: Audit Chain
+context: audit-trail
+status: approved
+summary: "Chuỗi append-only của một context theo segment: mỗi segment gồm tối đa
+  N audit-record, segment cuối nối segment trước bằng hash — verify theo segment
+  thay vì cả chuỗi."
+relations:
+  - type: contains
+    target: audit-trail:bounded-context:audit-trail
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: audit-trail:invariant:a1-append-idempotent
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: audit-trail:invariant:a2-reads-are-logged
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: audit-trail:invariant:a3-chain-detects-tamper
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: audit-trail:domain-event:audit-record-appended
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: audit-trail:domain-event:audit-chain-broken
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: audit-trail:invariant:a4-segment-anchor
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: audit-trail:invariant:a5-completeness
+    provenance: &a1
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: audit-trail:invariant:a6-segment-single-class
+    provenance: *a1
+  - type: enforces
+    target: audit-trail:invariant:a7-shred-requires-legal-clearance
+    provenance: *a1
+  - type: emits
+    target: audit-trail:domain-event:segment-sealed
+    provenance: *a1
+  - type: emits
+    target: audit-trail:domain-event:segment-expired
+    provenance: *a1
+  - type: emits
+    target: audit-trail:domain-event:subject-erased
+    provenance: *a1
+  - type: emits
+    target: audit-trail:domain-event:audit-completeness-drift
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

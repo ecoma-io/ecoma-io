@@ -1,0 +1,17 @@
+id: payment:term:net-credited
+kind: term
+title: net-credited
+context: payment
+summary: Gross received − payment fee; số tiền thực tế credited vào Usage
+  Balance của Consumer ORG. Tính một lần khi ghi nhận giao dịch và lưu vết cùng
+  gross, fee, fee schedule đã áp dụng — không tính lại.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: authorization:command:write-relation-tuple
+kind: command
+title: write-relation-tuple
+context: authorization
+status: approved
+summary: Ghi một relation tuple của ORG schema vào authorization store — chỉ do
+  tuple-projection policy phát, không có đường ghi thủ công.
+relations:
+  - type: targets
+    target: authorization:aggregate:relation-store
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

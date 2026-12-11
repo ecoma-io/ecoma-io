@@ -1,0 +1,28 @@
+id: organization:scenario:o12-provider-owner-exit-blocked
+kind: scenario
+title: o12-provider-owner-exit-blocked
+context: organization
+status: approved
+summary: "Provider ORG: owner không rời/được loại khi chưa chuyển quyền — quy
+  tắc áp đồng nhất với Consumer (chốt Cách A)."
+relations:
+  - type: exercises
+    target: organization:architecture-decision:org-governance-rules-uniform
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: organization:term:owner-transfer
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

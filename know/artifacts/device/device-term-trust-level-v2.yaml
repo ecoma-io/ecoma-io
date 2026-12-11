@@ -1,0 +1,21 @@
+id: device:term:trust-level-v2
+kind: term
+title: trust-level-v2
+context: device
+status: approved
+summary: Mức tin của device — đầu vào cho quyết định step-up 2FA.
+relations:
+  - type: replaces
+    target: device:term:trust-level
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

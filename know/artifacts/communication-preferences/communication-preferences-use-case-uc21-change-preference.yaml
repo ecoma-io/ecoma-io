@@ -1,0 +1,22 @@
+id: communication-preferences:use-case:uc21-change-preference
+kind: use-case
+title: uc21-change-preference
+context: communication-preferences
+status: approved
+summary: "Use case xử lý lệnh change-preference: boundary gates + transaction +
+  dispatch event."
+relations:
+  - type: handles
+    target: communication-preferences:command:change-preference
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

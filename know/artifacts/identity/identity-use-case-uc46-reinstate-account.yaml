@@ -1,0 +1,22 @@
+id: identity:use-case:uc46-reinstate-account
+kind: use-case
+title: uc46-reinstate-account
+context: identity
+status: approved
+summary: "Use case xử lý reinstate-account: gate platform authority + lý do,
+  transaction và dispatch account-reinstated."
+relations:
+  - type: handles
+    target: identity:command:reinstate-account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11
