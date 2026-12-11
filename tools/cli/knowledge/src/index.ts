@@ -35,6 +35,7 @@ import {
   loadManifests,
   ratificationFile,
   ratifyManifest,
+  ratifiedArtifactIds,
   verifyManifests,
 } from './governance.ts';
 import { scanSemanticIds } from './scan.ts';
@@ -306,11 +307,32 @@ const impact = defineCommand({
     const report = analyzeImpact(buildGraph(canonical.artifacts), [
       ...new Set(changed),
     ]);
+    const ownedIds = args['review-scoped']
+      ? ratifiedArtifactIds(root)
+      : undefined;
+    const reverifiedIds = new Set<string>();
+    if (args['review-scoped']) {
+      for (const id of report.mustReverify) {
+        const artifact = canonical.artifacts.find(
+          (candidate) => candidate.id === id,
+        );
+        const artifactFile = canonical.files.get(id);
+        if (
+          artifact !== undefined &&
+          artifactFile !== undefined &&
+          checkEvidence(root, artifact, artifactFile).fresh
+        ) {
+          reverifiedIds.add(id);
+        }
+      }
+    }
     print(report);
     if (
       shouldFailImpact(report, {
         failOnImpact: args['fail-on-impact'],
         reviewScoped: args['review-scoped'],
+        ownedIds,
+        reverifiedIds,
       })
     ) {
       process.exitCode = 1;

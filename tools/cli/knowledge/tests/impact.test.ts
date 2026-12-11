@@ -86,4 +86,63 @@ describe('shouldFailImpact', () => {
       shouldFailImpact(subject, { failOnImpact: true, reviewScoped: true }),
     ).toBe(false);
   });
+
+  it('passes review-scoped when every flagged artifact carries its exemption', () => {
+    expect(
+      shouldFailImpact(
+        report({
+          mustReview: ['identity:invariant:lock'],
+          mustReverify: ['identity:verification:otp-spec'],
+        }),
+        {
+          failOnImpact: false,
+          reviewScoped: true,
+          ownedIds: new Set(['identity:invariant:lock']),
+          reverifiedIds: new Set(['identity:verification:otp-spec']),
+        },
+      ),
+    ).toBe(false);
+  });
+
+  it('fails review-scoped when a flagged artifact lacks its exemption', () => {
+    expect(
+      shouldFailImpact(
+        report({
+          mustReview: ['identity:invariant:lock'],
+          mustReverify: ['identity:verification:otp-spec'],
+        }),
+        {
+          failOnImpact: false,
+          reviewScoped: true,
+          ownedIds: new Set(['identity:invariant:lock']),
+          reverifiedIds: new Set<string>(),
+        },
+      ),
+    ).toBe(true);
+    expect(
+      shouldFailImpact(
+        report({
+          mustReview: ['identity:invariant:lock'],
+          mustReverify: ['identity:verification:otp-spec'],
+        }),
+        {
+          failOnImpact: false,
+          reviewScoped: true,
+          ownedIds: new Set<string>(),
+          reverifiedIds: new Set(['identity:verification:otp-spec']),
+        },
+      ),
+    ).toBe(true);
+  });
+
+  it('keeps fail-on-impact strict even with exemptions present', () => {
+    expect(
+      shouldFailImpact(report({ mustReview: ['identity:invariant:lock'] }), {
+        failOnImpact: true,
+        reviewScoped: true,
+        ownedIds: new Set(['identity:invariant:lock']),
+        reverifiedIds: new Set(['identity:invariant:lock']),
+      }),
+    ).toBe(true);
+  });
 });
