@@ -13,6 +13,7 @@ function report(overrides: Partial<ImpactReport> = {}): ImpactReport {
     unaffected: [],
     unknown: [],
     outcomes: {},
+    tiers: {},
     ...overrides,
   };
 }

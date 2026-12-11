@@ -239,6 +239,23 @@ describe('validateArtifactSemantics', () => {
     );
   });
 
+  it('accepts the big-ball-of-mud containment pattern', () => {
+    const findings = messages(
+      artifact({
+        id: 'identity:context-relationship:identity-upstream-of-erp',
+        kind: 'context-relationship',
+        context: 'identity',
+        relationship: { pattern: 'big-ball-of-mud' },
+      }),
+    );
+    expect(findings).not.toContain(
+      'Context relationship artifacts must declare a relationship spec.',
+    );
+    expect(findings).not.toContain(
+      'Only context relationship artifacts may declare a relationship spec.',
+    );
+  });
+
   it('keeps supersededBy consistent with the superseded status', () => {
     expect(messages(artifact({ status: 'superseded' }))).toContain(
       'Superseded artifacts must name their replacing artifact.',

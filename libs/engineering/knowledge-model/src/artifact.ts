@@ -162,6 +162,7 @@ export const contextPatterns = [
   'open-host-service',
   'published-language',
   'separate-ways',
+  'big-ball-of-mud',
 ] as const;
 
 export type ContextPattern = (typeof contextPatterns)[number];

@@ -1,4 +1,8 @@
-import type { KnowledgeArtifact, RelationType } from './artifact.ts';
+import type {
+  KnowledgeArtifact,
+  RelationType,
+  SubdomainClassification,
+} from './artifact.ts';
 
 const nameableKinds: ReadonlySet<string> = new Set([
   'bounded-context',
@@ -53,6 +57,7 @@ export interface ImpactReport {
   readonly unaffected: readonly string[];
   readonly unknown: readonly string[];
   readonly outcomes: Readonly<Record<string, ImpactOutcome>>;
+  readonly tiers: Readonly<Record<string, SubdomainClassification['tier']>>;
 }
 
 export function buildGraph(
@@ -334,6 +339,45 @@ export function analyzeImpact(
     outcomes[id] = 'unaffected';
   }
 
+  const tierRank: Record<SubdomainClassification['tier'], number> = {
+    core: 0,
+    supporting: 1,
+    generic: 2,
+  };
+  const tierByContext = new Map<string, SubdomainClassification['tier']>();
+  for (const edge of graph.edges) {
+    if (edge.type !== 'implements') {
+      continue;
+    }
+    const from = graph.artifacts.get(edge.from);
+    const to = graph.artifacts.get(edge.to);
+    if (from?.kind !== 'bounded-context' || to?.kind !== 'subdomain') {
+      continue;
+    }
+    const tier = to.classification?.tier;
+    if (tier === undefined) {
+      continue;
+    }
+    const current = tierByContext.get(from.context);
+    if (current === undefined || tierRank[tier] < tierRank[current]) {
+      tierByContext.set(from.context, tier);
+    }
+  }
+  const tiers: Record<string, SubdomainClassification['tier']> = {};
+  for (const id of [...affected, ...notPropagated]) {
+    const artifact = graph.artifacts.get(id);
+    if (artifact === undefined) {
+      continue;
+    }
+    const tier =
+      artifact.kind === 'subdomain'
+        ? artifact.classification?.tier
+        : tierByContext.get(artifact.context);
+    if (tier !== undefined) {
+      tiers[id] = tier;
+    }
+  }
+
   return {
     changed: [...changedPaths].sort(),
     affected,
@@ -344,5 +388,6 @@ export function analyzeImpact(
     unaffected,
     unknown,
     outcomes,
+    tiers,
   };
 }

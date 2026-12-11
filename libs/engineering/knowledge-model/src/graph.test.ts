@@ -12,6 +12,7 @@ function artifact(
     status?: KnowledgeArtifact['status'];
     supersededBy?: string;
     assumption?: KnowledgeArtifact['assumption'];
+    classification?: KnowledgeArtifact['classification'];
   } = {},
 ): KnowledgeArtifact {
   return {
@@ -30,6 +31,9 @@ function artifact(
     ...(options.assumption === undefined
       ? {}
       : { assumption: options.assumption }),
+    ...(options.classification === undefined
+      ? {}
+      : { classification: options.classification }),
     ...(options.supersededBy === undefined
       ? {}
       : { supersededBy: options.supersededBy }),
@@ -168,6 +172,114 @@ describe('analyzeImpact', () => {
 
     expect(report.affected).toEqual([]);
     expect(report.unknown).toEqual(['contexts/identity/unknown.ts']);
+  });
+
+  it('annotates affected artifacts with the tier of their realizing subdomain', () => {
+    const graph = buildGraph([
+      artifact('ecoma:subdomain:gpu', 'subdomain', {
+        context: 'ecoma',
+        classification: {
+          tier: 'core',
+          evidence: 'differentiation evidence',
+          classifiedAt: '2026-12-11',
+        },
+      }),
+      artifact(
+        'compute-supply:bounded-context:compute-supply',
+        'bounded-context',
+        {
+          context: 'compute-supply',
+          relations: [{ type: 'implements', target: 'ecoma:subdomain:gpu' }],
+          paths: ['apps/api/src/compute-supply/module.ts'],
+        },
+      ),
+      artifact('compute-supply:invariant:conservation', 'invariant', {
+        context: 'compute-supply',
+        relations: [
+          {
+            type: 'documents',
+            target: 'compute-supply:bounded-context:compute-supply',
+          },
+        ],
+      }),
+    ]);
+
+    const report = analyzeImpact(graph, [
+      'apps/api/src/compute-supply/module.ts',
+    ]);
+
+    expect(report.tiers).toEqual({
+      'compute-supply:bounded-context:compute-supply': 'core',
+      'compute-supply:invariant:conservation': 'core',
+    });
+  });
+
+  it('annotates a changed subdomain with its own tier and omits contexts without one', () => {
+    const graph = buildGraph([
+      artifact('ecoma:subdomain:gpu', 'subdomain', {
+        context: 'ecoma',
+        classification: {
+          tier: 'supporting',
+          evidence: 'volatility evidence',
+          classifiedAt: '2026-12-11',
+        },
+        paths: ['docs/gpu-classification.md'],
+      }),
+      artifact('identity:invariant:single-use', 'invariant', {
+        paths: ['contexts/identity/business/src/otp-challenge.ts'],
+      }),
+    ]);
+
+    const report = analyzeImpact(graph, [
+      'docs/gpu-classification.md',
+      'contexts/identity/business/src/otp-challenge.ts',
+    ]);
+
+    expect(report.tiers).toEqual({ 'ecoma:subdomain:gpu': 'supporting' });
+  });
+
+  it('prefers the core tier when a context implements subdomains of several tiers', () => {
+    const graph = buildGraph([
+      artifact('ecoma:subdomain:gpu', 'subdomain', {
+        context: 'ecoma',
+        classification: {
+          tier: 'core',
+          evidence: 'differentiation evidence',
+          classifiedAt: '2026-12-11',
+        },
+      }),
+      artifact('ecoma:subdomain:archive', 'subdomain', {
+        context: 'ecoma',
+        classification: {
+          tier: 'generic',
+          evidence: 'substitutability evidence',
+          classifiedAt: '2026-12-11',
+        },
+      }),
+      artifact(
+        'compute-supply:bounded-context:compute-supply',
+        'bounded-context',
+        {
+          context: 'compute-supply',
+          relations: [
+            { type: 'implements', target: 'ecoma:subdomain:gpu' },
+            { type: 'implements', target: 'ecoma:subdomain:archive' },
+          ],
+        },
+      ),
+      artifact('compute-supply:aggregate:ledger', 'aggregate', {
+        context: 'compute-supply',
+        paths: ['contexts/compute-supply/business/src/ledger.ts'],
+      }),
+    ]);
+
+    const report = analyzeImpact(graph, [
+      'contexts/compute-supply/business/src/ledger.ts',
+    ]);
+
+    expect(report.tiers).toEqual({
+      'compute-supply:aggregate:ledger': 'core',
+    });
   });
 });
 
