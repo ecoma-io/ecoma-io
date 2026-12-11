@@ -1,0 +1,17 @@
+id: listing-management:business-rule:draft-before-active
+kind: business-rule
+title: draft-before-active
+context: listing-management
+summary: Mọi listing (cả LLM lẫn GPU) khi tạo mới hoặc cập nhật đều đi qua trạng
+  thái draft; Ecoma duyệt rồi mới sang active. Đặt tên trạng thái draft/active
+  từ story thật — đóng một phần hot-spot
+  ecoma:hot-spot:moderation-lifecycle-naming, phần inactive + cơ chế 2 lớp duyệt
+  còn chờ tactical. Story ngày 2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

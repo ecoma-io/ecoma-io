@@ -1,0 +1,14 @@
+id: payment:term:fx-display-estimate
+kind: term
+title: fx-display-estimate
+context: payment
+summary: Khi nạp tiền, khách thấy các định dạng tiền tệ quy đổi ước tính; tỉ giá
+  thực sự do ngân hàng quyết định. Story ngày 2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

@@ -1,0 +1,23 @@
+id: ecoma:term:application-surface
+kind: term
+title: application-surface
+context: ecoma
+summary: 'Ecoma có 5 application surface: id (SSO cho toàn bộ user), console
+  (surface consumer), provider (surface provider), erp (nội bộ staff), home
+  (trang chủ công khai: catalog models/GPU, tài liệu, policy bản mới nhất,
+  blog). Story ngày 2026-12-12 — John Martin; 5 site đã tồn tại trong workspace
+  (apps/webs/id-site, console-site, provider-site, erp-site, home-site).'
+relations:
+  - type: documents
+    target: ecoma:domain-vision:ecoma-marketplace-platform
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

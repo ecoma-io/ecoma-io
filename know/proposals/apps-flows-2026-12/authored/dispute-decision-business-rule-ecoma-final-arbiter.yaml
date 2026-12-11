@@ -1,0 +1,15 @@
+id: dispute-decision:business-rule:ecoma-final-arbiter
+kind: business-rule
+title: ecoma-final-arbiter
+context: dispute-decision
+summary: Khi hai bên không thống nhất được phương án, Ecoma là người quyết định
+  cuối cùng (ruling binary upheld/rejected vẫn thuộc Dispute Decision). Story
+  ngày 2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

@@ -1,0 +1,21 @@
+id: pricing:assumption:commission-base-rate-20
+kind: assumption
+title: Commission base rate 20%
+context: pricing
+summary: Phí hoa hồng dự kiến base rate 20%, có thể điều chỉnh theo chương trình
+  marketing và chính sách nhóm provider — expert tự đánh dấu 'dự kiến'.
+relations: []
+sourceMappings: []
+assumption:
+  claim: Phí hoa hồng platform dùng base rate 20% làm mặc định; các chương trình
+    marketing và chính sách đặc thù nhóm provider chỉ giảm/trên base rate này.
+  owner: John Martin
+  resolvingCheckpoint:
+    Tactical design của Pricing (fee schedule + waiver rules) —
+    chốt con số base rate trước khi publish contract.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

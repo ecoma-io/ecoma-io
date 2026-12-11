@@ -1,0 +1,16 @@
+id: organization:business-rule:dual-role-orgs
+kind: business-rule
+title: dual-role-orgs
+context: organization
+summary: 'Một user có thể vừa là consumer vừa là provider: hai vai trò tách theo
+  ORG riêng (Consumer ORG + Provider ORG) dưới cùng một identity; cả hai phía
+  đều dùng được lẫn bán được cả LLM và GPU. Nhất quán với conversion gate cùng
+  ultimate identity (INV-C9). Story ngày 2026-12-12 — John Martin.'
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

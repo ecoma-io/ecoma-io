@@ -1,0 +1,15 @@
+id: provider-payout:term:tax-withholding
+kind: term
+title: tax-withholding
+context: provider-payout
+summary: Thuế khấu trừ (nếu có) tùy theo tư cách pháp lý của provider, áp tại
+  bước chuyển Payable Balance sang Withdraw Balance — Withdraw = Payable − thuế.
+  Story ngày 2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

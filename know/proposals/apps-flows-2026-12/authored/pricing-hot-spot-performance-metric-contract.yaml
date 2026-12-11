@@ -1,0 +1,22 @@
+id: pricing:hot-spot:performance-metric-contract
+kind: hot-spot
+title: Hợp đồng metrics provider → commission
+context: pricing
+summary: Commission hai chiều theo metrics provider mở vĩnh viễn consumer đầu
+  tiên cho Provider Performance (trước đây separate-ways, chưa có consumer).
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Metrics nào (tỉ lệ request lỗi, uptime, đánh giá — định nghĩa và cửa
+    sổ tính) do Provider Performance cung và contract nào giữa Provider
+    Performance ↔ Pricing/Settlement cho điều chỉnh commission hai chiều? Cần
+    re-wire context-relationship separate-ways hiện có.
+  owner: John Martin
+  evidenceNeeded: 'Tactical design Pricing + Provider Performance: định nghĩa
+    metrics, ngưỡng tăng/giảm base rate, cơ chế cập nhật.'
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null
