@@ -1,0 +1,16 @@
+id: authentication:business-rule:post-auth-onboarding
+kind: business-rule
+title: post-auth-onboarding
+context: authentication
+summary: Sau signup/signin, user (signedUp chưa có tên hiển thị) vào màn hình
+  onboard của id-site để cấu hình avatar (optional) và tên hiển thị, sau đó
+  redirect theo nơi user đến — nếu không có nguồn gốc thì về trang index của
+  id-site. Chốt ngày 2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

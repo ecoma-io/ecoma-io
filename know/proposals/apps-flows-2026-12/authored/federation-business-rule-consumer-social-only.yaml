@@ -1,0 +1,15 @@
+id: federation:business-rule:consumer-social-only
+kind: business-rule
+title: consumer-social-only
+context: federation
+summary: Catalog phương thức đăng nhập ngoài có social GitHub/Google; OIDC
+  federation với IdP doanh nghiệp hay SSO riêng cho doanh nghiệp CHƯA cần. Chốt
+  ngày 2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null
