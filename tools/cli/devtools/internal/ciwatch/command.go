@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strconv"
 	"time"
+
+	"ecoma.io/tools/cli/devtools/internal/ghcli"
 )
 
 var repoSlugPattern = regexp.MustCompile(`^[^/\s]+/[^/\s]+$`)
@@ -55,7 +57,11 @@ func RunWatchCommand(args []string) int {
 			if watchArgs.Repo != "" {
 				return watchArgs.Repo, nil
 			}
-			return repoSlug()
+			slug, err := ghcli.RepoSlug()
+			if err != nil {
+				return "", fmt.Errorf("resolve repo: %w", err)
+			}
+			return slug, nil
 		},
 	}
 	if watchArgs.Once {

@@ -114,7 +114,7 @@ func RenderVerdictCiSuccess(verdict RollupVerdict, checks []CheckNode, mergeQueu
 		"all %d checks reached a final state and none is queued/in_progress/pending; no failing conclusions — this is a terminal pass",
 		verdict.Total,
 	)
-	next := "safe to proceed (merge queue will still apply its own gate)"
+	next := "review findings never fail CI — fetch and adjudicate them via devtools pr-findings before merging (merge queue will still apply its own gate)"
 	if nothingVerified {
 		why = fmt.Sprintf(
 			"all %d checks reached a final state with nothing failing — but 0 checks actually ran (SKIPPED/NEUTRAL, e.g. path-filtered CI): nothing was verified, so treat this as \"no signal\", not \"green\"",
@@ -201,7 +201,7 @@ func RenderVerdictMerged(mergedAt string) []string {
 		),
 		nil,
 		[]string{authoritativeSourceNote()},
-		"the PR is merged; merge-queue follow-ups (adjudication of unresolved review threads) are manual",
+		"the PR is merged; fetch and adjudicate any review findings left behind via devtools pr-findings (merge-queue follow-ups)",
 	)
 }
 

@@ -1,6 +1,6 @@
 ---
 name: gh-ci-watch
-description: "Watch or check GitHub CI status for a pull request using the repo's trap-hardened ci-watch CLI instead of hand-rolled gh polling loops. USE WHEN waiting for CI results, watching checks, checking PR status, deciding whether a PR is green or red, or before rerunning failed CI. EXAMPLES: 'watch CI on PR 640', 'is PR green yet?', 'wait for checks to finish', 'CI failed, should I rerun?', 'gh pr checks shows FAIL'."
+description: "Watch or check GitHub CI status for a pull request or workflow run using the repo's trap-hardened ci-watch CLI instead of hand-rolled gh polling loops. USE WHEN waiting for CI results, watching checks, checking PR status, deciding whether a PR is green or red, or before rerunning failed CI. EXAMPLES: 'watch CI on PR 640', 'is PR green yet?', 'wait for checks to finish', 'CI failed, should I rerun?', 'gh pr checks shows FAIL'."
 ---
 
 # gh CI Watch (trap-hardened)
@@ -69,6 +69,10 @@ tells you what to do; `NOTE` lines teach the trap that applies. Rules:
   chain, not the top-level assertion. Rerun-once is per failure MODE, not per
   run (`gh run rerun --failed <run-id>`; find runs with
   `gh run list --commit <head-sha>`).
+- A terminal CI verdict does NOT cover review findings: findings never fail
+  CI. After a PR-mode CI_SUCCESS/MERGED, run the `gh-pr-review-findings`
+  skill (`devtools pr-findings <pr>`) to fetch and adjudicate them (run mode
+  has no PR, so no findings gate applies there).
 
 ## Failure-mode triage (rerun or fix?)
 

@@ -5,8 +5,8 @@
   "projectType": "application",
   "tags": ["kind:tooling"],
   "metadata": {
-    "description": "Unified repo CLI: format/lint dispatch, repo install, git hooks, signing gates and GitHub CI watching.",
-    "purpose": "One command classifies files and spawns the owning tool, one prepares the repo, one watches GitHub CI with verdicts.",
+    "description": "Unified repo CLI: format/lint dispatch, repo install, git hooks, signing gates, CI watching and review findings.",
+    "purpose": "One classifies files and spawns the tool, one prepares the repo, one watches CI, one judges PR review findings.",
     "responsibilities": [
       "Parse and validate toolchain.yaml (schema version, install semantics, classes, tool resolution, dialect, scope).",
       "Route input files to classes by case-sensitive glob/extension precedence and group SQL files by dialect suffix.",
@@ -19,7 +19,8 @@
       "Install git hook shims into the repository hooks directory as a parallel install branch.",
       "Run git hook jobs declared in toolchain.yaml via the githook subcommand (argv expansion, parallel).",
       "Run commit-signing gates (sign-check): config completeness, signature presence on HEAD, unpushed and PR commits.",
-      "Watch GitHub CI for a PR (GraphQL statusCheckRollup, mergedAt-keyed) or a run (REST jobs) via gh, with exit codes 0-4."
+      "Watch GitHub CI for a PR (GraphQL statusCheckRollup, mergedAt-keyed) or a run (REST jobs) via gh, with exit codes 0-4.",
+      "Fetch PR review findings (GraphQL reviewThreads resolution, conversations, summaries) via gh, exit codes 0/1/3/4."
     ],
     "nonResponsibilities": [
       "Does not own tool-internal configuration (eslint.config.ts, .golangci.yml, prettier.config.ts, .sqlfluff).",
