@@ -4,7 +4,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "prepare": "go run ./tools/cli/devtools install && pnpm exec nx run-many -t prepare"
+    "prepare": "go run ./tools/cli/devtools install && pnpm exec nx run-many -t prepare --parallel=6"
   },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {},
