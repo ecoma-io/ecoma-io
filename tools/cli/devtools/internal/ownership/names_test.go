@@ -45,6 +45,22 @@ func TestProjectNameHandlesMissingManifest(t *testing.T) {
 	}
 }
 
+func TestHasManifestRequiresWorkingTreeManifest(t *testing.T) {
+	root := t.TempDir()
+	writeProjectManifest(t, root, `{"name": "workspace"}`)
+	writeProjectManifest(t, filepath.Join(root, "apps", "webs", "console-site"), `{"name": "console-site"}`)
+
+	if !HasManifest(root, ".") {
+		t.Fatal("root manifest present, HasManifest = false")
+	}
+	if !HasManifest(root, filepath.ToSlash(filepath.Join("apps", "webs", "console-site"))) {
+		t.Fatal("manifest present, HasManifest = false")
+	}
+	if HasManifest(root, filepath.ToSlash(filepath.Join("apps", "webs", "renamed-away"))) {
+		t.Fatal("manifest absent, HasManifest = true")
+	}
+}
+
 func TestProjectNameStripsNpmScope(t *testing.T) {
 	root := t.TempDir()
 	writeProjectManifest(t, filepath.Join(root, "libs", "scoped"), `{"name": "@workspace/scoped"}`)

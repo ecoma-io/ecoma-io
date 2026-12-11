@@ -41,6 +41,19 @@ func ProjectName(workspaceRoot, root string) string {
 	return stripNpmScope(filepath.Base(dir))
 }
 
+// HasManifest trả true khi root khai báo project.json trên working tree.
+// Diff liệt kê cả path cũ của rename/xoá nên Attribute tổng hợp được root
+// không còn manifest; root không định danh được phải bị loại trước khi đặt
+// tên project.
+func HasManifest(workspaceRoot, root string) bool {
+	dir := workspaceRoot
+	if root != "." {
+		dir = filepath.Join(workspaceRoot, filepath.FromSlash(root))
+	}
+	_, err := os.Stat(filepath.Join(dir, projectManifest))
+	return err == nil
+}
+
 // stripNpmScope bỏ tiền tố scope của tên package npm-scoped, ví dụ
 // `@workspace/foo` thành `foo`.
 func stripNpmScope(name string) string {
