@@ -19,13 +19,17 @@ relations:
       recordedAt: 2026-12-12
 sourceMappings: []
 decision:
-  decision: 'Timeline v3: earning sang Payable từ settlement + 21; chuyển sang
-    Withdraw Balance (= Payable − thuế theo tư cách pháp lý) từ settlement + 28;
-    payout/withdrawal chỉ mở từ settlement + 28. Payable có thể convert sang
-    Usage một chiều (từ chối quyền rút) — không đổi. Settlement date ≥ ngày dùng
-    ⇒ payout mở ≥ ngày dùng + 28, trễ hơn hạn giải quyết khiếu nại hard (ngày
-    dùng + 14) ít nhất 14 ngày ⇒ clawback vẫn là cấu trúc không thể xảy ra khi
-    hợp đồng giữ. Conversion gate đồng bộ +21.'
+  decision:
+    'Timeline v3 với 6 loại balance: Earning (T+0 settlement, claim intake
+    mở) → Settling (T+7 kể từ ngày dùng: intake đóng, claim cũ vẫn trừ được) →
+    Cleared (T+14 kể từ ngày dùng: hạn chót giải quyết, mọi hold gỡ —
+    dispute-free) → Payable (settlement + 21: convert sang Usage một chiều, từ
+    chối quyền rút) → Withdraw (settlement + 28: = Payable − thuế theo tư cách
+    pháp lý, rút được). Payout/withdrawal chỉ mở từ settlement + 28. Dispute
+    clock chạy theo usage date, maturity clock chạy theo settlement date;
+    settlement date ≥ ngày dùng ⇒ payout mở ≥ ngày dùng + 28, trễ hơn hạn giải
+    quyết khiếu nại hard (ngày dùng + 14) ít nhất 14 ngày ⇒ clawback vẫn là cấu
+    trúc không thể xảy ra khi hợp đồng giữ. Conversion gate đồng bộ +21.'
   decidedBy: John Martin
   decidedAt: 2026-12-12
   alternatives:
