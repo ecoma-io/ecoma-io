@@ -7,12 +7,18 @@ summary: "Usage Balance chạm <= 0 (depletion). GPU side: stop + delete instanc
   LLM side: chặn request mới, session đang chạy vượt thành Usage Debt. Emission
   payload có trong debitConsumption (depleted flag); wire phát + consumer
   designed-later."
-relations: []
+relations:
+  - type: emits
+    target: balance-management:aggregate:usage-account
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
-  origin: authored
-  author: agent
-  createdAt: 2026-12-10
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
   approval:
     approvedBy: John Martin
     approvedAt: 2026-12-11
