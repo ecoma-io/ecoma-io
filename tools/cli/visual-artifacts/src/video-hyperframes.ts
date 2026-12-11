@@ -80,6 +80,11 @@ export function envTimeoutMs(envVar: string, defaultMs: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultMs;
 }
 
+export function envFlag(envVar: string): boolean {
+  const raw = process.env[envVar] ?? '';
+  return raw === '1' || raw.toLowerCase() === 'true';
+}
+
 export function hyperframesProcessEnv(
   base: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {

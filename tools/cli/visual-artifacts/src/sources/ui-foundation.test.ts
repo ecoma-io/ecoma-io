@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { contrastRatio, parseCssColor } from '@workspace/ui-foundation';
+
 import { ArtifactError } from '../domain/errors';
 import {
   buildDesignTokensPayload,
@@ -20,11 +22,18 @@ describe('ui-foundation payload builder', () => {
     expect(payload.digest).toBe('a'.repeat(64));
     expect(payload.themes).toHaveLength(2);
     expect(payload.contrast).toHaveLength(2);
+    const white = parseCssColor('oklch(1 0 0)');
+    const nearBlack = parseCssColor('oklch(0.145 0 0)');
+    expect(white).not.toBeNull();
+    expect(nearBlack).not.toBeNull();
     expect(payload.contrast[0]).toEqual({
       theme: 'light',
       foreground: '--ecoma-color-background',
       background: '--ecoma-color-foreground',
-      ratio: 19.79,
+      ratio: contrastRatio(
+        white as NonNullable<typeof white>,
+        nearBlack as NonNullable<typeof nearBlack>,
+      ),
     });
   });
 

@@ -67,9 +67,7 @@ function contrastForTheme(
       if (foreground === undefined || background === undefined) {
         continue;
       }
-      const ratio =
-        Math.round(contrastRatio(foreground.color, background.color) * 100) /
-        100;
+      const ratio = contrastRatio(foreground.color, background.color);
       entries.push({
         theme: themeId,
         foreground: foreground.name,

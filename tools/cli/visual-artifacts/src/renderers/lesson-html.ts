@@ -13,7 +13,10 @@ import {
 export const lessonHtmlRenderer: Renderer = {
   typeId: 'lesson',
   formatId: 'html',
-  render(payload: unknown, context: RenderContext): Promise<RenderedOutput> {
+  async render(
+    payload: unknown,
+    context: RenderContext,
+  ): Promise<RenderedOutput> {
     try {
       const lesson = parseLessonPayload(payload);
       const config: LearningShellConfig = {
@@ -23,12 +26,12 @@ export const lessonHtmlRenderer: Renderer = {
         storagePrefix: 'va-learning',
         masteryPercentage: lesson.assessment?.masteryPercentage,
       };
-      const document = serializeLearningDocument(lesson, context, config);
-      return Promise.resolve({
+      const document = await serializeLearningDocument(lesson, context, config);
+      return {
         formatId: 'html',
         bytes: new TextEncoder().encode(document),
         sidecarPatch: {},
-      });
+      };
     } catch (error) {
       if (error instanceof ArtifactError) {
         throw error;

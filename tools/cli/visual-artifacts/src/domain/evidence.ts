@@ -7,6 +7,8 @@ import {
   REPORT_EVIDENCE_FILE_MISSING,
   REPORT_EVIDENCE_LINE_OUT_OF_RANGE,
   REPORT_EVIDENCE_PATH_UNSAFE,
+  REPORT_EVIDENCE_SYMBOL_UNKNOWN,
+  REPORT_EVIDENCE_SYMBOL_UNVERIFIED,
   REPORT_EVIDENCE_UNREADABLE,
   RESEARCH_SOURCE_CAPTURE_MISSING,
   RESEARCH_SOURCE_CAPTURE_UNSAFE,
@@ -29,6 +31,7 @@ export interface EvidenceRef {
   readonly ref: string;
   readonly path?: string;
   readonly line?: number;
+  readonly symbol?: string;
   readonly detail?: string;
   readonly sourceId?: string;
   readonly quote?: string;
@@ -71,6 +74,11 @@ export const EVIDENCE_SCHEMA_V2: SchemaObject = {
     ref: { type: 'string', minLength: 1, maxLength: 500 },
     path: { type: 'string', minLength: 1, maxLength: 300 },
     line: { type: 'integer', minimum: 1 },
+    symbol: {
+      type: 'string',
+      pattern: '^[A-Za-z_][A-Za-z0-9_.]*$',
+      maxLength: 200,
+    },
     detail: { type: 'string', minLength: 1, maxLength: 1000 },
     sourceId: {
       type: 'string',
@@ -81,6 +89,12 @@ export const EVIDENCE_SCHEMA_V2: SchemaObject = {
   },
   required: ['kind', 'ref'],
   additionalProperties: false,
+  allOf: [
+    {
+      if: { properties: { symbol: { type: 'string' } }, required: ['symbol'] },
+      then: { properties: { kind: { const: 'file' } } },
+    },
+  ],
 };
 
 const SOURCE_PROVENANCE_SCHEMA: SchemaObject = {
@@ -128,6 +142,7 @@ export interface EvidenceProbe {
   fileExists(relativePath: string): boolean;
   lineCount(relativePath: string): number | undefined;
   commitExists(ref: string): boolean | 'unknown';
+  declaresSymbol(relativePath: string, symbol: string): boolean | undefined;
 }
 
 const WINDOWS_DRIVE_PATTERN = /^[A-Za-z]:[\\/]/;
@@ -180,7 +195,7 @@ function checkFileEvidence(
     ];
   }
   if (evidence.line === undefined) {
-    return [];
+    return checkSymbol(evidence, probe, path, filePath);
   }
   const lines = probe.lineCount(filePath);
   if (lines === undefined) {
@@ -200,6 +215,39 @@ function checkFileEvidence(
         'error',
         path,
         `evidence line ${evidence.line} is beyond the end of "${filePath}" (${lines} lines)`,
+      ),
+    ];
+  }
+  return checkSymbol(evidence, probe, path, filePath);
+}
+
+function checkSymbol(
+  evidence: EvidenceRef,
+  probe: EvidenceProbe,
+  path: string,
+  filePath: string,
+): Finding[] {
+  if (evidence.symbol === undefined) {
+    return [];
+  }
+  const declared = probe.declaresSymbol(filePath, evidence.symbol);
+  if (declared === undefined) {
+    return [
+      finding(
+        REPORT_EVIDENCE_SYMBOL_UNVERIFIED,
+        'warning',
+        path,
+        `evidence file "${filePath}" could not be read or parsed to verify symbol "${evidence.symbol}"`,
+      ),
+    ];
+  }
+  if (!declared) {
+    return [
+      finding(
+        REPORT_EVIDENCE_SYMBOL_UNKNOWN,
+        'error',
+        path,
+        `evidence symbol "${evidence.symbol}" is not declared in "${filePath}"`,
       ),
     ];
   }
@@ -385,4 +433,38 @@ export function checkSourceRegistry(
     }
   }
   return findings;
+}
+
+export function collectFileEvidencePaths(payload: unknown): string[] {
+  const found = new Set<string>();
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        visit(item);
+      }
+      return;
+    }
+    if (typeof value !== 'object' || value === null) {
+      return;
+    }
+    const record = value as Record<string, unknown>;
+    const kind = record.kind;
+    const ref = record.ref;
+    if (typeof ref === 'string' && (kind === 'file' || kind === 'artifact')) {
+      const path =
+        kind === 'file' && typeof record.path === 'string' ? record.path : ref;
+      if (isSafeEvidencePath(path)) {
+        found.add(path);
+      }
+    }
+    const captureNote = record.captureNote;
+    if (typeof captureNote === 'string' && isSafeEvidencePath(captureNote)) {
+      found.add(captureNote);
+    }
+    for (const child of Object.values(record)) {
+      visit(child);
+    }
+  };
+  visit(payload);
+  return [...found].sort();
 }

@@ -14,6 +14,23 @@
         "heading": "Why the publication order matters",
         "blocks": [
           {
+            "kind": "diagram",
+            "caption": "The publication order, end to end.",
+            "diagram": {
+              "title": "Publication path",
+              "nodes": [
+                { "id": "source", "label": "Source", "kind": "file", "sublabel": "JSON" },
+                { "id": "builder", "label": "Builder", "description": "Lays out the scene." },
+                { "id": "output", "label": "Output" }
+              ],
+              "edges": [
+                { "from": "source", "to": "builder", "variant": "emphasis" },
+                { "from": "builder", "to": "output", "label": "writes" }
+              ],
+              "boundaries": [{ "id": "cli", "label": "CLI", "contains": ["source", "builder"] }]
+            }
+          },
+          {
             "kind": "prose",
             "text": "A build publishes two files: the output and its `sidecar`. Writing the **sidecar last** keeps an interrupted build from pairing fresh bytes with stale metadata."
           },
@@ -105,6 +122,21 @@
             "summary": "Where does the canonical CSP live in the document?",
             "label": "Reveal the answer",
             "detail": "A meta element with http-equiv=\"Content-Security-Policy\" inside head carries the canonical policy."
+          },
+          {
+            "kind": "sequence",
+            "caption": "Each interruption leaves a detectable state.",
+            "sequence": {
+              "title": "Validate handshake",
+              "participants": [
+                { "id": "cli", "label": "CLI", "sublabel": "tsx" },
+                { "id": "validator", "label": "Validator" }
+              ],
+              "messages": [
+                { "from": "cli", "to": "validator", "label": "validate output" },
+                { "from": "validator", "to": "cli", "label": "findings", "variant": "return" }
+              ]
+            }
           }
         ]
       }

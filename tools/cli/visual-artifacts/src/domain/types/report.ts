@@ -54,10 +54,21 @@ const EVIDENCE_SCHEMA: SchemaObject = {
     ref: { type: 'string', minLength: 1, maxLength: 500 },
     path: { type: 'string', minLength: 1, maxLength: 300 },
     line: { type: 'integer', minimum: 1 },
+    symbol: {
+      type: 'string',
+      pattern: '^[A-Za-z_][A-Za-z0-9_.]*$',
+      maxLength: 200,
+    },
     detail: { type: 'string', minLength: 1, maxLength: 1000 },
   },
   required: ['kind', 'ref'],
   additionalProperties: false,
+  allOf: [
+    {
+      if: { properties: { symbol: { type: 'string' } }, required: ['symbol'] },
+      then: { properties: { kind: { const: 'file' } } },
+    },
+  ],
 };
 
 const FINDING_SCHEMA: SchemaObject = {

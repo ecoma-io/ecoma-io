@@ -74,13 +74,13 @@ describe('branching scenario html renderer document contract', () => {
     });
   });
 
-  it('rejects a payload that violates the scenario schema', () => {
-    expect(() =>
+  it('rejects a payload that violates the scenario schema', async () => {
+    await expect(
       branchingScenarioHtmlRenderer.render(
         { title: 'Broken', start: 'nope', nodes: [] },
         CONTEXT,
       ),
-    ).toThrow(/branching-scenario payload does not match its schema/u);
+    ).rejects.toThrow(/branching-scenario payload does not match its schema/u);
   });
 });
 

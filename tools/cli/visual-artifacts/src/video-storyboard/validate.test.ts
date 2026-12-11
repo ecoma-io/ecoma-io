@@ -27,8 +27,17 @@ function content(
   };
 }
 
-function fact(exists: boolean, durationS?: number): StoryboardAudioFact {
-  return { exists, durationS };
+function fact(
+  exists: boolean,
+  durationS?: number,
+  hasAudioStream = durationS !== undefined,
+): StoryboardAudioFact {
+  return {
+    exists,
+    durationS,
+    hasAudioStream,
+    sha256: exists ? 'f'.repeat(64) : undefined,
+  };
 }
 
 function diagramPayload(nodeCount = 2) {

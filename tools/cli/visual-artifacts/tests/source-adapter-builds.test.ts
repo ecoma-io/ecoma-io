@@ -86,12 +86,15 @@ const ARTIFACTS = [
   },
 ];
 
-describe('w4 artifact types build end to end', () => {
+describe('adapter-backed artifact types build end to end', () => {
   let outDir: string;
   let buildFixture: { dir: string; cleanup(): void };
 
   beforeAll(() => {
-    buildFixture = createTempFixture({ prefix: 'va-w4-build-', files: {} });
+    buildFixture = createTempFixture({
+      prefix: 'va-adapter-build-',
+      files: {},
+    });
     outDir = buildFixture.dir;
   });
 
@@ -147,10 +150,10 @@ describe('w4 artifact types build end to end', () => {
   }
 });
 
-describe('w4 source adapters against isolated fixtures', () => {
+describe('source adapters against isolated fixtures', () => {
   it('loads an ADR directory into a decision timeline and reports unparsed files', async () => {
     const fixture = createTempFixture({
-      prefix: 'va-w4-adr-',
+      prefix: 'va-adr-log-',
       files: {
         'docs/adr/0002-second.md':
           '# Second decision\n\n- Status: Superseded\n- Date: 2026-02-01\n',
@@ -195,7 +198,7 @@ describe('w4 source adapters against isolated fixtures', () => {
 
   it('loads bounded context directories with the first layer description', async () => {
     const fixture = createTempFixture({
-      prefix: 'va-w4-contexts-',
+      prefix: 'va-context-inventory-',
       files: {
         'libs/contexts/identity/business/project.json': JSON.stringify({
           metadata: { description: 'Passwordless identity context.' },
@@ -242,7 +245,7 @@ describe('w4 source adapters against isolated fixtures', () => {
 
   it('loads a package document into a codebase-map payload', async () => {
     const fixture = createTempFixture({
-      prefix: 'va-w4-packages-',
+      prefix: 'va-package-graph-',
       files: {
         'packages.json': JSON.stringify([
           {
@@ -280,7 +283,7 @@ describe('w4 source adapters against isolated fixtures', () => {
 
   it('loads a real git history into a development timeline', async () => {
     const repo = createGitRepo({
-      prefix: 'va-w4-git-',
+      prefix: 'va-git-history-',
       files: { 'README.md': 'fixture' },
       initialCommit: true,
     });
@@ -323,12 +326,12 @@ describe('w4 source adapters against isolated fixtures', () => {
 
   it('resolves the repository from the workspace root despite an inherited GIT_DIR', async () => {
     const repo = createGitRepo({
-      prefix: 'va-w4-git-env-',
+      prefix: 'va-git-history-env-',
       files: { 'README.md': 'fixture' },
       initialCommit: true,
     });
     const hostile = createTempFixture({
-      prefix: 'va-w4-hostile-',
+      prefix: 'va-hostile-source-',
       files: {},
     });
     const previousGitDir = process.env.GIT_DIR;

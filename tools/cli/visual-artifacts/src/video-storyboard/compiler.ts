@@ -145,6 +145,7 @@ export async function compileStoryboardProject(
       }),
     );
   }
+  let overlayTrack = slots.length;
   (content.captions ?? []).forEach((caption) => {
     const slot = slots[caption.scene];
     if (slot === undefined) {
@@ -153,12 +154,17 @@ export async function compileStoryboardProject(
       );
     }
     const window = captionWindow(slot, caption, fps);
+    if (window.durationFrames <= 0) {
+      return;
+    }
+    overlayTrack += 1;
     captions.push(
       renderCaptionClip({
         text: caption.text,
         startFrame: window.startFrame,
-        durationFrames: Math.max(window.durationFrames, 1),
+        durationFrames: window.durationFrames,
         fps,
+        trackIndex: overlayTrack,
       }),
     );
   });
@@ -184,6 +190,7 @@ export async function compileStoryboardProject(
         volume: track.volume ?? 1,
         fadeInS: track.fade_in_s ?? 0,
         fadeOutS: track.fade_out_s ?? 0,
+        trackIndex: overlayTrack + index + 1,
       }),
     );
   });

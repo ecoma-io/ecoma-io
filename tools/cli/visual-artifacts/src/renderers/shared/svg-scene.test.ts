@@ -86,6 +86,18 @@ describe('svg scene rendering', () => {
     expect(html).toContain('aria-label="Alpha, core"');
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('role="button"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="va-drawer"');
+  });
+
+  it('emits focus and selection ring rects for every node', () => {
+    const html = renderSvgScene(SCENE);
+    expect(html).toContain(
+      '<rect class="va-node-ring" x="-3" y="-3" width="126" height="46" rx="10"></rect>',
+    );
+    expect(html).toContain(
+      '<rect class="va-node-ring-outer" x="-5.5" y="-5.5" width="131" height="51" rx="12"></rect>',
+    );
   });
 });
 

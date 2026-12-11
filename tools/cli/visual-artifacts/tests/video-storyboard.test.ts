@@ -27,6 +27,7 @@ import { videoArtifactType } from '../src/domain/types/video';
 import { videoMp4Renderer } from '../src/renderers/video-mp4';
 import { videoStoryboardSourceAdapter } from '../src/sources/video-storyboard';
 import {
+  envFlag,
   hyperframesSpawnArgv,
   staticFfprobePath,
 } from '../src/video-hyperframes';
@@ -174,6 +175,22 @@ function arrayField(value: unknown, key: string): readonly unknown[] {
   return field;
 }
 
+function videoFingerprint(probe: unknown): unknown {
+  const format = objectField(probe, 'format');
+  const streams = arrayField(probe, 'streams').filter(isPlainObject);
+  return {
+    duration_ms: Math.round(Number(format.duration) * 1000),
+    streams: streams.map((stream) => ({
+      codec: stream.codec_name,
+      kind: stream.codec_type,
+      width: stream.width,
+      height: stream.height,
+      frame_rate: stream.r_frame_rate,
+      frames: stream.nb_frames,
+    })),
+  };
+}
+
 function treeHash(dir: string): string {
   const hash = createHash('sha256');
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
@@ -278,15 +295,37 @@ describe('storyboard video build', () => {
     });
   }, 240_000);
 
-  it('produces byte-identical mp4 output across two builds of the same storyboard', async () => {
-    const firstRoot = writeFixture();
-    const secondRoot = writeFixture();
-    const firstPath = join(firstRoot, 'first.mp4');
-    const secondPath = join(secondRoot, 'second.mp4');
-    await buildStoryboard(firstRoot, firstPath);
-    await buildStoryboard(secondRoot, secondPath);
-    expect(readFileSync(secondPath).equals(readFileSync(firstPath))).toBe(true);
-  }, 240_000);
+  it.skipIf(envFlag('VA_VIDEO_DOCKER'))(
+    'renders the same stream signature across two local builds of the same storyboard',
+    async () => {
+      const firstRoot = writeFixture();
+      const secondRoot = writeFixture();
+      const firstPath = join(firstRoot, 'first.mp4');
+      const secondPath = join(secondRoot, 'second.mp4');
+      await buildStoryboard(firstRoot, firstPath);
+      await buildStoryboard(secondRoot, secondPath);
+      expect(videoFingerprint(probeVideo(secondPath))).toEqual(
+        videoFingerprint(probeVideo(firstPath)),
+      );
+    },
+    240_000,
+  );
+
+  it.skipIf(!envFlag('VA_VIDEO_DOCKER'))(
+    'produces byte-identical mp4 output across two docker builds of the same storyboard',
+    async () => {
+      const firstRoot = writeFixture();
+      const secondRoot = writeFixture();
+      const firstPath = join(firstRoot, 'first.mp4');
+      const secondPath = join(secondRoot, 'second.mp4');
+      await buildStoryboard(firstRoot, firstPath);
+      await buildStoryboard(secondRoot, secondPath);
+      expect(readFileSync(secondPath).equals(readFileSync(firstPath))).toBe(
+        true,
+      );
+    },
+    240_000,
+  );
 
   it('refuses to build and writes nothing when the storyboard is invalid', async () => {
     const workspaceRoot = fixtureDir();

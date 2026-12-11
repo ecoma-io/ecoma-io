@@ -49,7 +49,7 @@ const CREATED_AT = '2026-12-10T10:00:00.000Z';
 let outDir: string;
 
 beforeAll(() => {
-  outDir = mkdtempSync(join(tmpdir(), 'visual-artifacts-w7-ui-'));
+  outDir = mkdtempSync(join(tmpdir(), 'visual-artifacts-ui-family-'));
 });
 
 afterAll(() => {
@@ -240,7 +240,7 @@ describe('accessibility-review artifact build', () => {
   }, 120000);
 });
 
-describe('w7 artifact determinism', () => {
+describe('ui-family artifact determinism', () => {
   it('produces byte-identical output across rebuilds for every fixture type', async () => {
     const cases = [
       {

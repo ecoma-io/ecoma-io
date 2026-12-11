@@ -98,10 +98,10 @@ describe('quiz html renderer document contract', () => {
     });
   });
 
-  it('rejects a payload that violates the quiz schema', () => {
-    expect(() => quizHtmlRenderer.render({ title: 'Broken' }, CONTEXT)).toThrow(
-      /quiz payload does not match its schema/u,
-    );
+  it('rejects a payload that violates the quiz schema', async () => {
+    await expect(
+      quizHtmlRenderer.render({ title: 'Broken' }, CONTEXT),
+    ).rejects.toThrow(/quiz payload does not match its schema/u);
   });
 });
 

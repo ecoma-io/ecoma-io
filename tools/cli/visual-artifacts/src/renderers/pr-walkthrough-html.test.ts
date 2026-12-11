@@ -60,7 +60,7 @@ function fullPayload(): PrWalkthroughPayload {
       state: 'open',
       is_draft: false,
       base_ref: 'main',
-      head_ref: 'va/w1-impl',
+      head_ref: 'va/feature-impl',
       review_decision: 'REVIEW_REQUIRED',
     },
     reviews: {
@@ -192,7 +192,7 @@ function fullPayload(): PrWalkthroughPayload {
     provenance: AUTHORED,
   };
   payload.interpretation.open_questions = [
-    'Should the mp4 renderer follow in W5?',
+    'Should the mp4 renderer cover walkthrough playback too?',
   ];
   return payload;
 }

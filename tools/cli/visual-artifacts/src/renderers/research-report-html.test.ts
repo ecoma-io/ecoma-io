@@ -267,12 +267,30 @@ describe('research report html renderer executed runtime', () => {
     expect(card.hasAttribute('hidden')).toBe(true);
   });
 
-  it('renders url evidence as text instead of a navigable link', async () => {
+  it('renders url evidence as a guarded external citation link', async () => {
     const html = await renderHtml();
     const { document } = openDocument(html);
-    expect(document.querySelector('.va-evidence a')).toBeNull();
-    const refs = document.querySelectorAll('.va-evidence code.va-evidence-ref');
-    expect(refs[1]?.textContent).toBe('https://example.test/consensus-meter');
+    const anchors = document.querySelectorAll('.va-evidence a');
+    expect(anchors).toHaveLength(2);
+    for (const anchor of anchors) {
+      expect(anchor.getAttribute('href')).toBe(
+        'https://example.test/consensus-meter',
+      );
+      expect(anchor.getAttribute('target')).toBe('_blank');
+      expect(anchor.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(anchor.textContent).toBe('https://example.test/consensus-meter');
+    }
+  });
+
+  it('renders the sources list with guarded external citation links', async () => {
+    const html = await renderHtml();
+    const { document } = openDocument(html);
+    const anchor = document.querySelector('.va-source-ref a');
+    expect(anchor?.getAttribute('href')).toBe(
+      'https://example.test/consensus-meter',
+    );
+    expect(anchor?.getAttribute('target')).toBe('_blank');
+    expect(anchor?.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('shows falsifier boxes on claims that declare them', async () => {

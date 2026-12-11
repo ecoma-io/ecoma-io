@@ -16,16 +16,11 @@ import {
 } from './shared/layout';
 import { renderArtifactDocument } from './shared/html-shell';
 import { EDITABLE_TARGET_GUARD_JS } from './html-runtime/keynav';
-import { GRAPH_SCENE_CSS } from './shared/theme';
-
-const KIND_COLORS: Record<string, string> = {
-  app: '#2563eb',
-  lib: '#047857',
-  tool: '#7c3aed',
-  infra: '#b45309',
-  e2e: '#db2777',
-  external: '#64748b',
-};
+import {
+  FALLBACK_NODE_FILL,
+  GRAPH_SCENE_CSS,
+  NODE_FILL_BY_KIND,
+} from './shared/theme';
 
 const NODE_HEIGHT = 40;
 const NODE_HEIGHT_SUBLABEL = 56;
@@ -187,7 +182,7 @@ const RUNTIME_BODY = `(function () {
     return;
   }
   var svgNamespace = 'http://www.w3.org/2000/svg';
-  var fallbackColor = '#64748b';
+  var fallbackColor = VA_FALLBACK_COLOR;
   var state = { scale: 1, panX: 0, panY: 0, query: '', selectedId: null, activeKinds: {} };
   function colorFor(kind) {
     return VA_KIND_COLORS[kind] || fallbackColor;
@@ -316,8 +311,8 @@ const RUNTIME_BODY = `(function () {
     marker.appendChild(arrow);
     return marker;
   }
-  defs.appendChild(buildMarker('va-arrow', '#64748b'));
-  defs.appendChild(buildMarker('va-arrow-emphasis', '#2563eb'));
+  defs.appendChild(buildMarker('va-arrow', 'var(--va-muted)'));
+  defs.appendChild(buildMarker('va-arrow-emphasis', 'var(--va-accent)'));
   svg.appendChild(defs);
   var world = document.createElementNS(svgNamespace, 'g');
   svg.appendChild(world);
@@ -408,6 +403,8 @@ const RUNTIME_BODY = `(function () {
     group.setAttribute('tabindex', '0');
     group.setAttribute('role', 'button');
     group.setAttribute('aria-label', node.label + ', ' + node.kind + ' project');
+    group.setAttribute('aria-expanded', 'false');
+    group.setAttribute('aria-controls', 'va-drawer');
     var rect = document.createElementNS(svgNamespace, 'rect');
     rect.setAttribute('x', String(node.x));
     rect.setAttribute('y', String(node.y));
@@ -415,6 +412,20 @@ const RUNTIME_BODY = `(function () {
     rect.setAttribute('height', String(node.height));
     rect.setAttribute('fill', colorFor(node.kind));
     rect.setAttribute('rx', '8');
+    var ring = document.createElementNS(svgNamespace, 'rect');
+    ring.setAttribute('class', 'va-node-ring');
+    ring.setAttribute('x', String(node.x - 3));
+    ring.setAttribute('y', String(node.y - 3));
+    ring.setAttribute('width', String(node.width + 6));
+    ring.setAttribute('height', String(node.height + 6));
+    ring.setAttribute('rx', '10');
+    var ringOuter = document.createElementNS(svgNamespace, 'rect');
+    ringOuter.setAttribute('class', 'va-node-ring-outer');
+    ringOuter.setAttribute('x', String(node.x - 5.5));
+    ringOuter.setAttribute('y', String(node.y - 5.5));
+    ringOuter.setAttribute('width', String(node.width + 11));
+    ringOuter.setAttribute('height', String(node.height + 11));
+    ringOuter.setAttribute('rx', '12');
     var center = centerOf(node);
     var label = document.createElementNS(svgNamespace, 'text');
     label.setAttribute('x', String(center.x));
@@ -424,6 +435,8 @@ const RUNTIME_BODY = `(function () {
     var description = document.createElementNS(svgNamespace, 'title');
     description.textContent = node.id + ' - ' + node.description;
     group.appendChild(rect);
+    group.appendChild(ring);
+    group.appendChild(ringOuter);
     group.appendChild(label);
     if (node.sublabel !== undefined) {
       var sublabel = document.createElementNS(svgNamespace, 'text');
@@ -522,7 +535,9 @@ const RUNTIME_BODY = `(function () {
   }
   function applySelection() {
     nodeEntries.forEach(function (entry) {
-      entry.group.classList.toggle('va-node-selected', entry.node.id === state.selectedId);
+      var selected = entry.node.id === state.selectedId;
+      entry.group.classList.toggle('va-node-selected', selected);
+      entry.group.setAttribute('aria-expanded', selected ? 'true' : 'false');
     });
     edgeEntries.forEach(function (entry) {
       var connected = state.selectedId !== null && (entry.edge.from === state.selectedId || entry.edge.to === state.selectedId);
@@ -681,7 +696,8 @@ const RUNTIME_BODY = `(function () {
   applyFilters();
 })();`;
 
-const RUNTIME_JS = `var VA_KIND_COLORS = ${serializeEmbeddedJson(KIND_COLORS)};
+const RUNTIME_JS = `var VA_KIND_COLORS = ${serializeEmbeddedJson(NODE_FILL_BY_KIND)};
+var VA_FALLBACK_COLOR = ${serializeEmbeddedJson(FALLBACK_NODE_FILL)};
 ${RUNTIME_BODY}`;
 
 function serializeDocument(

@@ -1,5 +1,4 @@
 import { runCommand } from 'citty';
-import type { SchemaObject } from 'ajv/dist/types';
 import {
   copyFileSync,
   existsSync,
@@ -13,50 +12,18 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import {
   afterAll,
   afterEach,
   beforeAll,
-  beforeEach,
   describe,
   expect,
   it,
   vi,
 } from 'vitest';
 
-import {
-  defineArtifactType,
-  registerArtifactType,
-  registerRenderer,
-} from '../domain/registry';
-import app from '../index.ts';
-
-const STUB_FAIL_TYPE = 'test-cli-fail';
-
-const STUB_SCHEMA: SchemaObject = {
-  $schema: 'https://json-schema.org/draft/2020-12/schema',
-  type: 'object',
-};
-
-registerArtifactType(
-  defineArtifactType({
-    typeId: STUB_FAIL_TYPE,
-    payloadSchema: STUB_SCHEMA,
-    payloadSchemaVersion: 1,
-    fixtures: [],
-  }),
-);
-registerRenderer({
-  typeId: STUB_FAIL_TYPE,
-  formatId: 'html',
-  render: () =>
-    Promise.resolve({
-      formatId: 'html',
-      bytes: new TextEncoder().encode('<html></html>'),
-      sidecarPatch: {},
-    }),
-});
+import app from '../src/index';
 
 let logs: string[];
 let errors: string[];
@@ -221,12 +188,16 @@ describe('list command', () => {
         expect.objectContaining({ typeId: 'codebase-map', formatId: 'html' }),
         expect.objectContaining({ typeId: 'design-tokens', formatId: 'html' }),
         expect.objectContaining({ typeId: 'report', formatId: 'html' }),
-        expect.objectContaining({ typeId: 'test-cli-fail', formatId: 'html' }),
         expect.objectContaining({ typeId: 'video', formatId: 'mp4' }),
       ]),
     );
-    expect(parsed.rendererPairs).toHaveLength(26);
-    expect(parsed.types).toHaveLength(26);
+    expect(parsed.rendererPairs).toHaveLength(parsed.types.length);
+    expect(
+      parsed.rendererPairs.filter((pair) => pair.formatId === 'mp4'),
+    ).toEqual([{ typeId: 'video', formatId: 'mp4' }]);
+    expect(
+      parsed.rendererPairs.filter((pair) => pair.formatId === 'html'),
+    ).toHaveLength(parsed.types.length - 1);
   });
 
   it('prints compact JSON in --json mode', async () => {
@@ -269,6 +240,38 @@ describe('build command full flow', () => {
     },
   };
 
+  const ERRORING_SOURCE = {
+    schema_version: 1,
+    artifact_type: 'report',
+    payload: {
+      title: 'Command Test Report',
+      summary: 'One finding whose evidence file is missing.',
+      findings: [
+        {
+          id: 'missing-evidence',
+          title: 'Evidence file is missing',
+          severity: 'high',
+          status: 'confirmed',
+          confidence: 'high',
+          summary: 'The cited file does not exist under the workspace root.',
+          evidence: [
+            {
+              kind: 'file',
+              ref: 'tools/cli/visual-artifacts/tests/.fixtures/no-such-evidence-file.ts',
+            },
+          ],
+        },
+      ],
+      sections: [
+        {
+          id: 'method',
+          title: 'Method',
+          paragraphs: ['The finding was composed to fail evidence resolution.'],
+        },
+      ],
+    },
+  };
+
   function writeSource(name: string, wrapper: unknown): string {
     const sourcePath = join(dir, name);
     writeFileSync(sourcePath, JSON.stringify(wrapper));
@@ -278,11 +281,7 @@ describe('build command full flow', () => {
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 'visual-artifacts-commands-'));
     writeSource('source.json', VALID_SOURCE);
-    writeSource('stub.json', {
-      schema_version: 1,
-      artifact_type: STUB_FAIL_TYPE,
-      payload: {},
-    });
+    writeSource('erroring.json', ERRORING_SOURCE);
   });
 
   afterAll(() => {
@@ -319,12 +318,12 @@ describe('build command full flow', () => {
     expect(summary.findings).toEqual([]);
   });
 
-  it('reports validator errors, exits 1 and writes nothing', async () => {
+  it('reports error findings, exits 1 and writes nothing', async () => {
     const out = join(dir, 'failed.html');
-    await runCli(['build', join(dir, 'stub.json'), '--out', out]);
+    await runCli(['build', join(dir, 'erroring.json'), '--out', out]);
     expect(process.exitCode).toBe(1);
     expect(logs[0]).toContain(`not written: ${out}`);
-    expect(logs.join('\n')).toContain('VA-HTML-CSP-MISMATCH');
+    expect(logs.join('\n')).toContain('VA-REPORT-EVIDENCE-FILE-MISSING');
     expect(existsSync(out)).toBe(false);
     expect(existsSync(`${out}.va.json`)).toBe(false);
   });
@@ -353,6 +352,32 @@ describe('build command full flow', () => {
     expect(logs[logs.length - 1]).toContain(
       `wrote ${out} (0 errors, 0 warnings); drift: inline`,
     );
+  });
+
+  it('reports no drift when a rebuilt source differs only in line endings or trailing spaces', async () => {
+    const out = join(dir, 'eol-drift.html');
+    const windowsSource = writeSource('eol-a.json', VALID_SOURCE);
+    await runCli(['build', windowsSource, '--out', out, '--json']);
+    const first = JSON.parse(logs[logs.length - 1] ?? '{}') as {
+      written: boolean;
+      driftedSources: string[];
+    };
+    expect(first).toMatchObject({ written: true, driftedSources: [] });
+    const unixWrapper = structuredClone(VALID_SOURCE) as {
+      payload: { nodes: { description: string }[] };
+    };
+    for (const node of unixWrapper.payload.nodes) {
+      node.description = `${node.description}\r\n  `;
+    }
+    const unixSource = join(dir, 'eol-b.json');
+    writeFileSync(unixSource, JSON.stringify(unixWrapper));
+    await runCli(['build', unixSource, '--out', out, '--json']);
+    const second = JSON.parse(logs[logs.length - 1] ?? '{}') as {
+      written: boolean;
+      driftedSources: string[];
+    };
+    expect(second.written).toBe(true);
+    expect(second.driftedSources).toEqual([]);
   });
 
   it('stores slug builds under a timestamped directory and detects drift across slug rebuilds', async () => {
@@ -613,6 +638,50 @@ describe('validate command full flow', () => {
     expect(report.findings[0]?.message).toContain('generator_version');
   });
 
+  it('reports an edited sidecar as VA-SIDECAR-SEAL-MISMATCH with exit 1', async () => {
+    const out = await freshBuild('resealed-sidecar.html');
+    const sidecar = JSON.parse(readFileSync(`${out}.va.json`, 'utf-8')) as {
+      created_at: string;
+    };
+    sidecar.created_at = '2020-01-01T00:00:00.000Z';
+    writeFileSync(`${out}.va.json`, JSON.stringify(sidecar));
+    await runCli(['validate', out, '--json']);
+    expect(process.exitCode).toBe(1);
+    const report = JSON.parse(logs[0] ?? '{}') as {
+      valid: boolean;
+      findings: { code: string; severity: string; message: string }[];
+    };
+    expect(report.findings.map((finding) => finding.code)).toEqual([
+      'VA-SIDECAR-SEAL-MISMATCH',
+    ]);
+    expect(report.findings[0]?.severity).toBe('error');
+    expect(report.findings[0]?.message).toContain(
+      'the sidecar changed after it was written',
+    );
+  });
+
+  it('accepts an unsealed legacy sidecar with a warning and exit 0', async () => {
+    const out = await freshBuild('unsealed-sidecar.html');
+    const sidecar = JSON.parse(
+      readFileSync(`${out}.va.json`, 'utf-8'),
+    ) as Record<string, unknown>;
+    delete sidecar.sidecar_seal;
+    writeFileSync(`${out}.va.json`, JSON.stringify(sidecar));
+    process.exitCode = undefined;
+    logs = [];
+    await runCli(['validate', out, '--json']);
+    expect(process.exitCode).toBeUndefined();
+    const report = JSON.parse(logs[0] ?? '{}') as {
+      valid: boolean;
+      findings: { code: string; severity: string }[];
+    };
+    expect(report.valid).toBe(true);
+    expect(report.findings.map((finding) => finding.code)).toEqual([
+      'VA-SIDECAR-UNSEALED',
+    ]);
+    expect(report.findings[0]?.severity).toBe('warning');
+  });
+
   it('reports output bytes replaced after the build as VA-SIDECAR-HASH-MISMATCH with exit 1', async () => {
     const out = await freshBuild('stale-pair.html');
     writeFileSync(out, '<html>not the built bytes</html>');
@@ -671,6 +740,154 @@ describe('validate command full flow', () => {
     await runCli(['validate', join(dir, 'absent.html')]);
     expect(process.exitCode).toBe(2);
     expect(errors.join('\n')).toContain('cannot read');
+  });
+});
+
+describe('evidence freshness flow', () => {
+  const workspaceRoot = process.cwd();
+  const dirs: string[] = [];
+
+  function citedReportSource(evidencePath: string): Record<string, unknown> {
+    return {
+      schema_version: 1,
+      artifact_type: 'report',
+      payload: {
+        title: 'Freshness Test Report',
+        summary: 'One finding backed by a workspace file that may drift.',
+        findings: [
+          {
+            id: 'cited-file',
+            title: 'Cited file finding',
+            severity: 'high',
+            status: 'confirmed',
+            confidence: 'high',
+            summary: 'The cited workspace file backs this finding.',
+            evidence: [
+              { kind: 'file', ref: evidencePath, path: evidencePath, line: 1 },
+            ],
+          },
+        ],
+        sections: [
+          {
+            id: 'method',
+            title: 'Method',
+            paragraphs: ['The finding was composed to exercise freshness.'],
+          },
+        ],
+      },
+    };
+  }
+
+  async function buildCitedReport(
+    fileContent: string,
+  ): Promise<{ out: string; evidencePath: string; relative: string }> {
+    const tmpRoot = join(workspaceRoot, 'tmp');
+    mkdirSync(tmpRoot, { recursive: true });
+    const dir = mkdtempSync(join(tmpRoot, 'va-freshness-'));
+    dirs.push(dir);
+    const evidencePath = join(dir, 'probe.txt');
+    writeFileSync(evidencePath, fileContent);
+    const relativePath = relative(workspaceRoot, evidencePath);
+    const sourcePath = join(dir, 'source.json');
+    writeFileSync(sourcePath, JSON.stringify(citedReportSource(relativePath)));
+    const out = join(dir, 'report.html');
+    await runCli(['build', sourcePath, '--out', out, '--json']);
+    expect(process.exitCode).toBeUndefined();
+    const summary = JSON.parse(logs[logs.length - 1] ?? '{}') as {
+      written: boolean;
+    };
+    expect(summary.written).toBe(true);
+    return { out, evidencePath, relative: relativePath };
+  }
+
+  type ValidateReport = {
+    valid: boolean;
+    evidenceFreshness: {
+      checked: number;
+      stale: number;
+      missing: number;
+    } | null;
+    findings: { code: string; severity: string; message: string }[];
+  };
+
+  async function validateFreshness(out: string): Promise<ValidateReport> {
+    process.exitCode = undefined;
+    logs = [];
+    await runCli(['validate', out, '--json', '--check-freshness']);
+    return JSON.parse(logs[0] ?? '{}') as ValidateReport;
+  }
+
+  afterAll(() => {
+    for (const dir of dirs.reverse()) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('records evidence fingerprints for the cited file and validates fresh', async () => {
+    const { out, relative } = await buildCitedReport('original\n');
+    const sidecar = JSON.parse(readFileSync(`${out}.va.json`, 'utf-8')) as {
+      evidence_fingerprints: Record<string, string>;
+      sidecar_seal: string;
+    };
+    expect(Object.keys(sidecar.evidence_fingerprints)).toEqual([relative]);
+    expect(sidecar.evidence_fingerprints[relative]).toMatch(/^[0-9a-f]{64}$/u);
+    const report = await validateFreshness(out);
+    expect(process.exitCode).toBeUndefined();
+    expect(report.valid).toBe(true);
+    expect(report.findings).toEqual([]);
+    expect(report.evidenceFreshness).toMatchObject({
+      checked: 1,
+      stale: 0,
+      missing: 0,
+    });
+  });
+
+  it('reports a changed cited file as VA-EVIDENCE-FRESHNESS-STALE with exit 0', async () => {
+    const { out, evidencePath, relative } =
+      await buildCitedReport('original\n');
+    writeFileSync(evidencePath, 'changed content\n');
+    const report = await validateFreshness(out);
+    expect(process.exitCode).toBeUndefined();
+    expect(report.valid).toBe(true);
+    expect(report.findings.map((finding) => finding.code)).toEqual([
+      'VA-EVIDENCE-FRESHNESS-STALE',
+    ]);
+    expect(report.findings[0]?.severity).toBe('warning');
+    expect(report.findings[0]?.message).toContain(relative);
+    expect(report.evidenceFreshness).toMatchObject({
+      checked: 1,
+      stale: 1,
+      missing: 0,
+    });
+  });
+
+  it('reports a deleted cited file as VA-EVIDENCE-FRESHNESS-MISSING with exit 0', async () => {
+    const { out, evidencePath } = await buildCitedReport('original\n');
+    unlinkSync(evidencePath);
+    const report = await validateFreshness(out);
+    expect(process.exitCode).toBeUndefined();
+    expect(report.valid).toBe(true);
+    expect(report.findings.map((finding) => finding.code)).toEqual([
+      'VA-EVIDENCE-FRESHNESS-MISSING',
+    ]);
+    expect(report.findings[0]?.message).toContain('no longer exists');
+    expect(report.evidenceFreshness).toMatchObject({
+      checked: 1,
+      stale: 0,
+      missing: 1,
+    });
+  });
+
+  it('prints a freshness summary line without --json', async () => {
+    const { out, evidencePath } = await buildCitedReport('original\n');
+    writeFileSync(evidencePath, 'changed content\n');
+    process.exitCode = undefined;
+    logs = [];
+    await runCli(['validate', out, '--check-freshness']);
+    expect(process.exitCode).toBeUndefined();
+    expect(logs.join('\n')).toContain(
+      'evidence freshness: 1 checked, 1 stale, 0 missing',
+    );
   });
 });
 

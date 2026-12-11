@@ -62,6 +62,7 @@ const CRITERION_REGISTRY: Record<string, WcagCriterion> = {
   '2.4.5': { title: 'Multiple Ways', level: 'AA' },
   '2.4.6': { title: 'Headings and Labels', level: 'AA' },
   '2.4.7': { title: 'Focus Visible', level: 'AA' },
+  '2.4.11': { title: 'Focus Not Obscured (Minimum)', level: 'AA' },
   '2.5.1': { title: 'Pointer Gestures', level: 'A' },
   '2.5.2': { title: 'Pointer Cancellation', level: 'A' },
   '2.5.3': { title: 'Label in Name', level: 'A' },
@@ -170,10 +171,21 @@ const EVIDENCE_SCHEMA: SchemaObject = {
     ref: { type: 'string', minLength: 1, maxLength: 500 },
     path: { type: 'string', minLength: 1, maxLength: 300 },
     line: { type: 'integer', minimum: 1 },
+    symbol: {
+      type: 'string',
+      pattern: '^[A-Za-z_][A-Za-z0-9_.]*$',
+      maxLength: 200,
+    },
     detail: { type: 'string', minLength: 1, maxLength: 1000 },
   },
   required: ['kind', 'ref'],
   additionalProperties: false,
+  allOf: [
+    {
+      if: { properties: { symbol: { type: 'string' } }, required: ['symbol'] },
+      then: { properties: { kind: { const: 'file' } } },
+    },
+  ],
 };
 
 const SEMANTICS_SCHEMA: SchemaObject = {

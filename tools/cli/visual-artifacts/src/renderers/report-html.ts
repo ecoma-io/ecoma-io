@@ -47,6 +47,7 @@ body { font-family: Noto Sans, system-ui, sans-serif; color: #0f172a; background
 .va-evidence code { font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
 .va-evidence-place { margin-left: 8px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; color: #64748b; }
 .va-evidence-detail { margin: 2px 0 0; font-size: 13px; color: #475569; }
+.va-cite-link { color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
 .va-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 .va-tags li { padding: 1px 8px; border-radius: 999px; background: #f1f5f9; font-size: 12px; color: #475569; }
 .va-empty { margin: 16px 0; font-size: 14px; color: #64748b; }
@@ -192,13 +193,24 @@ const RUNTIME_JS = `(function () {
     evidenceList.className = 'va-evidence';
     finding.evidence.forEach(function (evidence) {
       var item = document.createElement('li');
+      var isHttpRef = /^https?:\\/\\/\\S+$/i.test(evidence.ref);
       var ref = document.createElement('code');
-      ref.textContent = evidence.ref;
+      if (isHttpRef) {
+        var anchor = document.createElement('a');
+        anchor.className = 'va-cite-link';
+        anchor.href = evidence.ref;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.textContent = evidence.ref;
+        ref.appendChild(anchor);
+      } else {
+        ref.textContent = evidence.ref;
+      }
       item.appendChild(ref);
-      if (evidence.path !== undefined) {
+      if (evidence.path !== undefined || evidence.symbol !== undefined) {
         var place = document.createElement('span');
         place.className = 'va-evidence-place';
-        place.textContent = evidence.path + (evidence.line === undefined ? '' : ':' + evidence.line);
+        place.textContent = (evidence.path === undefined ? '' : evidence.path + (evidence.line === undefined ? '' : ':' + evidence.line)) + (evidence.symbol === undefined ? '' : '#' + evidence.symbol);
         item.appendChild(place);
       }
       if (evidence.detail !== undefined) {

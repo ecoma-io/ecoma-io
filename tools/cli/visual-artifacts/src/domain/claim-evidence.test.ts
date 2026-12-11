@@ -43,6 +43,7 @@ function probe(overrides: Partial<EvidenceProbe> = {}): EvidenceProbe {
     lineCount: (path: string) =>
       path === 'src/domain/sidecar.ts' ? 300 : undefined,
     commitExists: (ref: string) => ref === '5a3836e',
+    declaresSymbol: () => undefined,
     ...overrides,
   };
 }

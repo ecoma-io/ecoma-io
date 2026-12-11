@@ -48,6 +48,7 @@ body { font-family: Noto Sans, system-ui, sans-serif; color: #0f172a; background
 .va-cite-row { display: flex; gap: 8px; font-size: 12px; }
 .va-cite-key { flex: 0 0 96px; font-weight: 600; color: #475569; }
 .va-cite-value { font-family: DejaVu Sans Mono, ui-monospace, monospace; overflow-wrap: anywhere; }
+.va-cite-link { color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
 .va-claim-links { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .va-claim-target { padding: 1px 8px; border: 1px dashed #cbd5e1; border-radius: 999px; background: #ffffff; font: inherit; font-size: 12px; color: #334155; cursor: pointer; }
 .va-link-note { margin-left: 6px; font-size: 12px; color: #64748b; }
@@ -68,6 +69,25 @@ export const CLAIM_VIEW_RUNTIME = `function vaCreate(tag, className, text) {
   }
   if (text !== null && text !== undefined) {
     element.textContent = text;
+  }
+  return element;
+}
+function vaIsHttpRef(ref) {
+  return /^https?:\\/\\/\\S+$/i.test(ref);
+}
+function vaCitationLink(ref) {
+  var anchor = vaCreate('a', 'va-cite-link', ref);
+  anchor.href = ref;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  return anchor;
+}
+function vaRefValue(ref, className) {
+  var element = vaCreate('code', className);
+  if (vaIsHttpRef(ref)) {
+    element.appendChild(vaCitationLink(ref));
+  } else {
+    element.textContent = ref;
   }
   return element;
 }
@@ -122,7 +142,7 @@ function vaCiteCard(source, entry) {
   if (source.title) {
     rows.push(['title', source.title]);
   }
-  rows.push(['ref', source.ref]);
+  rows.push(['ref', source.ref, vaIsHttpRef(source.ref)]);
   var provenance = source.provenance || {};
   if (provenance.retrievedAt) {
     rows.push(['retrieved', provenance.retrievedAt]);
@@ -139,7 +159,7 @@ function vaCiteCard(source, entry) {
   rows.forEach(function (row) {
     var line = vaCreate('div', 'va-cite-row');
     line.appendChild(vaCreate('span', 'va-cite-key', row[0]));
-    line.appendChild(vaCreate('code', 'va-cite-value', row[1]));
+    line.appendChild(vaRefValue(row[1], 'va-cite-value'));
     card.appendChild(line);
   });
   return card;
@@ -149,7 +169,7 @@ function vaEvidenceList(evidence, sourcesById) {
   evidence.forEach(function (entry, index) {
     var item = vaCreate('li', 'va-evidence-item');
     item.appendChild(vaCreate('span', 'va-evidence-kind', entry.kind));
-    item.appendChild(vaCreate('code', 'va-evidence-ref', entry.ref));
+    item.appendChild(vaRefValue(entry.ref, 'va-evidence-ref'));
     if (entry.path) {
       item.appendChild(vaCreate('span', 'va-evidence-place', entry.line === undefined ? entry.path : entry.path + ':' + entry.line));
     }
@@ -295,7 +315,13 @@ function vaSourceList(sources) {
     if (source.title) {
       card.appendChild(vaCreate('p', 'va-source-title', source.title));
     }
-    card.appendChild(vaCreate('p', 'va-source-ref', source.ref));
+    var refElement = vaCreate('p', 'va-source-ref');
+    if (vaIsHttpRef(source.ref)) {
+      refElement.appendChild(vaCitationLink(source.ref));
+    } else {
+      refElement.textContent = source.ref;
+    }
+    card.appendChild(refElement);
     var provenance = source.provenance || {};
     var meta = [];
     if (provenance.retrievedAt) {

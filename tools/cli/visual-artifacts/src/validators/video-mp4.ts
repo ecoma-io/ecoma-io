@@ -163,6 +163,87 @@ function unprobeable(reason: string): Finding[] {
   return [finding(`video output could not be probed with ffprobe (${reason})`)];
 }
 
+export function runFfprobe(argv: readonly string[], file: string): unknown {
+  const ffprobeBin = staticFfprobePath();
+  if (ffprobeBin === undefined) {
+    throw new ArtifactError(
+      'ffprobe-static did not resolve; run pnpm install so the video validator can probe mp4 outputs',
+    );
+  }
+  const probe = spawnSync(ffprobeBin, [...argv, file], {
+    timeout: VIDEO_FFPROBE_TIMEOUT_MS,
+    maxBuffer: VIDEO_FFPROBE_MAX_BUFFER_BYTES,
+    env: allowlistedEnv(),
+    encoding: 'utf8',
+  });
+  if (probe.error !== undefined) {
+    throw new ArtifactError(
+      `cannot run ffprobe to validate the video output: ${errorMessage(probe.error)}`,
+    );
+  }
+  if (probe.status !== 0) {
+    const stderr = probe.stderr.trim();
+    throw new ArtifactError(
+      probe.signal !== null
+        ? `ffprobe timed out after ${VIDEO_FFPROBE_TIMEOUT_MS} ms`
+        : stderr === ''
+          ? `ffprobe exited with code ${probe.status ?? 'null'}`
+          : `ffprobe exited with code ${probe.status}: ${truncated(stderr)}`,
+    );
+  }
+  try {
+    return JSON.parse(probe.stdout);
+  } catch {
+    throw new ArtifactError('ffprobe did not output valid JSON');
+  }
+}
+
+export const VIDEO_PACKET_COUNT_TOLERANCE = 2;
+
+export function packetCountOf(value: unknown): number | undefined {
+  if (!isPlainObject(value) || !Array.isArray(value.streams)) {
+    return undefined;
+  }
+  for (const stream of value.streams) {
+    if (!isPlainObject(stream) || stream.codec_type !== 'video') {
+      continue;
+    }
+    const count: unknown = stream.nb_read_packets;
+    const parsed =
+      typeof count === 'number'
+        ? count
+        : typeof count === 'string'
+          ? Number.parseInt(count, 10)
+          : Number.NaN;
+    return Number.isInteger(parsed) && parsed >= 0 ? parsed : undefined;
+  }
+  return undefined;
+}
+
+export function packetCountFindings(
+  count: number | undefined,
+  expected: { fps: number; duration_s: number },
+): Finding[] {
+  if (count === undefined) {
+    return [finding('video packet count could not be read from the mp4')];
+  }
+  if (count === 0) {
+    return [finding('video output carries no video packets')];
+  }
+  const expectedPackets = Math.round(expected.duration_s * expected.fps);
+  if (
+    Math.abs(count - expectedPackets) >
+    Math.max(VIDEO_PACKET_COUNT_TOLERANCE, Math.round(expectedPackets * 0.02))
+  ) {
+    return [
+      finding(
+        `video carries ${count} video packets but the render target is ${expectedPackets} (${expected.duration_s}s at ${expected.fps}fps)`,
+      ),
+    ];
+  }
+  return [];
+}
+
 export const videoMp4OutputValidator: OutputValidator = {
   formatId: 'mp4',
   validate(output: RenderedOutput, _expectedMetadata): Finding[] {
@@ -178,52 +259,43 @@ export const videoMp4OutputValidator: OutputValidator = {
     const probeFile = join(tempDir, 'artifact.mp4');
     try {
       writeFileSync(probeFile, output.bytes);
-      const ffprobeBin = staticFfprobePath();
-      if (ffprobeBin === undefined) {
-        throw new ArtifactError(
-          'ffprobe-static did not resolve; run pnpm install so the video validator can probe mp4 outputs',
-        );
-      }
-      const probe = spawnSync(
-        ffprobeBin,
-        [
-          '-v',
-          'error',
-          '-print_format',
-          'json',
-          '-show_format',
-          '-show_streams',
-          probeFile,
-        ],
-        {
-          timeout: VIDEO_FFPROBE_TIMEOUT_MS,
-          maxBuffer: VIDEO_FFPROBE_MAX_BUFFER_BYTES,
-          env: allowlistedEnv(),
-          encoding: 'utf8',
-        },
-      );
-      if (probe.error !== undefined) {
-        throw new ArtifactError(
-          `cannot run ffprobe to validate the video output: ${errorMessage(probe.error)}`,
-        );
-      }
-      if (probe.status !== 0) {
-        const stderr = probe.stderr.trim();
-        return unprobeable(
-          probe.signal !== null
-            ? `command timed out after ${VIDEO_FFPROBE_TIMEOUT_MS} ms`
-            : stderr === ''
-              ? `exit code ${probe.status ?? 'null'}`
-              : `exit code ${probe.status}: ${truncated(stderr)}`,
-        );
-      }
       let parsed: unknown;
+      let packetCount: number | undefined;
       try {
-        parsed = JSON.parse(probe.stdout);
-      } catch {
-        return unprobeable('ffprobe did not output valid JSON');
+        parsed = runFfprobe(
+          [
+            '-v',
+            'error',
+            '-print_format',
+            'json',
+            '-show_format',
+            '-show_streams',
+          ],
+          probeFile,
+        );
+        packetCount = packetCountOf(
+          runFfprobe(
+            [
+              '-v',
+              'error',
+              '-select_streams',
+              'v:0',
+              '-count_packets',
+              '-print_format',
+              'json',
+              '-show_entries',
+              'stream=codec_type,nb_read_packets',
+            ],
+            probeFile,
+          ),
+        );
+      } catch (error) {
+        return unprobeable(errorMessage(error));
       }
-      return probeFindings(parseProbe(parsed), expected);
+      return [
+        ...probeFindings(parseProbe(parsed), expected),
+        ...packetCountFindings(packetCount, expected),
+      ];
     } finally {
       releaseTempDir(tempDir);
     }

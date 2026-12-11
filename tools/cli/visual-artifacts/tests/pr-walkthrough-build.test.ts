@@ -282,6 +282,8 @@ describe('pr-walkthrough deterministic rebuild', () => {
     ) as Record<string, unknown>;
     delete firstSidecar.output;
     delete secondSidecar.output;
+    delete firstSidecar.sidecar_seal;
+    delete secondSidecar.sidecar_seal;
     expect(secondSidecar).toEqual(firstSidecar);
   });
 });

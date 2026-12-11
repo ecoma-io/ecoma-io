@@ -486,7 +486,7 @@ describe('visual-artifacts CLI end to end', () => {
         }),
       ]),
     );
-    expect(report.types).toHaveLength(25);
+    expect(report.types).toHaveLength(26);
     expect(report.formats).toEqual(['html', 'mp4']);
     expect(report.rendererPairs).toEqual(
       expect.arrayContaining([
@@ -496,7 +496,7 @@ describe('visual-artifacts CLI end to end', () => {
         { typeId: 'video', formatId: 'mp4' },
       ]),
     );
-    expect(report.rendererPairs).toHaveLength(25);
+    expect(report.rendererPairs).toHaveLength(26);
   });
 
   it('prints usage for --help on a subcommand', () => {
@@ -510,7 +510,9 @@ describe('visual-artifacts CLI end to end', () => {
     const result = runCli(['nope']);
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('Unknown command: nope');
-    expect(result.stderr).toContain('build, inspect, list, validate');
+    expect(result.stderr).toContain(
+      'build, inspect, list, narrate, transcribe, validate',
+    );
   });
 
   it('prints usage to stderr and exits 2 when invoked with no arguments', () => {

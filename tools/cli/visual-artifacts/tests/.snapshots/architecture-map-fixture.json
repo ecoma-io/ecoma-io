@@ -1,6 +1,6 @@
 {
   "case": "architecture-map-fixture",
-  "artifact": "/tmp/va-regen-CvB0PL/architecture-map.html",
+  "artifact": "/tmp/va-b5-goldens/architecture-map.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 34079,
-    "sha256": "24466e5b266250c4a3d177e5b4c2d7139e5eadaa282ebd9c783a9577e8481455",
+    "bytes": 34056,
+    "sha256": "0cd505b9a3b7560b12c4ac7ad219c9c99f31a0c4f89537354b6defea93d8b3fe",
     "width": 1440,
     "height": 900
   },

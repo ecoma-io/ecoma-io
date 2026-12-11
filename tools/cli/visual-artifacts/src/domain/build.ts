@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { artifactTitleOf, parseArtifactModel } from './artifact-model';
 import { readSidecarFile } from './artifact-files';
+import { collectFileEvidencePaths } from './evidence';
 import {
   lookupArtifactType,
   lookupRenderer,
@@ -180,12 +184,23 @@ export async function build(options: BuildOptions): Promise<BuildSummary> {
       driftedSources,
     };
   }
+  const evidenceFingerprints: Record<string, string> = {};
+  for (const evidencePath of collectFileEvidencePaths(model.payload)) {
+    try {
+      evidenceFingerprints[evidencePath] = sha256Hex(
+        readFileSync(join(context.workspaceRoot, evidencePath)),
+      );
+    } catch {
+      /* Empty */
+    }
+  }
   const sidecar = buildSidecar({
     metadata: expectedMetadata,
     createdAtIso,
     outputPath,
     outputSha256: sha256Hex(rendered.bytes),
     sourceFingerprints,
+    evidenceFingerprints,
     sources: [
       { source_type: adapterOutput.provenance.sourceType, ref: sourceRef },
     ],

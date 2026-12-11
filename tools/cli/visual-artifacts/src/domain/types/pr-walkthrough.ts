@@ -1,9 +1,11 @@
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 
 import type { SchemaObject } from 'ajv/dist/types';
+
+import { gitEnv } from '@workspace/process';
 
 import {
   WALK_EVIDENCE_ARTIFACT,
@@ -1319,9 +1321,19 @@ export function parseInterpretationFile(value: unknown): InterpretationFile {
 
 const PROBE_SIZE_LIMIT_BYTES = 5 * 1024 * 1024;
 
+export interface WalkthroughProbeOptions {
+  readonly spawnGit?: (
+    command: string,
+    args: readonly string[],
+    options: { cwd: string; env: NodeJS.ProcessEnv },
+  ) => Pick<SpawnSyncReturns<string>, 'status' | 'error'>;
+}
+
 export function createWalkthroughProbe(
   workspaceRoot: string,
+  options: WalkthroughProbeOptions = {},
 ): WalkthroughProbe {
+  const spawnGit = options.spawnGit ?? spawnSync;
   const root = resolve(workspaceRoot);
   let realRoot = root;
   try {
@@ -1350,11 +1362,9 @@ export function createWalkthroughProbe(
     return real;
   };
   const gitProbe = (args: readonly string[]): boolean | 'unknown' => {
-    const result = spawnSync('git', [...args], {
+    const result = spawnGit('git', [...args], {
       cwd: root,
-      env: Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')),
-      ),
+      env: gitEnv(),
     });
     if (result.error !== undefined) {
       return 'unknown';
@@ -1612,6 +1622,15 @@ function checkEvidenceRef(
         ),
       ];
     }
+    if (!index.commitByOid.has(evidence.oid)) {
+      return [
+        errorFinding(
+          WALK_EVIDENCE_COMMIT,
+          path,
+          `evidence commit ${evidence.oid} exists in the repository but is not part of the walkthrough range`,
+        ),
+      ];
+    }
     return [];
   }
   if (evidence.kind === 'diff_hunk') {
@@ -1654,6 +1673,15 @@ function checkGhEvidence(
   index: WalkFactIndex,
 ): Finding[] {
   if (!index.ghCollected) {
+    if (evidence.resource !== 'pr') {
+      return [
+        errorFinding(
+          WALK_EVIDENCE_GH,
+          path,
+          `gh facts were not collected; gh ${evidence.resource} "${evidence.id}" cannot be resolved and must not be cited`,
+        ),
+      ];
+    }
     return [
       warningFinding(
         WALK_EVIDENCE_GH,
@@ -1776,20 +1804,21 @@ function checkNarrativeQuote(
     return undefined;
   }
   const path = `interpretation/narrative/${index}/quote`;
-  const source = row.commit_oids
+  const commitTexts = row.commit_oids
     .map((oid) => facts.commitByOid.get(oid))
     .filter((commit) => commit !== undefined)
     .map(
       (commit) =>
         commit.subject +
         (commit.body_excerpt === undefined ? '' : `\n${commit.body_excerpt}`),
-    )
-    .join('\n');
-  if (source === '' || !source.includes(row.quote)) {
+    );
+  const quote = row.quote;
+  const matches = commitTexts.some((text) => text.includes(quote));
+  if (!matches) {
     return errorFinding(
       WALK_QUOTE_MISMATCH,
       path,
-      'quote is not a verbatim substring of the cited commit text stored in the facts',
+      'quote is not a verbatim substring of one cited commit subject or its embedded body excerpt',
     );
   }
   return undefined;

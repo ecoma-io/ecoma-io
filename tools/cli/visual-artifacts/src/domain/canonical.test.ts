@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { canonicalize, fingerprint, serializeEmbeddedJson } from './canonical';
+import {
+  canonicalize,
+  fingerprint,
+  normalizeSourceText,
+  serializeEmbeddedJson,
+} from './canonical';
 
 describe('canonicalize', () => {
   it('sorts object keys recursively without whitespace', () => {
@@ -31,6 +36,25 @@ describe('fingerprint', () => {
 
   it('differs for different values', () => {
     expect(fingerprint({ a: 1 })).not.toBe(fingerprint({ a: 2 }));
+  });
+
+  it('is stable across checkout platforms via CRLF, BOM and trailing-space normalization', () => {
+    const windows = { title: 'Map\r\n', note: 'line one  \r\n\r\nline two' };
+    const unix = { title: 'Map\n', note: 'line one\n\nline two' };
+    const bomPrefix = {
+      title: `\uFEFFMap`,
+      note: String.fromCharCode(0xfeff) + 'line one\n\nline two',
+    };
+    expect(fingerprint(windows)).toBe(fingerprint(unix));
+    expect(fingerprint(bomPrefix)).toBe(fingerprint(unix));
+  });
+});
+
+describe('normalizeSourceText', () => {
+  it('strips a BOM, normalizes line endings and trims trailing whitespace', () => {
+    const windows = '\uFEFFTitle\r\nline one  \r\n\r\n\r\nline two\t';
+    expect(normalizeSourceText(windows)).toBe('Title\nline one\n\nline two');
+    expect(normalizeSourceText('plain')).toBe('plain');
   });
 });
 

@@ -22,6 +22,7 @@ import {
   runVideoEngine,
 } from '../video-process';
 import {
+  envFlag,
   envTimeoutMs,
   hyperframesProcessEnv,
   hyperframesSpawnArgv,
@@ -36,13 +37,18 @@ import {
 
 export const VIDEO_RENDER_TIMEOUT_MS = 300_000;
 
-export function renderArgs(fps: number, outputPath: string): string[] {
+export function renderArgs(
+  fps: number,
+  outputPath: string,
+  docker: boolean,
+): string[] {
   return [
     'render',
     '--fps',
     String(fps),
     '--no-best-effort',
     '--no-browser-gpu',
+    ...(docker ? ['--docker'] : []),
     '-o',
     outputPath,
   ];
@@ -127,7 +133,9 @@ async function renderFromProject(
     VIDEO_RENDER_TIMEOUT_MS,
   );
   const result = await runEngine(
-    hyperframesSpawnArgv(renderArgs(descriptor.fps, outputPath)),
+    hyperframesSpawnArgv(
+      renderArgs(descriptor.fps, outputPath, envFlag('VA_VIDEO_DOCKER')),
+    ),
     projectDir,
     renderTimeoutMs,
     VIDEO_RENDER_MAX_BUFFER_BYTES,

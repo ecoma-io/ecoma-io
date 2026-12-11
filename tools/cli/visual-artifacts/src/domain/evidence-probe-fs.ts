@@ -3,6 +3,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 
 import type { EvidenceProbe } from './report-evidence';
+import { contentDeclaresSymbol } from './symbol-declaration';
 
 const LINE_COUNT_SIZE_LIMIT_BYTES = 5 * 1024 * 1024;
 
@@ -93,6 +94,19 @@ export function createEvidenceProbe(
       } catch {
         return undefined;
       }
+    },
+    declaresSymbol(relativePath: string, symbol: string): boolean | undefined {
+      const absolute = resolveInside(relativePath);
+      if (absolute === undefined) {
+        return undefined;
+      }
+      let content: string;
+      try {
+        content = readFileSync(absolute, 'utf8');
+      } catch {
+        return undefined;
+      }
+      return contentDeclaresSymbol(content, absolute, symbol);
     },
     commitExists(ref: string): boolean | 'unknown' {
       const result = spawnGit('git', ['cat-file', '-e', `${ref}^{commit}`], {

@@ -13,6 +13,7 @@ function probe(overrides: Partial<EvidenceProbe> = {}): EvidenceProbe {
     fileExists: () => true,
     lineCount: () => 100,
     commitExists: () => true,
+    declaresSymbol: () => undefined,
     ...overrides,
   };
 }

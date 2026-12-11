@@ -16,6 +16,7 @@ export type SourceRef =
       prNumber?: number;
     }
   | { kind: 'video-storyboard'; path: string }
+  | { kind: 'knowledge-graph'; path: string }
   | { kind: 'ui-component'; component?: string };
 
 export interface AdapterContext {
@@ -55,7 +56,9 @@ export interface SidecarMetadata extends EmbeddedMetadata {
   created_at: string;
   output: string;
   output_sha256: string;
+  sidecar_seal?: string;
   source_fingerprints: Record<string, string>;
+  evidence_fingerprints?: Record<string, string>;
   sources: { source_type: string; ref: Record<string, unknown> }[];
   formats: SidecarFormatSummary[];
   render?: VideoRenderBlock;

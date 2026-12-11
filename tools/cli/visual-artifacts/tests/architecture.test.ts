@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const SRC_ROOT = import.meta.dirname;
+const SRC_ROOT = resolve(import.meta.dirname, '../src');
 
 interface Layer {
   readonly name: string;

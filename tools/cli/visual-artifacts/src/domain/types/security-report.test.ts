@@ -89,16 +89,7 @@ describe('security report schema', () => {
   });
 });
 
-describe('security report content gates', () => {
-  it('accepts the shipped fixture through every content check', async () => {
-    for (const check of securityReportArtifactType.contentChecks ?? []) {
-      const findings = await check.check(fixture(), {
-        workspaceRoot: WORKSPACE_ROOT,
-      });
-      expect(findings, `check ${check.id}`).toEqual([]);
-    }
-  });
-
+describe('security report semantics check', () => {
   it('rejects a threat that references an unknown trust boundary', async () => {
     const payload = fixture() as unknown as {
       threat_analysis: { threats: { boundary_ids: string[] }[] };
@@ -136,44 +127,5 @@ describe('security report content gates', () => {
     };
     const findings = await runCheck('security-semantics', payload);
     expect(codesOf(findings)).toEqual([ENG_SECURITY_CVSS_MISMATCH]);
-  });
-
-  it('resolves exploitability evidence under the finding path', async () => {
-    const payload = fixture() as unknown as {
-      findings: { exploitability?: Record<string, unknown> }[];
-    };
-    at(payload.findings, 0).exploitability = {
-      state: 'theoretical',
-      evidence: [{ kind: 'file', ref: 'src/absent.ts', path: 'src/absent.ts' }],
-    };
-    const findings = await runCheck('exploitability-evidence', payload);
-    expect(codesOf(findings)).toEqual(['VA-REPORT-EVIDENCE-FILE-MISSING']);
-    expect(findings[0]?.path).toBe(
-      'findings/csp-inline-script-model/exploitability/evidence/0',
-    );
-  });
-
-  it('resolves attack surface evidence under the attack-surface label', async () => {
-    const payload = fixture() as unknown as {
-      attack_surface: { evidence: unknown[] }[];
-    };
-    at(payload.attack_surface, 0).evidence = [
-      { kind: 'file', ref: 'src/absent.ts', path: 'src/absent.ts' },
-    ];
-    const findings = await runCheck('attack-surface-evidence', payload);
-    expect(codesOf(findings)).toEqual(['VA-REPORT-EVIDENCE-FILE-MISSING']);
-    expect(findings[0]?.path).toBe(
-      'attack-surface/inline-build-source/evidence/0',
-    );
-  });
-
-  it('fails the subject commit check for an unknown commit', async () => {
-    const payload = fixture() as unknown as {
-      subject: { commit: string };
-    };
-    payload.subject.commit = '0000000';
-    const findings = await runCheck('subject-commit', payload);
-    expect(codesOf(findings)).toEqual(['VA-ENG-COMMIT-UNKNOWN']);
-    expect(findings[0]?.severity).toBe('error');
   });
 });

@@ -118,8 +118,8 @@ function markerDefs(sceneId: string): string {
   const emphasisId = `va-arrow-emphasis-${sceneId}`;
   return [
     '<defs>',
-    `<marker id="${escapeHtmlAttr(arrowId)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path></marker>`,
-    `<marker id="${escapeHtmlAttr(emphasisId)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"></path></marker>`,
+    `<marker id="${escapeHtmlAttr(arrowId)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--va-muted)"></path></marker>`,
+    `<marker id="${escapeHtmlAttr(emphasisId)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--va-accent)"></path></marker>`,
     '</defs>',
   ].join('');
 }
@@ -190,8 +190,10 @@ function renderNodes(nodes: readonly SceneNode[]): string {
     .map((node) => {
       const ariaLabel = `${node.label}, ${node.kind}`;
       const lines = [
-        `<g class="va-node" tabindex="0" role="button" aria-label="${escapeHtmlAttr(ariaLabel)}" ${nodeDataAttributes(node)}>`,
+        `<g class="va-node" tabindex="0" role="button" aria-label="${escapeHtmlAttr(ariaLabel)}" aria-expanded="false" aria-controls="va-drawer" ${nodeDataAttributes(node)}>`,
         `<rect x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" fill="${escapeHtmlAttr(nodeFillFor(node.kind))}" rx="8"></rect>`,
+        `<rect class="va-node-ring" x="${node.x - 3}" y="${node.y - 3}" width="${node.width + 6}" height="${node.height + 6}" rx="10"></rect>`,
+        `<rect class="va-node-ring-outer" x="${node.x - 5.5}" y="${node.y - 5.5}" width="${node.width + 11}" height="${node.height + 11}" rx="12"></rect>`,
       ];
       const labelY =
         node.y + node.height / 2 + (node.sublabel === undefined ? 4 : -4);

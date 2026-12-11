@@ -16,7 +16,10 @@ import {
 export const branchingScenarioHtmlRenderer: Renderer = {
   typeId: 'branching-scenario',
   formatId: 'html',
-  render(payload: unknown, context: RenderContext): Promise<RenderedOutput> {
+  async render(
+    payload: unknown,
+    context: RenderContext,
+  ): Promise<RenderedOutput> {
     try {
       const scenario = parseBranchingScenarioPayload(payload);
       const config: LearningShellConfig = {
@@ -27,12 +30,16 @@ export const branchingScenarioHtmlRenderer: Renderer = {
         masteryPercentage: scenario.assessment?.masteryPercentage,
         maxScore: scenarioMaxScore(scenario),
       };
-      const document = serializeLearningDocument(scenario, context, config);
-      return Promise.resolve({
+      const document = await serializeLearningDocument(
+        scenario,
+        context,
+        config,
+      );
+      return {
         formatId: 'html',
         bytes: new TextEncoder().encode(document),
         sidecarPatch: {},
-      });
+      };
     } catch (error) {
       if (error instanceof ArtifactError) {
         throw error;

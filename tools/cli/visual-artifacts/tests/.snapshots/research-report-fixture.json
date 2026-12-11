@@ -1,6 +1,6 @@
 {
   "case": "research-report-fixture",
-  "artifact": "/tmp/va-regen-CvB0PL/research-report.html",
+  "artifact": "/tmp/va-golden-research/research-report.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 68062,
-    "sha256": "e544605f30bb3aec0bf387fc675298dc46ff4f431d2aceb004e0906e5b9e0a24",
+    "bytes": 68124,
+    "sha256": "45f8f1b329637f79aa27a66fee8384ba059023000796e67656241c3d6a3b5de7",
     "width": 1440,
     "height": 900
   },

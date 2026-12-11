@@ -1,6 +1,6 @@
 ---
 name: visual-artifacts
-description: 'Build, validate and inspect Ecoma workspace visual artifacts through the visual-artifacts CLI: codebase maps, evidence-backed reports, security/audit/dependency/quality engineering reports, research and investigation reports, architecture, context, domain-model, flow and timeline maps, lessons, books, scenarios and quizzes, UI catalogs, feature designs, prototypes, accessibility reviews, design-token catalogs, hyperframes and storyboard videos, PR walkthroughs. USE WHEN creating or regenerating any workspace visual artifact, authoring a storyboard JSON document, generating a token or UI component catalog, rendering a hyperframes project or storyboard document to video, walking through the changes of a commit range or pull request, validating or inspecting a built artifact, or when the user asks for a visual artifact. EXAMPLES: build a codebase map, a security report, a C4 architecture map or a lesson; validate this map.html; render a hyperframes project or storyboard document to mp4.'
+description: 'Build, validate and inspect Ecoma workspace visual artifacts through the visual-artifacts CLI: codebase maps, evidence-backed reports, security/audit/dependency/quality engineering reports, research and investigation reports, architecture, context, domain-model, flow and timeline maps, knowledge graphs, lessons, books, scenarios and quizzes, UI catalogs, feature designs, prototypes, accessibility reviews, design-token catalogs, hyperframes and storyboard videos, PR walkthroughs. USE WHEN creating or regenerating any workspace visual artifact, authoring a storyboard JSON document, generating a token or UI component catalog, rendering a hyperframes project or storyboard document to video, walking through the changes of a commit range or pull request, validating or inspecting a built artifact, or when the user asks for a visual artifact. EXAMPLES: build a codebase map, a security report, a C4 architecture map or a lesson; validate this map.html; render a hyperframes project or storyboard document to mp4.'
 ---
 
 # Visual artifacts lifecycle via the CLI
@@ -36,11 +36,11 @@ pnpm exec tsx tools/cli/visual-artifacts/index.ts <command> [args]
   `architecture-assessment`, `architecture-map`, `audit-report`,
   `branching-scenario`, `code-quality-report`, `codebase-map`, `context-map`,
   `dependency-audit`, `design-tokens`, `domain-model`, `feature-design`,
-  `flow-map`, `interactive-book`, `investigation-report`, `lesson`,
-  `pr-walkthrough`, `quiz`, `report`, `research-report`, `security-report`,
-  `timeline`, `ui-catalog`, `ui-prototype`, `video`; formats `html` and
-  `mp4`; one `(type, html)` pair per html type plus `(video, mp4)`; 12
-  source types).
+  `flow-map`, `interactive-book`, `investigation-report`, `knowledge-map`,
+  `lesson`, `pr-walkthrough`, `quiz`, `report`, `research-report`,
+  `security-report`, `timeline`, `ui-catalog`, `ui-prototype`, `video`;
+  formats `html` and `mp4`; one `(type, html)` pair per html type plus
+  `(video, mp4)`; 13 source types).
 
 ## Step 2 — Choose the artifact type
 
@@ -75,9 +75,12 @@ For a `report`, the artifact records verified findings rather than a picture:
 
 - Collect evidence BEFORE writing a finding: run the command, read the file,
   or inspect the artifact. Every finding needs at least one evidence entry.
-- Choose the evidence kind honestly: `file` (with `path`, optional `line`),
-  `commit` (hex sha), `command`, `url` (http/https), `artifact`, or
-  `observation` (something you cannot reproduce).
+- Choose the evidence kind honestly: `file` (with `path`, optional `line`,
+  optional `symbol` naming a declaration in that file — class, function,
+  interface, `Owner.member` for a method; the build verifies the symbol is
+  actually declared and errors when it is not), `commit` (hex sha), `command`,
+  `url` (http/https), `artifact`, or `observation` (something you cannot
+  reproduce).
 - `status` is `confirmed` when reproduced, `disputed` when contradicted,
   `open` when unresolved, `resolved` only with a `resolution` explaining what
   changed. `confidence` states how strongly the evidence supports the finding.
@@ -133,7 +136,8 @@ Universal gates (enforced at build; an error finding aborts it):
 - `subject.commit` must exist in the repository — pin the head sha you
   reviewed.
 - Every evidence entry is probed: `file` paths must exist inside the
-  workspace, `commit` refs must exist.
+  workspace, a cited `line` must be in range and a cited `symbol` must be
+  declared in the file, `commit` refs must exist.
 - Reference ids must match the format of the system they cite (CWE, OWASP
   Top 10, ASVS, CVE, GHSA, rule-id, SPDX, http(s) URLs).
 - Finding ids are kebab-case and unique per payload.
@@ -261,6 +265,23 @@ For a `domain-model`, draw invariants, not tables:
   Relationship kinds are closed (`associates`, `references`, `emits`,
   `handles`, `implements`, `uses`); `emits` renders as an async edge.
 
+For a `knowledge-map`, draw the knowledge engine's own graph, not a summary:
+
+- Prefer the `knowledge-graph` source adapter (Step 3) over an inline payload:
+  it loads `know/artifacts/**/*.yaml`, validates every artifact through
+  `knowledge-model`, resolves relations across files and gates cited source
+  symbols at build time. Hand-author an inline payload only for a slice (one
+  context, one neighborhood around an artifact) or a draft graph that does
+  not exist in `know/` yet.
+- Node ids are semantic ids (`context:kind:name`), `kind` is one of the 21
+  knowledge artifact kinds and `status` is the artifact's real lifecycle
+  status. Contexts render as boundaries; edges carry the relation type as
+  their label.
+- Every `sources` entry claims `path` plus a `symbol` that must be declared
+  in that file — the build errors when the symbol is not declared, so a
+  knowledge-map doubles as a source-binding check for the knowledge engine.
+  Artifacts with no `sourceMappings` render without a source row.
+
 For a `flow-map` (ordered code or data flow), sequence beats topology:
 
 - `subject` is `code` or `data`; participants are `actor`, `service`,
@@ -312,8 +333,21 @@ prose is a lesson. Authoring honesty:
 - Quiz questions must be answerable from the artifact itself (or from what
   the artifact explicitly cites). Multi-answer questions score only with the
   exact correct option set.
-- `diagram` is reserved and rejected at parse time; author `prose`, `code` or
-  `walkthrough` blocks instead.
+- A `diagram` block embeds a small node-and-edge scene (`title`, `nodes`,
+  `edges`, optional `boundaries`, optional block `caption`) laid out at build
+  time and pannable/zoomable in the browser. Every node, edge label and
+  boundary must be grounded the same way as codebase-map nodes: name
+  relationships you verified, never invented. Use an edge `variant` only when
+  the source supports the meaning (`emphasis` for the primary flow, `async`
+  for non-blocking links, `control` for configuration/ownership). Boundaries
+  group nodes; a node belongs to at most one boundary.
+- A `sequence` block embeds a lifeline exchange (`title`, `participants`
+  (2–12), `messages` (1–80, ordered top to bottom), optional block
+  `caption`). Every message must describe an exchange you verified for that
+  command or protocol — never invent steps to fill a flow. Message variants:
+  `sync` (solid arrow), `async` (open arrow), `return` (dashed). Activation
+  bars are derived (from each participant's first received message to its
+  last touch); do not read them as authored timing claims.
 - Every type requires at least one section (or chapter) with at least one
   block; section ids and interactive block ids are unique per artifact.
 - Progress is stored in `localStorage` under
@@ -402,9 +436,10 @@ project to author — the document is the raw payload passed to
   about 15 characters per second) starting at `offset_s`; a window that
   overruns its scene is clipped with a warning — lengthen the scene or
   shorten the text.
-- Narration is always supplied as audio files (no text-to-speech): mode
-  `audio-files`, 1–8 tracks, `volume` 0–3.98, fades at most 5 seconds, and a
-  track must fit inside its scene slot plus a 0.1s tolerance.
+- Narration is always supplied as audio files: mode `audio-files`, 1–8
+  tracks, `volume` 0–3.98, fades at most 5 seconds, and a track must fit
+  inside its scene slot plus a 0.1s tolerance. Generate those files with the
+  `narrate` command (see Step 6) and reference them from `tracks[].src`.
 - Nothing in the document may reference external http(s) URLs. Error findings
   abort the build before rendering — nothing is written.
 - `video` has no inline path either: the source-type gate rejects an inline
@@ -436,11 +471,15 @@ first, then interpret:
   `output_sha256`, plus `coverage_notes`/`not_reviewed`), `open_questions`,
   and optional `focus_requests` (paths to embed as hunks). The file must
   stay inside the workspace.
-- Honesty rules: `quote` must be a verbatim substring of the cited source —
-  paraphrase goes in `text`, never in `quote`. Every `fact_ref` names a fact
+- Honesty rules: `quote` must be a verbatim substring of ONE cited commit's
+  subject or of that commit's embedded `body_excerpt` — paraphrase goes in
+  `text`, never in `quote`, and text clipped out of a body by the fact caps
+  cannot be quoted. Every `fact_ref` names a fact
   the payload carries (`f:<path>` for a changed file, `c:<oid>` for a commit,
-  or a gh row id `rev-NNN`/`cmt-NNN`). Evidence must resolve: commit oids
-  exist in the range's repository, `file` evidence names a file present at
+  `r:<id>` for a collected gh review or comment row, or `k:<id>` for a
+  collected CI check). Evidence must resolve: commit oids
+  belong to the walkthrough range (any older repository commit is an error),
+  `file` evidence names a file present at
   the cited revision, and a cited line range intersects the embedded hunks
   for that file — one endpoint alone does not dodge the check: the missing
   endpoint is defaulted (start 1, or end = start) and the range is probed
@@ -450,7 +489,12 @@ first, then interpret:
   a `WALK_EVIDENCE_COMMAND` warning. `focus_requests` paths outside the change set are downgraded
   with a warning and dropped from focus — list only files that matter to the
   story. Findings need at least one resolvable evidence entry; `confidence`
-  states what the evidence actually supports.
+  states what the evidence actually supports. When git itself fails (broken
+  repository, missing binary), probes resolve to `unknown` and the evidence
+  checks degrade to warnings while the artifact still builds — do not read
+  a warning-bearing build as verified. Citing a gh review, comment or check
+  when gh facts were not collected (no `--pr`) is an error: fabricateable
+  ids are never warnings.
 - Build-time gates (error findings, exit 1, nothing written): unknown commit
   or missing file at a revision, line range outside the embedded hunks,
   quote not verbatim, unknown `fact_ref`, focus file not in the change set,
@@ -465,8 +509,7 @@ first, then interpret:
 - Inline sources are forbidden: the type requires the `git-pr` source
   adapter. An inline wrapper with `artifact_type: "pr-walkthrough"` is
   rejected with `VA-SOURCE-TYPE-DISALLOWED` at build time, and `validate`
-  re-checks the same rule against the sidecar — there is no path to publish
-  a hand-written payload for this type.
+  re-checks the same rule against the sidecar.
 
 ## Step 3 — Build
 
@@ -506,6 +549,12 @@ Pick the source type, then build:
   `collected: false` with the reason and the build still succeeds), then
   probes the interpretation file against the collected facts. Emits a
   `pr-walkthrough` payload; requires `--interpretation <file>` (see Step 2).
+- `knowledge-graph`: `<source>` is a directory of knowledge artifact yaml
+  files (the `know/artifacts/<context>/` layout). The adapter validates each
+  file against the knowledge-model schema and semantics, reports invalid
+  files, duplicate ids, dangling relations and an empty directory as error
+  findings, and emits a `knowledge-map` payload with nodes sorted by id and
+  edges sorted by endpoints.
 - `nx-architecture`: no `<source>` argument; the adapter reads the live Nx
   workspace graph and maps each root bucket (`apps`, `libs`, `tools`,
   `iac`/`infras`, `e2e`) to a software system with the projects as
@@ -531,6 +580,7 @@ pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type video-proj
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type nx-architecture --out architecture.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type context-inventory --out contexts.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type adr-log path/to/adr --out decisions.html
+pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type knowledge-graph know/artifacts --out knowledge.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type git-history --out history.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type package-graph packages.json --out packages.html
 pnpm exec tsx tools/cli/visual-artifacts/index.ts build --source-type ui-component --out catalog.html
@@ -586,6 +636,13 @@ validator registry: `.html` and `.mp4` both validate (mp4 is probed with
 ffprobe and compared against the sidecar `render` block); any other extension
 exits 2.
 
+`validate` is a self-consistency and hash-binding gate, not an authenticity
+gate: it proves the output and sidecar agree with each other and carry a
+registered artifact type, not that the payload facts were collected honestly.
+That guarantee comes from the build-time source adapters and content checks;
+hand-writing both files in agreement is outside what any post-hoc check can
+detect.
+
 ## Step 5 — Inspect
 
 To see what an artifact is without validating it:
@@ -598,6 +655,51 @@ It prints the embedded metadata plus the sidecar summary. For an `.mp4` the
 embedded metadata is always `null` (videos carry no embedded metadata); the
 sidecar summary is still complete and includes the `render` block (engine,
 engine version, format, fps, width, height, duration, composition id).
+
+## Step 6 — Narration authoring for video (optional)
+
+Two authoring commands wrap the hyperframes speech engines. They produce
+inputs for a storyboard build; they never write artifacts or sidecars
+themselves.
+
+Generate narration audio from a script:
+
+```bash
+pnpm exec tsx tools/cli/visual-artifacts/index.ts narrate "Welcome to the platform." --out narration/intro.wav --voice af_heart
+pnpm exec tsx tools/cli/visual-artifacts/index.ts narrate --text-file script.txt --out narration/body.wav --json
+```
+
+- `--voice` defaults to `af_heart`; run `pnpm exec hyperframes tts --list`
+  for the voice catalog. `--speed` is a positive multiplier. `--lang`
+  overrides the phonemizer language (auto-detected from the voice prefix).
+- The engine needs a python environment with `kokoro-onnx` installed — point
+  `HYPERFRAMES_PYTHON` at its interpreter, otherwise the engine fails with a
+  runtime error surfaced in the message. `VA_VIDEO_TTS_TIMEOUT_MS` bounds the
+  subprocess (default 300000 ms).
+- `--json` prints `{ ok, voice, speed, lang, durationSeconds, outputPath }`.
+
+Transcribe narration audio into word-level captions (use the word timings to
+author storyboard `captions` entries):
+
+```bash
+pnpm exec tsx tools/cli/visual-artifacts/index.ts transcribe narration/intro.wav
+pnpm exec tsx tools/cli/visual-artifacts/index.ts transcribe narration/intro.wav --to srt --output narration/intro.srt
+```
+
+- Options: `--engine` (`auto` | `parakeet` | `whisper` | `heygen`),
+  `--model`, `--language`. The transcript JSON is relayed verbatim on stdout;
+  the engine's exit code is propagated. `VA_VIDEO_TRANSCRIBE_TIMEOUT_MS`
+  bounds the subprocess (default 600000 ms).
+- The ASR runtime is provisioned by hyperframes
+  (`pnpm exec hyperframes models install parakeet`).
+
+## Cross-machine deterministic video renders
+
+A video render is byte-stable only on the machine that rendered it. Set
+`VA_VIDEO_DOCKER=1` to run the render inside the hyperframes docker image so
+two machines produce the same bytes for the same source project; it requires
+a running docker daemon and takes longer on first use while the image builds.
+Every other build/validate step stays the same.
 
 ## Exit codes and error handling
 
@@ -619,6 +721,12 @@ engine version, format, fps, width, height, duration, composition id).
   CSP — there is no runtime isolation; navigation exfiltration and mXSS are
   disclosed residual risks. Open them only in an isolated browser profile,
   never inside a session with access to credentials.
+- Citation links are the only allowed external references: the validator
+  accepts `href` solely on anchors carrying `target="_blank"` plus
+  `rel="noopener noreferrer"` with an `https?://` URL, and renderers emit
+  exactly that shape for `url`-kind evidence and sources. Scripts cannot
+  navigate or open windows — navigation happens only through those
+  reader-clicked citation anchors.
 - Dual-mode policy: static SSR markup is the default for every artifact; a
   browser-side runtime bundle exists only for `ui-prototype` and only in
   `mode: "live"`. Choose live only when the designed interaction cannot be

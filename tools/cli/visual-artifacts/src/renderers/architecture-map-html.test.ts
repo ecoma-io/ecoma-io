@@ -202,11 +202,13 @@ describe('architecture-map html renderer runtime', () => {
     const drawer = document.querySelector<HTMLElement>('aside.va-drawer');
     expect(drawer?.hidden).toBe(true);
     const node = document.querySelector('g.va-node');
+    expect(node?.getAttribute('aria-expanded')).toBe('false');
     node?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
     expect(drawer?.hidden).toBe(false);
     expect(document.querySelector('#va-drawer-title')?.textContent).toBe(
       'Consumer',
     );
+    expect(node?.getAttribute('aria-expanded')).toBe('true');
     expect(pageErrors).toEqual([]);
   });
 

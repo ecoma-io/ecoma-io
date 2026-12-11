@@ -32,6 +32,23 @@ function walkthrough(
   };
 }
 
+function sequence(
+  overrides: Partial<Extract<LessonBlock, { kind: 'sequence' }>> = {},
+): LessonBlock {
+  return {
+    kind: 'sequence',
+    sequence: {
+      title: 'Validate handshake',
+      participants: [
+        { id: 'cli', label: 'CLI' },
+        { id: 'validator', label: 'Validator' },
+      ],
+      messages: [{ from: 'cli', to: 'validator', label: 'ping' }],
+    },
+    ...overrides,
+  };
+}
+
 describe('lesson block parsing', () => {
   it('accepts a valid block list', () => {
     expect(parseLessonBlocks([prose(), walkthrough()], 'blocks')).toHaveLength(
@@ -66,15 +83,105 @@ describe('lesson block parsing', () => {
     ).toThrow(/blocks\/0 kind "callout" requires a "variant" field/u);
   });
 
-  it('rejects the reserved diagram kind with the deferral message', () => {
+  it('rejects a diagram block whose payload references an unknown node', () => {
     expect(() =>
       parseLessonBlocks(
-        [{ kind: 'diagram', diagram: {} } as LessonBlock],
+        [
+          {
+            kind: 'diagram',
+            diagram: {
+              title: 'Flow',
+              nodes: [{ id: 'ingest', label: 'Ingest' }],
+              edges: [{ from: 'ingest', to: 'store' }],
+            },
+          } as LessonBlock,
+        ],
         'blocks',
       ),
-    ).toThrow(
-      /kind "diagram" is reserved but deferred: the W4 diagram contract/u,
-    );
+    ).toThrow(/edges\/0\/to "store" does not match any node id/u);
+  });
+
+  it('accepts a diagram block with a valid payload', () => {
+    expect(
+      parseLessonBlocks(
+        [
+          {
+            kind: 'diagram',
+            caption: 'The publish path.',
+            diagram: {
+              title: 'Publish path',
+              nodes: [
+                { id: 'ingest', label: 'Ingest' },
+                { id: 'store', label: 'Store' },
+              ],
+              edges: [{ from: 'ingest', to: 'store', variant: 'emphasis' }],
+            },
+          } as LessonBlock,
+        ],
+        'blocks',
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('rejects a diagram block without a diagram payload', () => {
+    expect(() =>
+      parseLessonBlocks([{ kind: 'diagram' } as LessonBlock], 'blocks'),
+    ).toThrow(/blocks\/0 kind "diagram" requires a "diagram" field/u);
+  });
+
+  it('accepts a sequence block with a valid payload', () => {
+    expect(
+      parseLessonBlocks(
+        [
+          sequence({
+            caption: 'The validate handshake.',
+            sequence: {
+              title: 'Validate handshake',
+              participants: [
+                { id: 'cli', label: 'CLI' },
+                { id: 'validator', label: 'Validator' },
+              ],
+              messages: [
+                { from: 'cli', to: 'validator', label: 'validate output' },
+                {
+                  from: 'validator',
+                  to: 'cli',
+                  label: 'findings',
+                  variant: 'return',
+                },
+              ],
+            },
+          }),
+        ],
+        'blocks',
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('rejects a sequence block whose message references an unknown participant', () => {
+    expect(() =>
+      parseLessonBlocks(
+        [
+          sequence({
+            sequence: {
+              title: 'Handshake',
+              participants: [
+                { id: 'cli', label: 'CLI' },
+                { id: 'validator', label: 'Validator' },
+              ],
+              messages: [{ from: 'cli', to: 'ghost', label: 'hello' }],
+            },
+          }),
+        ],
+        'blocks',
+      ),
+    ).toThrow(/messages\/0\/to "ghost" does not match any participant id/u);
+  });
+
+  it('rejects a sequence block without a sequence payload', () => {
+    expect(() =>
+      parseLessonBlocks([{ kind: 'sequence' } as LessonBlock], 'blocks'),
+    ).toThrow(/blocks\/0 kind "sequence" requires a "sequence" field/u);
   });
 });
 

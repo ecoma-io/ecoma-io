@@ -17,11 +17,11 @@ import {
   describeRuntimeProps,
   discoverUiComponents,
   extractVariantAxes,
-} from './component-compiler';
-import { ArtifactError } from './errors';
-import { PINNED_RUNTIME_MARK_LINE } from './html';
+} from '../src/domain/component-compiler';
+import { ArtifactError } from '../src/domain/errors';
+import { PINNED_RUNTIME_MARK_LINE } from '../src/domain/html';
 
-const WORKSPACE_ROOT = join(import.meta.dirname, '../../../../..');
+const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
 const BUTTON_SFC = join(
   WORKSPACE_ROOT,
   'libs/ui/primitives/button/src/lib/button.vue',

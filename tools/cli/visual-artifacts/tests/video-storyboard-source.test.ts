@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { isPlainObject } from '../domain/canonical';
-import type { AdapterContext, Finding } from '../domain/types';
-import { videoStoryboardSourceAdapter } from './video-storyboard';
+import { isPlainObject } from '../src/domain/canonical';
+import type { AdapterContext, Finding } from '../src/domain/types';
+import { videoStoryboardSourceAdapter } from '../src/sources/video-storyboard';
 
 const parents: string[] = [];
 
@@ -283,7 +283,7 @@ describe('video-storyboard source adapter', () => {
     );
   });
 
-  it('errors on missing and overflowing narration audio with real ffprobe facts', async () => {
+  it('errors on missing and overflowing narration audio facts', async () => {
     const { root } = tempWorkspace();
     writeWav(join(root, 'long.wav'), 3);
     writeFileSync(

@@ -80,10 +80,10 @@ describe('lesson html renderer document contract', () => {
     expect(String(config.contentKey)).toMatch(/^[0-9a-f]{8}$/u);
   });
 
-  it('rejects a payload that violates the lesson schema', () => {
-    expect(() =>
+  it('rejects a payload that violates the lesson schema', async () => {
+    await expect(
       lessonHtmlRenderer.render({ title: 'Broken', sections: [] }, CONTEXT),
-    ).toThrow(/lesson payload does not match its schema/u);
+    ).rejects.toThrow(/lesson payload does not match its schema/u);
   });
 });
 
@@ -260,5 +260,162 @@ describe('lesson html renderer executed runtime', () => {
     );
     expect(document.querySelector('.va-copy-panel')).toBeNull();
     expect(document.activeElement).toBe(copyButton);
+  });
+});
+
+const DIAGRAM_BLOCK = {
+  kind: 'diagram',
+  caption: 'The publication order, end to end.',
+  diagram: {
+    title: 'Publication path',
+    nodes: [
+      { id: 'source', label: 'Source', kind: 'file', sublabel: 'JSON' },
+      { id: 'builder', label: 'Builder', description: 'Lays out the scene.' },
+      { id: 'output', label: 'Output' },
+    ],
+    edges: [
+      { from: 'source', to: 'builder', variant: 'emphasis' },
+      { from: 'builder', to: 'output', label: 'writes' },
+    ],
+    boundaries: [{ id: 'cli', label: 'CLI', contains: ['source', 'builder'] }],
+  },
+} as const;
+
+function payloadWithDiagram(): unknown {
+  return payloadWithDiagramBlock(JSON.parse(JSON.stringify(DIAGRAM_BLOCK)));
+}
+
+function payloadWithDiagramBlock(block: unknown): unknown {
+  const payload = JSON.parse(JSON.stringify(PAYLOAD)) as {
+    sections: { blocks: unknown[] }[];
+  };
+  const section = payload.sections[0];
+  if (section === undefined) {
+    throw new Error('lesson fixture is missing its first section');
+  }
+  section.blocks.push(block);
+  return payload;
+}
+
+const SEQUENCE_BLOCK = {
+  kind: 'sequence',
+  caption: 'Each interruption leaves a detectable state.',
+  sequence: {
+    title: 'Validate handshake',
+    participants: [
+      { id: 'cli', label: 'CLI', sublabel: 'tsx' },
+      { id: 'validator', label: 'Validator' },
+    ],
+    messages: [
+      { from: 'cli', to: 'validator', label: 'validate output' },
+      { from: 'validator', to: 'cli', label: 'findings', variant: 'return' },
+    ],
+  },
+} as const;
+
+describe('lesson html renderer diagram blocks', () => {
+  it('embeds a scene template keyed to the diagram block', async () => {
+    const html = await renderHtml(payloadWithDiagram());
+    const { document } = openLearningDocument(html);
+    const template = mustElement(document, 'template[data-va-diagram-scene]');
+    const sceneKey = template.getAttribute('data-va-diagram-scene') ?? '';
+    expect(sceneKey).toMatch(/^d[0-9a-f]{8}$/u);
+    expect(template.innerHTML).toContain('class="va-node"');
+    expect(template.innerHTML).toContain('va-boundary');
+    const viewport = mustElement(document, '.va-diagram-viewport');
+    expect(viewport.getAttribute('data-scene')).toBe(`diagram-${sceneKey}`);
+    expect(mustElement(document, '.va-diagram-title').textContent).toBe(
+      'Publication path',
+    );
+    expect(mustElement(document, '.va-diagram-caption').textContent).toBe(
+      'The publication order, end to end.',
+    );
+  });
+
+  it('mounts the scene through the graph runtime with working zoom', async () => {
+    const { document, window, pageErrors } = openLearningDocument(
+      await renderHtml(payloadWithDiagram()),
+    );
+    const viewport = mustElement(document, '.va-diagram-viewport');
+    expect(viewport.querySelectorAll('g.va-node')).toHaveLength(3);
+    const world = mustElement(viewport, '[data-world]');
+    expect(world.getAttribute('transform')).toBe('translate(0 0) scale(1)');
+    const zoom = mustElement(document, '.va-diagram-head .va-zoom');
+    const buttons = zoom.querySelectorAll('button');
+    expect(buttons).toHaveLength(3);
+    click(window, buttons[0] as HTMLElement);
+    expect(world.getAttribute('transform')).toBe('translate(0 0) scale(1.2)');
+    expect(pageErrors).toEqual([]);
+  });
+
+  it('rejects a diagram block whose payload violates the diagram schema', async () => {
+    const broken = JSON.parse(JSON.stringify(DIAGRAM_BLOCK)) as Record<
+      string,
+      unknown
+    >;
+    broken.diagram = { title: 'Broken', nodes: [], edges: [] };
+    await expect(
+      lessonHtmlRenderer.render(payloadWithDiagramBlock(broken), CONTEXT),
+    ).rejects.toThrow(
+      /lesson payload does not match its schema: \/sections\/0\/blocks\/3\/diagram\/nodes must NOT have fewer than 1 items/u,
+    );
+  });
+});
+
+describe('lesson html renderer sequence blocks', () => {
+  it('embeds a sequence template keyed to the block', async () => {
+    const html = await renderHtml(
+      payloadWithDiagramBlock(JSON.parse(JSON.stringify(SEQUENCE_BLOCK))),
+    );
+    const { document } = openLearningDocument(html);
+    const template = mustElement(document, 'template[data-va-diagram-scene]');
+    const sceneKey = template.getAttribute('data-va-diagram-scene') ?? '';
+    expect(sceneKey).toMatch(/^s[0-9a-f]{8}$/u);
+    expect(template.innerHTML).toContain('va-lifeline');
+    expect(template.innerHTML).toContain('va-activation');
+    const viewport = mustElement(document, '.va-diagram-viewport');
+    expect(viewport.getAttribute('data-scene')).toBe(`sequence-${sceneKey}`);
+    expect(mustElement(document, '.va-diagram-title').textContent).toBe(
+      'Validate handshake',
+    );
+    expect(mustElement(document, '.va-diagram-caption').textContent).toBe(
+      'Each interruption leaves a detectable state.',
+    );
+  });
+
+  it('mounts the sequence through the graph runtime with working zoom', async () => {
+    const { document, window, pageErrors } = openLearningDocument(
+      await renderHtml(
+        payloadWithDiagramBlock(JSON.parse(JSON.stringify(SEQUENCE_BLOCK))),
+      ),
+    );
+    const viewport = mustElement(document, '.va-diagram-viewport');
+    expect(viewport.querySelectorAll('g.va-node')).toHaveLength(2);
+    expect(viewport.querySelectorAll('path[data-edge]')).toHaveLength(2);
+    const world = mustElement(viewport, '[data-world]');
+    expect(world.getAttribute('transform')).toBe('translate(0 0) scale(1)');
+    const zoom = mustElement(document, '.va-diagram-head .va-zoom');
+    const buttons = zoom.querySelectorAll('button');
+    expect(buttons).toHaveLength(3);
+    click(window, buttons[0] as HTMLElement);
+    expect(world.getAttribute('transform')).toBe('translate(0 0) scale(1.2)');
+    expect(pageErrors).toEqual([]);
+  });
+
+  it('rejects a sequence block whose payload violates the sequence schema', async () => {
+    const broken = JSON.parse(JSON.stringify(SEQUENCE_BLOCK)) as Record<
+      string,
+      unknown
+    >;
+    broken.sequence = {
+      title: 'Broken',
+      participants: [{ id: 'only', label: 'Only' }],
+      messages: [],
+    };
+    await expect(
+      lessonHtmlRenderer.render(payloadWithDiagramBlock(broken), CONTEXT),
+    ).rejects.toThrow(
+      /lesson payload does not match its schema: \/sections\/0\/blocks\/3\/sequence\/participants must NOT have fewer than 2 items/u,
+    );
   });
 });

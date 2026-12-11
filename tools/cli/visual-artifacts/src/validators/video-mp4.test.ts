@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseProbe, probeFindings, type VideoProbe } from './video-mp4';
+import {
+  parseProbe,
+  packetCountFindings,
+  packetCountOf,
+  probeFindings,
+  type VideoProbe,
+} from './video-mp4';
 
 const PROBE_JSON = {
   streams: [
@@ -144,5 +150,53 @@ describe('probeFindings', () => {
     const findings = probeFindings(undefined, EXPECTED);
     expect(findings).toHaveLength(1);
     expect(findings[0]?.code).toBe('VA-VIDEO-OUTPUT-INVALID');
+  });
+});
+
+describe('packetCountOf', () => {
+  it('reads the packet count from the video stream as a number or string', () => {
+    expect(
+      packetCountOf({
+        streams: [{ codec_type: 'video', nb_read_packets: 30 }],
+      }),
+    ).toBe(30);
+    expect(
+      packetCountOf({
+        streams: [{ codec_type: 'video', nb_read_packets: '30' }],
+      }),
+    ).toBe(30);
+  });
+
+  it('returns undefined without a video stream or an integer count', () => {
+    expect(packetCountOf({ streams: [] })).toBeUndefined();
+    expect(packetCountOf({})).toBeUndefined();
+    expect(
+      packetCountOf({
+        streams: [{ codec_type: 'video', nb_read_packets: 'abc' }],
+      }),
+    ).toBeUndefined();
+    expect(
+      packetCountOf({
+        streams: [{ codec_type: 'video', nb_read_packets: -1 }],
+      }),
+    ).toBeUndefined();
+  });
+});
+
+describe('packetCountFindings', () => {
+  it('passes when the packet count matches the render target', () => {
+    expect(packetCountFindings(30, EXPECTED)).toEqual([]);
+    expect(packetCountFindings(32, EXPECTED)).toEqual([]);
+  });
+
+  it('fails a zero packet count and an unreadable count', () => {
+    expect(packetCountFindings(0, EXPECTED)).toHaveLength(1);
+    expect(packetCountFindings(undefined, EXPECTED)).toHaveLength(1);
+  });
+
+  it('fails a count far from the duration-times-fps target', () => {
+    const findings = packetCountFindings(5, EXPECTED);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.message).toContain('render target is 30');
   });
 });

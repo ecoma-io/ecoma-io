@@ -230,6 +230,7 @@ export const GRAPH_RUNTIME_JS = `${RUNTIME_BOOTSTRAP_JS}
     }
     nodesOf(document).forEach(function (node) {
       node.classList.toggle('va-node-selected', node === group);
+      node.setAttribute('aria-expanded', node === group ? 'true' : 'false');
     });
     drawer.hidden = false;
     if (drawerClose !== null) {
@@ -244,6 +245,7 @@ export const GRAPH_RUNTIME_JS = `${RUNTIME_BOOTSTRAP_JS}
     drawer.hidden = true;
     nodesOf(document).forEach(function (node) {
       node.classList.remove('va-node-selected');
+      node.setAttribute('aria-expanded', 'false');
     });
     var previous = lastFocused;
     lastFocused = null;
