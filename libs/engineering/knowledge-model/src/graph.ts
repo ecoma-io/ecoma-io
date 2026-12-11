@@ -186,6 +186,45 @@ export function validateGraphSemantics(
         });
       }
       if (
+        relation.type === 'reaches' &&
+        (artifact.kind !== 'service' || target.kind !== 'service')
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"reaches" must run from a service to a service ("${id}" is ${artifact.kind}, "${target.id}" is ${target.kind}).`,
+        });
+      }
+      if (
+        relation.type === 'reaches' &&
+        artifact.kind === 'service' &&
+        target.kind === 'service' &&
+        relation.via === undefined
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"reaches" must declare its transport in "via" ("${id}" -> "${target.id}").`,
+        });
+      }
+      if (relation.via !== undefined && relation.type !== 'reaches') {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"via" records the transport of a "reaches" relation and belongs on no other relation type ("${id}" -> "${target.id}").`,
+        });
+      }
+      if (
+        relation.type === 'requires' &&
+        (artifact.kind !== 'service' || target.kind !== 'infrastructure')
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"requires" must run from a service to an infrastructure artifact ("${id}" is ${artifact.kind}, "${target.id}" is ${target.kind}).`,
+        });
+      }
+      if (
         (relation.type === 'aligns-with' ||
           relation.type === 'distinct-from') &&
         artifact.kind === 'term' &&

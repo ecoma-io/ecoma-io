@@ -597,7 +597,7 @@ describe('validateArtifactSemantics', () => {
           id: 'ecoma:service:platform-api',
           kind: 'service',
           context: 'ecoma',
-          service: { ownership: 'platform team' },
+          service: { ownership: 'platform team', runtime: 'workers' },
           relations: [],
           sourceMappings: [],
         }),
@@ -606,10 +606,48 @@ describe('validateArtifactSemantics', () => {
     expect(
       messages(
         artifact({
-          service: { ownership: 'misplaced service spec' },
+          service: {
+            ownership: 'misplaced service spec',
+            runtime: 'workers',
+          },
         }),
       ),
     ).toContain('Only service artifacts may declare a service spec.');
+  });
+
+  it('requires infrastructure artifacts to declare an infrastructure spec', () => {
+    expect(
+      messages(
+        artifact({
+          id: 'ecoma:infrastructure:postgresql',
+          kind: 'infrastructure',
+          context: 'ecoma',
+        }),
+      ),
+    ).toContain(
+      'Infrastructure artifacts must declare an infrastructure spec.',
+    );
+    expect(
+      messages(
+        artifact({
+          id: 'ecoma:infrastructure:postgresql',
+          kind: 'infrastructure',
+          context: 'ecoma',
+          infrastructure: { capability: 'relational storage' },
+          relations: [],
+          sourceMappings: [],
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      messages(
+        artifact({
+          infrastructure: { capability: 'misplaced infrastructure spec' },
+        }),
+      ),
+    ).toContain(
+      'Only infrastructure artifacts may declare an infrastructure spec.',
+    );
   });
 
   it('requires architecture decision artifacts to declare a decision spec', () => {

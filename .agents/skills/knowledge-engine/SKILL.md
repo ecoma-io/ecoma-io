@@ -51,7 +51,7 @@ from the closed list (bounded-context, subdomain, module, aggregate, entity,
 value-object, invariant, domain-event, domain-service, port, use-case,
 command, query, architecture-decision, layer-contract, assumption, hot-spot,
 pivotal-event, verification, domain-vision, context-relationship, term,
-scenario, business-rule, service), a status
+scenario, business-rule, service, infrastructure), a status
 (draft, proposed, reviewed, approved, deprecated, superseded, rejected), a
 summary, relations, source mappings and provenance. Kind-specific structured
 specs are enforced per kind: `verification` on verification artifacts,
@@ -63,7 +63,9 @@ eventual) on invariants, `classification` (tier with evidence) on subdomains,
 options) on context relationships, `boundedContext` (ownership; `unassigned`
 is allowed and is itself a finding to resolve) on bounded contexts,
 `service` (ownership; `unassigned` is allowed and is itself a finding to
-resolve) on services, `decision` (decision, decidedBy, decidedAt, alternatives each with option and
+resolve; runtime — `workers`, `on-prem` or `any`) on services,
+`infrastructure` (capability — what the mechanism provides) on infrastructure
+artifacts, `decision` (decision, decidedBy, decidedAt, alternatives each with option and
 whyNot, optional acceptedRisks each with risk and optional mitigation) on
 architecture decisions, `assumption` (claim, owner, resolvingCheckpoint, and
 when resolved a `resolvedBy` semantic id plus `resolvedAt`) on assumptions,
@@ -110,9 +112,12 @@ inferring business meaning from the AST alone:
    reshaping, with a concrete instance and date, registered with the
    engagement's other proposals; a projected pivotal event belongs to item 5
    as an `assumption` instead.
-7. `service` when the `service-design` skill ran — one per deployment unit,
-   with `composes` relations to the bounded contexts it composes and the
-   composition architecture decision from the same session.
+7. `service` and `infrastructure` when the `service-design` skill ran — one
+   `service` per deployment unit, with `composes` relations to the bounded
+   contexts it composes, `reaches` (`via` transport) relations to peer
+   services behind network seams, `requires` relations to the infrastructure
+   mechanisms it depends on, and the composition architecture decision from
+   the same session.
 8. `verification` last, and only with a real test spec (Step 5).
 
 Granularity rules: one `bounded-context` per context; a `subdomain` is a
@@ -213,12 +218,18 @@ and `graph` after the loop completes. Artifact rules:
   concept), `aligns-with` / `distinct-from` (shared-language alignment:
   two terms across context boundaries mean the same thing or are an
   intentional homonym) and `reshapes` (pivotal event anchors the bounded
-  context it reshaped), `composes` (a service composes a bounded context).
+  context it reshaped), `composes` (a service composes a bounded context),
+  `reaches` (a service calls another service over the network, with `via`
+  naming the transport — `tcp`, `http`, `service-binding` or `queue`) and
+  `requires` (a service depends on an infrastructure mechanism).
   Graph-level rules apply: `verifies` only from
   verification artifacts, `replaces` only within one kind and acyclically,
   `upstream-of`
   only between bounded contexts, `reshapes` only from a pivotal event to a
   bounded context, `composes` only from a service to a bounded context,
+  `reaches` only from a service to a service and always with `via`,
+  `via` belongs on no relation other than `reaches`,
+  `requires` only from a service to an infrastructure artifact,
   `names` only from term artifacts and only
   to model concepts, `aligns-with` and `distinct-from` only between term
   artifacts from two different contexts, and `supersededBy` must be answered
@@ -310,7 +321,9 @@ relations: it writes a proposal that appends one relation (with `generated`
 provenance) to a copy of an existing artifact, enforces the guarded pair
 rules up front (`upstream-of` between two bounded contexts, `reshapes` from
 a pivotal event to a bounded context, `composes` from a service to a bounded
-context), and is idempotent on the same type and
+context, `reaches` from a service to a service and only with `--via`,
+`requires` from a service to an infrastructure artifact), and is idempotent
+on the same type and
 target. Both write into the engagement namespace from `--engagement` (default
 `shared`). A human reviews and promotes proposals
 into `know/artifacts/`.

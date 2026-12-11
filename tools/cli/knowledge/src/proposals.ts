@@ -242,7 +242,11 @@ export function linkSource(
 export function linkRelation(
   root: string,
   artifactId: string,
-  relation: { type: ArtifactRelation['type']; target: string },
+  relation: {
+    type: ArtifactRelation['type'];
+    target: string;
+    via?: ArtifactRelation['via'];
+  },
   createdAt = new Date(),
   engagement = 'shared',
 ): string {
@@ -285,6 +289,32 @@ export function linkRelation(
       `"composes" must run from a service to a bounded context ("${artifactId}" is ${artifact.kind}, "${relation.target}" is ${target.kind}).`,
     );
   }
+  if (
+    relation.type === 'reaches' &&
+    (artifact.kind !== 'service' || target.kind !== 'service')
+  ) {
+    throw new Error(
+      `"reaches" must run from a service to a service ("${artifactId}" is ${artifact.kind}, "${relation.target}" is ${target.kind}).`,
+    );
+  }
+  if (relation.type === 'reaches' && relation.via === undefined) {
+    throw new Error(
+      `"reaches" must declare its transport in "via" ("${artifactId}" -> "${relation.target}").`,
+    );
+  }
+  if (relation.via !== undefined && relation.type !== 'reaches') {
+    throw new Error(
+      `"via" records the transport of a "reaches" relation and belongs on no other relation type ("${artifactId}" -> "${relation.target}").`,
+    );
+  }
+  if (
+    relation.type === 'requires' &&
+    (artifact.kind !== 'service' || target.kind !== 'infrastructure')
+  ) {
+    throw new Error(
+      `"requires" must run from a service to an infrastructure artifact ("${artifactId}" is ${artifact.kind}, "${relation.target}" is ${target.kind}).`,
+    );
+  }
   const file = proposalPath(root, engagement, 'links', artifactId);
   const existed = existsSync(file);
   const base = existed
@@ -310,6 +340,7 @@ export function linkRelation(
       {
         type: relation.type,
         target: relation.target,
+        ...(relation.via === undefined ? {} : { via: relation.via }),
         provenance: {
           origin: 'generated',
           author: 'knowledge-cli',
