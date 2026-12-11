@@ -4,9 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { bundledCliPath } from './helpers/cli-bundle';
+
 const WORKSPACE_ROOT = join(import.meta.dirname, '../../../..');
 const CLI_ENTRY = join(WORKSPACE_ROOT, 'tools/cli/visual-artifacts/index.ts');
-const TSX = join(WORKSPACE_ROOT, 'node_modules/.bin/tsx');
 
 interface RunResult {
   status: number;
@@ -26,11 +27,15 @@ process.exit(scenario.exit);
 
 function runCli(args: string[], env: Record<string, string>): RunResult {
   try {
-    const stdout = execFileSync(TSX, [CLI_ENTRY, ...args], {
-      cwd: WORKSPACE_ROOT,
-      encoding: 'utf-8',
-      env: { ...process.env, ...env },
-    });
+    const stdout = execFileSync(
+      process.execPath,
+      [bundledCliPath(CLI_ENTRY), ...args],
+      {
+        cwd: WORKSPACE_ROOT,
+        encoding: 'utf-8',
+        env: { ...process.env, ...env },
+      },
+    );
     return { status: 0, stdout, stderr: '' };
   } catch (error) {
     const failure = error as {
