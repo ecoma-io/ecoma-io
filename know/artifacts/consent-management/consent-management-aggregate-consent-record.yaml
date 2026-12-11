@@ -25,6 +25,36 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: enforces
+    target: consent-management:invariant:cc1-one-effective-consent-per-purpose
+    provenance: &a1
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: consent-management:invariant:cc3-purpose-defined-in-policy
+    provenance: *a1
+  - type: enforces
+    target: consent-management:invariant:cc4-double-opt-in-requires-confirmation
+    provenance: *a1
+  - type: enforces
+    target: consent-management:invariant:cc5-minor-consent-requires-guardian
+    provenance: *a1
+  - type: emits
+    target: consent-management:domain-event:consent-requested
+    provenance: *a1
+  - type: emits
+    target: consent-management:domain-event:consent-re-consented
+    provenance: *a1
+  - type: emits
+    target: consent-management:domain-event:consent-re-consent-required
+    provenance: *a1
+  - type: emits
+    target: consent-management:domain-event:consent-confirmation-expired
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored

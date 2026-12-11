@@ -1,0 +1,22 @@
+id: federation:use-case:uc45-remove-federation-link
+kind: use-case
+title: uc45-remove-federation-link
+context: federation
+status: approved
+summary: "Use case xử lý remove-federation-link: gate authority, tombstone
+  external-identity liên quan, transaction và dispatch link-removed."
+relations:
+  - type: handles
+    target: federation:command:remove-federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

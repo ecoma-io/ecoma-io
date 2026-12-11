@@ -1,0 +1,22 @@
+id: authorization:query:list-users-by-object
+kind: query
+title: list-users-by-object
+context: authorization
+status: approved
+summary: Liệt kê user có relation chỉ định trên một object (API chuẩn OpenFGA) —
+  nguồn màn quản lý chia sẻ; hỗ trợ mode stale-allowed.
+relations:
+  - type: exercises
+    target: authorization:aggregate:relation-store
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,23 @@
+id: consent-management:invariant:cc3-purpose-defined-in-policy
+kind: invariant
+title: purpose-defined-in-policy
+context: consent-management
+status: approved
+summary: grant-consent bị từ chối khi purpose không tồn tại trong policy-version
+  đang hiệu lực — purpose chỉ sinh ra qua publish (TCF catalog pattern).
+relations: []
+sourceMappings: []
+invariant:
+  statement: Lệnh grant-consent bị từ chối nếu purpose không có trong
+    policy-version đang hiệu lực; purpose mới chỉ sinh ra qua
+    publish-policy-version — không có đường tạo purpose ad-hoc.
+  scope: Một lệnh grant-consent / re-consent.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,23 @@
+id: communication-delivery:command:mark-recipient-suspect
+kind: command
+title: mark-recipient-suspect
+context: communication-delivery
+status: approved
+summary: Đánh dấu recipient suspect trên suppression-list sau complaint (hoặc
+  bounce cứng lặp) — khác suppression entry (suspect là signal chất lượng, không
+  chặn transactional).
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:suppression-list
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

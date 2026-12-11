@@ -1,0 +1,26 @@
+id: audit-trail:business-rule:audit-signal-escalation
+kind: business-rule
+title: Escalate tín hiệu chain bất thường
+context: audit-trail
+status: approved
+summary: audit-chain-broken hoặc audit-completeness-drift phát ra thì escalate
+  về chủ home của hot-spot service-operations (track incident) — audit-trail chỉ
+  phát tín hiệu, không tự xử lý incident.
+relations:
+  - type: reacts-to
+    target: audit-trail:domain-event:audit-chain-broken
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: audit-trail:domain-event:audit-completeness-drift
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

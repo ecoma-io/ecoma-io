@@ -3,9 +3,10 @@ kind: scenario
 title: a03-remote-logout-eventual
 context: session
 status: approved
-summary: "Remote logout session khác: session hết hiệu lực trong cửa sổ
-  eventual; UI có thể tạm hiển thị còn sống — best-effort, không cam kết tức
-  thời."
+summary: "Remote logout session khác: revoke phát jti vào denylist (TTL ≤15
+  phút) — access token cũ bị chặn ngay từ lần check kế tiếp; UI node khác còn
+  hiển thị session sống thêm một lúc (best-effort propagation), không cam kết
+  tức thời trên mọi node."
 relations:
   - type: exercises
     target: session:term:remote-logout
@@ -14,7 +15,7 @@ relations:
       author: agent
       recordedAt: 2026-12-11
   - type: exercises
-    target: session:architecture-decision:remote-logout-best-effort
+    target: session:architecture-decision:remote-logout-best-effort-v2
     provenance:
       origin: authored
       author: agent

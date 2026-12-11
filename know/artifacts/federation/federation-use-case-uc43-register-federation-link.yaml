@@ -1,0 +1,25 @@
+id: federation:use-case:uc43-register-federation-link
+kind: use-case
+title: uc43-register-federation-link
+context: federation
+status: approved
+summary: "Use case xử lý register-federation-link: gate org authority + metadata
+  discovery + JWKS fetch + test token + transaction + dispatch
+  link-requested/link-verified; verification không pass thì dispatch
+  link-verification-failed và cho phép retry JWKS fetch — link chỉ active khi
+  pass (f1)."
+relations:
+  - type: handles
+    target: federation:command:register-federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

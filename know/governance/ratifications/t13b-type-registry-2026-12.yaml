@@ -1,0 +1,11 @@
+name: t13b-type-registry-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: tactical-t13b:type-registry-signature-2026-12-11
+approvedBy: John Martin
+approvedAt: 2026-12-11T10:42:28.965Z
+commit: 9017aa8c0da4b8be8d275862ee9bb89d7102d2a5768f17ab402bb9f4f8bb6e3d
+artifactIds:
+  - message-composition:domain-event:type-registered
+  - message-composition:domain-event:type-deactivated
+  - message-composition:aggregate:type-registry

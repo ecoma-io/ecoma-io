@@ -1,0 +1,23 @@
+id: consent-evidence:use-case:uc49-append-consent-artifact
+kind: use-case
+title: uc49-append-consent-artifact
+context: consent-evidence
+status: approved
+summary: "Use case xử lý append-consent-artifact: gate grantsBR (mỗi grant có
+  artifact), ghi append-only, seal receipt Kantara và dispatch
+  consent-artifact-appended."
+relations:
+  - type: handles
+    target: consent-evidence:command:append-consent-artifact
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

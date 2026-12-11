@@ -18,6 +18,15 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: reacts-to
+    target: communication-delivery:domain-event:complaint-received
+    provenance: &a1
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: communication-delivery:command:mark-recipient-suspect
+    provenance: *a1
 sourceMappings: []
 provenance:
   origin: authored

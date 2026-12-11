@@ -11,7 +11,7 @@ summary: Toàn hệ thống dùng mô hình Zanzibar thống nhất cho Authoriz
   2026-12-11).
 relations:
   - type: documents
-    target: authorization:term:relation-tuple
+    target: authorization:term:relation-tuple-v2
     provenance:
       origin: authored
       author: agent

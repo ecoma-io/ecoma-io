@@ -1,0 +1,20 @@
+id: federation:context-relationship:organization
+kind: context-relationship
+title: federation → organization
+context: federation
+status: approved
+summary: Federation-link thuộc ownership của org — đọc membership/authority của
+  org để gate register/suspend link.
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: synchronous
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

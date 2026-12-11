@@ -3,8 +3,10 @@ kind: query
 title: get-account-status
 context: identity
 status: approved
-summary: Trạng thái vòng đời account (active | suspended | closed-tombstone) cho
-  ops triage và cho các gate như đăng nhập chặn account closed/suspended.
+summary: Trạng thái vòng đời account (active | suspended | closure-pending |
+  closed-tombstone) cho ops triage và cho các gate như đăng nhập chặn account
+  closed/suspended; closure-pending kèm lý do chờ (balance in-flight) để surface
+  giải thích được.
 relations:
   - type: exercises
     target: identity:aggregate:account

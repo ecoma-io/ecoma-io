@@ -1,0 +1,26 @@
+id: message-composition:business-rule:compose-triggers
+kind: business-rule
+title: Sự kiện nghiệp vụ kích hoạt compose
+context: message-composition
+status: approved
+summary: payment-succeeded (và các domain-event nghiệp vụ khác) →
+  compose-notification theo notification-type đăng ký — trigger của compose là
+  event nghiệp vụ, không phải cron.
+relations:
+  - type: reacts-to
+    target: payment:domain-event:payment-succeeded
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: message-composition:command:compose-notification
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

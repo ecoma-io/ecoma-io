@@ -3,9 +3,11 @@ kind: term
 title: policy-version-v2
 context: consent-policy
 status: approved
-summary: Phiên bản văn bản quy tắc consent công bố tại một thời điểm — consent
-  record quy chiếu version cụ thể; version mới thay đổi purpose nào thì purpose
-  đó cần re-consent.
+summary: "Phiên bản văn bản quy tắc consent công bố tại một thời điểm: draft sửa
+  được tự do, publish thì khoá bất biến (cp1) và version effective cũ chuyển
+  superseded (cp2 — luôn đúng một version effective); mỗi purpose khai báo class
+  (S/T/O/M theo term purpose-class) + opt-in mode; purpose thay đổi quy tắc thì
+  consent đó cần re-consent."
 relations:
   - type: replaces
     target: consent-policy:term:policy-version

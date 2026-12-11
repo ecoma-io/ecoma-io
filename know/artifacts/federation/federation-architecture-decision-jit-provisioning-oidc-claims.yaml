@@ -1,0 +1,47 @@
+id: federation:architecture-decision:jit-provisioning-oidc-claims
+kind: architecture-decision
+title: JIT provisioning qua OIDC claims, không SCIM
+context: federation
+status: approved
+summary: First sign-in materialize external-identity + account từ id-token
+  claims — đúng pattern B2B invitation-redemption / SaaS federation.
+relations:
+  - type: exercises
+    target: federation:invariant:f2-external-identity-matches-active-link
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: federation:term:external-identity
+    provenance: *a1
+  - type: exercises
+    target: federation:term:federation-link-v2
+    provenance: *a1
+sourceMappings: []
+decision:
+  decision: "Provisioning theo JIT: lần sign-in hợp lệ đầu tiên qua link active,
+    external-identity được materialize từ id-token claims (issuer, subject,
+    email) và gắn account; org cấu hình chính sách chấp nhận tự động hay cần phê
+    duyệt trước khi account kích hoạt. Không xây SCIM inbound sync — lifecycle
+    account theo sự kiện sign-in, không theo đồng bộ directory."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: SCIM 2.0 inbound sync từ IdP đối tác
+      whyNot: Cần SCIM server + mapping directory cho mỗi đối tác trong khi nhu cầu
+        hiện tại chỉ federated sign-in — chi phí không có consumer.
+    - option: Invitation-link qua email kiểu B2B invite
+      whyNot: Thêm bước invite/redeem thủ công cho luồng đối tác đã có IdP — JIT qua
+        link đã xác thực JWKS là đủ và tránh phishing invite.
+  acceptedRisks:
+    - risk: Claims IdP đổi (subject rotate, email đổi) gây lệch external-identity
+      mitigation: Định danh chỉ bằng cặp (issuer, subject) — email chỉ là claim hiển
+        thị; thay đổi email không đổi định danh.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

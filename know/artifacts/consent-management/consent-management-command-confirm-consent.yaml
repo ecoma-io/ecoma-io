@@ -1,0 +1,23 @@
+id: consent-management:command:confirm-consent
+kind: command
+title: confirm-consent
+context: consent-management
+status: approved
+summary: Subject xác nhận pending consent qua token từ kênh contact (email/SMS)
+  — record chuyển effective và phát consent-granted; token quá hạn →
+  never-asked.
+relations:
+  - type: targets
+    target: consent-management:aggregate:consent-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

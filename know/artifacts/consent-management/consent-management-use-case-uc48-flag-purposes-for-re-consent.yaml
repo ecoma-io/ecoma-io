@@ -1,0 +1,23 @@
+id: consent-management:use-case:uc48-flag-purposes-for-re-consent
+kind: use-case
+title: uc48-flag-purposes-for-re-consent
+context: consent-management
+status: approved
+summary: "Use case xử lý flag-purposes-for-re-consent: nhận
+  policy-version-superseded, xác định purposes theo class re-consent và phát
+  consent-re-consent-required cho từng subject."
+relations:
+  - type: handles
+    target: consent-management:command:flag-purposes-for-re-consent
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

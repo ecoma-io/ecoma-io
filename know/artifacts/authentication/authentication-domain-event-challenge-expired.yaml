@@ -1,0 +1,16 @@
+id: authentication:domain-event:challenge-expired
+kind: domain-event
+title: challenge-expired
+context: authentication
+status: approved
+summary: OTP challenge hết hạn chưa consume (invariant c2) — phát event để dọn
+  dẹp và thống kê, có thể issue-challenge mới sau cooldown c4.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: consent-management:domain-event:consent-re-consented
+kind: domain-event
+title: consent-re-consented
+context: consent-management
+status: approved
+summary: Subject cấp lại consent sau withdrawal — chu kỳ hiệu lực mới mở; event
+  riêng để bằng chứng phân biệt với grant lần đầu.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

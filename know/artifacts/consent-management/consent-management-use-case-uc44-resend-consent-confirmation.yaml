@@ -1,0 +1,22 @@
+id: consent-management:use-case:uc44-resend-consent-confirmation
+kind: use-case
+title: uc44-resend-consent-confirmation
+context: consent-management
+status: approved
+summary: "Use case xử lý resend-consent-confirmation: kiểm tra pending chưa hết
+  hạn + cooldown c4-tương tự, gửi lại mail confirm."
+relations:
+  - type: handles
+    target: consent-management:command:resend-consent-confirmation
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

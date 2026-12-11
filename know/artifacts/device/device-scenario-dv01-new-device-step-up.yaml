@@ -1,0 +1,26 @@
+id: device:scenario:dv01-new-device-step-up
+kind: scenario
+title: dv01-new-device-step-up
+context: device
+status: approved
+summary: Minh đăng nhập từ laptop mới — device unverified khiến step-up 2FA bắt
+  buộc; verify-device qua passkey pass → trust-level verified, lần sau không
+  step-up.
+relations:
+  - type: exercises
+    target: device:invariant:dv1-trust-level-rises-only-via-verification
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: device:term:authenticator
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

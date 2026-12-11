@@ -9,9 +9,12 @@ summary: Delivery chỉ được dispatch khi consent-check port trả consent e
 relations: []
 sourceMappings: []
 invariant:
-  statement: Delivery chỉ được dispatch khi consent-check port trả consent
-    effective cho purpose tương ứng tại thời điểm dispatch; fail-closed —
-    consent port lỗi hoặc timeout thì hoãn dispatch, không gửi.
+  statement: Mọi dispatch-delivery của notification-type yêu cầu consent phải kiểm
+    consent effective qua read đồng bộ get-consent-status ngay trước khi gửi;
+    delivery bị defer (delivery-deferred) thì gate chạy lại khi re-drive —
+    consent withdrawn giữa compose và dispatch bị chặn tại dispatch; d1 narrow
+    cửa sổ residual risk sau compose gate m1-v2 (owner compose-time), không thay
+    thế.
   scope: Một delivery aggregate trước khi phát dispatched.
   guarantee: transactional
   enforcement: pre-commit-port-check

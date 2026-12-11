@@ -1,0 +1,15 @@
+id: communication-preferences:domain-event:preferences-purged
+kind: domain-event
+title: preferences-purged
+context: communication-preferences
+status: approved
+summary: Toàn bộ preference của subject đã xoá — completion signal cho DSAR pipeline.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

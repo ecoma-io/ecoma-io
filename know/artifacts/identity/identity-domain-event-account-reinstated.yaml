@@ -1,0 +1,16 @@
+id: identity:domain-event:account-reinstated
+kind: domain-event
+title: account-reinstated
+context: identity
+status: approved
+summary: Account thoát suspension — downstream (session, credential,
+  authorization denial) thu hồi trạng thái suspended theo event này.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: federation:command:remove-federation-link
+kind: command
+title: remove-federation-link
+context: federation
+status: approved
+summary: Gỡ link vĩnh viễn — external-identity materialized chuyển tombstone,
+  không xoá dấu vết.
+relations:
+  - type: targets
+    target: federation:aggregate:federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

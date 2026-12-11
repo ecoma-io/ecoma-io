@@ -1,0 +1,24 @@
+id: authorization:invariant:au4-tuple-carries-schema-version
+kind: invariant
+title: tuple-carries-schema-version
+context: authorization
+status: approved
+summary: Mọi tuple ghi schema-version lúc ghi — evaluator v1/v2 chạy song song
+  trong canary đều evaluate đúng tuple viết dưới version cũ.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mọi relation tuple lưu schema-version tại thời điểm ghi (trường
+    không-null ở kho tuple); evaluator của bất kỳ version nào đang deploy phải
+    evaluate được tuple viết dưới version cũ hơn đang còn trong hạn giữ — đây là
+    điều kiện hai version chạy song song qua canary không sập.
+  scope: Toàn bộ kho relation-tuple.
+  guarantee: transactional
+  enforcement: database-constraint
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

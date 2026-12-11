@@ -3,9 +3,10 @@ kind: term
 title: notification-type
 context: message-composition
 status: approved
-summary: Phân loại mục đích thông báo — transactional (gửi bắt buộc, không cần
-  consent) hay marketing/operational (cần opt-in) — quyết định consent gate và
-  channel khả dụng.
+summary: "Phân loại mục đích thông báo theo purpose-class S/T/O/M: S/T (service,
+  transactional — gửi bắt buộc, không cần consent) và O/M (operational,
+  marketing — cần opt-in); quyết định consent gate, channel khả dụng; versioned
+  qua template, lifecycle quản bởi type-registry."
 relations: []
 sourceMappings: []
 provenance:

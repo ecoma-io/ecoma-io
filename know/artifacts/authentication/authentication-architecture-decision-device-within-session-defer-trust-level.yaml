@@ -2,7 +2,7 @@ id: authentication:architecture-decision:device-within-session-defer-trust-level
 kind: architecture-decision
 title: Device nằm trong session — defer trust-level
 context: authentication
-status: approved
+status: superseded
 summary: Device info là thuộc tính của session (màn quản lý thiết bị = list
   sessions); fingerprint chỉ là tín hiệu rủi ro; trust-level là feature riêng —
   chỉ model khi có bài toán thật.
@@ -41,3 +41,4 @@ provenance:
   approval:
     approvedBy: John Martin
     approvedAt: 2026-12-11
+supersededBy: device:architecture-decision:three-tier-trust-model

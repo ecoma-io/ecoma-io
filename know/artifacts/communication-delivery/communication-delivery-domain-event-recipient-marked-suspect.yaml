@@ -1,0 +1,16 @@
+id: communication-delivery:domain-event:recipient-marked-suspect
+kind: domain-event
+title: recipient-marked-suspect
+context: communication-delivery
+status: approved
+summary: Recipient bị đánh dấu suspect (bounce cứng hoặc complaint) — theo dõi
+  riêng, chặn các chiến dịch marketing tiếp theo tới recipient đó.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

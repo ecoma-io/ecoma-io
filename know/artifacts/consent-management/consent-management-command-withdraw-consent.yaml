@@ -3,8 +3,10 @@ kind: command
 title: withdraw-consent
 context: consent-management
 status: approved
-summary: Subject rút consent cho một purpose — prospective-only;
-  consent-withdrawn chặn mọi dispatch sau.
+summary: "Subject rút consent cho một purpose ở bất kỳ trạng thái nào (effective
+  hoặc pending): effective → withdrawn và consent-withdrawn chặn mọi dispatch
+  sau; pending → huỷ luôn record pending. Prospective-only, không xoá artifact
+  đã append."
 relations:
   - type: targets
     target: consent-management:aggregate:consent-record

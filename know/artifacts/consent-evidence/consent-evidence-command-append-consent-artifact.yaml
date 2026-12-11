@@ -4,7 +4,9 @@ title: append-consent-artifact
 context: consent-evidence
 status: approved
 summary: Append một artifact bằng chứng consent (timestamp, surface, điều khoản
-  version) — internal, do policy từ consent-granted phát.
+  version, receipt Kantara) — internal, xử lý bởi uc49-append-consent-artifact
+  do policy từ consent-granted phát; artifact bất biến theo ce1, lifecycle hết
+  hạn qua expire-consent-artifacts.
 relations:
   - type: targets
     target: consent-evidence:aggregate:consent-artifact

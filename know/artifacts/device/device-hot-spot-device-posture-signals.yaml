@@ -1,0 +1,24 @@
+id: device:hot-spot:device-posture-signals
+kind: hot-spot
+title: Device posture signals (MDM compliance)
+context: device
+status: approved
+summary: Thiết kế signal posture (OS version, encryption, MDM compliance) nâng
+  trust-level khi Ecoma có yêu cầu compliance thật.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Thiết kế posture-based trust signals như thế nào (nguồn MDM/agent,
+    schema signal, chính sách nâng/hạ tier) khi Ecoma cần device compliance cho
+    enterprise?
+  owner: John Martin
+  evidenceNeeded: Yêu cầu compliance enterprise + đối chiếu Conditional Access
+    device filters và BeyondCorp device inventory.
+  blocks: Slice device compliance; không block ba-tier trust model hiện tại.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

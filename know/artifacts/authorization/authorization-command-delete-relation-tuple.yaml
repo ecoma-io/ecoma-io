@@ -5,7 +5,13 @@ context: authorization
 status: approved
 summary: Xóa relation tuple khi projection của Organization event yêu cầu
   (revoke permission, member rời ORG).
-relations: []
+relations:
+  - type: targets
+    target: authorization:aggregate:relation-store
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored

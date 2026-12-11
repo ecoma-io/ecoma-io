@@ -4,9 +4,9 @@ title: Session
 context: session
 status: approved
 summary: "Một session của một subject trên một device: authentication-level,
-  trạng thái revoke, session-location best-effort. Revoke state machine hai
-  đường — suspension cascade tức thời (F-63) và user remote-logout eventual (AD
-  remote-logout-best-effort)."
+  trạng thái revoke, session-location best-effort. Revoke hai đường — suspension
+  cascade tức thời qua jti denylist ≤15 phút (F-63) và user remote-logout
+  best-effort (AD remote-logout-best-effort-v2)."
 relations:
   - type: contains
     target: session:bounded-context:session

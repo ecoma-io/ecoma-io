@@ -1,0 +1,15 @@
+id: federation:domain-event:link-requested
+kind: domain-event
+title: link-requested
+context: federation
+status: approved
+summary: Org-level admin đăng ký ý định liên kết với một issuer OIDC bên ngoài.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

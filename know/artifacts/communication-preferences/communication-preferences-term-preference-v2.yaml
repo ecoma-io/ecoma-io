@@ -3,8 +3,10 @@ kind: term
 title: preference-v2
 context: communication-preferences
 status: approved
-summary: Lựa chọn opt-in/out hiện hành của một subject cho một notification-type
-  trên một channel.
+summary: Lựa chọn opt-in/out hiện hành của một subject cho một cặp
+  (purpose-class, channel) — granularity theo class-channel, không theo từng
+  notification-type; unique per scope theo cp1 (owner của uniqueness), opt-out
+  chỉ cho phép trên class O/M (cp2).
 relations:
   - type: replaces
     target: communication-preferences:term:preference

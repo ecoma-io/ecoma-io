@@ -1,0 +1,16 @@
+id: device:domain-event:device-provisioned
+kind: domain-event
+title: device-provisioned
+context: device
+status: approved
+summary: Device được provision vào tier managed — trust-level managed gán bởi
+  org authority.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

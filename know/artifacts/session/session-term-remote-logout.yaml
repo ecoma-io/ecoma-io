@@ -3,9 +3,11 @@ kind: term
 title: remote-logout
 context: session
 status: approved
-summary: Hành động chủ thể logout một session khác của mình từ xa — lan truyền
-  eventual, không cam kết tức thời; một device/browser có thể tạm thời hiển thị
-  nhiều hơn một session.
+summary: "Hành động chủ thể logout một session khác của mình từ xa (AD
+  remote-logout-best-effort-v2): revoke ghi jti vào denylist TTL ≤15 phút nên
+  token bị chặn từ lần check kế tiếp, còn propagation hiển thị tới các node là
+  eventual — một device/browser có thể tạm hiển thị nhiều hơn một session trong
+  window."
 relations: []
 sourceMappings: []
 provenance:

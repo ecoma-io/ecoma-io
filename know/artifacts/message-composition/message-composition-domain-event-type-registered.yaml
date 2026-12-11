@@ -1,0 +1,17 @@
+id: message-composition:domain-event:type-registered
+kind: domain-event
+title: type-registered
+context: message-composition
+status: approved
+summary: Một notification-type mới được platform authority đăng ký vào
+  type-registry sau governance review — compose gate m1-v2 tra cứu purpose
+  consent từ registry này.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

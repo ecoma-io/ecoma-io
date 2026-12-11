@@ -9,9 +9,10 @@ summary: Một subject có tối đa một consent effective cho một purpose t
 relations: []
 sourceMappings: []
 invariant:
-  statement: Một subject có tối đa một consent effective cho một purpose tại mọi
-    thời điểm; grant mới khi còn hiệu lực là re-consent đóng chu kỳ cũ — partial
-    unique (subject, purpose) WHERE status=effective làm backstop.
+  statement: "Tại mọi thời điểm, một (subject, purpose) chỉ có đúng một consent
+    trạng thái effective — grant/re-consent/withdraw là các transition duy nhất;
+    re-consent đi theo opt-in mode của purpose: mode double thì record mới chỉ
+    effective sau confirm, mode single thì effective ngay khi grant lại."
   scope: Một consent-record của một subject cho một purpose.
   guarantee: transactional
   enforcement: database-constraint

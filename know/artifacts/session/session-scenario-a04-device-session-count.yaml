@@ -7,7 +7,7 @@ summary: Một device/browser mở nhiều tab có thể bị đếm thành nhi�
   chấp nhận, độ chính xác đếm không phải guarantee.
 relations:
   - type: exercises
-    target: session:architecture-decision:remote-logout-best-effort
+    target: session:architecture-decision:remote-logout-best-effort-v2
     provenance:
       origin: authored
       author: agent

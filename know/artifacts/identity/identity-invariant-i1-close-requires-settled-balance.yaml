@@ -9,9 +9,10 @@ summary: close-account chỉ hoàn tất khi balance-port trả tất cả
 relations: []
 sourceMappings: []
 invariant:
-  statement: close-account chỉ hoàn tất khi balance-port xác nhận mọi nghĩa vụ tài
-    chính đã xử lý; còn dư thì closure chỉ ở trạng thái freeze-pending, không
-    chốt đóng.
+  statement: close-account bị từ chối khi subject còn balance đang in-flight (chưa
+    về 0 và chưa phân loại cuối); balance đã charged-off (nợ xấu phân loại xong)
+    không chặn close — walkaway kèm nợ là path hợp lệ được ghi nhận tombstone,
+    còn nghĩa vụ thu hồi nợ theo P7 của balance-management.
   scope: Một account aggregate khi thực hiện close-account.
   guarantee: transactional
   enforcement: pre-commit-port-check

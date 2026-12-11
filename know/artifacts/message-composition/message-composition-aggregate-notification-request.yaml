@@ -3,8 +3,11 @@ kind: aggregate
 title: Notification Request
 context: message-composition
 status: approved
-summary: Một request = routing + consent + suppression decision; hand-off
-  delivery qua event; consent gate check trước khi phát.
+summary: Một request = routing + consent decision tại compose; hand-off delivery
+  qua event (notification-composed → compose-handoff của
+  communication-delivery); consent gate check trước khi phát (m1-v2), idempotent
+  theo source event (m2). Quyết định suppression lúc delivery không thuộc
+  aggregate này — single-owner tại communication-delivery.
 relations:
   - type: contains
     target: message-composition:bounded-context:message-composition

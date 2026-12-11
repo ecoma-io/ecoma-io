@@ -1,0 +1,29 @@
+id: message-composition:aggregate:type-registry
+kind: aggregate
+title: Type Registry
+context: message-composition
+status: approved
+summary: "Danh mục notification-type do platform authority quản lý: class
+  S/T/O/M, purpose consent, channels, template versions — nguồn cho compose gate
+  m1-v2."
+relations:
+  - type: contains
+    target: message-composition:bounded-context:message-composition
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: message-composition:domain-event:type-registered
+    provenance: *a1
+  - type: emits
+    target: message-composition:domain-event:type-deactivated
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

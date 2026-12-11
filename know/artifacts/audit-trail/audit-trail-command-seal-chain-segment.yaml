@@ -3,8 +3,9 @@ kind: command
 title: seal-chain-segment
 context: audit-trail
 status: approved
-summary: Seal chain-segment khi đủ 5.000 record cùng class (a6) — ghi digest ra
-  WORM rồi mới mở segment kế; chạy tự động theo job.
+summary: Seal chain-segment khi đủ 5.000 record cùng class (a6) hoặc segment đạt
+  30 ngày tuổi — điều kiện nào tới trước; ghi digest ra WORM rồi mới mở segment
+  kế. Điều hành tự động bởi BR segment-seal-policy (timer), không seal thủ công.
 relations:
   - type: targets
     target: audit-trail:aggregate:audit-chain

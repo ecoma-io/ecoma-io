@@ -1,0 +1,16 @@
+id: consent-management:domain-event:consent-requested
+kind: domain-event
+title: consent-requested
+context: consent-management
+status: approved
+summary: Subject yêu cầu consent cho purpose double opt-in — record ở trạng thái
+  pending, chờ xác nhận qua kênh contact.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

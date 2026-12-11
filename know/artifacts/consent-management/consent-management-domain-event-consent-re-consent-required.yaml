@@ -1,0 +1,16 @@
+id: consent-management:domain-event:consent-re-consent-required
+kind: domain-event
+title: consent-re-consent-required
+context: consent-management
+status: approved
+summary: Purpose bị đánh dấu cần re-consent sau khi policy-version mới supersede
+  — consent cũ không còn đủ cho purpose mới.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

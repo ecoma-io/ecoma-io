@@ -1,0 +1,16 @@
+id: authorization:domain-event:schema-version-published
+kind: domain-event
+title: schema-version-published
+context: authorization
+status: approved
+summary: Một authorization-schema version được publish sau khi qua compatibility
+  gate — evaluator các version N-1/N chạy song song trong canary.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

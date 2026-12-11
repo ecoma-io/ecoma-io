@@ -3,8 +3,11 @@ kind: domain-event
 title: notification-suppressed
 context: message-composition
 status: approved
-summary: "Request bị chặn trước delivery: consent gate, suppression list, hoặc
-  không có channel khả dụng."
+summary: Notification bị chặn ngay tại compose vì consent gate (m1-v2) hoặc
+  không có channel khả dụng — đây chỉ là suppression lúc compose của
+  message-composition; suppression lúc delivery (suppression list, bounce,
+  complaint) là single-owner của communication-delivery, không phát từ
+  message-composition.
 relations: []
 sourceMappings: []
 provenance:

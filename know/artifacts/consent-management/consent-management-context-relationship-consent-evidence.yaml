@@ -1,0 +1,21 @@
+id: consent-management:context-relationship:consent-evidence
+kind: context-relationship
+title: consent-management → consent-evidence
+context: consent-management
+status: approved
+summary: consent-management phát grant/withdraw, consent-evidence append
+  artifact tương ứng theo BR grants-append — evidence là downstream thuần
+  event-driven.
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: event-driven
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

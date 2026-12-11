@@ -1,0 +1,53 @@
+id: device:architecture-decision:three-tier-trust-model
+kind: architecture-decision
+title: "Ba trust-tier đơn giản: unverified / verified / managed"
+context: device
+status: approved
+summary: "Ba trust-tier unverified / verified / managed: verified chỉ đạt qua
+  authenticator verification (dv1), managed chỉ đạt qua provision-device của org
+  authority — đầu vào signal cho authorization check-permission và step-up 2FA;
+  posture-based (MDM compliance) để làm hot-spot khi có yêu cầu thật."
+relations:
+  - type: replaces
+    target: authentication:architecture-decision:device-within-session-defer-trust-level
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: device:invariant:dv1-trust-level-rises-only-via-verification
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: device:term:trust-level-v2
+    provenance: *a1
+sourceMappings: []
+decision:
+  decision: "Device trust mô hình ba tier: unverified (mới đăng ký), verified
+    (authenticator challenge pass), managed (do subject/admin quản lý và gán qua
+    provisioning). Trust-level là signal đầu vào cho check-permission của
+    authorization và quyết định step-up 2FA (Conditional Access pattern: device
+    là một trong các signal, không phải gate duy nhất)."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Posture-based compliance (OS version, encryption, MDM signals)
+      whyNot: Cần tích hợp MDM và agent trên device — chi phí lớn khi chưa có yêu cầu
+        compliance nghiệp vụ; giữ làm hot-spot.
+    - option: Không theo dõi device, chỉ 2FA trên subject
+      whyNot: Mất khả năng step-up theo rủi ro thiết bị (device mới lạ) — tín hiệu
+        BeyondCorp/Conditional Access verified cho thấy device signal cần thiết
+        cho access decision.
+  acceptedRisks:
+    - risk: Tier tự khai báo không phản ánh trạng thái bảo mật thật của device
+      mitigation: Tier chỉ nâng qua authenticator verification (dv1); posture hot-spot
+        mở khi cần signal mạnh hơn.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

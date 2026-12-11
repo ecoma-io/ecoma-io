@@ -1,0 +1,26 @@
+id: consent-evidence:business-rule:subject-erasure
+kind: business-rule
+title: DSAR erasure shred subject key
+context: consent-evidence
+status: approved
+summary: "Nhận subject-erased từ audit-trail → shred-subject-key: artifact còn
+  nguyên chuỗi nhưng không tái tạo được nội dung — đáp ứng DSAR mà không phá
+  chain."
+relations:
+  - type: reacts-to
+    target: audit-trail:domain-event:subject-erased
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: consent-evidence:command:shred-subject-key
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

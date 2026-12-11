@@ -1,0 +1,26 @@
+id: federation:business-rule:partner-tuple-projection
+kind: business-rule
+title: Partner tuple projection
+context: federation
+status: approved
+summary: external-identity-materialized → federation sở hữu việc viết
+  relation-tuple partner cho external-identity mới vào authorization store —
+  đường ghi duy nhất qua tuple-projection (không ghi thủ công).
+relations:
+  - type: reacts-to
+    target: federation:domain-event:external-identity-materialized
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: authorization:command:write-relation-tuple
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

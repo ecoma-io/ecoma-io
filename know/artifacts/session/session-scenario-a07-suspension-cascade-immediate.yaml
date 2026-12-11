@@ -3,8 +3,9 @@ kind: scenario
 title: a07-suspension-cascade-immediate
 context: session
 status: approved
-summary: "Account bị suspension: cascade revoke toàn bộ session tức thời (F-63)
-  — đường revoke tuân thủ khác đường user remote-logout eventual."
+summary: "Account bị suspension: cascade revoke toàn bộ session — jti denylist
+  phủ trong ≤15 phút (F-63), token còn hiệu lực bị chặn tại lần check kế; khác
+  đường user remote-logout là best-effort."
 relations:
   - type: exercises
     target: session:term:session-v2
@@ -13,7 +14,7 @@ relations:
       author: agent
       recordedAt: 2026-12-11
   - type: exercises
-    target: session:architecture-decision:remote-logout-best-effort
+    target: session:architecture-decision:remote-logout-best-effort-v2
     provenance:
       origin: authored
       author: agent

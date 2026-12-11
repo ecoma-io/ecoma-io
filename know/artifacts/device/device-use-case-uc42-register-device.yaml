@@ -1,0 +1,22 @@
+id: device:use-case:uc42-register-device
+kind: use-case
+title: uc42-register-device
+context: device
+status: approved
+summary: "Use case xử lý lệnh register-device: gate subject + fingerprint device
+  + transaction + dispatch device-registered."
+relations:
+  - type: handles
+    target: device:command:register-device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

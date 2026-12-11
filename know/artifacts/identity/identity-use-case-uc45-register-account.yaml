@@ -1,0 +1,22 @@
+id: identity:use-case:uc45-register-account
+kind: use-case
+title: uc45-register-account
+context: identity
+status: approved
+summary: "Use case xử lý register-account: kiểm email chưa dùng, age gate i2,
+  transaction và dispatch account-registered."
+relations:
+  - type: handles
+    target: identity:command:register-account
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

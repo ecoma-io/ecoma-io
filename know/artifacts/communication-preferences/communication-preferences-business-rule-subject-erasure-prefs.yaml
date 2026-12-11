@@ -1,0 +1,25 @@
+id: communication-preferences:business-rule:subject-erasure-prefs
+kind: business-rule
+title: DSAR erasure dọn preference
+context: communication-preferences
+status: approved
+summary: Nhận subject-erased từ audit-trail → purge-subject-preferences —
+  preference của subject không còn tồn tại sau erasure.
+relations:
+  - type: reacts-to
+    target: audit-trail:domain-event:subject-erased
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: communication-preferences:command:purge-subject-preferences
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

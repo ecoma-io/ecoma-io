@@ -1,0 +1,17 @@
+id: authorization:term:zookie
+kind: term
+title: zookie
+context: authorization
+status: approved
+summary: Revision token kiểu Zanzibar trả về sau mỗi lần ghi — check kèm zookie
+  phải thấy mọi ghi trước đó (external consistency); dùng để force-fresh khi
+  revoke share.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

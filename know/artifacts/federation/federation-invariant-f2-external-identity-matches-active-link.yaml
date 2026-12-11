@@ -1,0 +1,23 @@
+id: federation:invariant:f2-external-identity-matches-active-link
+kind: invariant
+title: external-identity-matches-active-link
+context: federation
+status: approved
+summary: External-identity chỉ materialize khi cặp (issuer, subject) khớp một
+  link active — id-token từ issuer lạ bị từ chối.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Một external-identity chỉ được materialize (JIT) hoặc dùng để sign-in
+    khi cặp (issuer, subject claim) khớp đúng một federation-link đang active;
+    id-token từ issuer không có link active bị từ chối tại port sign-in.
+  scope: Một token sign-in từ IdP bên ngoài.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

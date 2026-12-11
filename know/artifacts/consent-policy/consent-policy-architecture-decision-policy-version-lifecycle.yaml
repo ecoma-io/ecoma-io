@@ -1,0 +1,45 @@
+id: consent-policy:architecture-decision:policy-version-lifecycle
+kind: architecture-decision
+title: Lifecycle draft → published → superseded, một version effective duy nhất
+context: consent-policy
+status: approved
+summary: Publish do platform authority; version mới tự supersede version cũ;
+  purposes thay đổi được flag cần re-consent qua eventual job.
+relations:
+  - type: exercises
+    target: consent-policy:invariant:cp1-version-immutable
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-management:term:consent-record-v2
+    provenance: *a1
+sourceMappings: []
+decision:
+  decision: Policy-version đi qua draft → published → superseded; chỉ một version
+    effective tại một thời điểm; publish là hành động platform authority.
+    Publish version mới tự động supersede version cũ và phát
+    policy-version-superseded; các purpose thay đổi được flag cần re-consent
+    bằng eventual job (consent cũ không tự kế thừa sang purpose mới). Consent
+    record và artifact quy chiếu version bằng id.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Sửa trực tiếp version đang hiệu lực
+      whyNot: Gãy snapshot bằng chứng — artifact cũ trỏ vào văn bản đã biến mất, vi
+        phạm chứng minh GDPR Art. 7(1).
+    - option: Cho nhiều version effective song song
+      whyNot: Trạng thái consent trở nên mơ hồ — một subject vừa grant v4 vừa
+        withdrawn theo v5 không có ý nghĩa pháp lý duy nhất.
+  acceptedRisks:
+    - risk: Version mới ép re-consent hàng loạt gây mỏi cho subject
+      mitigation: Chỉ flag đúng các purpose thay đổi; consent cho purpose không đổi
+        vẫn giữ nguyên hiệu lực.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

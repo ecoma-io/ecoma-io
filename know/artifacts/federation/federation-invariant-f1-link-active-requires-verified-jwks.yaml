@@ -1,0 +1,23 @@
+id: federation:invariant:f1-link-active-requires-verified-jwks
+kind: invariant
+title: link-active-requires-verified-jwks
+context: federation
+status: approved
+summary: Link chỉ active sau khi JWKS fetch + test token validation pass — không
+  bật link bằng cấu hình thủ công.
+relations: []
+sourceMappings: []
+invariant:
+  statement: federation-link chỉ chuyển sang active sau khi hoàn tất OIDC metadata
+    discovery, JWKS fetch thành công và một test token validation pass
+    end-to-end; mọi lệnh bật link không qua verification bị từ chối.
+  scope: Một federation-link aggregate.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,22 @@
+id: device:command:verify-device
+kind: command
+title: verify-device
+context: device
+status: approved
+summary: Authenticator challenge trên device — pass thành công nâng trust-level
+  và phát device-verified.
+relations:
+  - type: targets
+    target: device:aggregate:device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

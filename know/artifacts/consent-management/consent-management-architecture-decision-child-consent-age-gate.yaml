@@ -1,0 +1,42 @@
+id: consent-management:architecture-decision:child-consent-age-gate
+kind: architecture-decision
+title: Age-gate chặn consent dưới 14 chưa có guardian
+context: consent-management
+status: approved
+summary: Chặn ở đường ghi consent và registration — guardian-consent flow đầy đủ
+  để dành cho hot-spot khi có sản phẩm trẻ em.
+relations:
+  - type: exercises
+    target: consent-management:invariant:cc5-minor-consent-requires-guardian
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+decision:
+  decision: "Không xây guardian-consent flow ngay: registration khai báo ngày sinh
+    và chặn account dưới 14; đường ghi consent từ chối subject dưới 14 chưa có
+    guardian-link hiệu lực. Khi Ecoma ra sản phẩm cho trẻ em, guardian flow
+    (link guardian, vouching, guardian withdraw) được thiết kế theo NĐ 13/2023
+    Điều 26 (dưới 7: guardian; 7 đến dưới 14: trẻ + guardian) và GDPR Art. 8 —
+    đăng ký là hot-spot."
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Xây guardian-consent flow đầy đủ ngay
+      whyNot: Không có sản phẩm trẻ em hiện tại — xây flow vouching/revocation khi
+        chưa có yêu cầu nghiệp vụ là thiết kế không có consumer.
+    - option: Không kiểm tra tuổi trên consent
+      whyNot: Vi phạm trực tiếp NĐ 13/2023 Điều 26 và GDPR Art. 8 khi có subject dưới
+        14 vào hệ thống — rủi ro pháp lý không chấp nhận được.
+  acceptedRisks:
+    - risk: Subject khai báo tuổi sai (nhập năm sinh người lớn)
+      mitigation: Age-gate là biện pháp hợp lý theo Art. 8(1) "nỗ lực hợp lý"; phát
+        hiện sau → pipeline xóa dữ liệu + khóa account.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

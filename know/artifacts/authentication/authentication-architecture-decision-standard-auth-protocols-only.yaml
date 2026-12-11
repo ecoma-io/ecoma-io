@@ -8,7 +8,7 @@ summary: OIDC, OAuth2, WebAuthn, TOTP, JWKS — tận dụng tiêu chuẩn hiệ
   cho federation).
 relations:
   - type: documents
-    target: federation:term:federation-link
+    target: federation:term:federation-link-v2
     provenance:
       origin: authored
       author: agent

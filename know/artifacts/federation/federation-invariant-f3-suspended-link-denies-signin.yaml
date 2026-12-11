@@ -1,0 +1,27 @@
+id: federation:invariant:f3-suspended-link-denies-signin
+kind: invariant
+title: suspended-link-denies-signin
+context: federation
+status: approved
+summary: Link suspended → mọi sign-in qua link deny — lan truyền eventual qua
+  sign-in gate.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mọi sign-in qua federation-link suspended hoặc removed bị deny; trạng
+    thái link lan truyền tới sign-in gate theo kiểu eventual
+    (eventual-detection) — external-identity đã materialize không bị xoá, chỉ bị
+    chặn path sign-in.
+  scope: Mọi lệnh sign-in qua link suspended/removed.
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Sign-in gate giữ trạng thái link theo cache TTL ngắn và reconcile job
+    so với trạng thái link aggregate; link suspended/removed vẫn cho sign-in
+    pass bị phát hiện và repair ngay trong lần chạy kế tiếp.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

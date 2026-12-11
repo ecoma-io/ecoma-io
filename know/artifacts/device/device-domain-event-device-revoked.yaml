@@ -1,0 +1,16 @@
+id: device:domain-event:device-revoked
+kind: domain-event
+title: device-revoked
+context: device
+status: approved
+summary: Subject hoặc admin thu hồi device (mất máy, nghi ngờ) — device loại
+  khỏi mọi access decision.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

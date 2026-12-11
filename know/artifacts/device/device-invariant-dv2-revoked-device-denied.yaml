@@ -1,0 +1,27 @@
+id: device:invariant:dv2-revoked-device-denied
+kind: invariant
+title: revoked-device-denied
+context: device
+status: approved
+summary: Device revoked bị loại khỏi mọi access decision — check pipeline đọc
+  trust-status là eventual detection.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mọi access decision không được coi device revoked là trusted; sau
+    device-revoked, trust-status pipeline lan truyền trạng thái revoked
+    (eventual) và step-up gate yêu cầu re-verification trước khi device dùng lại
+    được.
+  scope: Mọi access decision tham chiếu device revoked.
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Reconcile job so trust-status phục vụ access decision với trạng thái
+    device aggregate theo window cố định; device revoked vẫn trả trusted bị phát
+    hiện và repair ngay trong lần chạy kế tiếp.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

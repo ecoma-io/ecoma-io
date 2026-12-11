@@ -25,6 +25,15 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:recipient-marked-suspect
+    provenance: &a1
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:complaint-received
+    provenance: *a1
 sourceMappings: []
 provenance:
   origin: authored

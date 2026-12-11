@@ -1,0 +1,25 @@
+id: consent-management:invariant:cc4-double-opt-in-requires-confirmation
+kind: invariant
+title: double-opt-in-requires-confirmation
+context: consent-management
+status: approved
+summary: Purpose khai báo double opt-in thì grant chỉ tạo record pending — chỉ
+  confirm qua token kênh contact mới chuyển effective.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Trên purpose opt-in mode double, grant và re-consent chỉ tạo record
+    pending; chỉ confirm trong window hiệu lực mới chuyển effective; pending
+    không confirm trước expiresAt thì phát consent-confirmation-expired và
+    subject phải grant lại từ đầu — pending (kể cả pending-re-consent) không bao
+    giờ tính effective.
+  scope: Một consent record của một purpose double opt-in.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

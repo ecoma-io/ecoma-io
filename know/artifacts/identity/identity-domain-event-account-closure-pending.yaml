@@ -1,0 +1,17 @@
+id: identity:domain-event:account-closure-pending
+kind: domain-event
+title: account-closure-pending
+context: identity
+status: approved
+summary: "Yêu cầu close hợp lệ nhưng balance chưa settled — account vào
+  freeze-pending: sign-in và surface ghi bị khoá, chờ balance về 0 rồi close
+  hoàn tất; get-account-status liệt kê trạng thái này."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

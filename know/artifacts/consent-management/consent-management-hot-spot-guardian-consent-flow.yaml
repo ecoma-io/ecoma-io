@@ -1,0 +1,24 @@
+id: consent-management:hot-spot:guardian-consent-flow
+kind: hot-spot
+title: Guardian consent flow cho sản phẩm trẻ em
+context: consent-management
+status: approved
+summary: Thiết kế link guardian, vouching và guardian-withdraw khi Ecoma có sản
+  phẩm cho trẻ em — hiện bị age-gate chặn nên chưa cần.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Thiết kế guardian-consent flow đầy đủ như thế nào (link guardian qua
+    identity, vouching, guardian withdraw thay cho trẻ) khi Ecoma ra sản phẩm
+    cho trẻ em dưới 14?
+  owner: John Martin
+  evidenceNeeded: Product requirements cho sản phẩm trẻ em + đối chiếu NĐ 13/2023
+    Điều 26 và GDPR Art. 8 với counsel.
+  blocks: Slice consent cho trẻ em; không block các slice consent khác.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

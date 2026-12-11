@@ -1,0 +1,21 @@
+id: message-composition:context-relationship:consent-management
+kind: context-relationship
+title: message-composition → consent-management
+context: message-composition
+status: approved
+summary: Compose-time consent gate đọc trạng thái consent qua query đồng bộ của
+  consent-management (get-consent-status) — quyết định chặn tại compose là
+  synchronous.
+relations: []
+sourceMappings: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: upstream
+  coordination: synchronous
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

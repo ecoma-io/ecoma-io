@@ -1,0 +1,25 @@
+id: authorization:invariant:au3-breaking-change-requires-migration-plan
+kind: invariant
+title: breaking-change-requires-migration-plan
+context: authorization
+status: approved
+summary: "Compatibility gate tự động: schema diff breaking bị lint chặn tại
+  pre-commit port — chỉ merge khi kèm migration plan 3-phase."
+relations: []
+sourceMappings: []
+invariant:
+  statement: "Mọi thay đổi authorization-schema phải qua breaking-change lint
+    trước khi merge: diff phân loại compatible/breaking theo term
+    schema-compatibility; diff breaking bị chặn khi không kèm migration plan
+    Expand → Shadow Delete → Real Delete (relation mới + projection chuyển tuple
+    + gỡ relation cũ sau khi sạch)."
+  scope: Mỗi PR đổi authorization-schema.
+  guarantee: transactional
+  enforcement: pre-commit-port-check
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

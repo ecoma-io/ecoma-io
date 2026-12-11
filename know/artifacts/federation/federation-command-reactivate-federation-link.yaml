@@ -1,0 +1,23 @@
+id: federation:command:reactivate-federation-link
+kind: command
+title: reactivate-federation-link
+context: federation
+status: approved
+summary: Kích hoạt lại link đã suspended sau khi sự cố resolved — quay qua
+  verification lại (f1) trước khi active; external-identity cũ tự có hiệu lực
+  trở lại.
+relations:
+  - type: targets
+    target: federation:aggregate:federation-link
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

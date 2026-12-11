@@ -1,0 +1,22 @@
+id: authorization:use-case:uc41-publish-schema-version
+kind: use-case
+title: uc41-publish-schema-version
+context: authorization
+status: approved
+summary: "Use case xử lý publish-schema-version: xác nhận governance authority +
+  kết quả compatibility gate + transaction + dispatch schema-version-published."
+relations:
+  - type: handles
+    target: authorization:command:publish-schema-version
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

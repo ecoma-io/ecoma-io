@@ -1,0 +1,26 @@
+id: authorization:scenario:a01-folder-readers-implied-relation
+kind: scenario
+title: a01-folder-readers-implied-relation
+context: authorization
+status: approved
+summary: Minh chia sẻ folder cho Hoa — check reader trên document trong folder
+  đúng qua rewrite readers-of-folder → readers-of-document, không cần tuple cho
+  từng document.
+relations:
+  - type: exercises
+    target: authorization:term:relation-tuple-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: authorization:query:check-permission
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

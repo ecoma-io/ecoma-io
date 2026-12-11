@@ -1,0 +1,44 @@
+id: consent-policy:aggregate:policy-catalog
+kind: aggregate
+title: Policy Catalog
+context: consent-policy
+status: approved
+summary: "Danh mục policy-version với lifecycle draft → published → superseded:
+  chỉ một version effective tại một thời điểm, version published không bao giờ
+  sửa."
+relations:
+  - type: contains
+    target: consent-policy:bounded-context:consent-policy
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: consent-policy:invariant:cp1-version-immutable
+    provenance: *a1
+  - type: emits
+    target: consent-policy:domain-event:policy-version-published
+    provenance: *a1
+  - type: emits
+    target: consent-policy:domain-event:policy-version-superseded
+    provenance: *a1
+  - type: enforces
+    target: consent-policy:invariant:cp2-one-effective-version
+    provenance: &a2
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: consent-policy:invariant:cp3-class-m-requires-double
+    provenance: *a2
+  - type: emits
+    target: consent-policy:domain-event:policy-version-drafted
+    provenance: *a2
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

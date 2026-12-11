@@ -1,0 +1,23 @@
+id: federation:scenario:fd02-suspended-org-denied
+kind: scenario
+title: fd02-suspended-org-denied
+context: federation
+status: approved
+summary: Ecoma suspend link của Acme do sự cố bảo mật — mọi sign-in qua link
+  deny trong propagation window; external-identity cũ giữ nguyên, kích hoạt lại
+  khi link active.
+relations:
+  - type: exercises
+    target: federation:invariant:f3-suspended-link-denies-signin
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

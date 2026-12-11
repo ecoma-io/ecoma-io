@@ -8,8 +8,11 @@ summary: Chỉnh sửa hoặc xóa bất kỳ audit-record nào giữa chuỗi �
 relations: []
 sourceMappings: []
 invariant:
-  statement: Chỉnh sửa hoặc xóa bất kỳ audit-record nào giữa chuỗi đều làm
-    verify-audit-chain fail đúng tại vị trí bị tác động.
+  statement: Mọi sửa/xoá/thêm bản ghi trái phép trong segment chưa expire bị phát
+    hiện qua hash-chain + anchor WORM khi verify; segment đã expire qua đường
+    chính thức (expire-sealed-segment kèm segment-expired milestone) bị loại
+    khỏi cửa sổ verification — expire hợp lệ không bị flag là tamper, rewrite
+    không qua milestone thì có.
   scope: Một audit-chain.
   guarantee: eventual
   enforcement: eventual-detection

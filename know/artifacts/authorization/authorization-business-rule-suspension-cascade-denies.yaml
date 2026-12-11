@@ -1,0 +1,22 @@
+id: authorization:business-rule:suspension-cascade-denies
+kind: business-rule
+title: Suspension cascade phủ tới authorization (eventual)
+context: authorization
+status: approved
+summary: identity phát account-suspended → authorization lan truyền denial cho
+  subject; tuple grants không bị xoá vì suspension có thể gỡ.
+relations:
+  - type: reacts-to
+    target: identity:domain-event:account-suspended
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

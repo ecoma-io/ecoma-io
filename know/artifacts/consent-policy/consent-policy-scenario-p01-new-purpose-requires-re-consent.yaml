@@ -1,0 +1,29 @@
+id: consent-policy:scenario:p01-new-purpose-requires-re-consent
+kind: scenario
+title: p01-new-purpose-requires-re-consent
+context: consent-policy
+status: approved
+summary: 'Policy v5 thêm purpose "chia sẻ với đối tác vận hành" → consent cũ
+  không tự có cho purpose mới: get-consent-status trả never-asked, dispatch gate
+  chặn cho tới khi subject grant lại.'
+relations:
+  - type: exercises
+    target: consent-policy:domain-event:policy-version-superseded
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-policy:business-rule:stale-purposes-flagged-on-supersede
+    provenance: *a1
+  - type: exercises
+    target: consent-management:invariant:cc3-purpose-defined-in-policy
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: communication-delivery:domain-event:complaint-received
+kind: domain-event
+title: complaint-received
+context: communication-delivery
+status: approved
+summary: "Feedback loop từ provider (ESP) báo recipient bấm spam — nghiệp vụ xử
+  lý theo lớp thông báo: transactional không suppress, marketing suppress ngay."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

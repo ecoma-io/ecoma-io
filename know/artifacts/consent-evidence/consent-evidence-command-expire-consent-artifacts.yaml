@@ -1,0 +1,23 @@
+id: consent-evidence:command:expire-consent-artifacts
+kind: command
+title: expire-consent-artifacts
+context: consent-evidence
+status: approved
+summary: Hết hạn artifact quá hạn retention operational 5y (qua legal clearance)
+  — đường destroy-on-expiry của evidence lifecycle, không xung đột ce1 vì
+  destroy là path hết hạn có kiểm.
+relations:
+  - type: targets
+    target: consent-evidence:aggregate:consent-artifact
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

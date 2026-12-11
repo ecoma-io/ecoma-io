@@ -1,0 +1,25 @@
+id: evidence-management:business-rule:segment-retention
+kind: business-rule
+title: Segment sealed mở cửa sổ retention evidence
+context: evidence-management
+status: approved
+summary: Khi audit-trail seal một segment, evidence liên quan segment đó được
+  retain theo retention class của nó — cầu từ mốc seal sang evidence-store.
+relations:
+  - type: reacts-to
+    target: audit-trail:domain-event:segment-sealed
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: issues
+    target: evidence-management:command:retain-evidence
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

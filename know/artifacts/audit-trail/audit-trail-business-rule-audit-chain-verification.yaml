@@ -1,0 +1,23 @@
+id: audit-trail:business-rule:audit-chain-verification
+kind: business-rule
+title: Lịch verify chain định kỳ
+context: audit-trail
+status: approved
+summary: "Timer điều hành verify-audit-chain cho từng segment: job phát hiện
+  tamper (a3), đối chiếu anchor (a4) và completeness (a5) chạy định kỳ, kết quả
+  bất thường phát audit-chain-broken hoặc audit-completeness-drift."
+relations:
+  - type: issues
+    target: audit-trail:command:verify-audit-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -1,0 +1,16 @@
+id: federation:domain-event:link-verified
+kind: domain-event
+title: link-verified
+context: federation
+status: approved
+summary: Metadata discovery + JWKS fetch + token validation test thành công —
+  link chuyển active.
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

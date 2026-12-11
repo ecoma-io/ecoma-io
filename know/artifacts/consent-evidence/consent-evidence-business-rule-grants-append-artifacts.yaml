@@ -18,6 +18,24 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: reacts-to
+    target: consent-management:domain-event:consent-requested
+    provenance: &a1
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: reacts-to
+    target: consent-management:domain-event:consent-withdrawn
+    provenance: *a1
+  - type: reacts-to
+    target: consent-management:domain-event:consent-re-consented
+    provenance: *a1
+  - type: reacts-to
+    target: consent-management:domain-event:consent-re-consent-required
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored

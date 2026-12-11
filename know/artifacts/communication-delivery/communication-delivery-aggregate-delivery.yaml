@@ -43,6 +43,12 @@ relations:
       origin: generated
       author: agent
       recordedAt: 2026-12-11
+  - type: emits
+    target: communication-delivery:domain-event:delivery-deferred
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored

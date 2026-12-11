@@ -19,6 +19,12 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: targets
+    target: message-composition:aggregate:type-registry
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored

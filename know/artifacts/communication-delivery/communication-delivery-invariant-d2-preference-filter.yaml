@@ -1,0 +1,24 @@
+id: communication-delivery:invariant:d2-preference-filter
+kind: invariant
+title: preference-filter
+context: communication-delivery
+status: approved
+summary: Dispatch tôn trọng preference per class-channel của subject trước khi
+  gửi — opt-out ở preferences thì channel đó không nhận loại thông báo đó.
+relations: []
+sourceMappings: []
+invariant:
+  statement: "Mỗi lệnh dispatch-delivery trước khi gửi phải kiểm preference của
+    subject cho cặp (purpose-class, channel): opt-out đang hiệu lực thì không
+    gửi trên channel đó, ghi vào delivery record là filtered-by-preference;
+    transactional qua read đồng bộ list-preferences-by-subject."
+  scope: Một lệnh dispatch-delivery.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

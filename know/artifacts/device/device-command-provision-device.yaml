@@ -1,0 +1,22 @@
+id: device:command:provision-device
+kind: command
+title: provision-device
+context: device
+status: approved
+summary: Org authority cấp phát device vào tier managed cho một subject (device
+  công ty, kiosk) — đường lên managed duy nhất theo ba-tier trust model.
+relations:
+  - type: targets
+    target: device:aggregate:device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

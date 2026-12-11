@@ -1,0 +1,22 @@
+id: consent-policy:command:publish-policy-version
+kind: command
+title: publish-policy-version
+context: consent-policy
+status: approved
+summary: Platform authority publish policy-version mới thành version hiệu lực
+  duy nhất — version cũ tự supersede, phát policy-version-published.
+relations:
+  - type: targets
+    target: consent-policy:aggregate:policy-catalog
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

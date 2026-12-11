@@ -3,7 +3,9 @@ kind: command
 title: re-consent
 context: consent-management
 status: approved
-summary: Subject cấp lại consent sau withdrawal — mở chu kỳ hiệu lực mới.
+summary: "Subject cấp lại consent sau withdrawal hoặc sau re-consent flag — đi
+  theo opt-in mode của purpose (AD opt-in-mode-per-purpose): double → tạo record
+  pending chờ confirm, single → effective ngay, mở chu kỳ hiệu lực mới."
 relations:
   - type: targets
     target: consent-management:aggregate:consent-record

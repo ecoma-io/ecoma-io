@@ -1,0 +1,23 @@
+id: consent-management:assumption:no-child-product-policy
+kind: assumption
+title: Ecoma hiện không có sản phẩm cho trẻ dưới 14
+context: consent-management
+status: approved
+summary: Age-gate là đủ cho hiện trạng; assumption bị thách thức khi Ecoma ra
+  sản phẩm/dịch vụ hướng đến trẻ em.
+relations: []
+sourceMappings: []
+assumption:
+  claim: Ecoma hiện không có sản phẩm hoặc dịch vụ hướng đến trẻ em dưới 14 tuổi;
+    registration khai báo ngày sinh và chặn dưới 14. Giả định này sai khi có yêu
+    cầu sản phẩm trẻ em — khi đó guardian-consent flow (hot-spot) phải thiết kế
+    trước khi mở registration.
+  owner: John Martin
+  resolvingCheckpoint: consent-engagement:child-consent-review
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

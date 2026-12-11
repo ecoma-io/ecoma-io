@@ -3,13 +3,21 @@ kind: command
 title: deactivate-template
 context: message-composition
 status: approved
-summary: Ngừng dùng một template version — chỉ chặn compose mới; các
-  notification đã compose tiếp tục dùng version cũ.
+summary: Ngừng dùng một template version — chỉ chặn compose mới, notification đã
+  compose tiếp tục dùng version cũ; deactivate version cuối cùng của một
+  notification-type thì type chuyển deactivated và phát type-deactivated qua
+  type-registry.
 relations:
   - type: exercises
     target: message-composition:term:template-v2
     provenance:
       origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: targets
+    target: message-composition:aggregate:type-registry
+    provenance:
+      origin: generated
       author: agent
       recordedAt: 2026-12-11
 sourceMappings: []

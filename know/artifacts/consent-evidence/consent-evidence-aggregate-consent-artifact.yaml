@@ -18,6 +18,15 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: enforces
+    target: consent-evidence:invariant:cc2-every-grant-has-artifact
+    provenance: &a1
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: enforces
+    target: consent-evidence:invariant:ce1-artifact-immutable
+    provenance: *a1
 sourceMappings: []
 provenance:
   origin: authored

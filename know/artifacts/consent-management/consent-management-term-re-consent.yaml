@@ -3,8 +3,9 @@ kind: term
 title: re-consent
 context: consent-management
 status: approved
-summary: Yêu cầu subject xác nhận lại khi policy-version mới thay đổi quy tắc
-  của một purpose đang được grant.
+summary: "Cấp lại consent cho một purpose đang có thay đổi quy tắc
+  (policy-version mới) hoặc sau withdrawal — một rule duy nhất: đi theo opt-in
+  mode của purpose (double = pending + confirm, single = effective ngay)."
 relations: []
 sourceMappings: []
 provenance:

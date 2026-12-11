@@ -1,0 +1,22 @@
+id: device:use-case:uc45-revoke-device
+kind: use-case
+title: uc45-revoke-device
+context: device
+status: approved
+summary: "Use case xử lý revoke-device: loại device khỏi access decision (dv2),
+  dispatch device-revoked cho trust-status pipeline."
+relations:
+  - type: handles
+    target: device:command:revoke-device
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

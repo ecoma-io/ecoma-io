@@ -31,6 +31,18 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: emits
+    target: identity:domain-event:account-registered
+    provenance: &a1
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
+  - type: emits
+    target: identity:domain-event:account-reinstated
+    provenance: *a1
+  - type: emits
+    target: identity:domain-event:account-closure-pending
+    provenance: *a1
 sourceMappings: []
 provenance:
   origin: authored

@@ -1,0 +1,19 @@
+id: consent-policy:term:purpose-class
+kind: term
+title: purpose-class
+context: consent-policy
+status: approved
+summary: "Phân loại purpose thành S (service — bắt buộc dùng dịch vụ), T
+  (transactional — giao dịch/security), O (operational/product), M
+  (marketing/monetary nhạy cảm): class quyết định opt-in mode mặc định (M =
+  double, còn lại single) và khả năng opt-out (cp2 của preferences chỉ cho
+  O/M)."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

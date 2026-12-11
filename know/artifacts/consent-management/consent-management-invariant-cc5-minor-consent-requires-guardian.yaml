@@ -1,0 +1,24 @@
+id: consent-management:invariant:cc5-minor-consent-requires-guardian
+kind: invariant
+title: minor-consent-requires-guardian
+context: consent-management
+status: approved
+summary: Consent của subject dưới 14 tuổi chỉ hợp lệ khi có guardian-link hiệu
+  lực (NĐ 13/2023 Điều 26, GDPR Art. 8) — age-gate tại đường ghi.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Lệnh grant-consent cho subject khai báo dưới 14 tuổi bị từ chối khi
+    chưa có guardian-link hiệu lực (guardian consent được lưu như một consent
+    record riêng của guardian); identity registration chặn tạo account dưới 14
+    chưa có guardian.
+  scope: Một lệnh grant-consent cho subject dưới 14 tuổi.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

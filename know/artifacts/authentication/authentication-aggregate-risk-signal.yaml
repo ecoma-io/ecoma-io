@@ -26,6 +26,12 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: emits
+    target: authentication:domain-event:risk-signal-resolved
+    provenance:
+      origin: generated
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored
