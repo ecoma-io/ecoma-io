@@ -19,6 +19,8 @@ export const config: UserConfig = {
     // Dấu cấu trúc ( ) : ! đều là ASCII nên không bị ascii-only-header chặn.
     'english-only': [RuleConfigSeverity.Error, 'always'],
     'ascii-only-header': [RuleConfigSeverity.Error, 'always'],
+    'header-max-length': [RuleConfigSeverity.Disabled],
+    'subject-max-length': [RuleConfigSeverity.Error, 'always', 80],
     // Từ nay mọi commit phải có scope; phạm vi hợp lệ do nx-scopes/scope-enum
     // quyết định, rule này chỉ cấm thiếu scope hoàn toàn.
     'scope-empty': [RuleConfigSeverity.Error, 'never'],
