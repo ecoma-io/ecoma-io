@@ -57,20 +57,25 @@ merge-ready only when ALL of the following hold — restatement; owner: the
 repo's `main` ruleset. Verify live before relying on this list:
 
 ```bash
-gh api repos/OWNER/REPO/rulesets --jq '.[] | select(.name == "main") | .id'
+RULESET_ID=$(gh api repos/OWNER/REPO/rulesets --jq '.[] | select(.name == "main") | .id')
+gh api "repos/OWNER/REPO/rulesets/$RULESET_ID" --jq '.rules[] | .type'
 ```
 
-then fetch the ruleset and read its rules):
-
 1. The required `gate` status check is green (watched via `gh-ci-watch`).
-2. `devtools pr-findings <pr>` reports FINDINGS_CLEAR — every review thread
-   resolved (`required_review_thread_resolution` blocks the merge queue
-   otherwise).
+2. `devtools pr-findings <pr>` exits 0 with `VERDICT FINDINGS_CLEAR` — every
+   review thread resolved (`required_review_thread_resolution` blocks the
+   merge queue otherwise).
 3. No CHANGES_REQUESTED review stands (pushes dismiss stale reviews; new
    findings after a push restart the loop).
 4. Code scanning is clean at threshold `all` for CodeQL, Gitleaks, Trivy and
    osv-scanner on the merge ref — open alerts block the merge. Cross-check
-   alerts with the one-shot query in `gh-pr-review-findings`.
+   alerts with a tool-agnostic query:
+
+   ```bash
+   gh api "repos/OWNER/REPO/code-scanning/alerts?ref=refs/pull/N/merge" \
+     --jq '.[] | select(.state == "open") | {tool: .tool.name, rule: .rule.id}'
+   ```
+
 5. Every PR commit is signed (`required_signatures`).
 6. The merge queue builds its own temporary commit (ALLGREEN grouping) — a
    green PR head does not guarantee the queue build; `mergedAt` is the only

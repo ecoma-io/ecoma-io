@@ -14,7 +14,7 @@ gates are terminal AND the merge-gate state is explained. Run it as:
 WATCH CI → CI_FAIL: triage → fix → push → WATCH CI again
         → CI_SUCCESS/MERGED: FETCH FINDINGS
 FINDINGS_OPEN → fix (push, restart loop) or adjudicate (reply, resolve)
-FINDINGS_CLEAR → MERGE-READY CHECK (see the `ship` skill) → done or iterate
+FINDINGS_CLEAR/NO_REVIEWS → MERGE-READY CHECK (see the `ship` skill) → done
 ```
 
 ## Loop steps (defer to the owner skills — they own the traps)
@@ -22,11 +22,12 @@ FINDINGS_CLEAR → MERGE-READY CHECK (see the `ship` skill) → done or iterate
 1. **Watch CI** with the `gh-ci-watch` skill until a terminal verdict. Never
    hand-roll a polling loop; never derive a verdict from partial data.
 2. **On `CI_FAIL`**: read the failing logs' `cause` chains, classify with the
-   failure-mode table in `gh-ci-watch`, then either `gh run rerun --failed`
-   once for a transient mode or fix the code. Fix commits follow the commit
-   conventions (Conventional Commits, scope covers every touched Nx project).
-   Pushing restarts the loop — the stale-review dismiss and outdated-thread
-   flags that a push causes are expected, not bugs.
+   failure-mode table in `gh-ci-watch`, then either rerun the failed jobs
+   once for a transient mode (`gh run rerun --failed <run-id>`; find the run
+   with `gh run list --commit <head-sha>`) or fix the code. Fix commits
+   follow the commit conventions (Conventional Commits, scope covers every
+   touched Nx project). Pushing restarts the loop — the stale-review dismiss
+   and outdated-thread flags that a push causes are expected, not bugs.
 3. **On `CI_SUCCESS`/`MERGED`**: fetch findings with the
    `gh-pr-review-findings` skill (`devtools pr-findings <pr>`). A green
    ci-watch verdict does NOT cover findings.
@@ -36,8 +37,9 @@ FINDINGS_CLEAR → MERGE-READY CHECK (see the `ship` skill) → done or iterate
    reason — never resolve to make noise disappear. Security findings are never
    dismissed silently; if declined here, they stay open as recorded follow-ups.
 5. **On `FINDINGS_CLEAR`/`NO_REVIEWS`**: NO_REVIEWS is absence of evidence, not
-   a clean verdict — proceed knowingly or request review; bot findings may
-   arrive after the scan workflow completes, so re-fetch once later in the loop.
+   a clean verdict — bot findings may arrive after the scan workflow
+   completes, so before the merge-ready check in step 6, re-fetch once and
+   treat `NO_REVIEWS` as terminal only after that re-fetch.
 6. **Merge-ready check**: both gates terminal is still not mergeable — the
    `ship` skill owns the final checklist (required `gate` check, unresolved
    threads, code-scanning alert threshold, signatures, merge queue).
