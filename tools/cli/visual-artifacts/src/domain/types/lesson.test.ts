@@ -79,20 +79,4 @@ describe('lesson payload parsing', () => {
       ),
     ).toThrow(/interactive block id "shared" is used more than once/u);
   });
-
-  it('rejects a section with the reserved diagram block', () => {
-    expect(() =>
-      parseLessonPayload(
-        lessonPayload({
-          sections: [
-            {
-              id: 'one',
-              heading: 'One',
-              blocks: [{ kind: 'diagram', diagram: {} }],
-            },
-          ],
-        }),
-      ),
-    ).toThrow(/kind "diagram" is reserved but deferred/u);
-  });
 });

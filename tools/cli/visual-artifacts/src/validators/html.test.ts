@@ -260,6 +260,37 @@ describe('external reference scan', () => {
     expect(codesOf(findings)).toEqual(['VA-HTML-EXTERNAL-REF']);
   });
 
+  it('flags an http candidate inside an imagesrcset', () => {
+    const findings = validateHtml(
+      buildHtml({
+        extraBody:
+          '<source imagesrcset="a.png 1x, https://cdn.example/b.png 2x">',
+      }),
+    );
+    expect(codesOf(findings)).toEqual(['VA-HTML-EXTERNAL-REF']);
+    expect(findings[0]?.path).toBe('source[imagesrcset]');
+  });
+
+  it('flags a non-data imagesizes value', () => {
+    const findings = validateHtml(
+      buildHtml({
+        extraBody: '<source imagesizes="40vw">',
+      }),
+    );
+    expect(codesOf(findings)).toEqual(['VA-HTML-EXTERNAL-REF']);
+    expect(findings[0]?.path).toBe('source[imagesizes]');
+  });
+
+  it('flags a ping attribute URL', () => {
+    const findings = validateHtml(
+      buildHtml({
+        extraBody: '<a ping="https://cdn.example/p">y</a>',
+      }),
+    );
+    expect(codesOf(findings)).toEqual(['VA-HTML-EXTERNAL-REF']);
+    expect(findings[0]?.path).toBe('a[ping]');
+  });
+
   it('flags an external font inside an @font-face src', () => {
     const findings = validateHtml(
       buildHtml({
@@ -322,6 +353,16 @@ describe('browser API sink scan', () => {
     ['string-argument timers', 'setTimeout("tick()", 100);'],
     ['string-argument intervals', 'setInterval("tock()", 100);'],
     ['document.write calls', 'document.write("<b>x</b>");'],
+    ['with-statement document writes', 'with(document){write("<b>x</b>");}'],
+    [
+      'Function constructor via quoted member',
+      'const fn = new Function["constructor"]("return 1");',
+    ],
+    ['remote static imports', 'import "https://cdn.example/x.js";'],
+    [
+      'remote from imports',
+      'import { render } from "https://cdn.example/x.js";',
+    ],
     ['innerHTML writes', 'el.innerHTML = markup;'],
     ['outerHTML writes', 'el.outerHTML = markup;'],
     ['insertAdjacentHTML calls', 'el.insertAdjacentHTML("beforeend", markup);'],
@@ -370,7 +411,7 @@ describe('browser API sink scan', () => {
   });
 });
 
-describe('adversarial fixtures from the review repro', () => {
+describe('raw-text parser confusion fixtures', () => {
   it('flags a noscript element hiding a breakout payload as VA-HTML-NOSCRIPT', () => {
     const findings = validateHtml(
       buildHtml({
@@ -713,7 +754,7 @@ describe('restricted element scan', () => {
   });
 });
 
-describe('speculationrules data block scan', () => {
+describe('data block URL scan', () => {
   it('flags a prefetch list with an https URL as VA-HTML-DATA-BLOCK-URL', () => {
     const findings = validateHtml(
       buildHtml({
@@ -723,6 +764,17 @@ describe('speculationrules data block scan', () => {
     );
     expect(codesOf(findings)).toEqual(['VA-HTML-DATA-BLOCK-URL']);
     expect(findings[0]?.message).toContain('http URL');
+  });
+
+  it('flags an importmap mapping to an https URL as VA-HTML-DATA-BLOCK-URL', () => {
+    const findings = validateHtml(
+      buildHtml({
+        extraBody:
+          '<script type="importmap">{"imports":{"vue":"https://cdn.example/vue.esm-browser.js"}}</script>',
+      }),
+    );
+    expect(codesOf(findings)).toEqual(['VA-HTML-DATA-BLOCK-URL']);
+    expect(findings[0]?.message).toContain('importmap');
   });
 
   it('flags a prefetch list with a protocol-relative URL', () => {
@@ -909,4 +961,61 @@ describe('validator robustness on non-HTML input', () => {
       expect(codesOf(findings)).toContain('VA-HTML-METADATA-MISSING');
     },
   );
+});
+
+describe('citation anchor external reference scan', () => {
+  it('allows an https citation anchor with the required rel and target', () => {
+    const anchor =
+      '<a href="https://example.test/spec" target="_blank" rel="noopener noreferrer">spec</a>';
+    expect(
+      codesOf(validateHtml(buildHtml({ extraBody: anchor }))),
+    ).not.toContain('VA-HTML-EXTERNAL-REF');
+  });
+
+  it('flags a citation anchor without noopener noreferrer', () => {
+    const anchor =
+      '<a href="https://example.test/spec" target="_blank" rel="noopener">spec</a>';
+    expect(codesOf(validateHtml(buildHtml({ extraBody: anchor })))).toContain(
+      'VA-HTML-EXTERNAL-REF',
+    );
+  });
+
+  it('flags a citation anchor without target _blank', () => {
+    const anchor =
+      '<a href="https://example.test/spec" rel="noopener noreferrer">spec</a>';
+    expect(codesOf(validateHtml(buildHtml({ extraBody: anchor })))).toContain(
+      'VA-HTML-EXTERNAL-REF',
+    );
+  });
+
+  it('flags a javascript URL on an otherwise compliant citation anchor', () => {
+    const anchor =
+      '<a href="javascript:alert(1)" target="_blank" rel="noopener noreferrer">x</a>';
+    const findings = validateHtml(buildHtml({ extraBody: anchor }));
+    expect(codesOf(findings)).toContain('VA-HTML-SINK');
+  });
+
+  it('flags a data URI href on an anchor even with citation attributes', () => {
+    const anchor =
+      '<a href="data:text/html,<h1>hi</h1>" target="_blank" rel="noopener noreferrer">x</a>';
+    expect(codesOf(validateHtml(buildHtml({ extraBody: anchor })))).toContain(
+      'VA-HTML-EXTERNAL-REF',
+    );
+  });
+
+  it('flags an https href on a non-anchor element with citation attributes', () => {
+    const anchor =
+      '<area href="https://example.test/spec" target="_blank" rel="noopener noreferrer">';
+    expect(codesOf(validateHtml(buildHtml({ extraBody: anchor })))).toContain(
+      'VA-HTML-EXTERNAL-REF',
+    );
+  });
+
+  it('flags a protocol-relative href on a citation anchor', () => {
+    const anchor =
+      '<a href="//example.test/spec" target="_blank" rel="noopener noreferrer">x</a>';
+    expect(codesOf(validateHtml(buildHtml({ extraBody: anchor })))).toContain(
+      'VA-HTML-EXTERNAL-REF',
+    );
+  });
 });

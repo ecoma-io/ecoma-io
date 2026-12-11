@@ -1,10 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { defineCommand } from 'citty';
 
 import {
+  SIDECAR_ARTIFACT_TYPE_UNKNOWN,
   SIDECAR_HASH_MISMATCH,
   SIDECAR_INVALID,
   SIDECAR_METADATA_MISMATCH,
   SIDECAR_MISSING,
+  SIDECAR_SEAL_MISMATCH,
+  SIDECAR_UNSEALED,
   SOURCE_TYPE_DISALLOWED,
 } from '../domain/codes';
 import {
@@ -12,12 +18,13 @@ import {
   readSidecarFile,
   requireReadableFile,
 } from '../domain/artifact-files';
+import { checkEvidenceFreshness } from '../domain/evidence-freshness';
 import {
   listValidatorFormatIds,
   lookupValidator,
   lookupArtifactType,
 } from '../domain/registry';
-import { sha256Hex, sidecarPathFor } from '../domain/sidecar';
+import { sha256Hex, sidecarPathFor, sidecarSealOf } from '../domain/sidecar';
 import type {
   EmbeddedMetadata,
   Finding,
@@ -87,6 +94,12 @@ export const validateCommand = defineCommand({
       default: false,
       description: 'Print a single JSON document to stdout.',
     },
+    checkFreshness: {
+      type: 'boolean',
+      default: false,
+      description:
+        'Re-verify the workspace files cited by the sidecar evidence fingerprints against the current workspace.',
+    },
   },
   run: (ctx) =>
     runCommandHandler(() => {
@@ -118,6 +131,7 @@ export const validateCommand = defineCommand({
               ),
             ]
           : [];
+      let freshness: ReturnType<typeof checkEvidenceFreshness> | undefined;
       if (sidecarResult.state === 'missing') {
         findings.push({
           code: SIDECAR_MISSING,
@@ -164,6 +178,32 @@ export const validateCommand = defineCommand({
             });
           }
         }
+        if (!('sidecar_seal' in sidecar)) {
+          findings.push({
+            code: SIDECAR_UNSEALED,
+            severity: 'warning',
+            path: sidecarPath,
+            message:
+              'sidecar carries no seal; metadata edits cannot be detected; rebuild with the current generator to seal it',
+          });
+        } else if (sidecar.sidecar_seal !== sidecarSealOf(sidecar)) {
+          findings.push({
+            code: SIDECAR_SEAL_MISMATCH,
+            severity: 'error',
+            path: sidecarPath,
+            message: `sidecar seal ${sidecar.sidecar_seal} does not match the sidecar content; the sidecar changed after it was written`,
+          });
+        }
+        if (ctx.args.checkFreshness) {
+          freshness = checkEvidenceFreshness(sidecar, (relativePath) => {
+            try {
+              return readFileSync(join(process.cwd(), relativePath));
+            } catch {
+              return undefined;
+            }
+          });
+          findings.push(...freshness.findings);
+        }
         let requiredSourceTypes: readonly string[] | undefined;
         if (sidecar.artifact_type !== '') {
           try {
@@ -171,7 +211,12 @@ export const validateCommand = defineCommand({
               sidecar.artifact_type,
             ).requiredSourceTypes;
           } catch {
-            requiredSourceTypes = undefined;
+            findings.push({
+              code: SIDECAR_ARTIFACT_TYPE_UNKNOWN,
+              severity: 'error',
+              path: sidecarPath,
+              message: `sidecar artifact_type ${sidecar.artifact_type} is not a registered artifact type; the source adapter gate cannot be checked`,
+            });
           }
         }
         if (
@@ -199,11 +244,17 @@ export const validateCommand = defineCommand({
           valid: errors === 0,
           outputPath: output,
           sidecarPath,
+          evidenceFreshness: freshness,
           findings,
         });
       } else {
         for (const finding of findings) {
           console.log(formatFinding(finding));
+        }
+        if (freshness !== undefined) {
+          console.log(
+            `evidence freshness: ${freshness.checked} checked, ${freshness.stale} stale, ${freshness.missing} missing`,
+          );
         }
       }
       if (errors > 0) {

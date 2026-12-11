@@ -24,6 +24,11 @@ beforeAll(() => {
   writeFileSync(join(root, 'empty.txt'), '');
   writeFileSync(join(root, 'newline.txt'), 'a\nb\n');
   writeFileSync(join(root, 'huge.txt'), 'x'.repeat(5 * 1024 * 1024 + 1));
+  writeFileSync(
+    join(root, 'mod.ts'),
+    'export class Publisher {\n  publish(): void {}\n}\nexport interface PublishTarget {}\n',
+  );
+  writeFileSync(join(root, 'notes.md'), 'cites buildSidecar here\n');
   mkdirSync(join(root, 'nested'));
   writeFileSync(join(root, 'nested', 'real.txt'), 'one\n');
   symlinkSync(join(root, 'nested', 'real.txt'), join(root, 'inside-link.txt'));
@@ -73,6 +78,28 @@ describe('filesystem evidence probe', () => {
     const probe = createEvidenceProbe(root);
     expect(probe.fileExists('escape-link.txt')).toBe(false);
     expect(probe.lineCount('escape-link.txt')).toBeUndefined();
+  });
+
+  it('reports declared TypeScript symbols through the parser', () => {
+    const probe = createEvidenceProbe(root);
+    expect(probe.declaresSymbol('mod.ts', 'Publisher')).toBe(true);
+    expect(probe.declaresSymbol('mod.ts', 'PublishTarget')).toBe(true);
+    expect(probe.declaresSymbol('mod.ts', 'Publisher.publish')).toBe(true);
+    expect(probe.declaresSymbol('mod.ts', 'Ghost')).toBe(false);
+    expect(probe.declaresSymbol('mod.ts', 'Ghost.publish')).toBe(false);
+  });
+
+  it('matches symbols in non-TypeScript files by word boundary', () => {
+    const probe = createEvidenceProbe(root);
+    expect(probe.declaresSymbol('notes.md', 'buildSidecar')).toBe(true);
+    expect(probe.declaresSymbol('notes.md', 'Sidecar')).toBe(false);
+  });
+
+  it('declines to verify symbols for unsafe or missing paths', () => {
+    const probe = createEvidenceProbe(root);
+    expect(probe.declaresSymbol('../outside.ts', 'Publisher')).toBeUndefined();
+    expect(probe.declaresSymbol('absent.ts', 'Publisher')).toBeUndefined();
+    expect(probe.declaresSymbol('nested', 'Publisher')).toBeUndefined();
   });
 });
 

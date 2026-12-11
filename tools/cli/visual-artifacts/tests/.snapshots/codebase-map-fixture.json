@@ -1,6 +1,6 @@
 {
   "case": "codebase-map-fixture",
-  "artifact": "/tmp/va-regen-CvB0PL/map.html",
+  "artifact": "/tmp/va-b5-goldens/codebase-map.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 13937,
-    "sha256": "bd6f767d617f993cad5a77a1658fa52eaeab79c5e535eb3b695e28765cc79b56",
+    "bytes": 13949,
+    "sha256": "4a843ae33dfdf1ec45675be369269b3a25bdd51c1519ee7a2b95ddf302fc28cf",
     "width": 1440,
     "height": 900
   },

@@ -28,6 +28,8 @@ const PROTECTED_SIDECAR_FIELDS: readonly string[] = [
   'sources',
   'output',
   'output_sha256',
+  'sidecar_seal',
+  'evidence_fingerprints',
   'formats',
 ];
 
@@ -45,6 +47,7 @@ export interface SidecarInput {
   readonly outputPath: string;
   readonly outputSha256: string;
   readonly sourceFingerprints: Record<string, string>;
+  readonly evidenceFingerprints?: Record<string, string>;
   readonly sources: { source_type: string; ref: SourceRef }[];
   readonly formatId: string;
   readonly findingsSummary: { errors: number; warnings: number };
@@ -69,6 +72,10 @@ export function buildSidecar(input: SidecarInput): SidecarMetadata {
     output: basename(input.outputPath),
     output_sha256: input.outputSha256,
     source_fingerprints: input.sourceFingerprints,
+    ...(input.evidenceFingerprints !== undefined &&
+    Object.keys(input.evidenceFingerprints).length > 0
+      ? { evidence_fingerprints: input.evidenceFingerprints }
+      : {}),
     sources: input.sources,
     formats: [
       {
@@ -79,12 +86,19 @@ export function buildSidecar(input: SidecarInput): SidecarMetadata {
     ],
     ...input.patch,
   };
-  if (parseSidecarMetadata(sidecar) === undefined) {
+  const sealed = { ...sidecar, sidecar_seal: sidecarSealOf(sidecar) };
+  if (parseSidecarMetadata(sealed) === undefined) {
     throw new ArtifactError(
       'merged sidecar does not match the visual artifacts sidecar schema',
     );
   }
-  return sidecar;
+  return sealed;
+}
+
+export function sidecarSealOf(sidecar: SidecarMetadata): string {
+  const unsealed = { ...sidecar };
+  delete unsealed.sidecar_seal;
+  return sha256Hex(Buffer.from(canonicalize(unsealed), 'utf8'));
 }
 
 function tempPathIn(dir: string): string {

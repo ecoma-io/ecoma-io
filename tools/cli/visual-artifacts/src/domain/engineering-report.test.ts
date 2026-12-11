@@ -37,6 +37,7 @@ function probe(commitState: 'present' | 'unknown' | 'absent'): EvidenceProbe {
         : commitState === 'unknown'
           ? 'unknown'
           : false,
+    declaresSymbol: () => undefined,
   };
 }
 

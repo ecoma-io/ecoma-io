@@ -106,13 +106,19 @@ function signalChildGroup(child: ChildProcess, signal: NodeJS.Signals): void {
   }
 }
 
-function pidAlive(pid: number): boolean {
+function childGroupAlive(pid: number): boolean {
   try {
-    process.kill(pid, 0);
+    process.kill(-pid, 0);
 
     return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== 'ESRCH';
+  } catch {
+    try {
+      process.kill(pid, 0);
+
+      return true;
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code !== 'ESRCH';
+    }
   }
 }
 
@@ -133,7 +139,7 @@ export function terminateActiveVideoChildren(
   return new Promise((resolve) => {
     const start = Date.now();
     const sweep = (): void => {
-      const alive = pids.filter(pidAlive);
+      const alive = pids.filter(childGroupAlive);
       if (alive.length === 0 || Date.now() - start >= graceMs) {
         for (const pid of alive) {
           try {

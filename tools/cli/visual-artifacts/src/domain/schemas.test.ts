@@ -146,6 +146,46 @@ describe('parseSidecarMetadata', () => {
       ).toBeUndefined();
     }
   });
+
+  it('accepts a 64-hex sidecar_seal alongside the required fields', () => {
+    expect(
+      parseSidecarMetadata({
+        ...sidecarMetadata,
+        sidecar_seal: 'b'.repeat(64),
+      }),
+    ).toEqual({ ...sidecarMetadata, sidecar_seal: 'b'.repeat(64) });
+  });
+
+  it('rejects a malformed sidecar_seal when present', () => {
+    for (const seal of ['b'.repeat(63), 'b'.repeat(65), 'B'.repeat(64)]) {
+      expect(
+        parseSidecarMetadata({ ...sidecarMetadata, sidecar_seal: seal }),
+      ).toBeUndefined();
+    }
+  });
+
+  it('accepts 64-hex evidence fingerprints keyed by workspace path', () => {
+    expect(
+      parseSidecarMetadata({
+        ...sidecarMetadata,
+        evidence_fingerprints: { 'src/domain/sidecar.ts': 'c'.repeat(64) },
+      }),
+    ).toEqual({
+      ...sidecarMetadata,
+      evidence_fingerprints: { 'src/domain/sidecar.ts': 'c'.repeat(64) },
+    });
+  });
+
+  it('rejects a malformed evidence fingerprint digest when present', () => {
+    for (const digest of ['c'.repeat(63), 'c'.repeat(65), 'C'.repeat(64)]) {
+      expect(
+        parseSidecarMetadata({
+          ...sidecarMetadata,
+          evidence_fingerprints: { 'src/domain/sidecar.ts': digest },
+        }),
+      ).toBeUndefined();
+    }
+  });
 });
 
 describe('SIDECAR_SCHEMA', () => {

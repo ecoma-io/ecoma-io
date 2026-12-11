@@ -2,7 +2,11 @@ import { errorMessage } from '@workspace/process';
 
 import { BEHAVIOR_KIT_JS, UI_CHROME_CSS } from '../domain/behavior-kit';
 import { ArtifactError } from '../domain/errors';
-import { escapeHtmlAttr, escapeHtmlText } from '../domain/html';
+import {
+  citationAnchorHtml,
+  escapeHtmlAttr,
+  escapeHtmlText,
+} from '../domain/html';
 import { embeddedMetadataOf } from '../domain/metadata';
 import {
   parseAccessibilityReviewPayload,
@@ -38,7 +42,7 @@ function evidenceItem(evidence: EvidenceRef): string {
       parts.push(`line ${evidence.line}`);
     }
   } else {
-    parts.push(`<code>${escapeHtmlText(evidence.ref)}</code>`);
+    parts.push(citationAnchorHtml(evidence.kind, evidence.ref));
   }
   if (evidence.detail !== undefined) {
     parts.push(escapeHtmlText(evidence.detail));

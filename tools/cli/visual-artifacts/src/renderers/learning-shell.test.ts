@@ -10,6 +10,7 @@ import {
   learningBodyHtml,
   learningContentKey,
 } from './learning-shell';
+import { GRAPH_RUNTIME_JS } from './shared/graph-runtime';
 
 export interface MemoryStorage {
   getItem(name: string): string | null;
@@ -74,17 +75,21 @@ export function openLearningDocument(
   virtualConsole.on('jsdomError', (error: unknown) => {
     pageErrors.push(error);
   });
-  const dom = new JSDOM(html.replace(LEARNING_RUNTIME_JS, ''), {
-    runScripts: 'dangerously',
-    virtualConsole,
-  });
+  const dom = new JSDOM(
+    html.replace(LEARNING_RUNTIME_JS, '').replace(GRAPH_RUNTIME_JS, ''),
+    {
+      runScripts: 'dangerously',
+      virtualConsole,
+    },
+  );
   const window = dom.window;
   Object.defineProperty(window, 'localStorage', {
     value: storage,
     configurable: true,
   });
   const runtimeElement = window.document.createElement('script');
-  runtimeElement.textContent = LEARNING_RUNTIME_JS;
+  runtimeElement.textContent = `${LEARNING_RUNTIME_JS}
+${GRAPH_RUNTIME_JS}`;
   window.document.body.appendChild(runtimeElement);
   return { dom, window, document: window.document, pageErrors };
 }

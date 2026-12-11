@@ -398,7 +398,7 @@ describe('investigation report html renderer executed runtime', () => {
     );
   });
 
-  it('renders url evidence as text and keeps no navigable links', async () => {
+  it('renders url evidence as a guarded external citation link', async () => {
     const html = await renderHtml({
       ...PAYLOAD,
       observations: [
@@ -409,10 +409,30 @@ describe('investigation report html renderer executed runtime', () => {
       ],
     });
     const { document } = openDocument(html);
-    expect(document.querySelector('.va-evidence a')).toBeNull();
+    const anchor = document.querySelector('.va-observation .va-evidence-ref a');
+    expect(anchor?.getAttribute('href')).toBe('https://example.test/report');
+    expect(anchor?.getAttribute('target')).toBe('_blank');
+    expect(anchor?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(anchor?.textContent).toBe('https://example.test/report');
+  });
+
+  it('keeps non-http evidence refs as plain code text', async () => {
+    const html = await renderHtml({
+      ...PAYLOAD,
+      observations: [
+        {
+          ...firstObservation(),
+          evidence: [{ kind: 'file', ref: 'src/ingest.go' }],
+        },
+      ],
+    });
+    const { document } = openDocument(html);
+    expect(
+      document.querySelector('.va-observation .va-evidence-ref a'),
+    ).toBeNull();
     expect(
       document.querySelector('.va-observation .va-evidence-ref')?.textContent,
-    ).toBe('https://example.test/report');
+    ).toBe('src/ingest.go');
   });
 });
 

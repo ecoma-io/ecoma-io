@@ -105,7 +105,7 @@ function viewRecord(
     state: 'OPEN',
     isDraft: false,
     baseRefName: 'main',
-    headRefName: 'va/w1-impl',
+    headRefName: 'va/feature-impl',
     reviewDecision: 'CHANGES_REQUESTED',
     baseRefOid: baseOid,
     headRefOid: headOid,
@@ -265,7 +265,7 @@ describe('git-pr gh collection', () => {
           state: 'open',
           is_draft: false,
           base_ref: 'main',
-          head_ref: 'va/w1-impl',
+          head_ref: 'va/feature-impl',
           review_decision: 'CHANGES_REQUESTED',
         }),
       );

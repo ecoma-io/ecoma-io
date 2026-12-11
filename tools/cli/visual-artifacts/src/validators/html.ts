@@ -28,10 +28,13 @@ const EXTERNAL_REF_ATTRIBUTES = [
   'poster',
   'action',
   'srcset',
+  'imagesrcset',
+  'imagesizes',
   'xlink:href',
   'data',
   'background',
   'formaction',
+  'ping',
 ] as const;
 
 const NON_EXECUTABLE_SCRIPT_TYPES = new Set([
@@ -88,7 +91,15 @@ const INLINE_SCRIPT_SINK_PATTERNS: {
   {
     label: 'quoted member access',
     pattern:
-      /\[\s*['"`](?:fetch|eval|Function|location|write|sendBeacon|setTimeout|setInterval|import|open|assign|replace|href)['"`]\s*\]/i,
+      /\[\s*['"`](?:fetch|eval|Function|constructor|call|bind|apply|location|write|sendBeacon|setTimeout|setInterval|import|open|assign|replace|href)['"`]\s*\]/i,
+  },
+  {
+    label: 'unqualified write call',
+    pattern: /(?<!\.)\bwrite(?:ln)?\s*\(/,
+  },
+  {
+    label: 'remote module import',
+    pattern: /\b(?:import|from)\s*['"]https?:\/\//i,
   },
   { label: 'window.open call', pattern: /\bwindow\s*\.\s*open\s*\(/ },
   { label: 'open call', pattern: /(?<!\.)\bopen\s*\(/ },
@@ -150,6 +161,22 @@ function externalRefAllowed(
       attribute === 'srcset' ||
       attribute === 'xlink:href')
   );
+}
+
+const HTTP_URL_PATTERN = /^https?:\/\/\S+$/iu;
+
+export function isCitationAnchor(element: Element): boolean {
+  if (element.localName !== 'a') {
+    return false;
+  }
+  if ((element.getAttribute('target') ?? '').trim() !== '_blank') {
+    return false;
+  }
+  const rel = (element.getAttribute('rel') ?? '')
+    .trim()
+    .toLowerCase()
+    .split(/\s+/u);
+  return rel.includes('noopener') && rel.includes('noreferrer');
 }
 
 function normalizeWhitespace(value: string): string {
@@ -217,7 +244,7 @@ function scriptSinkLabels(text: string): string[] {
   return [...labels];
 }
 
-function speculationrulesExternalUrlLabels(text: string): string[] {
+function dataBlockExternalUrlLabels(text: string): string[] {
   const candidates = [text.replace(/\\/gu, '')];
   try {
     candidates.push(JSON.stringify(JSON.parse(text)));
@@ -465,7 +492,14 @@ function validateDocument(
       if (value === '' || JAVASCRIPT_URL_PATTERN.test(value)) {
         continue;
       }
-      if (name === 'srcset') {
+      if (
+        name === 'href' &&
+        HTTP_URL_PATTERN.test(value) &&
+        isCitationAnchor(element)
+      ) {
+        continue;
+      }
+      if (name === 'srcset' || name === 'imagesrcset') {
         const isDescriptor = /^\d+(?:\.\d+)?[wx]$/u;
         const hasExternalCandidate = value
           .split(/\s+/u)
@@ -544,17 +578,15 @@ function validateDocument(
   }
 
   for (const script of scripts) {
-    if (
-      (script.getAttribute('type') ?? '').trim().toLowerCase() !==
-      SPECULATIONRULES_TYPE
-    ) {
+    const type = (script.getAttribute('type') ?? '').trim().toLowerCase();
+    if (type !== SPECULATIONRULES_TYPE && type !== 'importmap') {
       continue;
     }
-    for (const label of speculationrulesExternalUrlLabels(script.textContent)) {
+    for (const label of dataBlockExternalUrlLabels(script.textContent)) {
       findings.push(
         finding(
           HTML_DATA_BLOCK_URL,
-          `speculationrules data block must not contain an external URL (${label})`,
+          `${type} data block must not contain an external URL (${label})`,
           pathFor(script),
         ),
       );

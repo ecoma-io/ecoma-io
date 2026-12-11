@@ -74,6 +74,7 @@ function fixtureSource(): {
         ref: string;
         path?: string;
         line?: number;
+        symbol?: string;
       }[];
     }[];
   };
@@ -192,5 +193,40 @@ describe('report evidence resolution', () => {
     expect(summary.findings.map((entry) => entry.code)).toEqual([
       'VA-REPORT-EVIDENCE-PATH-UNSAFE',
     ]);
+  });
+
+  it('passes the build when the cited symbol is declared in the file', async () => {
+    const source = fixtureSource();
+    const finding = firstFinding(source);
+    finding.evidence = [
+      {
+        kind: 'file',
+        ref: 'tools/cli/visual-artifacts/src/domain/sidecar.ts',
+        path: 'tools/cli/visual-artifacts/src/domain/sidecar.ts',
+        symbol: 'buildSidecar',
+      },
+    ];
+    const summary = await buildFixture(source, 'symbol-declared');
+    expect(summary.written).toBe(true);
+    expect(summary.findings).toEqual([]);
+  });
+
+  it('fails the build when the cited symbol is not declared in the file', async () => {
+    const source = fixtureSource();
+    const finding = firstFinding(source);
+    finding.evidence = [
+      {
+        kind: 'file',
+        ref: 'tools/cli/visual-artifacts/src/domain/sidecar.ts',
+        path: 'tools/cli/visual-artifacts/src/domain/sidecar.ts',
+        symbol: 'NoSuchSymbol',
+      },
+    ];
+    const summary = await buildFixture(source, 'symbol-unknown');
+    expect(summary.written).toBe(false);
+    expect(summary.findings.map((entry) => entry.code)).toEqual([
+      'VA-REPORT-EVIDENCE-SYMBOL-UNKNOWN',
+    ]);
+    expect(existsSync(join(outDir, 'symbol-unknown.html'))).toBe(false);
   });
 });

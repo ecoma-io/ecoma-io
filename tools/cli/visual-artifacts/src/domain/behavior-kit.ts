@@ -166,7 +166,10 @@ export const BEHAVIOR_KIT_JS = `(function () {
         if (selector === null) {
           return;
         }
-        var target = document.querySelector(selector);
+        var target =
+          selector.charAt(0) === '#'
+            ? document.getElementById(selector.slice(1))
+            : document.querySelector(selector);
         if (target === null) {
           return;
         }

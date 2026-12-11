@@ -1,7 +1,11 @@
 import { errorMessage } from '@workspace/process';
 
 import { ArtifactError } from '../domain/errors';
-import { escapeHtmlAttr, escapeHtmlText } from '../domain/html';
+import {
+  citationAnchorHtml,
+  escapeHtmlAttr,
+  escapeHtmlText,
+} from '../domain/html';
 import {
   ENG_CONFIDENCES,
   ENG_SEVERITIES,
@@ -104,6 +108,21 @@ function chip(className: string, text: string): string {
   return `<span class="va-chip ${className}">${escapeHtmlText(text)}</span>`;
 }
 
+const SEVERITY_CHIP_VARIANTS = new Set([
+  'critical',
+  'high',
+  'medium',
+  'low',
+  'info',
+]);
+
+function severityChip(severity: string): string {
+  const className = SEVERITY_CHIP_VARIANTS.has(severity)
+    ? `va-severity-${severity}`
+    : 'va-severity-info';
+  return chip(className, severity);
+}
+
 function evidenceListHtml(
   evidence: readonly {
     readonly kind: string;
@@ -124,8 +143,8 @@ function evidenceListHtml(
         : `<span class="va-ev-detail">${escapeHtmlText(entry.detail)}</span>`;
     return [
       '<li>',
-      chip(`va-ev-kind va-ev-${entry.kind}`, entry.kind),
-      ` <code>${escapeHtmlText(entry.ref)}</code>`,
+      chip('va-ev-kind', entry.kind),
+      ` ${citationAnchorHtml(entry.kind, entry.ref)}`,
       place,
       detail,
       '</li>',
@@ -294,7 +313,7 @@ function findingCardHtml(finding: EngFinding): string {
     ` data-category="${escapeHtmlAttr(finding.category)}"`,
     ` data-search="${escapeHtmlAttr(haystack)}">`,
     '<div class="va-finding-head">',
-    chip(`va-severity-${finding.severity}`, finding.severity),
+    severityChip(finding.severity),
     chip('va-status-chip', finding.status),
     chip('va-category-chip', finding.category),
     `<span class="va-confidence">confidence: ${escapeHtmlText(finding.confidence)}</span>`,
@@ -411,7 +430,7 @@ function overviewPanelHtml<T extends EngEnvelope>(
           '<ol class="va-top-list">',
           ...topRisks.map(
             (finding) =>
-              `<li>${chip(`va-severity-${finding.severity}`, finding.severity)} <strong>${escapeHtmlText(finding.title)}</strong> <span class="va-top-evidence">${finding.evidence.length} ${finding.evidence.length === 1 ? 'evidence ref' : 'evidence refs'}</span></li>`,
+              `<li>${severityChip(finding.severity)} <strong>${escapeHtmlText(finding.title)}</strong> <span class="va-top-evidence">${finding.evidence.length} ${finding.evidence.length === 1 ? 'evidence ref' : 'evidence refs'}</span></li>`,
           ),
           '</ol>',
         ].join('');
@@ -515,6 +534,7 @@ body { font-family: Noto Sans, system-ui, sans-serif; color: #0f172a; background
 .va-evidence { margin: 0; padding-left: 18px; }
 .va-evidence li { margin-bottom: 6px; font-size: 13px; }
 .va-evidence code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.va-cite-link { color: #1d4ed8; text-decoration: underline; overflow-wrap: anywhere; }
 .va-ev-place { margin-left: 8px; }
 .va-ev-detail { display: block; margin: 2px 0 0; color: #475569; }
 .va-references { margin: 0; padding-left: 18px; font-size: 13px; }

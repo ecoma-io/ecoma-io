@@ -12,7 +12,7 @@ import type {
   VideoStoryboardContent,
 } from '../domain/types/video';
 import { findExternalUrls } from '../sources/video-project';
-import { captionWindow, sceneSlots } from './frames';
+import { captionWindow, sceneSlots, totalSceneFrames } from './frames';
 
 export const MIN_SCENE_DURATION_S = 0.5;
 export const MAX_SCENE_DURATION_S = 60;
@@ -57,6 +57,19 @@ function scanUrls(value: unknown, path: string, out: Finding[]): void {
       scanUrls(nested, `${path}/${key}`, out);
     }
   }
+}
+
+export function payloadExternalUrls(value: unknown): string[] {
+  if (typeof value === 'string') {
+    return findExternalUrls(value);
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap(payloadExternalUrls);
+  }
+  if (isPlainObject(value)) {
+    return Object.values(value).flatMap(payloadExternalUrls);
+  }
+  return [];
 }
 
 function checkKeys(
@@ -310,6 +323,9 @@ function terminalFindings(
       }
     }
     checkText(out, `${linePath}/text`, line.text, 160, true);
+    if (typeof line.text === 'string' && /[\r\n]/.test(line.text)) {
+      out.push(invalid(`${linePath}/text`, 'must not contain line breaks'));
+    }
     if (!['cmd', 'out', 'ok', 'err'].includes(String(line.kind))) {
       out.push(invalid(`${linePath}/kind`, 'must be one of cmd, out, ok, err'));
     }
@@ -495,6 +511,8 @@ function sceneFindings(scene: StoryboardScene, index: number): Finding[] {
 export interface StoryboardAudioFact {
   readonly exists: boolean;
   readonly durationS: number | undefined;
+  readonly hasAudioStream: boolean | undefined;
+  readonly sha256: string | undefined;
 }
 
 export function validateStoryboard(
@@ -506,20 +524,23 @@ export function validateStoryboard(
   if (content.scenes.length < 1 || content.scenes.length > 24) {
     out.push(invalid('scenes', 'must contain between 1 and 24 scenes'));
   }
-  let totalS = 0;
   content.scenes.forEach((scene, index) => {
     out.push(...sceneFindings(scene, index));
-    totalS += scene.duration_s;
   });
-  if (totalS > MAX_TOTAL_DURATION_S) {
+  const slots = sceneSlots(content.scenes, fps);
+  const totalFrames = totalSceneFrames(slots);
+  if (totalFrames / fps > MAX_TOTAL_DURATION_S) {
     out.push(
       invalid(
         'scenes',
-        `total duration ${totalS}s exceeds the ${MAX_TOTAL_DURATION_S}s budget`,
+        `total duration ${totalFrames} frames (${(totalFrames / fps).toFixed(2)}s) exceeds the ${MAX_TOTAL_DURATION_S}s budget`,
       ),
     );
   }
-  const slots = sceneSlots(content.scenes, fps);
+  scanUrls(content.captions ?? [], 'captions', out);
+  if (content.narration !== undefined) {
+    scanUrls(content.narration, 'narration', out);
+  }
   (content.captions ?? []).forEach((caption, index) => {
     const path = `captions/${index}`;
     const slot = slots[caption.scene];
@@ -566,13 +587,13 @@ export function validateStoryboard(
         });
         return;
       }
-      if (fact.durationS === undefined) {
+      if (fact.durationS === undefined || fact.hasAudioStream !== true) {
         out.push({
           code: STORYBOARD_AUDIO_MISSING,
           severity: 'error',
           path,
           message:
-            'narration audio file could not be probed as decodable audio',
+            'narration audio file could not be probed as decodable audio with an audio stream',
         });
         return;
       }

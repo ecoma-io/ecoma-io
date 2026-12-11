@@ -209,6 +209,28 @@ describe('engineering report engine document contract', () => {
     expect(document.body.textContent).toContain('package.json:1');
   });
 
+  it('renders url evidence as a guarded external citation link', async () => {
+    const { document } = openDocument(
+      await renderHtml(
+        payload({
+          findings: [
+            finding({
+              id: 'critical-finding',
+              severity: 'critical',
+              evidence: [{ kind: 'url', ref: 'https://example.test/advisory' }],
+            }),
+            finding({ id: 'info-finding', severity: 'info' }),
+          ],
+        }),
+      ),
+    );
+    const anchor = document.querySelector('article.va-finding .va-evidence a');
+    expect(anchor?.getAttribute('href')).toBe('https://example.test/advisory');
+    expect(anchor?.getAttribute('target')).toBe('_blank');
+    expect(anchor?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(anchor?.textContent).toBe('https://example.test/advisory');
+  });
+
   it('renders overview counts, method sections, limitations and sources', async () => {
     const { document } = openDocument(await renderHtml());
     expect(document.querySelector('.va-verdict')?.textContent).toContain(

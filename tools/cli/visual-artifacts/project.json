@@ -3,6 +3,7 @@
   "name": "visual-artifacts-cli",
   "sourceRoot": "tools/cli/visual-artifacts/src",
   "tags": ["kind:tooling"],
+  "implicitDependencies": ["knowledge-model"],
   "metadata": {
     "description": "Visual artifacts CLI: build, validate, inspect structured visual artifacts.",
     "purpose": "Own the artifact lifecycle: load a source, validate, render standalone output, gate it, and write output plus sidecar.",
@@ -32,7 +33,8 @@
       "Provide the feature-design artifact type: screen node trees with annotated component props and transition maps.",
       "Provide the ui-prototype artifact type: dual-mode policy with static SSR default and opt-in live runtime bundle.",
       "Provide the accessibility-review type: WCAG 2.2 claims grep-backed against primitive sources, evidence-gated.",
-      "Compile Tailwind CSS 4 and Vue SFCs at build time only under canonical runtime aliases; no eval-capable bundle."
+      "Compile Tailwind CSS 4 and Vue SFCs at build time only under canonical runtime aliases; no eval-capable bundle.",
+      "Provide the knowledge-map type plus knowledge-graph adapter: load know yaml via knowledge-model."
     ],
     "nonResponsibilities": [
       "Does not open or run artifacts in a browser; the CLI only generates and validates files.",

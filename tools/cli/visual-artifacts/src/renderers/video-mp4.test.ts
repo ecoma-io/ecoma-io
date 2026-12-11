@@ -9,7 +9,7 @@ import {
 
 describe('renderArgs', () => {
   it('builds the hyperframes render argv with fps, determinism flags and output path', () => {
-    expect(renderArgs(30, '/tmp/out/artifact.mp4')).toEqual([
+    expect(renderArgs(30, '/tmp/out/artifact.mp4', false)).toEqual([
       'render',
       '--fps',
       '30',
@@ -20,8 +20,12 @@ describe('renderArgs', () => {
     ]);
   });
 
+  it('requests the docker render when cross-machine determinism is on', () => {
+    expect(renderArgs(30, '/tmp/out/artifact.mp4', true)).toContain('--docker');
+  });
+
   it('stringifies non-integer fps values exactly', () => {
-    expect(renderArgs(29.97, 'out.mp4')).toContain('29.97');
+    expect(renderArgs(29.97, 'out.mp4', false)).toContain('29.97');
   });
 });
 

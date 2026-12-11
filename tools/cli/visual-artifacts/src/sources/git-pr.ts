@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 
 import { errorMessage, gitEnv, run } from '@workspace/process';
@@ -489,6 +489,12 @@ function readInterpretation(
   relativePath: string,
 ): InterpretationFile {
   const root = resolve(workspaceRoot);
+  let realRoot: string;
+  try {
+    realRoot = realpathSync(root);
+  } catch {
+    realRoot = root;
+  }
   const target = resolve(root, relativePath);
   const rel = relative(root, target);
   if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) {
@@ -498,7 +504,11 @@ function readInterpretation(
   }
   let text: string;
   try {
-    text = readFileSync(target, 'utf8');
+    const realTarget = realpathSync(target);
+    if (relative(realRoot, realTarget).startsWith('..')) {
+      throw new Error('resolves outside the workspace through a symlink');
+    }
+    text = readFileSync(realTarget, 'utf8');
   } catch (error) {
     throw new ArtifactError(
       `cannot read interpretation file ${relativePath}: ${errorMessage(error)}`,

@@ -318,7 +318,8 @@ describe('scene document rendering', () => {
     expect(html).toContain('<h2 class="va-chart-title">Counts</h2>');
     expect(html).toContain('<p class="va-chart-unit">%</p>');
     expect(html).toContain('va-bar-emphasis va-bar-fill-1');
-    expect(html).toContain('style="width:1.5%"');
+    expect(html).toContain('style="width:0%"');
+    expect(html).toContain('style="width:50%"');
     expect(html).toContain('style="width:100%"');
     expect(bakedSteps(html)).toHaveLength(6);
 
@@ -333,7 +334,20 @@ describe('scene document rendering', () => {
     );
     expect(bare).not.toContain('va-bar-fill va-bar-emphasis');
     expect(bare).not.toContain('<p class="va-chart-unit">');
-    expect(bare).toContain('style="width:1.5%"');
+    expect(bare).toContain('style="width:0%"');
+    expect(bare).not.toContain('style="width:1.5%"');
+
+    const tiny = render(
+      sceneSpec('chart', {
+        kind: 'bar',
+        series: [
+          { label: 't', value: 0.01 },
+          { label: 'm', value: 100 },
+        ],
+      }),
+    );
+    expect(tiny).toContain('style="width:1.5%"');
+    expect(tiny).toContain('style="width:100%"');
   });
 
   it('renders a line chart with dots, labels and an emphasized point', () => {
@@ -441,10 +455,11 @@ describe('host timeline clip rendering', () => {
       startFrame: 45,
       durationFrames: 30,
       fps: 30,
+      trackIndex: 12,
     });
     expect(html).toContain('data-start="1.5"');
     expect(html).toContain('data-duration="1"');
-    expect(html).toContain('data-track-index="10"');
+    expect(html).toContain('data-track-index="12"');
     expect(html).toContain('Hello &lt;world>');
   });
 
@@ -457,8 +472,9 @@ describe('host timeline clip rendering', () => {
       volume: 0.8,
       fadeInS: 0.2,
       fadeOutS: 0.3,
+      trackIndex: 13,
     });
-    expect(html).toContain('data-track-index="11"');
+    expect(html).toContain('data-track-index="13"');
     expect(html).toContain('data-volume="0.8"');
     expect(html).toContain('data-fade-in="0.2"');
     expect(html).toContain('data-fade-out="0.3"');
@@ -471,6 +487,7 @@ describe('host timeline clip rendering', () => {
       volume: 1,
       fadeInS: 0,
       fadeOutS: 0,
+      trackIndex: 13,
     });
     expect(plain).not.toContain('data-fade-in');
     expect(plain).not.toContain('data-fade-out');

@@ -1,6 +1,6 @@
 {
   "case": "lesson-fixture",
-  "artifact": "/tmp/va-regen-CvB0PL/lesson.html",
+  "artifact": "/tmp/va-golden-regen/lesson.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 61815,
-    "sha256": "a00ad287f3fef7ccb50fddb2251d5e3445011fe0cba6cf67a498ec49130baf78",
+    "bytes": 52289,
+    "sha256": "4c3f09b62a1b2f6b48ca765b682e07d467a3865bb1c7c2c41cae585adf797d99",
     "width": 1440,
     "height": 900
   },

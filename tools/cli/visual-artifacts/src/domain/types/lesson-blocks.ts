@@ -1,12 +1,14 @@
 import type { SchemaObject } from 'ajv/dist/types';
 
 import { ArtifactError } from '../errors';
+import { DIAGRAM_PAYLOAD_SCHEMA, parseDiagramPayload } from './diagram';
 import {
   QUESTION_ID_PATTERN,
   QUESTIONS_SCHEMA,
   type Question,
   validateQuestionShapes,
 } from './questions';
+import { SEQUENCE_PAYLOAD_SCHEMA, parseSequencePayload } from './sequence';
 
 export type LessonBlockKind =
   | 'prose'
@@ -16,7 +18,8 @@ export type LessonBlockKind =
   | 'terminal'
   | 'reveal'
   | 'quiz'
-  | 'diagram';
+  | 'diagram'
+  | 'sequence';
 
 export type CalloutVariant = 'note' | 'tip' | 'warning';
 
@@ -89,6 +92,12 @@ export interface DiagramBlock {
   readonly caption?: string;
 }
 
+export interface SequenceBlock {
+  readonly kind: 'sequence';
+  readonly sequence: Record<string, unknown>;
+  readonly caption?: string;
+}
+
 export type LessonBlock =
   | ProseBlock
   | CalloutBlock
@@ -97,7 +106,8 @@ export type LessonBlock =
   | TerminalBlock
   | RevealBlock
   | QuizBlock
-  | DiagramBlock;
+  | DiagramBlock
+  | SequenceBlock;
 
 export const LEARNING_ID_PATTERN = QUESTION_ID_PATTERN;
 
@@ -114,6 +124,7 @@ export const LESSON_BLOCK_KINDS: readonly LessonBlockKind[] = [
   'reveal',
   'quiz',
   'diagram',
+  'sequence',
 ];
 
 export const LESSON_BLOCK_SCHEMA: SchemaObject = {
@@ -139,7 +150,8 @@ export const LESSON_BLOCK_SCHEMA: SchemaObject = {
     note: { type: 'string', minLength: 1, maxLength: 2000 },
     lineStart: { type: 'integer', minimum: 1 },
     lineEnd: { type: 'integer', minimum: 1 },
-    diagram: { type: 'object', required: [] },
+    diagram: DIAGRAM_PAYLOAD_SCHEMA,
+    sequence: SEQUENCE_PAYLOAD_SCHEMA,
     questions: QUESTIONS_SCHEMA,
     masteryPercentage: { type: 'integer', minimum: 0, maximum: 100 },
     steps: {
@@ -179,6 +191,7 @@ export function interactiveBlockId(block: LessonBlock): string | undefined {
     case 'callout':
     case 'code':
     case 'diagram':
+    case 'sequence':
       return undefined;
     case 'walkthrough':
     case 'terminal':
@@ -252,11 +265,6 @@ function validateQuizBlock(block: QuizBlock, path: string): void {
 }
 
 function validateBlock(block: LessonBlock, path: string): void {
-  if (block.kind === 'diagram') {
-    throw new ArtifactError(
-      `${path} kind "diagram" is reserved but deferred: the W4 diagram contract (named payload schema, build-time layout, browser-side mount) has not landed yet; author prose, code or walkthrough blocks instead`,
-    );
-  }
   const record = block as unknown as Record<string, unknown>;
   switch (block.kind) {
     case 'prose':
@@ -282,6 +290,14 @@ function validateBlock(block: LessonBlock, path: string): void {
     case 'quiz':
       requireFields(record, ['id', 'questions'], path);
       validateQuizBlock(block, path);
+      return;
+    case 'diagram':
+      requireFields(record, ['diagram'], path);
+      parseDiagramPayload(block.diagram, `${path}/diagram`);
+      return;
+    case 'sequence':
+      requireFields(record, ['sequence'], path);
+      parseSequencePayload(block.sequence, `${path}/sequence`);
       return;
   }
 }

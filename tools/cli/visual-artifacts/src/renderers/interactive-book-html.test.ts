@@ -70,13 +70,13 @@ describe('interactive book html renderer document contract', () => {
     expect(String(config.contentKey)).toMatch(/^[0-9a-f]{8}$/u);
   });
 
-  it('rejects a payload that violates the book schema', () => {
-    expect(() =>
+  it('rejects a payload that violates the book schema', async () => {
+    await expect(
       interactiveBookHtmlRenderer.render(
         { title: 'Broken', chapters: [] },
         CONTEXT,
       ),
-    ).toThrow(/interactive-book payload does not match its schema/u);
+    ).rejects.toThrow(/interactive-book payload does not match its schema/u);
   });
 });
 

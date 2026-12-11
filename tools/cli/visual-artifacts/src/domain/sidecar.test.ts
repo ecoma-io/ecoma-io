@@ -46,6 +46,7 @@ import {
   buildSidecar,
   sha256Hex,
   sidecarPathFor,
+  sidecarSealOf,
   writeArtifactFiles,
   type SidecarInput,
 } from './sidecar';
@@ -96,7 +97,7 @@ describe('sha256Hex', () => {
 describe('buildSidecar', () => {
   it('builds the sidecar from metadata plus volatile fields', () => {
     const sidecar = buildSidecar(baseSidecarInput());
-    expect(sidecar).toEqual({
+    expect(sidecar).toMatchObject({
       schema_version: 1,
       artifact_type: 'codebase-map',
       generator: 'visual-artifacts',
@@ -120,6 +121,8 @@ describe('buildSidecar', () => {
         },
       ],
     });
+    expect(sidecar.sidecar_seal).toMatch(/^[0-9a-f]{64}$/u);
+    expect(sidecar.sidecar_seal).toBe(sidecarSealOf(sidecar));
   });
 
   it('lets the patch win on ordinary top-level keys', () => {
@@ -134,6 +137,20 @@ describe('buildSidecar', () => {
     expect(sidecar).toMatchObject({ custom_note: 'kept' });
   });
 
+  it('records evidence fingerprints and binds them into the seal', () => {
+    const withEvidence = buildSidecar({
+      ...baseSidecarInput(),
+      evidenceFingerprints: { 'src/domain/sidecar.ts': 'c'.repeat(64) },
+    });
+    expect(withEvidence.evidence_fingerprints).toEqual({
+      'src/domain/sidecar.ts': 'c'.repeat(64),
+    });
+    const withoutEvidence = buildSidecar(baseSidecarInput());
+    expect('evidence_fingerprints' in withoutEvidence).toBe(false);
+    expect(withEvidence.sidecar_seal).not.toBe(withoutEvidence.sidecar_seal);
+    expect(withEvidence.sidecar_seal).toBe(sidecarSealOf(withEvidence));
+  });
+
   it('rejects a patch that overrides a domain-owned static field', () => {
     for (const field of [
       'schema_version',
@@ -146,6 +163,8 @@ describe('buildSidecar', () => {
       'sources',
       'output',
       'output_sha256',
+      'sidecar_seal',
+      'evidence_fingerprints',
       'formats',
     ]) {
       expect(() =>
@@ -171,6 +190,28 @@ describe('buildSidecar', () => {
     ).toThrow(
       /merged sidecar does not match the visual artifacts sidecar schema/u,
     );
+  });
+});
+
+describe('sidecarSealOf', () => {
+  it('binds every metadata field, so any edit changes the seal', () => {
+    const sidecar = buildSidecar(baseSidecarInput());
+    for (const field of [
+      'created_at',
+      'output',
+      'output_sha256',
+      'generator_version',
+    ] as const) {
+      const tampered = { ...sidecar, [field]: 'tampered-value' };
+      expect(sidecarSealOf(tampered)).not.toBe(sidecar.sidecar_seal);
+    }
+  });
+
+  it('ignores the seal field itself, so the recorded seal verifies', () => {
+    const sidecar = buildSidecar(baseSidecarInput());
+    expect(
+      sidecarSealOf({ ...sidecar, sidecar_seal: 'wrong'.padEnd(64, '0') }),
+    ).toBe(sidecar.sidecar_seal);
   });
 });
 

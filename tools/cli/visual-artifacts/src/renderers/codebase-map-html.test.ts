@@ -195,6 +195,12 @@ describe('codebase-map html renderer executing runtime', () => {
     );
     expect(document.querySelectorAll('g.va-node')).toHaveLength(2);
     expect(document.querySelectorAll('path.va-edge')).toHaveLength(1);
+    expect(
+      document.querySelectorAll('g.va-node rect.va-node-ring'),
+    ).toHaveLength(2);
+    expect(
+      document.querySelectorAll('g.va-node rect.va-node-ring-outer'),
+    ).toHaveLength(2);
     const drawer = document.querySelector<HTMLElement>('aside.va-drawer');
     expect(drawer).not.toBeNull();
     expect(drawer?.hidden).toBe(true);
@@ -203,6 +209,8 @@ describe('codebase-map html renderer executing runtime', () => {
     expect(firstNode).not.toBeNull();
     expect(firstNode?.getAttribute('role')).toBe('button');
     expect(firstNode?.getAttribute('aria-label')).toBe('ui-badge, lib project');
+    expect(firstNode?.getAttribute('aria-expanded')).toBe('false');
+    expect(firstNode?.getAttribute('aria-controls')).toBe('va-drawer');
     firstNode?.dispatchEvent(
       new dom.window.MouseEvent('click', { bubbles: true }),
     );
@@ -216,6 +224,7 @@ describe('codebase-map html renderer executing runtime', () => {
     expect(
       document.querySelector('.va-node-selected')?.getAttribute('class'),
     ).toContain('va-node-selected');
+    expect(firstNode?.getAttribute('aria-expanded')).toBe('true');
     expect(pageErrors).toEqual([]);
   });
 });
@@ -621,7 +630,7 @@ describe('codebase-map html renderer byte identity gate', () => {
     });
     const hash = createHash('sha256').update(rendered.bytes).digest('hex');
     expect(hash).toBe(
-      '9e4f8ec9bd95cc8c481bf84ee770f82494e4912b7fbb2f2806f54bfe28441e3a',
+      'cef8de9022beb5936dafae102009ef7c9b4ea9d4cec226767257da9d6917da88',
     );
   });
 });

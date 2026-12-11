@@ -532,7 +532,11 @@ describe('video build', () => {
       },
       expectedMetadata,
     );
-    expect(tamperedDuration).toHaveLength(1);
+    expect(tamperedDuration).toHaveLength(2);
+    expect(tamperedDuration[0]?.message).toContain(
+      'differs from the expected 5s',
+    );
+    expect(tamperedDuration[1]?.message).toContain('render target is 150');
     const missingRender = videoMp4OutputValidator.validate(
       { formatId: 'mp4', bytes, sidecarPatch: {} },
       expectedMetadata,

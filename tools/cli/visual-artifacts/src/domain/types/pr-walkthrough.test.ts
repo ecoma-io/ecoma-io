@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   WALK_EVIDENCE_ARTIFACT,
@@ -15,6 +15,7 @@ import {
 } from '../codes';
 import {
   checkWalkthroughEvidence,
+  createWalkthroughProbe,
   parseInterpretationFile,
   parsePrWalkthroughPayload,
   prWalkthroughArtifactType,
@@ -323,6 +324,28 @@ describe('walkthrough evidence checks', () => {
     expect(findings[0]?.severity).toBe('warning');
   });
 
+  it('errors when commit evidence resolves in the repository but sits outside the range', () => {
+    const payload = fixture();
+    payload.interpretation.executive_summary.evidence = [
+      { kind: 'commit', oid: '9'.repeat(40) },
+    ];
+    const findings = checkWalkthroughEvidence(payload, stubProbe());
+    expect(codesOf(findings)).toContain(WALK_EVIDENCE_COMMIT);
+    expect(findings[0]?.message).toContain('not part of the walkthrough range');
+  });
+
+  it('errors when gh review evidence is cited without collected gh facts', () => {
+    const payload = fixture();
+    payload.interpretation.executive_summary.evidence = [
+      { kind: 'gh', resource: 'review', id: 'PRR_kwDOFAB' },
+    ];
+    const findings = checkWalkthroughEvidence(payload, stubProbe());
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.code).toBe(WALK_EVIDENCE_GH);
+    expect(findings[0]?.severity).toBe('error');
+    expect(findings[0]?.message).toContain('gh facts were not collected');
+  });
+
   it('errors when file evidence diverges from the pinned revision oid', () => {
     const payload = fixture();
     payload.interpretation.executive_summary.evidence = [
@@ -528,6 +551,31 @@ describe('walkthrough evidence checks', () => {
     expect(findings[0]?.path).toBe('interpretation/narrative/0/commit_oids/0');
   });
 
+  it('rejects a quote stitched from two commits but accepts one from a single commit', () => {
+    const payload = fixture();
+    const row = firstRow(mustNarrative(payload).rows);
+    const otherOid = '4'.repeat(40);
+    payload.facts.commits.rows.push({
+      id: `c:${otherOid}`,
+      oid: otherOid,
+      author_name: 'Grace Hopper',
+      authored_at: '2026-12-10T08:00:00+00:00',
+      subject: 'chore(visual-artifacts-cli): tidy the fixture',
+      body_excerpt: 'Adjusts fixture metadata for the registry.',
+    });
+    row.commit_oids = [HEAD_OID, otherOid];
+    row.quote =
+      'feat(visual-artifacts-cli): add pr-walkthrough type\nAdjusts fixture metadata';
+    expect(codesOf(checkWalkthroughEvidence(payload, stubProbe()))).toContain(
+      WALK_QUOTE_MISMATCH,
+    );
+    row.quote =
+      'Registers the pr-walkthrough artifact type and its git-pr collector.';
+    expect(
+      codesOf(checkWalkthroughEvidence(payload, stubProbe())),
+    ).not.toContain(WALK_QUOTE_MISMATCH);
+  });
+
   it('errors when a fact reference resolves to no collected fact', () => {
     const payload = fixture();
     payload.interpretation.executive_summary.fact_refs = [
@@ -666,5 +714,27 @@ describe('walkthrough evidence checks', () => {
     const findings = checkWalkthroughEvidence(payload, stubProbe());
     expect(codesOf(findings)).toEqual([WALK_EVIDENCE_ARTIFACT]);
     expect(findings[0]?.message).toContain('does not match the recorded');
+  });
+});
+
+describe('walkthrough probe git subprocess', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('spawns git with the shared scrubbed env', () => {
+    vi.stubEnv('GIT_DIR', '/elsewhere/.git');
+    vi.stubEnv('GIT_INDEX_FILE', '/elsewhere/.git/index');
+    const seen: NodeJS.ProcessEnv[] = [];
+    const probe = createWalkthroughProbe('/virtual/workspace', {
+      spawnGit: (command, args, options) => {
+        seen.push(options.env);
+        return { status: 0, error: undefined };
+      },
+    });
+    probe.commitExists('deadbeef');
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.GIT_DIR).toBeUndefined();
+    expect(seen[0]?.GIT_INDEX_FILE).toBeUndefined();
   });
 });

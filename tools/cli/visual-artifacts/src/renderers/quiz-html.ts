@@ -14,7 +14,10 @@ import {
 export const quizHtmlRenderer: Renderer = {
   typeId: 'quiz',
   formatId: 'html',
-  render(payload: unknown, context: RenderContext): Promise<RenderedOutput> {
+  async render(
+    payload: unknown,
+    context: RenderContext,
+  ): Promise<RenderedOutput> {
     try {
       const quiz = parseQuizPayload(payload);
       const config: LearningShellConfig = {
@@ -26,12 +29,12 @@ export const quizHtmlRenderer: Renderer = {
           quiz.assessment?.masteryPercentage ?? DEFAULT_MASTERY_PERCENTAGE,
         allowRetry: quiz.assessment?.allowRetry ?? true,
       };
-      const document = serializeLearningDocument(quiz, context, config);
-      return Promise.resolve({
+      const document = await serializeLearningDocument(quiz, context, config);
+      return {
         formatId: 'html',
         bytes: new TextEncoder().encode(document),
         sidecarPatch: {},
-      });
+      };
     } catch (error) {
       if (error instanceof ArtifactError) {
         throw error;

@@ -38,9 +38,15 @@ export const SIDECAR_SCHEMA: SchemaObject = {
     created_at: { type: 'string', minLength: 1 },
     output: { type: 'string', minLength: 1 },
     output_sha256: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+    sidecar_seal: { type: 'string', pattern: '^[0-9a-f]{64}$' },
     source_fingerprints: {
       type: 'object',
       additionalProperties: { type: 'string' },
+      required: [],
+    },
+    evidence_fingerprints: {
+      type: 'object',
+      additionalProperties: { type: 'string', pattern: '^[0-9a-f]{64}$' },
       required: [],
     },
     sources: {

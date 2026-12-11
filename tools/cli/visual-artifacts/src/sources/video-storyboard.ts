@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 
@@ -20,7 +21,10 @@ import {
   videoArtifactType,
 } from '../domain/types/video';
 import type { VideoStoryboardPayload } from '../domain/types/video';
-import { findExternalUrls } from './video-project';
+import {
+  payloadExternalUrls,
+  validateStoryboard,
+} from '../video-storyboard/validate';
 import {
   STORYBOARD_FPS_VALUES,
   sceneSlots,
@@ -28,7 +32,6 @@ import {
   totalSceneFrames,
 } from '../video-storyboard/frames';
 import type { StoryboardAudioFact } from '../video-storyboard/validate';
-import { validateStoryboard } from '../video-storyboard/validate';
 import {
   VIDEO_FFPROBE_MAX_BUFFER_BYTES,
   allowlistedEnv,
@@ -60,12 +63,15 @@ function resolveInside(
   return abs;
 }
 
-async function probeAudioDurationS(
-  audioPath: string,
-): Promise<number | undefined> {
+interface AudioProbeFacts {
+  readonly durationS: number | undefined;
+  readonly hasAudioStream: boolean;
+}
+
+async function probeAudioFacts(audioPath: string): Promise<AudioProbeFacts> {
   const ffprobe = staticFfprobePath();
   if (ffprobe === undefined) {
-    return undefined;
+    return { durationS: undefined, hasAudioStream: false };
   }
   const result = await runVideoEngine(
     [
@@ -73,9 +79,11 @@ async function probeAudioDurationS(
       '-v',
       'error',
       '-show_entries',
-      'format=duration',
+      'format=duration:stream=codec_type',
+      '-select_streams',
+      'a',
       '-of',
-      'default=noprint_wrappers=1:nokey=1',
+      'json',
       audioPath,
     ],
     {
@@ -90,10 +98,25 @@ async function probeAudioDurationS(
     result.spawnError !== undefined ||
     result.status !== 0
   ) {
-    return undefined;
+    return { durationS: undefined, hasAudioStream: false };
   }
-  const duration = Number.parseFloat(result.stdout.trim());
-  return Number.isFinite(duration) && duration > 0 ? duration : undefined;
+  let parsed: {
+    streams?: { codec_type?: string }[];
+    format?: { duration?: string };
+  };
+  try {
+    parsed = JSON.parse(result.stdout) as typeof parsed;
+  } catch {
+    return { durationS: undefined, hasAudioStream: false };
+  }
+  const hasAudioStream = (parsed.streams ?? []).some(
+    (stream) => stream.codec_type === 'audio',
+  );
+  const duration = Number.parseFloat(parsed.format?.duration ?? '');
+  return {
+    durationS: Number.isFinite(duration) && duration > 0 ? duration : undefined,
+    hasAudioStream,
+  };
 }
 
 function resolvePayloadRefs(
@@ -101,10 +124,11 @@ function resolvePayloadRefs(
   baseDir: string,
   workspaceRoot: string,
   out: Finding[],
+  ancestors: ReadonlySet<string> = new Set(),
 ): unknown {
   if (Array.isArray(value)) {
     return value.map((item) =>
-      resolvePayloadRefs(item, baseDir, workspaceRoot, out),
+      resolvePayloadRefs(item, baseDir, workspaceRoot, out, ancestors),
     );
   }
   if (!isPlainObject(value)) {
@@ -144,6 +168,16 @@ function resolvePayloadRefs(
       );
       return next;
     }
+    if (ancestors.has(resolved)) {
+      out.push(
+        finding(
+          STORYBOARD_REF_INVALID,
+          'payload_ref',
+          `${ref} creates a payload_ref cycle`,
+        ),
+      );
+      return next;
+    }
     let parsed: unknown;
     try {
       parsed = JSON.parse(readFileSync(resolved, 'utf8'));
@@ -158,11 +192,25 @@ function resolvePayloadRefs(
       return next;
     }
     delete next.payload_ref;
-    next.payload = resolvePayloadRefs(parsed, baseDir, workspaceRoot, out);
+    const descended = new Set(ancestors);
+    descended.add(resolved);
+    next.payload = resolvePayloadRefs(
+      parsed,
+      baseDir,
+      workspaceRoot,
+      out,
+      descended,
+    );
     return next;
   }
   for (const [key, nested] of Object.entries(next)) {
-    next[key] = resolvePayloadRefs(nested, baseDir, workspaceRoot, out);
+    next[key] = resolvePayloadRefs(
+      nested,
+      baseDir,
+      workspaceRoot,
+      out,
+      ancestors,
+    );
   }
   return next;
 }
@@ -190,7 +238,12 @@ async function resolveAudioSources(
         ),
       );
       resolved.push('');
-      facts.push({ exists: false, durationS: undefined });
+      facts.push({
+        exists: false,
+        durationS: undefined,
+        hasAudioStream: undefined,
+        sha256: undefined,
+      });
       continue;
     }
     let exists: boolean;
@@ -200,12 +253,21 @@ async function resolveAudioSources(
       exists = false;
     }
     resolved.push(abs);
+    const probe = exists
+      ? await probeAudioFacts(abs)
+      : { durationS: undefined, hasAudioStream: undefined };
     facts.push({
       exists,
-      durationS: exists ? await probeAudioDurationS(abs) : undefined,
+      durationS: probe.durationS,
+      hasAudioStream: probe.hasAudioStream,
+      sha256: exists ? sha256OfFile(abs) : undefined,
     });
   }
   return { resolved, facts };
+}
+
+function sha256OfFile(path: string): string {
+  return createHash('sha256').update(readFileSync(path)).digest('hex');
 }
 
 function normalizedStoryboard(
@@ -326,7 +388,7 @@ export const videoStoryboardSourceAdapter: SourceAdapter = {
     findings.push(
       ...validateStoryboard(payload.storyboard, payload.fps, audio.facts),
     );
-    const dataUrlScan = findExternalUrls(raw);
+    const dataUrlScan = payloadExternalUrls(document);
     if (dataUrlScan.length > 0) {
       findings.push({
         code: STORYBOARD_REF_INVALID,

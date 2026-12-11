@@ -12,3 +12,15 @@ export function escapeHtmlAttr(text: string): string {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 }
+
+export function isHttpUrl(ref: string): boolean {
+  return /^https?:\/\/\S+$/iu.test(ref);
+}
+
+export function citationAnchorHtml(kind: string, ref: string): string {
+  const text = escapeHtmlText(ref);
+  if (kind !== 'url' || !isHttpUrl(ref)) {
+    return `<code>${text}</code>`;
+  }
+  return `<a class="va-cite-link" href="${escapeHtmlAttr(ref)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+}

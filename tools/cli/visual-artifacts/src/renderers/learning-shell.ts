@@ -1,7 +1,14 @@
 import { serializeEmbeddedJson } from '../domain/canonical';
 import type { RenderContext } from '../domain/types';
 import { embeddedMetadataOf } from '../domain/metadata';
+import { parseDiagramPayload } from '../domain/types/diagram';
+import { parseSequencePayload } from '../domain/types/sequence';
 import { renderStandaloneHtml } from './html-document';
+import { GRAPH_RUNTIME_JS } from './shared/graph-runtime';
+import { buildDiagramScene } from './shared/diagram-scene';
+import { renderSequenceScene } from './shared/sequence-scene';
+import { renderSvgScene } from './shared/svg-scene';
+import { GRAPH_SCENE_CSS } from './shared/theme';
 
 export type LearningMode = 'lesson' | 'book' | 'scenario' | 'quiz';
 
@@ -35,19 +42,94 @@ export function learningBodyHtml(config: LearningShellConfig): string {
   ].join('\n');
 }
 
-export function serializeLearningDocument(
+interface DiagramScenePreparation {
+  readonly embed: unknown;
+  readonly templatesHtml: string;
+}
+
+function diagramSceneKey(prefix: string, scene: unknown): string {
+  return `${prefix}${learningContentKey(serializeEmbeddedJson(scene))}`;
+}
+
+async function prepareDiagramScenes(
+  value: unknown,
+  clone: unknown,
+  scenes: Map<string, string>,
+): Promise<void> {
+  if (Array.isArray(value)) {
+    const cloneArray = clone as unknown[];
+    for (const [index, item] of value.entries()) {
+      await prepareDiagramScenes(item, cloneArray[index], scenes);
+    }
+    return;
+  }
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    clone === null ||
+    typeof clone !== 'object'
+  ) {
+    return;
+  }
+  const record = value as Record<string, unknown>;
+  const cloneRecord = clone as Record<string, unknown>;
+  for (const key of Object.keys(record)) {
+    await prepareDiagramScenes(record[key], cloneRecord[key], scenes);
+  }
+  if (record.kind === 'diagram' && record.diagram !== undefined) {
+    const sceneKey = diagramSceneKey('d', record.diagram);
+    if (!scenes.has(sceneKey)) {
+      const payload = parseDiagramPayload(record.diagram, 'diagram');
+      const scene = await buildDiagramScene(payload, `diagram-${sceneKey}`);
+      scenes.set(sceneKey, renderSvgScene(scene));
+    }
+    cloneRecord.sceneKey = sceneKey;
+    return;
+  }
+  if (record.kind === 'sequence' && record.sequence !== undefined) {
+    const sceneKey = diagramSceneKey('s', record.sequence);
+    if (!scenes.has(sceneKey)) {
+      const payload = parseSequencePayload(record.sequence, 'sequence');
+      scenes.set(
+        sceneKey,
+        renderSequenceScene(payload, `sequence-${sceneKey}`),
+      );
+    }
+    cloneRecord.sceneKey = sceneKey;
+  }
+}
+
+export async function prepareLearningDiagramScenes(
+  payload: unknown,
+): Promise<DiagramScenePreparation> {
+  const embed = structuredClone(payload);
+  const scenes = new Map<string, string>();
+  await prepareDiagramScenes(payload, embed, scenes);
+  const templatesHtml = [...scenes.entries()]
+    .map(
+      ([key, markup]) =>
+        `<template data-va-diagram-scene="${key}">${markup}</template>`,
+    )
+    .join('');
+  return { embed, templatesHtml };
+}
+
+export async function serializeLearningDocument(
   payload: unknown,
   context: RenderContext,
   config: LearningShellConfig,
-): string {
+): Promise<string> {
+  const { embed, templatesHtml } = await prepareLearningDiagramScenes(payload);
   const metadata = embeddedMetadataOf(context);
   return renderStandaloneHtml({
     title: context.artifactTitle,
     metadata,
-    payload,
-    styles: LEARNING_STYLE_CSS,
-    runtimeScript: LEARNING_RUNTIME_JS,
-    bodyHtml: learningBodyHtml(config),
+    payload: embed,
+    styles: `${LEARNING_STYLE_CSS}
+${GRAPH_SCENE_CSS}`,
+    runtimeScript: `${LEARNING_RUNTIME_JS}
+${GRAPH_RUNTIME_JS}`,
+    bodyHtml: `${learningBodyHtml(config)}${templatesHtml}`,
   });
 }
 
@@ -217,6 +299,11 @@ button, input, textarea { font: inherit; }
 .va-scenario-score { margin: 16px 0 0; font-size: 16px; font-weight: 700; color: #1e40af; }
 .va-copy-panel { margin: 12px 0; padding: 12px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
 .va-copy-text { width: 100%; min-height: 140px; padding: 8px 10px; font-family: DejaVu Sans Mono, ui-monospace, monospace; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.va-diagram { margin: 0 0 24px; padding: 16px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; }
+.va-diagram-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+.va-diagram-title { margin: 0; font-size: 16px; }
+.va-diagram-viewport { height: 380px; border: 1px solid #e2e8f0; border-radius: 8px; }
+.va-diagram-caption { margin: 8px 0 0; font-size: 12px; color: #64748b; }
 .va-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 720px) { .va-learning { padding: 20px 14px 56px; } .va-title { font-size: 24px; } .va-book { grid-template-columns: 1fr; } .va-toc { position: static; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }`;
@@ -862,7 +949,7 @@ export const LEARNING_RUNTIME_JS = `(function () {
     var summary = textEl('p', 'va-quiz-summary', '');
     function refresh() {
       var score = groupScore(questions, group);
-      var passed = score.answered === questions.length && score.percent >= mastery;
+      var passed = score.answered === questions.length && score.maxPoints > 0 && score.points * 100 >= mastery * score.maxPoints;
       summary.textContent = 'Score: ' + score.points + ' of ' + score.maxPoints + ' points (' + score.percent + '%)' + (passed ? ' — passed' : '');
       if (typeof onScoreChange === 'function') {
         onScoreChange(score);
@@ -879,6 +966,59 @@ export const LEARNING_RUNTIME_JS = `(function () {
   function renderQuizBlock(block) {
     var mastery = typeof block.masteryPercentage === 'number' ? block.masteryPercentage : 80;
     return renderQuizGroup(block.questions, block.id, mastery, true, 'Knowledge check', 'h3', null);
+  }
+
+  function zoomButton(label, glyph) {
+    var button = textEl('button', '', glyph);
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+    return button;
+  }
+
+  function sceneFigure(block, payloadField, fallbackTitle, prefix) {
+    var figure = el('figure', 'va-block va-diagram');
+    var scene = block[payloadField] || {};
+    var sceneKey = typeof block.sceneKey === 'string' ? block.sceneKey : '';
+    var sceneId = prefix + '-' + sceneKey;
+    var head = el('div', 'va-diagram-head');
+    head.appendChild(
+      textEl(
+        'h3',
+        'va-diagram-title',
+        typeof scene.title === 'string' ? scene.title : fallbackTitle,
+      ),
+    );
+    var zoom = el('div', 'va-zoom');
+    zoom.setAttribute('data-zoom', sceneId);
+    zoom.appendChild(zoomButton('Zoom in', '+'));
+    zoom.appendChild(zoomButton('Zoom out', '-'));
+    zoom.appendChild(zoomButton('Fit graph to view', 'Fit'));
+    head.appendChild(zoom);
+    figure.appendChild(head);
+    var viewport = el('div', 'va-viewport va-diagram-viewport');
+    viewport.setAttribute('data-scene', sceneId);
+    var template =
+      sceneKey === ''
+        ? null
+        : document.querySelector(
+            'template[data-va-diagram-scene="' + sceneKey + '"]',
+          );
+    if (template !== null) {
+      viewport.appendChild(template.content.cloneNode(true));
+    }
+    figure.appendChild(viewport);
+    if (typeof block.caption === 'string') {
+      figure.appendChild(textEl('figcaption', 'va-diagram-caption', block.caption));
+    }
+    return figure;
+  }
+
+  function renderDiagram(block) {
+    return sceneFigure(block, 'diagram', 'Diagram', 'diagram');
+  }
+
+  function renderSequence(block) {
+    return sceneFigure(block, 'sequence', 'Sequence', 'sequence');
   }
 
   function renderBlock(block) {
@@ -902,6 +1042,12 @@ export const LEARNING_RUNTIME_JS = `(function () {
     }
     if (block.kind === 'quiz') {
       return renderQuizBlock(block);
+    }
+    if (block.kind === 'diagram') {
+      return renderDiagram(block);
+    }
+    if (block.kind === 'sequence') {
+      return renderSequence(block);
     }
     return el('div', 'va-block');
   }
@@ -1157,7 +1303,8 @@ export const LEARNING_RUNTIME_JS = `(function () {
           var percent = percentOf(scenario.score, maxScore);
           scoreLine += ' of ' + maxScore + ' points (' + percent + '%)';
           if (typeof config.masteryPercentage === 'number') {
-            scoreLine += percent >= config.masteryPercentage ? ' — passed' : ' — not passed yet';
+            var passed = scenario.score * 100 >= config.masteryPercentage * maxScore;
+            scoreLine += passed ? ' — passed' : ' — not passed yet';
           }
         }
         container.appendChild(textEl('p', 'va-scenario-score', scoreLine));

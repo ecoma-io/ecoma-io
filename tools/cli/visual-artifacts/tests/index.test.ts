@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import app from './index.ts';
+import app from '../src/index';
 import {
   listArtifactTypes,
   listFormats,
   listRendererPairs,
   listValidatorFormatIds,
-} from './domain/registry';
+} from '../src/domain/registry';
 
 describe('visual-artifacts CLI entry', () => {
   it('declares the app meta name and version', async () => {
@@ -16,12 +16,14 @@ describe('visual-artifacts CLI entry', () => {
     expect(meta?.version).toBe('0.5.0');
   });
 
-  it('exposes the four commands as subcommands', async () => {
+  it('exposes the lifecycle and narration commands as subcommands', async () => {
     const subCommands = (await app.subCommands) ?? {};
     expect(Object.keys(subCommands).sort()).toEqual([
       'build',
       'inspect',
       'list',
+      'narrate',
+      'transcribe',
       'validate',
     ]);
   });
@@ -44,6 +46,7 @@ describe('visual-artifacts CLI entry', () => {
       'flow-map',
       'interactive-book',
       'investigation-report',
+      'knowledge-map',
       'lesson',
       'pr-walkthrough',
       'quiz',

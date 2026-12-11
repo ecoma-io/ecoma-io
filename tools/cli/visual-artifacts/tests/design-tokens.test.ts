@@ -103,13 +103,10 @@ describe('ui-foundation source adapter', () => {
     const background = parseCssColor('oklch(1 0 0)');
     expect(foreground).not.toBeNull();
     expect(background).not.toBeNull();
-    const expected =
-      Math.round(
-        contrastRatio(
-          background as NonNullable<typeof background>,
-          foreground as NonNullable<typeof foreground>,
-        ) * 100,
-      ) / 100;
+    const expected = contrastRatio(
+      background as NonNullable<typeof background>,
+      foreground as NonNullable<typeof foreground>,
+    );
     const entry = contrastEntry(
       payload.contrast,
       'light',

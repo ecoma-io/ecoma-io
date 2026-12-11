@@ -229,7 +229,7 @@ describe('report html renderer executed runtime', () => {
     ).toBe('confidence: high');
   });
 
-  it('renders url evidence as text instead of a navigable link', async () => {
+  it('renders url evidence as a guarded external citation link', async () => {
     const html = await renderHtml({
       ...PAYLOAD,
       findings: [
@@ -245,10 +245,11 @@ describe('report html renderer executed runtime', () => {
       ],
     });
     const { document } = openDocument(html);
-    expect(document.querySelector('.va-evidence a')).toBeNull();
-    expect(document.querySelector('.va-evidence code')?.textContent).toBe(
-      'https://example.test/evidence',
-    );
+    const anchor = document.querySelector('.va-evidence a');
+    expect(anchor?.getAttribute('href')).toBe('https://example.test/evidence');
+    expect(anchor?.getAttribute('target')).toBe('_blank');
+    expect(anchor?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(anchor?.textContent).toBe('https://example.test/evidence');
   });
 });
 

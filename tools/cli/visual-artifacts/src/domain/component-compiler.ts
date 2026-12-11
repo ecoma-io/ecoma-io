@@ -430,7 +430,7 @@ export async function openComponentWorkspace(
   if (selected.length === 0) {
     throw new ArtifactError('no ui components discovered under libs/ui');
   }
-  const tempRoot = mkdtempSync(join(tmpdir(), 'va-w7-components-'));
+  const tempRoot = mkdtempSync(join(tmpdir(), 'va-ui-components-'));
   const moduleSlugs: string[] = [];
   const origins = new Map(
     selected.map((location, index) => [
@@ -594,7 +594,7 @@ export async function buildLiveRuntimeScript(
   if (selected.length === 0) {
     throw new ArtifactError('live prototype requests no ui components');
   }
-  const tempRoot = mkdtempSync(join(tmpdir(), 'va-w7-live-'));
+  const tempRoot = mkdtempSync(join(tmpdir(), 'va-ui-live-'));
   const origins = new Map(
     selected.map((location, index) => [
       `mod-${index}`,

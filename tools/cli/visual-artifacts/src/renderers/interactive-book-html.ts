@@ -13,7 +13,10 @@ import {
 export const interactiveBookHtmlRenderer: Renderer = {
   typeId: 'interactive-book',
   formatId: 'html',
-  render(payload: unknown, context: RenderContext): Promise<RenderedOutput> {
+  async render(
+    payload: unknown,
+    context: RenderContext,
+  ): Promise<RenderedOutput> {
     try {
       const book = parseInteractiveBookPayload(payload);
       const config: LearningShellConfig = {
@@ -22,12 +25,12 @@ export const interactiveBookHtmlRenderer: Renderer = {
         contentKey: learningContentKey(serializeEmbeddedJson(book)),
         storagePrefix: 'va-learning',
       };
-      const document = serializeLearningDocument(book, context, config);
-      return Promise.resolve({
+      const document = await serializeLearningDocument(book, context, config);
+      return {
         formatId: 'html',
         bytes: new TextEncoder().encode(document),
         sidecarPatch: {},
-      });
+      };
     } catch (error) {
       if (error instanceof ArtifactError) {
         throw error;

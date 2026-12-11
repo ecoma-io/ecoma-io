@@ -3,6 +3,8 @@ import { defineCommand } from 'citty';
 import { buildCommand } from './commands/build';
 import { inspectCommand } from './commands/inspect';
 import { listCommand } from './commands/list';
+import { narrateCommand } from './commands/narrate';
+import { transcribeCommand } from './commands/transcribe';
 import { validateCommand } from './commands/validate';
 import {
   registerArtifactType,
@@ -25,6 +27,7 @@ import { featureDesignArtifactType } from './domain/types/feature-design';
 import { flowMapArtifactType } from './domain/types/flow-map';
 import { interactiveBookArtifactType } from './domain/types/interactive-book';
 import { investigationReportArtifactType } from './domain/types/investigation-report';
+import { knowledgeMapArtifactType } from './domain/types/knowledge-map';
 import { lessonArtifactType } from './domain/types/lesson';
 import { prWalkthroughArtifactType } from './domain/types/pr-walkthrough';
 import { quizArtifactType } from './domain/types/quiz';
@@ -51,6 +54,7 @@ import { featureDesignHtmlRenderer } from './renderers/feature-design-html';
 import { flowMapHtmlRenderer } from './renderers/flow-map-html';
 import { interactiveBookHtmlRenderer } from './renderers/interactive-book-html';
 import { investigationReportHtmlRenderer } from './renderers/investigation-report-html';
+import { knowledgeMapHtmlRenderer } from './renderers/knowledge-map-html';
 import { lessonHtmlRenderer } from './renderers/lesson-html';
 import { prWalkthroughHtmlRenderer } from './renderers/pr-walkthrough-html';
 import { quizHtmlRenderer } from './renderers/quiz-html';
@@ -66,6 +70,7 @@ import { contextInventorySourceAdapter } from './sources/context-inventory';
 import { gitHistorySourceAdapter } from './sources/git-history';
 import { gitPrSourceAdapter } from './sources/git-pr';
 import { inlineSourceAdapter } from './sources/inline';
+import { knowledgeGraphSourceAdapter } from './sources/knowledge-graph';
 import { nxArchitectureSourceAdapter } from './sources/nx-architecture';
 import { nxGraphSourceAdapter } from './sources/nx-graph';
 import { packageGraphSourceAdapter } from './sources/package-graph';
@@ -95,6 +100,7 @@ registerArtifactType(featureDesignArtifactType);
 registerArtifactType(flowMapArtifactType);
 registerArtifactType(interactiveBookArtifactType);
 registerArtifactType(investigationReportArtifactType);
+registerArtifactType(knowledgeMapArtifactType);
 registerArtifactType(lessonArtifactType);
 registerArtifactType(prWalkthroughArtifactType);
 registerArtifactType(quizArtifactType);
@@ -110,6 +116,7 @@ registerSourceAdapter(contextInventorySourceAdapter);
 registerSourceAdapter(gitHistorySourceAdapter);
 registerSourceAdapter(gitPrSourceAdapter);
 registerSourceAdapter(inlineSourceAdapter);
+registerSourceAdapter(knowledgeGraphSourceAdapter);
 registerSourceAdapter(nxArchitectureSourceAdapter);
 registerSourceAdapter(nxGraphSourceAdapter);
 registerSourceAdapter(packageGraphSourceAdapter);
@@ -132,6 +139,7 @@ registerRenderer(featureDesignHtmlRenderer);
 registerRenderer(flowMapHtmlRenderer);
 registerRenderer(interactiveBookHtmlRenderer);
 registerRenderer(investigationReportHtmlRenderer);
+registerRenderer(knowledgeMapHtmlRenderer);
 registerRenderer(lessonHtmlRenderer);
 registerRenderer(prWalkthroughHtmlRenderer);
 registerRenderer(quizHtmlRenderer);
@@ -178,6 +186,8 @@ const app = defineCommand({
     validate: validateCommand,
     inspect: inspectCommand,
     list: listCommand,
+    narrate: narrateCommand,
+    transcribe: transcribeCommand,
   },
 });
 

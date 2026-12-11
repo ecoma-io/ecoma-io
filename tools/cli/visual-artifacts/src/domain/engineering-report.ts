@@ -183,12 +183,23 @@ export const ENG_EVIDENCE_SCHEMA: SchemaObject = {
     ref: { type: 'string', minLength: 1, maxLength: 500 },
     path: { type: 'string', minLength: 1, maxLength: MAX_PATH_LENGTH },
     line: { type: 'integer', minimum: 1 },
+    symbol: {
+      type: 'string',
+      pattern: '^[A-Za-z_][A-Za-z0-9_.]*$',
+      maxLength: 200,
+    },
     detail: { type: 'string', minLength: 1, maxLength: 1000 },
     sourceId: { type: 'string', minLength: 1, maxLength: 64 },
     quote: { type: 'string', minLength: 1, maxLength: 2000 },
   },
   required: ['kind', 'ref'],
   additionalProperties: false,
+  allOf: [
+    {
+      if: { properties: { symbol: { type: 'string' } }, required: ['symbol'] },
+      then: { properties: { kind: { const: 'file' } } },
+    },
+  ],
 };
 
 export const ENG_SOURCE_SCHEMA: SchemaObject = {

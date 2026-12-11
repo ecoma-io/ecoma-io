@@ -115,7 +115,9 @@ const RUNTIME_JS = `(function () {
   'use strict';
   var scene = window.${VA_SCENE_GLOBAL};
   function formatNumber(value) {
-    return Math.round(value).toLocaleString('en-US');
+    return Number.isInteger(value)
+      ? value.toLocaleString('en-US')
+      : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
   }
   function apply(tl, steps) {
     steps.forEach(function (step) {
@@ -713,7 +715,10 @@ function chartBody(spec: SceneSpec, data: ChartSceneData): string {
     const max = Math.max(...data.series.map((entry) => entry.value), 1);
     const rows = data.series
       .map((entry, index) => {
-        const pct = round(Math.max((entry.value / max) * 100, 1.5));
+        const pct =
+          entry.value === 0
+            ? 0
+            : round(Math.max((entry.value / max) * 100, 1.5));
         return `<div class="va-bar-row">
   <div class="va-bar-label">${escapeHtmlText(entry.label)}</div>
   <div class="va-bar-track"><div class="va-bar-fill${index === emphasis ? ' va-bar-emphasis' : ''} va-bar-fill-${index}" style="width:${pct}%"></div></div>
@@ -911,12 +916,13 @@ export interface CaptionClipInput {
   readonly startFrame: number;
   readonly durationFrames: number;
   readonly fps: number;
+  readonly trackIndex: number;
 }
 
 export function renderCaptionClip(input: CaptionClipInput): string {
   const startS = round(input.startFrame / input.fps);
   const durationS = round(input.durationFrames / input.fps);
-  return `<div class="va-caption-clip clip" data-start="${startS}" data-duration="${durationS}" data-track-index="10"><div class="va-caption">${escapeHtmlText(input.text)}</div></div>`;
+  return `<div class="va-caption-clip clip" data-start="${startS}" data-duration="${durationS}" data-track-index="${input.trackIndex}"><div class="va-caption">${escapeHtmlText(input.text)}</div></div>`;
 }
 
 export interface AudioClipInput {
@@ -927,6 +933,7 @@ export interface AudioClipInput {
   readonly volume: number;
   readonly fadeInS: number;
   readonly fadeOutS: number;
+  readonly trackIndex: number;
 }
 
 export function renderAudioClip(input: AudioClipInput): string {
@@ -936,7 +943,7 @@ export function renderAudioClip(input: AudioClipInput): string {
     `class="clip"`,
     `data-start="${startS}"`,
     `data-duration="${durationS}"`,
-    `data-track-index="11"`,
+    `data-track-index="${input.trackIndex}"`,
     `data-volume="${round(input.volume)}"`,
   ];
   if (input.fadeInS > 0) {

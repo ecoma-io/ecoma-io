@@ -5,9 +5,12 @@ import {
   checkEvidence,
   checkEvidenceGroups,
   checkSourceRegistry,
+  collectFileEvidencePaths,
   collectReferencedSourceIds,
+  EVIDENCE_SCHEMA_V2,
   SOURCE_CLASSIFICATION_BY_KIND,
 } from './evidence';
+import { ajv } from './schemas';
 
 function probe(overrides: Partial<EvidenceProbe> = {}): EvidenceProbe {
   return {
@@ -17,6 +20,7 @@ function probe(overrides: Partial<EvidenceProbe> = {}): EvidenceProbe {
       path === 'src/domain/sidecar.ts' ? 300 : undefined,
     commitExists: (ref: string) =>
       ref === '5a3836e' ? true : ref === '0000000' ? false : 'unknown',
+    declaresSymbol: () => undefined,
     ...overrides,
   };
 }
@@ -117,6 +121,124 @@ describe('checkEvidence file evidence', () => {
       code: 'VA-REPORT-EVIDENCE-UNREADABLE',
       severity: 'warning',
     });
+  });
+});
+
+describe('checkEvidence symbol evidence', () => {
+  it('accepts a symbol that the cited file declares', () => {
+    expect(
+      checkEvidence(
+        'claims',
+        'c-one',
+        0,
+        evidence({ symbol: 'buildSidecar' }),
+        probe({
+          declaresSymbol: (path: string, symbol: string) =>
+            path === 'src/domain/sidecar.ts' && symbol === 'buildSidecar',
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('errors when the cited file does not declare the symbol', () => {
+    const findings = checkEvidence(
+      'claims',
+      'c-one',
+      0,
+      evidence({ symbol: 'ghostSymbol' }),
+      probe({ declaresSymbol: () => false }),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({
+      code: 'VA-REPORT-EVIDENCE-SYMBOL-UNKNOWN',
+      severity: 'error',
+      path: 'claims/c-one/evidence/0',
+    });
+  });
+
+  it('warns when the cited file cannot be read or parsed for the symbol', () => {
+    const findings = checkEvidence(
+      'claims',
+      'c-one',
+      0,
+      evidence({ symbol: 'ghostSymbol' }),
+      probe({ declaresSymbol: () => undefined }),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({
+      code: 'VA-REPORT-EVIDENCE-SYMBOL-UNVERIFIED',
+      severity: 'warning',
+    });
+  });
+
+  it('checks the symbol only after the line range passes', () => {
+    const inRange = checkEvidence(
+      'claims',
+      'c-one',
+      0,
+      evidence({ line: 1, symbol: 'ghostSymbol' }),
+      probe({ declaresSymbol: () => false }),
+    );
+    expect(inRange.map((finding) => finding.code)).toEqual([
+      'VA-REPORT-EVIDENCE-SYMBOL-UNKNOWN',
+    ]);
+    const outOfRange = checkEvidence(
+      'claims',
+      'c-one',
+      0,
+      evidence({ line: 301, symbol: 'ghostSymbol' }),
+      probe({ declaresSymbol: () => false }),
+    );
+    expect(outOfRange.map((finding) => finding.code)).toEqual([
+      'VA-REPORT-EVIDENCE-LINE-OUT-OF-RANGE',
+    ]);
+  });
+});
+
+describe('evidence schema symbol field', () => {
+  it('accepts a symbol on file evidence', () => {
+    expect(
+      ajv.validate(EVIDENCE_SCHEMA_V2, {
+        kind: 'file',
+        ref: 'src/domain/sidecar.ts',
+        path: 'src/domain/sidecar.ts',
+        symbol: 'buildSidecar',
+      }),
+    ).toBe(true);
+  });
+
+  it('rejects a symbol on evidence kinds other than file', () => {
+    expect(
+      ajv.validate(EVIDENCE_SCHEMA_V2, {
+        kind: 'commit',
+        ref: '5a3836e',
+        symbol: 'buildSidecar',
+      }),
+    ).toBe(false);
+  });
+
+  it('rejects symbols that are not dotted identifiers within the length cap', () => {
+    expect(
+      ajv.validate(EVIDENCE_SCHEMA_V2, {
+        kind: 'file',
+        ref: 'a.ts',
+        symbol: '1abc',
+      }),
+    ).toBe(false);
+    expect(
+      ajv.validate(EVIDENCE_SCHEMA_V2, {
+        kind: 'file',
+        ref: 'a.ts',
+        symbol: `a${'b'.repeat(200)}`,
+      }),
+    ).toBe(false);
+    expect(
+      ajv.validate(EVIDENCE_SCHEMA_V2, {
+        kind: 'file',
+        ref: 'a.ts',
+        symbol: `${'a'.repeat(198)}.b`,
+      }),
+    ).toBe(true);
   });
 });
 
@@ -238,6 +360,69 @@ describe('checkEvidenceGroups and source id collection', () => {
       },
     ]);
     expect([...referenced].sort()).toEqual(['meter', 'publish-module']);
+  });
+});
+
+describe('collectFileEvidencePaths', () => {
+  it('collects workspace files cited by file and artifact evidence, deduplicated and sorted', () => {
+    const payload = {
+      findings: [
+        {
+          id: 'f-one',
+          evidence: [
+            evidence(),
+            { kind: 'artifact', ref: 'dist/bundle.js' },
+            { kind: 'commit', ref: '5a3836e' },
+            { kind: 'url', ref: 'https://e.test' },
+          ],
+        },
+        {
+          id: 'f-two',
+          evidence: [
+            { kind: 'file', ref: 'unverified-fallback.ts' },
+            { kind: 'file', ref: 'a.ts', path: 'src/domain/sidecar.ts' },
+          ],
+        },
+      ],
+      sources: [
+        {
+          id: 'snap',
+          classification: 'external',
+          provenance: { captureNote: '.fixtures/capture.md' },
+        },
+      ],
+    };
+    expect(collectFileEvidencePaths(payload)).toEqual([
+      '.fixtures/capture.md',
+      'dist/bundle.js',
+      'src/domain/sidecar.ts',
+      'unverified-fallback.ts',
+    ]);
+  });
+
+  it('ignores objects whose kind does not name workspace-file evidence', () => {
+    const payload = {
+      nodes: [
+        { id: 'a', kind: 'lib', ref: 'looks-like-a-ref' },
+        { id: 'b', kind: 'aggregate', ref: 'also-not' },
+        { kind: 'file' },
+      ],
+      edges: [{ from: 'a', to: 'b', kind: 'static', ref: 'edge-ref' }],
+    };
+    expect(collectFileEvidencePaths(payload)).toEqual([]);
+  });
+
+  it('drops evidence paths that do not stay inside the workspace', () => {
+    const payload = {
+      claims: [
+        { evidence: [{ kind: 'file', ref: '/absolutely/outside' }] },
+        { evidence: [{ kind: 'file', ref: 'ok.ts', path: '../escape.ts' }] },
+        {
+          sources: [{ provenance: { captureNote: 'C:\\temp\\capture.md' } }],
+        },
+      ],
+    };
+    expect(collectFileEvidencePaths(payload)).toEqual([]);
   });
 });
 

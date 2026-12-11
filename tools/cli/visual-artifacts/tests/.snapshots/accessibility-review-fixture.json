@@ -1,6 +1,6 @@
 {
   "case": "accessibility-review-fixture",
-  "artifact": "/tmp/va-regen-CvB0PL/accessibility-review.html",
+  "artifact": "/tmp/va-a11y-regen-FKAG/accessibility-review.html",
   "viewport": {
     "width": 1440,
     "height": 900,
@@ -8,8 +8,8 @@
   },
   "fullPage": false,
   "png": {
-    "bytes": 84829,
-    "sha256": "52edc9a2794f120d85505629b96f7d48beb117cca0e0618440bca0d65cb44606",
+    "bytes": 84752,
+    "sha256": "201ee37bf1116aef3c1a81ab8180adf005ff5470224cc3599f085d7c954cf1d1",
     "width": 1440,
     "height": 900
   },
