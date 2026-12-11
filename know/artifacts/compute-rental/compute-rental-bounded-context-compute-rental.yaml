@@ -3,9 +3,11 @@ kind: bounded-context
 title: Compute Rental
 context: compute-rental
 status: approved
-summary: 'Hợp đồng thuê: rental lifecycle, Instance Mode
+summary: "Hợp đồng thuê: rental lifecycle, Instance Mode
   (on-demand/interruptible), giá đa thành phần versioned + Price Snapshot tại
-  thời điểm thuê — giữ giá đến hết hạn (F-53/F-54, P-D32).'
+  thời điểm thuê — giữ giá đến hết hạn (F-53/F-54, P-D32)."
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:gpu
@@ -19,5 +21,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

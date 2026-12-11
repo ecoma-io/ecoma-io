@@ -5,6 +5,8 @@ context: provider-payout
 status: approved
 summary: Withdrawal Request từ Payable Balance sau T+30; bank account phải khớp
   KYC provider (F-39, AR-10).
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:financial
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -3,8 +3,10 @@ kind: bounded-context
 title: Discovery
 context: discovery
 status: approved
-summary: 'Tìm kiếm trên Market Catalog: Search Query → Result Set với Ranking;
-  stateless query-side, ranking là implementation không phải boundary.'
+summary: "Tìm kiếm trên Market Catalog: Search Query → Result Set với Ranking;
+  stateless query-side, ranking là implementation không phải boundary."
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:marketplace
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

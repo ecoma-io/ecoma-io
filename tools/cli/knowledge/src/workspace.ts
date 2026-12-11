@@ -12,6 +12,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import {
   buildGraph,
   knowledgeArtifactSchema,
+  manifestSlugPattern,
   sourceFingerprint,
   validateArtifactSemantics,
   type KnowledgeArtifact,
@@ -39,8 +40,18 @@ export function knowledgePaths(root: string) {
     proposals: join(root, 'know', 'proposals'),
     evidence: join(root, 'know', 'evidence'),
     baselines: join(root, 'know', 'baselines'),
+    governance: join(root, 'know', 'governance'),
     adoption: join(root, 'know', 'adoption.yaml'),
   } as const;
+}
+
+export function assertEngagementSlug(engagement: string): string {
+  if (!manifestSlugPattern.test(engagement)) {
+    throw new Error(
+      `Engagement "${engagement}" is not a slug (lowercase alphanumerics and dashes).`,
+    );
+  }
+  return engagement;
 }
 
 export function yamlFiles(directory: string): string[] {

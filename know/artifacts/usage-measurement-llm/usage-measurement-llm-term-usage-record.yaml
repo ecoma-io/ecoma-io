@@ -4,12 +4,18 @@ title: usage-record
 context: usage-measurement-llm
 status: approved
 summary: Bản ghi usage per-request (tokens/requests).
-relations: []
+relations:
+  - type: distinct-from
+    target: usage-measurement-gpu:term:usage-record
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -3,9 +3,9 @@ kind: term
 title: depletion
 context: balance-management
 status: approved
-summary: 'GPU: chạm $0 -> stop + delete instance, không phát sinh nợ. LLM: chặn
+summary: "GPU: chạm $0 -> stop + delete instance, không phát sinh nợ. LLM: chặn
   request mới ở ngưỡng, session đang chạy có thể vượt -> Usage Debt. Tín hiệu
-  depleted trên consumption-debited.'
+  depleted trên consumption-debited."
 relations: []
 sourceMappings: []
 provenance:
@@ -13,5 +13,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

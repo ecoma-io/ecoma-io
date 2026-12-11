@@ -3,8 +3,8 @@ kind: term
 title: relationship-status
 context: consumer-relationship
 status: approved
-summary: 'Trạng thái quan hệ consumer-side:
-  onboarded→active→suspended→offboarded (homonym với provider-side).'
+summary: "Trạng thái quan hệ consumer-side:
+  onboarded→active→suspended→offboarded (homonym với provider-side)."
 relations: []
 sourceMappings: []
 provenance:
@@ -12,5 +12,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -3,7 +3,7 @@ kind: scenario
 title: s03-debt-charge-off-walkaway
 context: balance-management
 status: approved
-summary: 'Consumer bỏ đi: nợ còn lại hấp thụ thành chi phí, balance về 0.'
+summary: "Consumer bỏ đi: nợ còn lại hấp thụ thành chi phí, balance về 0."
 relations:
   - type: exercises
     target: balance-management:use-case:uc09-charge-off-debt
@@ -20,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

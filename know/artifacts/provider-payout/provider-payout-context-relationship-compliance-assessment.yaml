@@ -3,7 +3,7 @@ kind: context-relationship
 title: compliance-assessment -> provider-payout
 context: provider-payout
 status: approved
-summary: 'Bank-account KYC match check: T&C cung, Payout tiêu (F-39, AR-10).'
+summary: "Bank-account KYC match check: T&C cung, Payout tiêu (F-39, AR-10)."
 relations: []
 sourceMappings: []
 relationship:
@@ -15,5 +15,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -4,6 +4,7 @@ import {
   analyzeImpact,
   buildGraph,
   validateGraphSemantics,
+  type ArtifactRelation,
   type KnowledgeArtifact,
 } from '@workspace/knowledge-model';
 import {
@@ -24,12 +25,20 @@ import {
   verifyBaseline,
 } from './baseline.ts';
 import {
+  linkRelation,
   linkSource,
   proposeArtifact,
   proposeFromScan,
   reconcile,
 } from './proposals.ts';
+import {
+  loadManifests,
+  ratificationFile,
+  ratifyManifest,
+  verifyManifests,
+} from './governance.ts';
 import { scanSemanticIds } from './scan.ts';
+import { shouldFailImpact } from './impact.ts';
 import {
   graphSummary,
   loadCanonical,
@@ -70,10 +79,12 @@ const validate = defineCommand({
     const root = resolveRoot(args.root);
     const canonical = loadCanonical(root);
     const proposals = loadProposals(root);
+    const manifests = loadManifests(root);
     const graph = buildGraph(canonical.artifacts);
     const findings = [
       ...canonical.findings,
       ...proposals.findings,
+      ...manifests.findings,
       ...graph.unresolved.map((relation) => ({
         file: relation.from,
         path: 'relations',
@@ -93,6 +104,7 @@ const validate = defineCommand({
     print({
       canonical: canonical.artifacts.length,
       proposals: proposals.artifacts.length,
+      manifests: manifests.manifests.length,
       findings,
     });
     if (findings.length > 0) {
@@ -140,12 +152,15 @@ const propose = defineCommand({
     ...rootArg,
     file: { type: 'string', required: true },
     author: { type: 'string', default: 'agent' },
+    engagement: { type: 'string', default: 'shared' },
   },
   run({ args }) {
     const output = proposeArtifact(
       resolveRoot(args.root),
       args.file,
       args.author,
+      new Date(),
+      args.engagement,
     );
     print({ proposal: output });
   },
@@ -162,13 +177,44 @@ const link = defineCommand({
     path: { type: 'string', required: true },
     symbol: { type: 'string', required: true },
     role: { type: 'string', default: 'implementation' },
+    engagement: { type: 'string', default: 'shared' },
   },
   run({ args }) {
-    const file = linkSource(resolveRoot(args.root), args.id, {
-      role: args.role,
-      path: args.path,
-      symbol: args.symbol,
-    });
+    const file = linkSource(
+      resolveRoot(args.root),
+      args.id,
+      {
+        role: args.role,
+        path: args.path,
+        symbol: args.symbol,
+      },
+      new Date(),
+      args.engagement,
+    );
+    print({ proposal: file });
+  },
+});
+
+const linkRelationCommand = defineCommand({
+  meta: {
+    name: 'link-relation',
+    description: 'Propose adding a relation to an existing artifact',
+  },
+  args: {
+    ...rootArg,
+    id: { type: 'positional', required: true },
+    type: { type: 'string', default: 'upstream-of' },
+    target: { type: 'string', required: true },
+    engagement: { type: 'string', default: 'shared' },
+  },
+  run({ args }) {
+    const file = linkRelation(
+      resolveRoot(args.root),
+      args.id,
+      { type: args.type as ArtifactRelation['type'], target: args.target },
+      new Date(),
+      args.engagement,
+    );
     print({ proposal: file });
   },
 });
@@ -181,13 +227,16 @@ const scan = defineCommand({
   args: {
     ...rootArg,
     propose: { type: 'boolean', default: false },
+    engagement: { type: 'string', default: 'shared' },
   },
   run({ args }) {
     const root = resolveRoot(args.root);
     const scanned = scanSemanticIds(root);
     print({
       scanned,
-      proposals: args.propose ? proposeFromScan(root) : null,
+      proposals: args.propose
+        ? proposeFromScan(root, new Date(), args.engagement)
+        : null,
     });
   },
 });
@@ -203,6 +252,7 @@ const impact = defineCommand({
     files: { type: 'string' },
     diff: { type: 'string' },
     'fail-on-impact': { type: 'boolean', default: false },
+    'review-scoped': { type: 'boolean', default: false },
   },
   run({ args }) {
     const root = resolveRoot(args.root);
@@ -251,10 +301,10 @@ const impact = defineCommand({
     ]);
     print(report);
     if (
-      args['fail-on-impact'] &&
-      (report.unknown.length > 0 ||
-        report.mustReview.length > 0 ||
-        report.mustReverify.length > 0)
+      shouldFailImpact(report, {
+        failOnImpact: args['fail-on-impact'],
+        reviewScoped: args['review-scoped'],
+      })
     ) {
       process.exitCode = 1;
     }
@@ -398,10 +448,68 @@ const reconcileCommand = defineCommand({
     name: 'reconcile',
     description: 'Propose corrections for code drift without editing artifacts',
   },
+  args: {
+    ...rootArg,
+    engagement: { type: 'string', default: 'shared' },
+  },
+  run({ args }) {
+    print(reconcile(resolveRoot(args.root), new Date(), args.engagement));
+  },
+});
+
+const governanceRatify = defineCommand({
+  meta: {
+    name: 'ratify',
+    description: 'Record a ratified named set of artifact ids as a manifest',
+  },
+  args: {
+    ...rootArg,
+    name: { type: 'positional', required: true },
+    ids: { type: 'string', required: true },
+    checkpoint: { type: 'string', required: true },
+    engagement: { type: 'string', default: 'shared' },
+    by: { type: 'string', required: true },
+    note: { type: 'string' },
+  },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const ids = args.ids
+      .split(',')
+      .map((id) => id.trim())
+      .filter((id) => id.length > 0);
+    const record = ratifyManifest(root, {
+      name: args.name,
+      engagement: args.engagement,
+      checkpoint: args.checkpoint,
+      artifactIds: ids,
+      approvedBy: args.by,
+      note: args.note,
+    });
+    print({ manifest: ratificationFile(root, record.name), record });
+  },
+});
+
+const governanceVerify = defineCommand({
+  meta: {
+    name: 'verify',
+    description: 'Validate every ratified manifest fail-closed',
+  },
   args: rootArg,
   run({ args }) {
-    print(reconcile(resolveRoot(args.root)));
+    const audit = verifyManifests(resolveRoot(args.root));
+    print(audit);
+    if (!audit.ok) {
+      process.exitCode = 1;
+    }
   },
+});
+
+const governance = defineCommand({
+  meta: {
+    name: 'governance',
+    description: 'Ratify named artifact sets and verify manifests',
+  },
+  subCommands: { ratify: governanceRatify, verify: governanceVerify },
 });
 
 const source = defineCommand({
@@ -420,10 +528,12 @@ export const app = defineCommand({
     inspect,
     propose,
     link,
+    'link-relation': linkRelationCommand,
     source,
     impact,
     evidence,
     baseline,
+    governance,
     reconcile: reconcileCommand,
     summary: defineCommand({
       meta: { name: 'summary', description: 'Baseline and graph summary' },

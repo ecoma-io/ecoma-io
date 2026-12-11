@@ -3,8 +3,8 @@ kind: business-rule
 title: p2-top-up-crediting
 context: balance-management
 status: approved
-summary: 'Policy P2: PaymentSucceeded -> credit-top-up (eventual, idempotent
-  theo eventId).'
+summary: "Policy P2: PaymentSucceeded -> credit-top-up (eventual, idempotent
+  theo eventId)."
 relations:
   - type: reacts-to
     target: payment:domain-event:payment-succeeded
@@ -21,5 +21,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

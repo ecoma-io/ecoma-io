@@ -15,14 +15,13 @@ relations:
 sourceMappings: []
 classification:
   tier: supporting
-  evidence:
-    'P-D06/P-D35: quản lý quan hệ consumer cần thiết nhưng không khác biệt
-    hóa; onboarding/ORG thuộc IAM.'
+  evidence: "P-D06/P-D35: quản lý quan hệ consumer cần thiết nhưng không khác biệt
+    hóa; onboarding/ORG thuộc IAM."
   classifiedAt: 2026-12-11
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

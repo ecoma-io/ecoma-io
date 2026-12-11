@@ -15,14 +15,14 @@ relations:
 sourceMappings: []
 classification:
   tier: core
-  evidence: 'P-D06/P-D35: tổ chức thị trường hai phía (catalog, discovery,
+  evidence: "P-D06/P-D35: tổ chức thị trường hai phía (catalog, discovery,
     curation) là nơi cạnh tranh giành khách — breadth offer và vị thế thị trường
-    là surface khách chọn Ecoma.'
+    là surface khách chọn Ecoma."
   classifiedAt: 2026-12-11
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

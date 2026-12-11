@@ -9,6 +9,7 @@ import type {
 } from '@workspace/knowledge-model';
 import {
   artifactIssues,
+  assertEngagementSlug,
   knowledgePaths,
   loadCanonical,
   resolveContainedFile,
@@ -27,9 +28,15 @@ function sanitize(artifactId: string): string {
   return artifactId.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
 }
 
-function proposalPath(root: string, group: string, artifactId: string): string {
+function proposalPath(
+  root: string,
+  engagement: string,
+  group: string,
+  artifactId: string,
+): string {
   return join(
     knowledgePaths(root).proposals,
+    assertEngagementSlug(engagement),
     group,
     `${sanitize(artifactId)}.yaml`,
   );
@@ -77,6 +84,7 @@ function proposalOf(
 export function proposeFromScan(
   root: string,
   createdAt = new Date(),
+  engagement = 'shared',
 ): { written: string[]; skipped: string[] } {
   const canonical = loadCanonical(root);
   const canonicalIds = new Set(
@@ -90,7 +98,7 @@ export function proposeFromScan(
       skipped.push(scanned.id);
       continue;
     }
-    const file = proposalPath(root, 'source-scan', scanned.id);
+    const file = proposalPath(root, engagement, 'source-scan', scanned.id);
     if (existsSync(file)) {
       skipped.push(scanned.id);
       continue;
@@ -125,6 +133,7 @@ export function proposeArtifact(
   draftFile: string,
   author: string,
   createdAt = new Date(),
+  engagement = 'shared',
 ): string {
   let parsed: unknown;
   try {
@@ -175,7 +184,7 @@ export function proposeArtifact(
       `Artifact "${artifact.id}" already exists in know/artifacts.`,
     );
   }
-  const file = proposalPath(root, 'authored', artifact.id);
+  const file = proposalPath(root, engagement, 'authored', artifact.id);
   writeYaml(file, artifact);
   return file;
 }
@@ -185,6 +194,7 @@ export function linkSource(
   artifactId: string,
   mapping: SourceMapping,
   createdAt = new Date(),
+  engagement = 'shared',
 ): string {
   const canonical = loadCanonical(root);
   const artifact = canonical.artifacts.find(
@@ -200,7 +210,7 @@ export function linkSource(
     );
   }
 
-  const file = proposalPath(root, 'links', artifactId);
+  const file = proposalPath(root, engagement, 'links', artifactId);
   const existed = existsSync(file);
   const base = existed
     ? (parseYaml(readFileSync(file, 'utf8')) as KnowledgeArtifact)
@@ -229,9 +239,85 @@ export function linkSource(
   return file;
 }
 
+export function linkRelation(
+  root: string,
+  artifactId: string,
+  relation: { type: ArtifactRelation['type']; target: string },
+  createdAt = new Date(),
+  engagement = 'shared',
+): string {
+  const canonical = loadCanonical(root);
+  const artifact = canonical.artifacts.find(
+    (candidate) => candidate.id === artifactId,
+  );
+  if (artifact === undefined) {
+    throw new Error(`Artifact "${artifactId}" does not exist.`);
+  }
+  const target = canonical.artifacts.find(
+    (candidate) => candidate.id === relation.target,
+  );
+  if (target === undefined) {
+    throw new Error(
+      `Relation target "${relation.target}" does not exist in know/artifacts.`,
+    );
+  }
+  if (
+    relation.type === 'upstream-of' &&
+    (artifact.kind !== 'bounded-context' || target.kind !== 'bounded-context')
+  ) {
+    throw new Error(
+      `"upstream-of" must connect two bounded contexts ("${artifactId}" is ${artifact.kind}, "${relation.target}" is ${target.kind}).`,
+    );
+  }
+  const file = proposalPath(root, engagement, 'links', artifactId);
+  const existed = existsSync(file);
+  const base = existed
+    ? (parseYaml(readFileSync(file, 'utf8')) as KnowledgeArtifact)
+    : artifact;
+  if (
+    base.relations.some(
+      (candidate) =>
+        candidate.type === relation.type &&
+        candidate.target === relation.target,
+    )
+  ) {
+    return file;
+  }
+  const proposal: KnowledgeArtifact = {
+    ...proposalOf(
+      base,
+      createdAt,
+      existed ? base.provenance.createdAt : undefined,
+    ),
+    relations: [
+      ...base.relations,
+      {
+        type: relation.type,
+        target: relation.target,
+        provenance: {
+          origin: 'generated',
+          author: 'knowledge-cli',
+          recordedAt: createdAt.toISOString().slice(0, 10),
+        },
+      },
+    ],
+  };
+  const issues = artifactIssues(proposal);
+  if (issues.length > 0) {
+    throw new Error(
+      `Relation proposal is invalid: ${issues
+        .map((issue) => `${issue.path}: ${issue.message}`)
+        .join('; ')}`,
+    );
+  }
+  writeYaml(file, proposal);
+  return file;
+}
+
 export function reconcile(
   root: string,
   createdAt = new Date(),
+  engagement = 'shared',
 ): { findings: ReconcileFinding[]; proposals: string[] } {
   const canonical = loadCanonical(root);
   const findings: ReconcileFinding[] = [];
@@ -257,7 +343,7 @@ export function reconcile(
         symbol: mapping.symbol,
         problem,
       });
-      const file = proposalPath(root, 'reconcile', artifact.id);
+      const file = proposalPath(root, engagement, 'reconcile', artifact.id);
       if (existsSync(file)) {
         continue;
       }

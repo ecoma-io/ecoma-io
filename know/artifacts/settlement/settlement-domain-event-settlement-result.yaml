@@ -3,9 +3,9 @@ kind: domain-event
 title: settlement-result
 context: settlement
 status: approved
-summary: 'Kết quả settlement kỳ của provider: revenue - fee = netAmount +
+summary: "Kết quả settlement kỳ của provider: revenue - fee = netAmount +
   settlementDate; balance-management tiêu bằng policy P1 ->
-  record-settlement-lot. Published contract; producer designed-later.'
+  record-settlement-lot. Published contract; producer designed-later."
 relations:
   - type: documents
     target: settlement:bounded-context:settlement
@@ -19,5 +19,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

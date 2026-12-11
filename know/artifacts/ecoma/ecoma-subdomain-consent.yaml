@@ -15,12 +15,12 @@ relations:
 sourceMappings: []
 classification:
   tier: generic
-  evidence: 'P-D06/P-D35: consent record/evidence/policy theo mẫu hình chuẩn compliance.'
+  evidence: "P-D06/P-D35: consent record/evidence/policy theo mẫu hình chuẩn compliance."
   classifiedAt: 2026-12-11
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

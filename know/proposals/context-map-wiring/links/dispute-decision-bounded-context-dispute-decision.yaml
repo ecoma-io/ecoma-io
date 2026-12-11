@@ -1,0 +1,40 @@
+id: dispute-decision:bounded-context:dispute-decision
+kind: bounded-context
+title: Dispute Decision
+context: dispute-decision
+status: proposed
+summary: Ruling của dispute; phát refund instruction sang Payment/Balance (F-35)
+  và notification.
+boundedContext:
+  ownership: unassigned
+relations:
+  - type: implements
+    target: ecoma:subdomain:dispute-resolution
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: upstream-of
+    target: balance-management:bounded-context:balance-management
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: message-composition:bounded-context:message-composition
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: payment:bounded-context:payment
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
+  approval: null

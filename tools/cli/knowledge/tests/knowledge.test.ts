@@ -26,7 +26,12 @@ import {
   latestBaselineName,
   verifyBaseline,
 } from '../src/baseline.ts';
-import { linkSource, proposeArtifact, reconcile } from '../src/proposals.ts';
+import {
+  linkRelation,
+  linkSource,
+  proposeArtifact,
+  reconcile,
+} from '../src/proposals.ts';
 import {
   artifactFingerprint,
   graphSummary,
@@ -317,14 +322,14 @@ describe('baseline', () => {
       new Date('2026-12-10T00:00:00.000Z'),
     );
     expect(baseline.followUps).toEqual([
-      'Wire validate, impact --fail-on-impact and baseline verify --latest into CI.',
-      'Add CODEOWNERS for know/ before relying on approval governance.',
+      'Phase 3: split baselines and adoption per engagement before expert scale.',
     ]);
     expect(verifyBaseline(root, 'v1')).toEqual({
       ok: true,
       added: [],
       removed: [],
       changed: [],
+      ownedDrift: [],
       evidenceStale: [],
       problems: [],
     });
@@ -780,6 +785,129 @@ describe('workspace loading', () => {
   });
 });
 
+describe('linkRelation proposals', () => {
+  const upstream = artifact({
+    id: 'identity:bounded-context:access',
+    kind: 'bounded-context',
+    title: 'Access',
+    context: 'identity',
+    summary: 'Access bounded context.',
+    sourceMappings: [],
+    boundedContext: { ownership: 'team-access' },
+  });
+  const downstream = artifact({
+    id: 'billing:bounded-context:billing',
+    kind: 'bounded-context',
+    title: 'Billing',
+    context: 'billing',
+    summary: 'Billing bounded context.',
+    sourceMappings: [],
+    boundedContext: { ownership: 'team-access' },
+  });
+
+  it('proposes an upstream-of edge between two bounded contexts', () => {
+    const root = workspace();
+    writeCanonical(root, upstream);
+    writeCanonical(root, downstream);
+
+    const file = linkRelation(
+      root,
+      'identity:bounded-context:access',
+      {
+        type: 'upstream-of',
+        target: 'billing:bounded-context:billing',
+      },
+      new Date('2026-12-11T00:00:00.000Z'),
+    );
+
+    const proposal = loadProposals(root).artifacts.find(
+      (candidate) => candidate.id === 'identity:bounded-context:access',
+    );
+    expect(file).toContain('links');
+    expect(proposal?.status).toBe('proposed');
+    expect(proposal?.relations).toEqual([
+      {
+        type: 'upstream-of',
+        target: 'billing:bounded-context:billing',
+        provenance: {
+          origin: 'generated',
+          author: 'knowledge-cli',
+          recordedAt: '2026-12-11',
+        },
+      },
+    ]);
+    expect(
+      loadCanonical(root).artifacts.find(
+        (candidate) => candidate.id === 'identity:bounded-context:access',
+      )?.relations,
+    ).toEqual([]);
+  });
+
+  it('rejects unknown artifacts, non-context targets and validates the pair rule', () => {
+    const root = workspace();
+    writeCanonical(root, upstream);
+    writeCanonical(root, downstream);
+    writeCanonical(root, artifact());
+
+    expect(() =>
+      linkRelation(root, 'identity:bounded-context:missing', {
+        type: 'upstream-of',
+        target: 'billing:bounded-context:billing',
+      }),
+    ).toThrow('does not exist');
+    expect(() =>
+      linkRelation(root, 'identity:bounded-context:access', {
+        type: 'upstream-of',
+        target: 'billing:bounded-context:missing',
+      }),
+    ).toThrow('does not exist in know/artifacts');
+    expect(() =>
+      linkRelation(root, 'identity:bounded-context:access', {
+        type: 'upstream-of',
+        target: 'identity:aggregate:otp-challenge',
+      }),
+    ).toThrow('must connect two bounded contexts');
+    expect(loadProposals(root).artifacts).toEqual([]);
+  });
+
+  it('stays idempotent on repeats and accumulates further targets', () => {
+    const root = workspace();
+    writeCanonical(root, upstream);
+    writeCanonical(root, downstream);
+    writeCanonical(
+      root,
+      artifact({
+        id: 'billing:bounded-context:settlement',
+        kind: 'bounded-context',
+        title: 'Settlement',
+        context: 'billing',
+        summary: 'Settlement bounded context.',
+        sourceMappings: [],
+        boundedContext: { ownership: 'team-access' },
+      }),
+    );
+
+    linkRelation(root, 'identity:bounded-context:access', {
+      type: 'upstream-of',
+      target: 'billing:bounded-context:billing',
+    });
+    const repeated = linkRelation(root, 'identity:bounded-context:access', {
+      type: 'upstream-of',
+      target: 'billing:bounded-context:billing',
+    });
+    expect(repeated).toContain('links');
+    linkRelation(root, 'identity:bounded-context:access', {
+      type: 'upstream-of',
+      target: 'billing:bounded-context:settlement',
+    });
+
+    const proposal = loadProposals(root).artifacts.find(
+      (candidate) => candidate.id === 'identity:bounded-context:access',
+    );
+    expect(proposal?.relations).toHaveLength(2);
+  });
+});
+
 describe('linkSource proposals', () => {
   it('rejects unknown artifacts and keeps repeated links idempotent', () => {
     const root = workspace();
@@ -1029,6 +1157,7 @@ describe('proposeArtifact', () => {
     expect(written).toBe(
       join(
         knowledgePaths(root).proposals,
+        'shared',
         'authored',
         'billing-aggregate-invoice.yaml',
       ),
@@ -1172,6 +1301,7 @@ describe('baseline adoption', () => {
         added: [],
         removed: [],
         changed: [],
+        ownedDrift: [],
         evidenceStale: [],
         problems: [],
       },

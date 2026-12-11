@@ -1,0 +1,28 @@
+id: balance-management:assumption:claim-window-7-days
+kind: assumption
+title: Claim window 7 ngày cho cả hai phía
+context: balance-management
+status: approved
+summary: Claim window 7 ngày từ usage log, cả consumer claim và provider phản
+  biện, cả LLM và GPU — expert tự đánh dấu uncertain.
+relations:
+  - type: references
+    target: dispute-decision:domain-event:claim-opened
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+assumption:
+  claim: Claim window 7 ngày tính từ usage log, áp dụng cho cả consumer claim và
+    provider phản biện, cả LLM và GPU — expert tự đánh dấu uncertain.
+  owner: John Martin
+  resolvingCheckpoint: Tactical design của Dispute (contract P4/P5 designed-later)
+    — expert xác nhận lại con số trước khi hợp đồng publish.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

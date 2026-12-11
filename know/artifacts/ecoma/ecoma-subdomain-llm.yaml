@@ -15,13 +15,13 @@ relations:
 sourceMappings: []
 classification:
   tier: core
-  evidence: 'P-D06/P-D35: breadth và chất lượng tích hợp supply LLM (upstream,
-    listing, routing, rating) là lý do chính khách chọn Ecoma.'
+  evidence: "P-D06/P-D35: breadth và chất lượng tích hợp supply LLM (upstream,
+    listing, routing, rating) là lý do chính khách chọn Ecoma."
   classifiedAt: 2026-12-11
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

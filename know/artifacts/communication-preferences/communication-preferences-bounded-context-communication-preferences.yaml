@@ -3,7 +3,9 @@ kind: bounded-context
 title: Communication Preferences
 context: communication-preferences
 status: approved
-summary: 'Preference per subject: opt-in/out.'
+summary: "Preference per subject: opt-in/out."
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:communication
@@ -17,5 +19,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

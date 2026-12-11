@@ -1,0 +1,24 @@
+id: ecoma:hot-spot:service-operations-subdomain
+kind: hot-spot
+title: Service Operations chưa có story expert
+context: ecoma
+status: approved
+summary: Subdomain supporting-candidate cho fulfillment/incident — KHÔNG đăng ký
+  artifact cho đến khi expert kể story.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Service Operations là subdomain supporting độc lập hay gộp vào context
+    hiện có — chưa có story expert nào cho fulfillment/incident nên chưa đăng ký
+    artifact nào.
+  owner: John Martin
+  evidenceNeeded: Event-storming hoặc interview với expert vận hành về
+    fulfillment/incident stories; đăng ký subdomain + bounded context khi có
+    story, hoặc xác nhận giữ làm assumption.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

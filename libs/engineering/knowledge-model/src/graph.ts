@@ -1,4 +1,24 @@
-import type { KnowledgeArtifact, RelationType } from './artifact.ts';
+import type {
+  KnowledgeArtifact,
+  RelationType,
+  SubdomainClassification,
+} from './artifact.ts';
+
+const nameableKinds: ReadonlySet<string> = new Set([
+  'bounded-context',
+  'aggregate',
+  'entity',
+  'value-object',
+  'invariant',
+  'port',
+  'module',
+  'domain-event',
+  'domain-service',
+  'use-case',
+  'command',
+  'query',
+  'business-rule',
+]);
 
 export interface GraphEdge {
   readonly from: string;
@@ -37,6 +57,7 @@ export interface ImpactReport {
   readonly unaffected: readonly string[];
   readonly unknown: readonly string[];
   readonly outcomes: Readonly<Record<string, ImpactOutcome>>;
+  readonly tiers: Readonly<Record<string, SubdomainClassification['tier']>>;
 }
 
 export function buildGraph(
@@ -115,6 +136,48 @@ export function validateGraphSemantics(
           message: `"upstream-of" must connect two bounded contexts ("${id}" -> "${target.id}").`,
         });
       }
+      if (relation.type === 'names' && artifact.kind !== 'term') {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `Only term artifacts may use "names" ("${id}" is ${artifact.kind}).`,
+        });
+      }
+      if (
+        relation.type === 'names' &&
+        artifact.kind === 'term' &&
+        !nameableKinds.has(target.kind)
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"names" must target a model concept, not a ${target.kind} ("${id}" -> "${target.id}").`,
+        });
+      }
+      if (
+        (relation.type === 'aligns-with' ||
+          relation.type === 'distinct-from') &&
+        (artifact.kind !== 'term' || target.kind !== 'term')
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"${relation.type}" must connect two term artifacts ("${id}" -> "${target.id}").`,
+        });
+      }
+      if (
+        (relation.type === 'aligns-with' ||
+          relation.type === 'distinct-from') &&
+        artifact.kind === 'term' &&
+        target.kind === 'term' &&
+        artifact.context === target.context
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"${relation.type}" records cross-context language alignment; both terms must come from different contexts ("${id}" -> "${target.id}").`,
+        });
+      }
       if (relation.type === 'replaces') {
         if (target.kind !== artifact.kind) {
           findings.push({
@@ -137,6 +200,16 @@ export function validateGraphSemantics(
   }
 
   for (const [id, artifact] of graph.artifacts) {
+    if (artifact.assumption?.resolvedBy !== undefined) {
+      const resolver = graph.artifacts.get(artifact.assumption.resolvedBy);
+      if (resolver === undefined) {
+        findings.push({
+          artifactId: id,
+          path: 'assumption.resolvedBy',
+          message: `resolvedBy target "${artifact.assumption.resolvedBy}" does not exist.`,
+        });
+      }
+    }
     if (artifact.supersededBy === undefined) {
       continue;
     }
@@ -266,6 +339,45 @@ export function analyzeImpact(
     outcomes[id] = 'unaffected';
   }
 
+  const tierRank: Record<SubdomainClassification['tier'], number> = {
+    core: 0,
+    supporting: 1,
+    generic: 2,
+  };
+  const tierByContext = new Map<string, SubdomainClassification['tier']>();
+  for (const edge of graph.edges) {
+    if (edge.type !== 'implements') {
+      continue;
+    }
+    const from = graph.artifacts.get(edge.from);
+    const to = graph.artifacts.get(edge.to);
+    if (from?.kind !== 'bounded-context' || to?.kind !== 'subdomain') {
+      continue;
+    }
+    const tier = to.classification?.tier;
+    if (tier === undefined) {
+      continue;
+    }
+    const current = tierByContext.get(from.context);
+    if (current === undefined || tierRank[tier] < tierRank[current]) {
+      tierByContext.set(from.context, tier);
+    }
+  }
+  const tiers: Record<string, SubdomainClassification['tier']> = {};
+  for (const id of [...affected, ...notPropagated]) {
+    const artifact = graph.artifacts.get(id);
+    if (artifact === undefined) {
+      continue;
+    }
+    const tier =
+      artifact.kind === 'subdomain'
+        ? artifact.classification?.tier
+        : tierByContext.get(artifact.context);
+    if (tier !== undefined) {
+      tiers[id] = tier;
+    }
+  }
+
   return {
     changed: [...changedPaths].sort(),
     affected,
@@ -276,5 +388,6 @@ export function analyzeImpact(
     unaffected,
     unknown,
     outcomes,
+    tiers,
   };
 }

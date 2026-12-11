@@ -1,0 +1,29 @@
+id: usage-measurement-llm:bounded-context:usage-measurement-llm
+kind: bounded-context
+title: Usage Measurement (LLM)
+context: usage-measurement-llm
+status: proposed
+summary: Ghi nhận usage LLM per-request từ provider-reported response theo
+  chuẩn; platform validate + split giảm tiêu âm; trust khác GPU hoàn toàn
+  (P-D29).
+boundedContext:
+  ownership: unassigned
+relations:
+  - type: implements
+    target: ecoma:subdomain:llm
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: upstream-of
+    target: usage-rating-llm:bounded-context:usage-rating-llm
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
+  approval: null

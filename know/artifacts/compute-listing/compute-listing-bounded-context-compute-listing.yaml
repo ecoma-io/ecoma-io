@@ -5,6 +5,8 @@ context: compute-listing
 status: approved
 summary: Offer GPU đã duyệt (draft→approved→published); approval gate từ T&C;
   publish lifecycle ở domain (P-D08).
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:gpu
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

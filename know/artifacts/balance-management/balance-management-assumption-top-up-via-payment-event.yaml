@@ -1,0 +1,28 @@
+id: balance-management:assumption:top-up-via-payment-event
+kind: assumption
+title: Top-up ghi qua event Payment eventual idempotent
+context: balance-management
+status: approved
+summary: Top-up credited qua PaymentSucceeded event (eventual, idempotent theo
+  event id tiền vào).
+relations:
+  - type: references
+    target: payment:domain-event:payment-succeeded
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+assumption:
+  claim: Top-up credited vào Usage Account qua event PaymentSucceeded (eventual,
+    idempotent theo event id tiền vào) — Payment không gọi command đồng bộ vào
+    Balance Management.
+  owner: John Martin
+  resolvingCheckpoint: Tactical design của Payment — chốt contract event và chính sách retry/replay.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

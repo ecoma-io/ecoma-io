@@ -3,7 +3,7 @@ kind: scenario
 title: s11-conversion-replay
 context: balance-management
 status: approved
-summary: 'Replay cùng transferId: applied:false, hai bên không đổi.'
+summary: "Replay cùng transferId: applied:false, hai bên không đổi."
 relations:
   - type: exercises
     target: balance-management:use-case:uc11-convert-earning
@@ -20,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

@@ -3,9 +3,9 @@ kind: aggregate
 title: Usage Account
 context: balance-management
 status: approved
-summary: 'Tài khoản consumer ORG: Usage Balance duy nhất (âm = Usage Debt) +
+summary: "Tài khoản consumer ORG: Usage Balance duy nhất (âm = Usage Debt) +
   absorbedTotal cho charge-off; credit trả nợ trước; phát UsageDepleted khi <=
-  0; bên cộng của conservation transfer.'
+  0; bên cộng của conservation transfer."
 relations:
   - type: contains
     target: balance-management:bounded-context:balance-management
@@ -52,5 +52,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

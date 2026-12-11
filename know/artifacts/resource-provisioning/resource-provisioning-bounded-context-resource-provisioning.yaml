@@ -5,6 +5,8 @@ context: resource-provisioning
 status: approved
 summary: Quyết định placement/allocation khi cấp tài nguyên; merge candidate với
   Instance Lifecycle — probe ở tactical.
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:gpu
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

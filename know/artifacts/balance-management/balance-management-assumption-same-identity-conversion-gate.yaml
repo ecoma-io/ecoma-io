@@ -1,0 +1,29 @@
+id: balance-management:assumption:same-identity-conversion-gate
+kind: assumption
+title: Same-identity gate hỏi qua port là đủ
+context: balance-management
+status: approved
+summary: Conversion gate dựa vào OrgDirectoryPort tại thời điểm lệnh, không lưu
+  bản sao identity trong aggregate.
+relations:
+  - type: references
+    target: balance-management:invariant:c9-identity-owner-gate
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+assumption:
+  claim: Gate same-identity + owner role của conversion có thể hỏi qua
+    OrgDirectoryPort (IAM published language facts) tại thời điểm lệnh mà không
+    cần lưu bản sao identity trong aggregate.
+  owner: John Martin
+  resolvingCheckpoint: Tactical design của IAM — xác nhận PL facts đủ tươi và
+    quyền truy cập đủ cho gate tại thời điểm lệnh.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

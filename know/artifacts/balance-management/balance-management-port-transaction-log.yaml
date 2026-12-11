@@ -3,8 +3,8 @@ kind: port
 title: Transaction Log
 context: balance-management
 status: approved
-summary: 'Statement tiền theo org: in/out entries lọc theo direction + khoảng
-  thời gian; cùng instance với dispatcher để advisory projection nhất quán.'
+summary: "Statement tiền theo org: in/out entries lọc theo direction + khoảng
+  thời gian; cùng instance với dispatcher để advisory projection nhất quán."
 relations: []
 sourceMappings:
   - role: port
@@ -15,5 +15,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

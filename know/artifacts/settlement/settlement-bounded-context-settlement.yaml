@@ -3,9 +3,11 @@ kind: bounded-context
 title: Settlement
 context: settlement
 status: approved
-summary: 'Ghi nhận doanh thu provider per-consumption: Earning = Revenue −
+summary: "Ghi nhận doanh thu provider per-consumption: Earning = Revenue −
   platform fee (một lần tại settlement, F-42); tiêu rated charges LLM/GPU qua
-  ACL (P-D07); commission + waiver inputs.'
+  ACL (P-D07); commission + waiver inputs."
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:financial
@@ -19,5 +21,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

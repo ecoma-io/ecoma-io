@@ -1,0 +1,40 @@
+id: balance-management:architecture-decision:p-d10-payout-backstop
+kind: architecture-decision
+title: Backstop hai lớp cho lot còn hold
+context: balance-management
+status: approved
+summary: payDueLots bỏ qua lot còn hold; adjustLotForClaim chặn lot đã payout
+  fail-closed — hợp đồng gãy thành chậm một batch, không mất tiền.
+relations:
+  - type: documents
+    target: balance-management:use-case:uc08-pay-out-due-earnings
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+sourceMappings: []
+decision:
+  decision: Hai lớp backstop khi hợp đồng P4/P5 gãy — (1) payDueLots bỏ qua lot
+    còn hold (heldAmount > 0, tiền đợi batch payout kế); (2) adjustLotForClaim
+    chặn lot đã payout fail-closed (earnings.lot-already-paid). Expert phản biện
+    rằng dòng chuẩn không bao giờ chạy vào nhánh này, sau đó xác nhận giữ làm
+    lớp che khi hợp đồng hoặc event delivery gãy.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Không thêm backstop, tin hợp đồng P4/P5 tuyệt đối
+      whyNot: Dispute trễ quá +14 hoặc event delay/loss biến thành mất tiền không phục
+        hồi thay vì chậm một batch.
+    - option: Clawback transaction thu hồi tiền sau payout
+      whyNot: INV-C4 payout một lần/lot và tiền đã rời account — thu hồi nằm ngoài mô
+        hình.
+  acceptedRisks:
+    - risk: Lot còn hold chờ batch payout kế — tiền đến provider chậm một batch
+      mitigation: Financial Reconciliation nhặt lot quá T+30 còn hold để xử lý.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

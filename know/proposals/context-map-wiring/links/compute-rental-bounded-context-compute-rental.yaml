@@ -1,0 +1,29 @@
+id: compute-rental:bounded-context:compute-rental
+kind: bounded-context
+title: Compute Rental
+context: compute-rental
+status: proposed
+summary: 'Hợp đồng thuê: rental lifecycle, Instance Mode
+  (on-demand/interruptible), giá đa thành phần versioned + Price Snapshot tại
+  thời điểm thuê — giữ giá đến hết hạn (F-53/F-54, P-D32).'
+boundedContext:
+  ownership: unassigned
+relations:
+  - type: implements
+    target: ecoma:subdomain:gpu
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: upstream-of
+    target: usage-measurement-gpu:bounded-context:usage-measurement-gpu
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
+  approval: null

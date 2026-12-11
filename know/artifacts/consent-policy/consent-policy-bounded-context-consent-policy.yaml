@@ -4,6 +4,8 @@ title: Consent Policy
 context: consent-policy
 status: approved
 summary: Policy Version versioning quy tắc consent.
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:consent
@@ -17,5 +19,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

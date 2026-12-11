@@ -5,6 +5,8 @@ context: usage-measurement-gpu
 status: approved
 summary: Ghi nhận usage GPU theo duration từ platform-side agent — căn cứ chốt
   tiền DUY NHẤT, provider không tự báo (F-56, P-D29).
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:gpu
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

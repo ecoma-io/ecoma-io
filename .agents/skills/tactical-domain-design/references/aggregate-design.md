@@ -86,8 +86,8 @@ Run each probe against code and artifacts; record the disposition:
    published contract) is registered so the graph resolves, while the
    producer aggregate's own tactical design may still be pending — the probe
    verifies the contract artifact and the owning `context-relationship`
-   declaration, not the undesigned emitter, and the journal records the
-   producer as designed-later.
+   declaration, not the undesigned emitter, and the session report records
+   the producer as designed-later.
 
 ## Domain events
 

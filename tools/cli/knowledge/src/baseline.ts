@@ -23,6 +23,7 @@ import {
   evidenceFile,
   type EvidenceRecord,
 } from './evidence.ts';
+import { ratifiedArtifactIds } from './governance.ts';
 
 export interface BaselineEntry {
   readonly id: string;
@@ -52,8 +53,7 @@ export interface AdoptionRecord {
 }
 
 export const baselineFollowUps = [
-  'Wire validate, impact --fail-on-impact and baseline verify --latest into CI.',
-  'Add CODEOWNERS for know/ before relying on approval governance.',
+  'Phase 3: split baselines and adoption per engagement before expert scale.',
 ] as const;
 
 export interface BaselineVerification {
@@ -61,6 +61,7 @@ export interface BaselineVerification {
   readonly added: readonly string[];
   readonly removed: readonly string[];
   readonly changed: readonly string[];
+  readonly ownedDrift: readonly string[];
   readonly evidenceStale: readonly string[];
   readonly problems: readonly string[];
 }
@@ -237,11 +238,6 @@ export function verifyBaseline(
   if (validateGraphSemantics(graph).length > 0) {
     problems.push('Canonical knowledge has graph semantic findings.');
   }
-  if (baseline.graphSha256 !== graphFingerprint([...current.entries()])) {
-    problems.push(
-      'Knowledge graph fingerprints changed since the baseline was created.',
-    );
-  }
 
   const evidenceStale: string[] = [];
   for (const entry of baseline.evidence) {
@@ -268,16 +264,36 @@ export function verifyBaseline(
   }
 
   const changed = [...changedSet].sort();
+  const ratified = ratifiedArtifactIds(root);
+  const ownedDrift = [...added, ...removed, ...changed]
+    .filter((id) => ratified.has(id))
+    .sort();
+  const unowned = (ids: readonly string[]) =>
+    ids.filter((id) => !ratified.has(id));
+  const unownedAdded = unowned(added).sort();
+  const unownedRemoved = unowned(removed).sort();
+  const unownedChanged = unowned(changed).sort();
+  if (
+    baseline.graphSha256 !== graphFingerprint([...current.entries()]) &&
+    (unownedAdded.length > 0 ||
+      unownedRemoved.length > 0 ||
+      unownedChanged.length > 0)
+  ) {
+    problems.push(
+      'Knowledge graph fingerprints changed since the baseline was created.',
+    );
+  }
   return {
     ok:
-      added.length === 0 &&
-      removed.length === 0 &&
-      changed.length === 0 &&
+      unownedAdded.length === 0 &&
+      unownedRemoved.length === 0 &&
+      unownedChanged.length === 0 &&
       evidenceStale.length === 0 &&
       problems.length === 0,
-    added,
-    removed,
-    changed,
+    added: unownedAdded,
+    removed: unownedRemoved,
+    changed: unownedChanged,
+    ownedDrift,
     evidenceStale: [...new Set(evidenceStale)].sort(),
     problems,
   };

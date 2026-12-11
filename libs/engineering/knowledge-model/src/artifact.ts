@@ -40,6 +40,8 @@ export const relationTypes = [
   'exercises',
   'names',
   'handles',
+  'aligns-with',
+  'distinct-from',
 ] as const;
 
 export type RelationType = (typeof relationTypes)[number];
@@ -81,11 +83,60 @@ export interface VerificationSpec {
   readonly testNames: readonly string[];
 }
 
+export const invariantEnforcementRungs = [
+  'boundary-change',
+  'pre-commit-port-check',
+  'database-constraint',
+  'atomic-transfer',
+  'eventual-detection',
+] as const;
+
+export type InvariantEnforcementRung =
+  (typeof invariantEnforcementRungs)[number];
+
 export interface InvariantSpec {
   readonly statement: string;
   readonly scope: string;
   readonly guarantee: 'transactional' | 'eventual';
+  readonly enforcement?: InvariantEnforcementRung;
   readonly detection?: string;
+}
+
+export interface AssumptionSpec {
+  readonly claim: string;
+  readonly owner: string;
+  readonly resolvingCheckpoint: string;
+  readonly resolvedBy?: string;
+  readonly resolvedAt?: string;
+}
+
+export interface HotSpotSpec {
+  readonly question: string;
+  readonly owner: string;
+  readonly evidenceNeeded: string;
+  readonly blocks?: string;
+}
+
+export interface DecisionAlternative {
+  readonly option: string;
+  readonly whyNot: string;
+}
+
+export interface AcceptedRisk {
+  readonly risk: string;
+  readonly mitigation?: string;
+}
+
+export interface ArchitectureDecisionSpec {
+  readonly decision: string;
+  readonly decidedBy: string;
+  readonly decidedAt: string;
+  readonly alternatives: readonly DecisionAlternative[];
+  readonly acceptedRisks?: readonly AcceptedRisk[];
+}
+
+export interface BoundedContextSpec {
+  readonly ownership: string;
 }
 
 export interface SubdomainClassification {
@@ -111,6 +162,7 @@ export const contextPatterns = [
   'open-host-service',
   'published-language',
   'separate-ways',
+  'big-ball-of-mud',
 ] as const;
 
 export type ContextPattern = (typeof contextPatterns)[number];
@@ -136,6 +188,10 @@ export interface KnowledgeArtifact {
   readonly classification?: SubdomainClassification;
   readonly lifecycle?: AggregateLifecycle;
   readonly relationship?: ContextRelationshipSpec;
+  readonly boundedContext?: BoundedContextSpec;
+  readonly decision?: ArchitectureDecisionSpec;
+  readonly assumption?: AssumptionSpec;
+  readonly hotSpot?: HotSpotSpec;
   readonly supersededBy?: string;
   readonly provenance: ArtifactProvenance;
 }
@@ -230,6 +286,109 @@ export function validateArtifactSemantics(
       path: 'invariant.detection',
       message:
         'A transactionally enforced invariant must not declare violation detection.',
+    });
+  }
+  if (
+    artifact.invariant?.enforcement !== undefined &&
+    artifact.invariant.guarantee === 'eventual' &&
+    artifact.invariant.enforcement !== 'eventual-detection'
+  ) {
+    findings.push({
+      path: 'invariant.enforcement',
+      message:
+        'An eventually consistent invariant must use the "eventual-detection" enforcement rung.',
+    });
+  }
+  if (
+    artifact.invariant?.enforcement !== undefined &&
+    artifact.invariant.guarantee === 'transactional' &&
+    artifact.invariant.enforcement === 'eventual-detection'
+  ) {
+    findings.push({
+      path: 'invariant.enforcement',
+      message:
+        'A transactionally enforced invariant cannot use the "eventual-detection" enforcement rung.',
+    });
+  }
+  if (artifact.kind === 'assumption' && artifact.assumption === undefined) {
+    findings.push({
+      path: 'assumption',
+      message: 'Assumption artifacts must declare an assumption spec.',
+    });
+  }
+  if (artifact.kind !== 'assumption' && artifact.assumption !== undefined) {
+    findings.push({
+      path: 'assumption',
+      message: 'Only assumption artifacts may declare an assumption spec.',
+    });
+  }
+  if (
+    artifact.assumption?.resolvedAt !== undefined &&
+    artifact.assumption.resolvedBy === undefined
+  ) {
+    findings.push({
+      path: 'assumption.resolvedAt',
+      message: 'An assumption resolution must name the resolving artifact.',
+    });
+  }
+  if (
+    artifact.assumption?.resolvedBy !== undefined &&
+    (!isSemanticId(artifact.assumption.resolvedBy) ||
+      artifact.assumption.resolvedBy === artifact.id)
+  ) {
+    findings.push({
+      path: 'assumption.resolvedBy',
+      message: 'resolvedBy must be the semantic id of a different artifact.',
+    });
+  }
+  if (artifact.kind === 'hot-spot' && artifact.hotSpot === undefined) {
+    findings.push({
+      path: 'hotSpot',
+      message: 'Hot spot artifacts must declare a hot spot spec.',
+    });
+  }
+  if (artifact.kind !== 'hot-spot' && artifact.hotSpot !== undefined) {
+    findings.push({
+      path: 'hotSpot',
+      message: 'Only hot spot artifacts may declare a hot spot spec.',
+    });
+  }
+  if (
+    artifact.kind === 'architecture-decision' &&
+    artifact.decision === undefined
+  ) {
+    findings.push({
+      path: 'decision',
+      message: 'Architecture decision artifacts must declare a decision spec.',
+    });
+  }
+  if (
+    artifact.kind !== 'architecture-decision' &&
+    artifact.decision !== undefined
+  ) {
+    findings.push({
+      path: 'decision',
+      message:
+        'Only architecture decision artifacts may declare a decision spec.',
+    });
+  }
+  if (
+    artifact.kind === 'bounded-context' &&
+    artifact.boundedContext === undefined
+  ) {
+    findings.push({
+      path: 'boundedContext',
+      message: 'Bounded context artifacts must declare a bounded context spec.',
+    });
+  }
+  if (
+    artifact.kind !== 'bounded-context' &&
+    artifact.boundedContext !== undefined
+  ) {
+    findings.push({
+      path: 'boundedContext',
+      message:
+        'Only bounded context artifacts may declare a bounded context spec.',
     });
   }
   if (artifact.kind === 'subdomain' && artifact.classification === undefined) {
@@ -394,6 +553,7 @@ export const knowledgeArtifactSchema = {
         statement: { type: 'string', minLength: 1 },
         scope: { type: 'string', minLength: 1 },
         guarantee: { enum: ['transactional', 'eventual'] },
+        enforcement: { enum: [...invariantEnforcementRungs] },
         detection: { type: 'string', minLength: 1 },
       },
     },
@@ -440,6 +600,72 @@ export const knowledgeArtifactSchema = {
         contractOwner: { enum: ['upstream', 'downstream', 'joint'] },
         translation: { type: 'string', minLength: 1 },
         coordination: { type: 'string', minLength: 1 },
+      },
+    },
+    boundedContext: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['ownership'],
+      properties: {
+        ownership: { type: 'string', minLength: 1 },
+      },
+    },
+    decision: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['decision', 'decidedBy', 'decidedAt', 'alternatives'],
+      properties: {
+        decision: { type: 'string', minLength: 1 },
+        decidedBy: { type: 'string', minLength: 1 },
+        decidedAt: { type: 'string', minLength: 1 },
+        alternatives: {
+          type: 'array',
+          minItems: 1,
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['option', 'whyNot'],
+            properties: {
+              option: { type: 'string', minLength: 1 },
+              whyNot: { type: 'string', minLength: 1 },
+            },
+          },
+        },
+        acceptedRisks: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['risk'],
+            properties: {
+              risk: { type: 'string', minLength: 1 },
+              mitigation: { type: 'string', minLength: 1 },
+            },
+          },
+        },
+      },
+    },
+    assumption: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['claim', 'owner', 'resolvingCheckpoint'],
+      properties: {
+        claim: { type: 'string', minLength: 1 },
+        owner: { type: 'string', minLength: 1 },
+        resolvingCheckpoint: { type: 'string', minLength: 1 },
+        resolvedBy: { type: 'string', minLength: 1 },
+        resolvedAt: { type: 'string', minLength: 1 },
+      },
+    },
+    hotSpot: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['question', 'owner', 'evidenceNeeded'],
+      properties: {
+        question: { type: 'string', minLength: 1 },
+        owner: { type: 'string', minLength: 1 },
+        evidenceNeeded: { type: 'string', minLength: 1 },
+        blocks: { type: 'string', minLength: 1 },
       },
     },
     supersededBy: { type: 'string', minLength: 1 },

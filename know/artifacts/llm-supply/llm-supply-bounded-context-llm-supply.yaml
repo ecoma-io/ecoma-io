@@ -6,6 +6,8 @@ status: approved
 summary: Sở hữu upstreams (endpoint pair url/apikey), protocol compat,
   RPM/TPM/Concurrent limits, upstream selection algorithm, health states; kiểm
   duyệt mọi thay đổi qua versioned pending-change (P-D28, P-D31).
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:llm
@@ -19,5 +21,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

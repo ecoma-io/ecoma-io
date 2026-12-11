@@ -1,0 +1,28 @@
+id: market-catalog:bounded-context:market-catalog
+kind: bounded-context
+title: Market Catalog
+context: market-catalog
+status: proposed
+summary: Danh mục tổng hợp phía marketplace, conformist tiêu Offer Published +
+  published offer terms từ các offering contexts (P-D18).
+boundedContext:
+  ownership: unassigned
+relations:
+  - type: implements
+    target: ecoma:subdomain:marketplace
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: upstream-of
+    target: discovery:bounded-context:discovery
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
+  approval: null

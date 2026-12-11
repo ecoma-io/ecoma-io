@@ -1,0 +1,22 @@
+id: ecoma:hot-spot:incentive-program-placement
+kind: hot-spot
+title: Incentive Program gộp vào Pricing?
+context: ecoma
+status: approved
+summary: Giữ context riêng hay merge vào Pricing — quyết theo cluster ngôn ngữ
+  và change cadence ở tactical.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Incentive Program gộp vào Pricing nếu tactical thấy cùng cluster ngôn
+    ngữ — giữ context riêng hay merge.
+  owner: John Martin
+  evidenceNeeded: So sánh ubiquitous language và change cadence giữa
+    incentive-program và pricing trong tactical design.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

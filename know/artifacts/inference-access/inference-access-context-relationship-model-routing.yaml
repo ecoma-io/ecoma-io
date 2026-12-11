@@ -3,8 +3,8 @@ kind: context-relationship
 title: model-routing -> inference-access
 context: inference-access
 status: approved
-summary: 'Routed Request: Model Routing chọn candidate rồi đẩy qua Inference
-  Access (P-D11).'
+summary: "Routed Request: Model Routing chọn candidate rồi đẩy qua Inference
+  Access (P-D11)."
 relations: []
 sourceMappings: []
 relationship:
@@ -16,5 +16,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

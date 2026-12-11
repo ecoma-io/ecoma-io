@@ -4,6 +4,8 @@ title: Dispute Investigation
 context: dispute-investigation
 status: approved
 summary: Thu thập evidence case-scoped (F-26) vào Investigation File.
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:dispute-resolution
@@ -17,5 +19,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

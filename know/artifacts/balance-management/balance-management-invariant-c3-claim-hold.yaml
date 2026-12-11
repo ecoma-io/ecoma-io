@@ -14,7 +14,7 @@ invariant:
   statement: heldAmount giảm convert-only remainder và payDueLots bỏ qua lot còn
     hold; hold local là flag của context này, trạng thái tranh chấp thật thuộc
     Dispute.
-  scope: 'Một EarningsAccount instance: holds và heldAmount trên từng lot.'
+  scope: "Một EarningsAccount instance: holds và heldAmount trên từng lot."
   guarantee: eventual
   detection: Đối chiếu định kỳ open claims (Dispute) với holds; Financial
     Reconciliation nhặt lot quá settlement+30 còn hold để xử lý.
@@ -23,5 +23,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

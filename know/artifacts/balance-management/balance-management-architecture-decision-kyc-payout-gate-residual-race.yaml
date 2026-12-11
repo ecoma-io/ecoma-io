@@ -1,0 +1,29 @@
+id: balance-management:architecture-decision:kyc-payout-gate-residual-race
+kind: architecture-decision
+title: Chấp nhận residual race ở KYC payout gate
+context: balance-management
+status: approved
+summary: KYC lệch chỉ chặn lot, không mất quyền; rủi ro race còn lại xử bằng đối
+  chiếu định kỳ.
+relations: []
+sourceMappings: []
+decision:
+  decision: Chấp nhận residual race ở gate KYC của pay-out-due-earnings — KYC lệch
+    chỉ chặn lot tạm thời, không mất quyền payout; rủi ro còn lại xử bằng đối
+    chiếu định kỳ của Financial Reconciliation.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Chặn payout đến khi KYC xác minh đồng bộ
+      whyNot: Biến lệch KYC tạm thời thành nghẽn dòng chuẩn payout của provider.
+  acceptedRisks:
+    - risk: Payout thực hiện trong cửa sổ race khi trạng thái KYC thay đổi giữa lúc
+        check và lúc ghi
+      mitigation: Đối chiếu định kỳ của Financial Reconciliation nhặt lệch.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-10
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

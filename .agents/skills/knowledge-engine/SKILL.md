@@ -33,27 +33,41 @@ canonical files, so even the first artifact enters as a proposal (Step 2).
 
 ## Layout and ownership
 
-| Path                              | Contents                         | Who writes it                                                                                                                                           |
-| --------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `know/artifacts/<context>/*.yaml` | Canonical approved artifacts     | A human, after review                                                                                                                                   |
-| `know/proposals/**`               | Proposed artifacts and relations | The CLI (`propose`, `link`, `source scan --propose`, `reconcile`), then a human promotes                                                                |
-| `know/evidence/*.yaml`            | Sealed verification evidence     | The CLI (`evidence record`) only                                                                                                                        |
-| `know/baselines/*.yaml`           | Immutable baseline snapshots     | The CLI (`baseline create`) only                                                                                                                        |
-| `know/adoption.yaml`              | Baseline adoption records        | The CLI (`baseline adopt`) only, on a human decision                                                                                                    |
-| `know/sessions/<engagement>/*.md` | Design-session journals          | The design skills' agents — self-contained: committed paths only, distilled conclusions written out in full (working state outside git leaves no trace) |
+| Path                                         | Contents                                                                                                                                       | Who writes it                                                                                             |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `know/artifacts/<context>/*.yaml`            | Canonical approved artifacts                                                                                                                   | A human, after review                                                                                     |
+| `know/proposals/<engagement>/<group>/*.yaml` | Proposed artifacts and relations, namespaced per engagement (`authored`, `links`, `reconcile`, `source-scan`; engagement defaults to `shared`) | The CLI (`propose`, `link`, `link-relation`, `source scan --propose`, `reconcile`), then a human promotes |
+| `know/evidence/*.yaml`                       | Sealed verification evidence                                                                                                                   | The CLI (`evidence record`) only                                                                          |
+| `know/baselines/*.yaml`                      | Immutable baseline snapshots                                                                                                                   | The CLI (`baseline create`) only                                                                          |
+| `know/adoption.yaml`                         | Baseline adoption records                                                                                                                      | The CLI (`baseline adopt`) only, on a human decision                                                      |
+| `know/governance/ratifications/*.yaml`       | Immutable ratification manifests naming a set of artifact ids                                                                                  | The CLI (`governance ratify`) only, on a human decision                                                   |
+
+Working notes from design sessions never enter `know/`: they live in the
+project's gitignored `tmp/` directory (see the design skills' session
+record).
 
 An artifact is a typed node with a semantic id `context:kind:name`, a kind
 from the closed list (bounded-context, subdomain, module, aggregate, entity,
 value-object, invariant, domain-event, domain-service, port, use-case,
-command, query, architecture-decision, layer-contract, verification,
-domain-vision, context-relationship, term, scenario, business-rule), a status
+command, query, architecture-decision, layer-contract, assumption, hot-spot,
+verification, domain-vision, context-relationship, term, scenario,
+business-rule), a status
 (draft, proposed, reviewed, approved, deprecated, superseded, rejected), a
 summary, relations, source mappings and provenance. Kind-specific structured
 specs are enforced per kind: `verification` on verification artifacts,
-`invariant` (statement, scope, guarantee, detection for eventual ones) on
-invariants, `classification` (tier with evidence) on subdomains, `lifecycle`
-(states and transitions) on aggregates and `relationship` (pattern and
-options) on context relationships. `supersededBy` names the replacing
+`invariant` (statement, scope, guarantee, detection for eventual ones,
+`enforcement` rung that must be `eventual-detection` when the guarantee is
+eventual) on invariants, `classification` (tier with evidence) on subdomains,
+`lifecycle`
+(states and transitions) on aggregates, `relationship` (pattern and
+options) on context relationships, `boundedContext` (ownership; `unassigned`
+is allowed and is itself a finding to resolve) on bounded contexts,
+`decision` (decision, decidedBy, decidedAt, alternatives each with option and
+whyNot, optional acceptedRisks each with risk and optional mitigation) on
+architecture decisions, `assumption` (claim, owner, resolvingCheckpoint, and
+when resolved a `resolvedBy` semantic id plus `resolvedAt`) on assumptions
+and `hotSpot` (question, owner, evidenceNeeded, optional blocks) on hot
+spots. `supersededBy` names the replacing
 artifact and is required exactly when `status` is `superseded` — replacement
 is a new artifact plus a `replaces` edge, never an in-place rewrite of
 approved content. The schema, the semantic checks and the relation types live
@@ -79,13 +93,23 @@ inferring business meaning from the AST alone:
 3. `use-case`, `command`, `query` — the CQRS surface.
 4. `architecture-decision` and `layer-contract` when a decision or boundary
    was actually made.
-5. `verification` last, and only with a real test spec (Step 5).
+5. `assumption` (expert-marked uncertainty with a resolving checkpoint) and
+   `hot-spot` (open question with the evidence needed to settle it) as soon
+   as the session marks them — they are first-class knowledge, not residue
+   in a working report. An assumption's `resolvingCheckpoint` and a
+   ratification manifest's `--checkpoint` share one naming convention,
+   `<engagement-slug>:<checkpoint-name>`, so an assumption joins by name to
+   the manifest expected to resolve it.
+6. `verification` last, and only with a real test spec (Step 5).
 
 Granularity rules: one `bounded-context` per context; a `subdomain` is a
 problem-space slice and a `module` is a structural grouping inside it — do not
 mix the two vocabularies for the same thing. Stop the session when every
 invariant touching a trust boundary, money movement or data-loss risk is
-captured; remaining unknowns stay in the report, not as guesswork artifacts.
+captured; remaining unknowns become `assumption` or `hot-spot` artifacts, not
+guesswork artifacts. Evidence fields are self-contained: they cite durable
+sources (documents, systems, people with dates) or carry the content inline —
+a pointer into gitignored working notes is not evidence.
 
 Write each candidate as a draft YAML (Step 2) and register it with
 `know propose`; nothing from the session enters `know/` unreviewed.
@@ -106,18 +130,17 @@ design). Canonical artifacts must therefore never depend on a target that
 exists only as a proposal. Validation fails closed: a missing `know/artifacts`
 directory or an unreadable file is a finding, not an empty result.
 
-Once the first baseline exists, wire `validate` and `baseline verify`
-(`--latest` before the first adoption, `--adopted` after it) into CI as fail
-gates, and run `impact --diff <merge-base>` report-only on every pull
-request. Knowledge goes first and code follows: discovery is independent of
-implementation, so an `unknown` changed path is undiscovered backlog, not a
-violation — `--fail-on-impact` as-is denies everything outside the map and
-would fail every pull request, including knowledge-only ones. Impact becomes
-a fail gate only through a review-scoped mode (fail on `mustReview` and
-`mustReverify`, ignore `unknown`) once the CLI provides it. The gate catches
-corruption and staleness, it does not attest authorship. `baseline
-create` prints this reminder (`followUps`) every time it runs, so the trigger
-is the first baseline itself.
+Once the first baseline exists, CI runs the gates (in
+`.github/workflows/_ci-validation.yaml`): `validate`, `baseline verify
+--adopted` (`--latest` before the first adoption) and `impact --diff
+<merge-base> --review-scoped` — the review-scoped mode fails on `mustReview`
+and `mustReverify` and ignores `unknown`. Knowledge goes first and code
+follows: discovery is independent of implementation, so an `unknown` changed
+path is undiscovered backlog, not a violation — `--fail-on-impact` as-is
+denies everything outside the map and would fail every pull request,
+including knowledge-only ones, so it stays a manual option while
+`--review-scoped` is the CI gate. The gate catches
+corruption and staleness, it does not attest authorship.
 
 ## Step 2 — Author or change an artifact
 
@@ -128,12 +151,16 @@ the proposal envelope (`status: proposed`, `origin: authored`, your
 carry an approval record. Then register it:
 
 ```bash
-pnpm exec tsx tools/cli/knowledge/index.ts propose --file <draft.yaml> [--author <name>]
+pnpm exec tsx tools/cli/knowledge/index.ts propose --file <draft.yaml> [--author <name>] [--engagement <slug>]
 ```
 
 `propose` validates the draft with the same schema and semantic checks as
 `validate` and refuses to write anything invalid. Re-running with an edited
-draft overwrites the proposal for the same id. There is no retract command:
+draft overwrites the proposal for the same id. Proposals live under
+`know/proposals/<engagement>/<group>/` — groups `authored`, `links`,
+`reconcile` and `source-scan`; `--engagement` defaults to `shared`, so
+parallel engagements register drafts without contending for one directory.
+There is no retract command:
 to discard a mistaken draft, delete every proposal file carrying that id
 under `know/proposals/**` — the canonical set is untouched and `validate`
 stays clean. At engagement scale (hundreds of drafts), a scripted loop of
@@ -164,11 +191,18 @@ and `graph` after the loop completes. Artifact rules:
   domain event), `targets` (command changes an aggregate), `reacts-to`
   (rule reacts to an event), `issues` (rule issues a command), `violates`
   and `exercises` (scenario probes an invariant or walks a use case),
-  `handles` (use case handles a command) and `names` (term names a
-  concept). Graph-level rules apply: `verifies` only from verification
-  artifacts, `replaces` only within one kind and acyclically, `upstream-of`
-  only between bounded contexts, and `supersededBy` must be answered by a
-  `replaces` edge on the successor. Relations may carry per-relation
+  `handles` (use case handles a command), `names` (term names a
+  concept) and `aligns-with` / `distinct-from` (shared-language alignment:
+  two terms across context boundaries mean the same thing or are an
+  intentional homonym). Graph-level rules apply: `verifies` only from
+  verification artifacts, `replaces` only within one kind and acyclically,
+  `upstream-of`
+  only between bounded contexts, `names` only from term artifacts and only
+  to model concepts, `aligns-with` and `distinct-from` only between term
+  artifacts from two different contexts, and `supersededBy` must be answered
+  by a
+  `replaces` edge on the successor; an assumption's `resolvedBy` must point
+  at an artifact that exists in the graph. Relations may carry per-relation
   `provenance` (origin `authored`/`generated`/`derived`, author, recordedAt)
   — the CLI stamps what it writes, drafts are stamped on `propose`, and an
   unstamped relation inherits the artifact's provenance.
@@ -205,13 +239,36 @@ record, and an agent writing either without a human decision defeats the gate.
 Executing the decision is not the decision: once a human ratifies a named set
 of artifact ids (one recorded approval covers the batch), the mechanical steps
 above — copying, stamping the approval, deleting proposal copies — may be run
-by an agent or a script, with `validate` as the gate afterwards.
+by an agent or a script, with `validate` as the gate afterwards. Record the
+ratification itself as a manifest (below) so the batch approval is auditable
+and the baseline gate can classify later drift as owned.
+
+## Ratification manifests
+
+```bash
+pnpm exec tsx tools/cli/knowledge/index.ts governance ratify <name> --ids <id,id,...> --checkpoint <checkpoint> --by <name> [--engagement <slug>] [--note <text>]
+pnpm exec tsx tools/cli/knowledge/index.ts governance verify
+```
+
+A ratification manifest is the immutable record of one human approval: a
+named set of artifact ids, the checkpoint that produced them, the approver,
+the date and the repository commit `ratify` ran on. `ratify` refuses an
+existing name (manifests are never rewritten), an id that exists neither
+canonically nor as a proposal, an id named twice inside one set, and a
+workspace without a real commit. One id is ratified by exactly one manifest —
+a second `ratify` naming an already-ratified id is a `governance verify`
+finding; a superseding decision registers a new set with new ids. `governance
+verify` fails closed on malformed manifests, a name that does not match its
+file name and cross-manifest overlap: while any finding exists the ratified
+set is empty and no drift counts as owned. `validate` audits the manifests
+too, so a broken manifest fails the same run as a broken artifact.
 
 ## Step 3 — Discover and link source
 
 ```bash
-pnpm exec tsx tools/cli/knowledge/index.ts source scan [--propose]
-pnpm exec tsx tools/cli/knowledge/index.ts link <artifact-id> --path <repo-relative-path> --symbol <Symbol> [--role <role>]
+pnpm exec tsx tools/cli/knowledge/index.ts source scan [--propose] [--engagement <slug>]
+pnpm exec tsx tools/cli/knowledge/index.ts link <artifact-id> --path <repo-relative-path> --symbol <Symbol> [--role <role>] [--engagement <slug>]
+pnpm exec tsx tools/cli/knowledge/index.ts link-relation <artifact-id> --type <relation-type> --target <target-id> [--engagement <slug>]
 ```
 
 `source scan` has a fixed scope: it reports semantic ids declared in
@@ -224,7 +281,12 @@ idempotent: the
 exact same path, symbol and role is a no-op, the same path and symbol with a
 different role updates that role, and the proposal's `createdAt` stays stable
 across re-links. `link` never edits canonical artifacts and requires the
-artifact to exist in `know/artifacts`. A human reviews and promotes proposals
+artifact to exist in `know/artifacts`. `link-relation` is the counterpart for
+relations: it writes a proposal that appends one relation (with `generated`
+provenance) to a copy of an existing artifact, enforces the `upstream-of`
+bounded-context pair rule up front, and is idempotent on the same type and
+target. Both write into the engagement namespace from `--engagement` (default
+`shared`). A human reviews and promotes proposals
 into `know/artifacts/`.
 
 ## Step 4 — Analyse impact (default deny)
@@ -246,7 +308,11 @@ outside the closure, excluding `bounded-context` roots), `unaffected`
 (artifacts in untouched contexts) and `unknown` (changed paths with no
 artifact mapping). Every artifact also gets an explicit `outcomes` entry
 (`must-update`, `must-review`, `must-reverify`, `affected`, `unreviewed`,
-`unaffected`). Every relation type propagates in reverse and the traversal
+`unaffected`). Affected and unreviewed artifacts also carry a `tiers` entry
+when their context realizes a classified subdomain (via `implements`; a
+changed `subdomain` reports its own tier; several tiers on one context
+collapse to the core tier) — display only, the gate never reads it. Every
+relation type propagates in reverse and the traversal
 keeps a visited set, so the closure never depends on edge order and cycles
 terminate; `mustReview` is every reachable invariant.
 
@@ -259,8 +325,8 @@ long-lived branch head.
 
 `notPropagated` is information, not a claim that those artifacts are unaffected
 — treat an unexplained entry as worth a manual read. `unknown` is a
-fail-closed signal: silence is not "no impact". In CI run impact
-report-only against a freshly fetched merge base (Step 1); reserve
+fail-closed signal: silence is not "no impact". In CI the gate runs
+`--review-scoped` against a freshly fetched merge base (Step 1); reserve
 `--fail-on-impact` for surfaces where the map provably covers every changed
 path. Impact,
 like relation resolution, reads canonical artifacts only: proposals
@@ -326,6 +392,12 @@ stale evidence and a `problems` list (unresolved relations and graph
 semantic findings), and exits non-zero on drift; it also detects any
 hand-edited canonical artifact — its fingerprint no longer matches the
 recorded one — and `--latest` verifies the newest baseline by creation time.
+Drift whose ids are named by a valid ratified manifest is _owned drift_: it
+is reported under `ownedDrift` and does not fail verification, while
+`added`, `removed` and `changed` carry only drift no manifest covers. Stale
+evidence, validation problems and manifests with findings are never ownable —
+manifest findings make every drift unowned, so a broken manifest re-arms the
+gate instead of opening it.
 
 Adoption is the governance act that names one verified baseline as the
 active reference: `baseline adopt` verifies first and refuses a failing
@@ -333,7 +405,7 @@ baseline, requires an explicit `--by` adopter, and appends a record to
 `know/adoption.yaml`; the last record wins and `baseline status` shows it
 next to the latest baseline. `baseline verify --adopted` verifies the
 adopted baseline — once adoption exists, this is the CI gate (with
-`validate`; impact stays report-only per Step 1). The change flow on drift: fix the
+`validate`; impact gates review-scoped per Step 1). The change flow on drift: fix the
 code or propose knowledge corrections, get them approved, re-record
 evidence, `baseline create` a new snapshot and adopt it. Adopting a
 different baseline is how the active reference moves; baseline files
@@ -347,7 +419,7 @@ That edit immediately stales the adopted baseline, so the flow continues
 with `baseline create` and `baseline adopt` — a supersession that stops
 before the new baseline is unfinished.
 
-`reconcile` compares artifacts against
+`reconcile [--engagement <slug>]` compares artifacts against
 the real tree and writes proposals for mapped files or symbols that no longer
 exist — it never edits canonical artifacts and never approves anything.
 Unmapped semantic ids in source are found by `source scan --propose`; a test

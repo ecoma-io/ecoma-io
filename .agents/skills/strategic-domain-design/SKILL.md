@@ -25,14 +25,17 @@ Run every CLI command from the workspace root:
 
 ## Session record
 
-Keep a journal under `know/sessions/<engagement>/index.md` with one entry per
-step: date, step, decision or open question, artifact ids touched. The
-journal is self-contained: it references committed paths only and writes
-distilled conclusions out in full (verbatim approved vision, ratified
-boundary decisions, open items) — discovery working state often lives
-outside git, and a journal that points there leaves no trace. Artifact state
-under `know/` stays authoritative, and nothing in the journal enters the
-graph.
+There is no committed session journal: `know/` holds only typed artifacts,
+proposals, manifests and CLI-owned state. Working notes — the session
+report, inventories, candidate lists — live in the project's gitignored
+`tmp/` directory and are disposable. Discovery writes straight into `know/`:
+every decision-shaped output is registered as a proposal in the engagement
+namespace (`know propose --engagement <slug>`) as soon as it exists,
+unknowns register as `assumption` / `hot-spot` artifacts at the moment they
+are spoken, and each checkpoint's approved set is recorded as a ratification
+manifest (`know governance ratify`). What cannot be typed yet stays in
+`tmp/` and is expected to be lost — if losing it would hurt, it is not
+working state, it is knowledge, and it belongs in `know/`.
 
 ## Step 1 — Frame the problem
 
@@ -57,9 +60,15 @@ that the matrix never reaches will silently fall out of the design. Work:
 3. Record every answer's epistemic status: fact (with a concrete instance and
    date), assumption, or open question. Unknowns are first-class output, never
    smoothed into summaries.
+4. Give the outcome one measurable signal — the metric whose movement tells
+   the model worked. A target not yet met stays an `assumption` candidate
+   (claim, owner, resolving checkpoint); a target the sponsor commits to is a
+   `business-rule` candidate — both register at Step 7 with the engagement's
+   other drafts.
 
-Exit: outcome statement passes the decision test; every stakeholder has a
-decision right; facts, assumptions and open questions are separated.
+Exit: outcome statement passes the decision test and names its measurable
+signal; every stakeholder has a decision right; facts, assumptions and open
+questions are separated.
 **Checkpoint 1 (human): outcome framing approved.**
 
 ## Step 2 — Discover the domain
@@ -69,7 +78,7 @@ Entry: Step 1 exit. Work (method details in
 
 1. Elicit business events with the domain expert: pivotal events as facts on
    a timeline, each with a concrete instance. Record hot spots (explicit
-   unknowns) separately — they are findings, not defects.
+   unknowns) as `hot-spot` candidates — they are findings, not defects.
 2. Enumerate business capabilities as verb+noun phrases grouped by value
    stream. Capabilities are discovery material only — they stay in the
    session report and never become artifacts.
@@ -125,7 +134,7 @@ registered `subdomain`, so an unresolved slice cannot be registered without
 inventing an answer.
 **Checkpoint 4 (human): full classification vector approved.** Condition to
 pass the checkpoint: the approved vector (tier plus the three axes and their
-evidence per domain) is captured durably in the session report before moving
+evidence per domain) is captured in the session report before moving
 on — classification evidence that exists only in conversation must be
 reconstructed later.
 
@@ -139,7 +148,10 @@ Entry: approved classification. Work — boundary tests and anti-patterns in
    module list.
 2. Run the four-axis test per boundary (ownership/authority, consistency,
    lifecycle, policy/behavior): a boundary that fails all four is not a
-   boundary.
+   boundary. For each boundary that passes, name the expectation whose
+   failure would reopen it: an evidenced expectation is an `assumption`
+   candidate with a resolving checkpoint, one still missing its evidence is
+   a `hot-spot` with `evidenceNeeded`.
 3. Reject technical contexts (`shared`, `common`, `utils`) and check size
    both ways, phrased prospectively because aggregates do not exist yet at
    this stage: a context you cannot envision splitting into more than one
@@ -162,15 +174,17 @@ Entry: approved classification. Work — boundary tests and anti-patterns in
    contexts; a `names` relation links a term to the concept it names).
    Before Checkpoint 5, sweep the final term set against the Step 2.3 mined
    list: every homonym pair is declared with a per-context definition that
-   distinguishes it — an undeclared homonym surfaces later as a review
-   finding.
+   distinguishes it and linked with a `distinct-from` relation between the
+   two term artifacts; every synonym pair across contexts (different words,
+   same meaning) is linked with `aligns-with` — an undeclared homonym
+   surfaces later as a review finding.
 7. Link every context to the subdomain it realizes with an `implements`
    relation; a context with no realizing subdomain is an orphan — register
    the subdomain it serves, reject the split, or hold both out as
    candidates when the subdomain itself lacks classification evidence (do
    not register an unevidenced subdomain to cure an orphan). Record the
-   owning team (or `unassigned`, which is itself a finding) in the context
-   summary.
+   owning team in the `boundedContext.ownership` spec field — `unassigned`
+   is a valid value and is itself a finding.
 
 Artifacts: `bounded-context` per context (each with an `implements`
 relation to its realizing `subdomain`), `term` per concept word.
@@ -206,7 +220,9 @@ open-host-service`, `contractOwner: upstream`, the customer-supplier
    upstream's `term` set — an open host service without that shared term
    set is a half-pattern: register the terms or record the risk); legacy or
    external edges → `anticorruption-layer`; low-fidelity-tolerance exports
-   → `conformist`.
+   → `conformist`; a legacy or acquired system you refuse to model gets
+   `big-ball-of-mud`, recorded by the consuming side — the containment
+   decision, revisited at the map's review cadence.
 3. Shared kernel is a budgeted exception: name the exact artifact inventory
    and the coordination mode; anything unlisted is out of the kernel.
    Separate ways is a valid recorded decision (non-integration on purpose)
@@ -219,7 +235,10 @@ open-host-service`, `contractOwner: upstream`, the customer-supplier
    next checkpoint. When a context is merged, dissolved or renamed, every
    edge and term touching it is re-derived explicitly and a dropped edge is
    a recorded decision — a restructure after the adversarial review re-opens
-   Step 7 for the affected surface.
+   Step 7 for the affected surface. Wire the map into the graph: `references`
+   relations from the relationship artifact to the upstream `term` artifacts,
+   and a `verification` artifact with a `verifies` relation to the
+   relationship once an automated contract suite covers the edge.
 5. Before Checkpoint 6, run an edge-completeness sweep: every context has at
    least one relationship artifact (an exchange or a separate-ways
    decision) — a context with none is either a discovery gap or a missing
@@ -261,8 +280,8 @@ Exit (completion criteria):
 3. Every approved context has its term set; every integration edge has a
    context-relationship artifact.
 4. Every open question and assumption from Steps 1–6 is either resolved in
-   an artifact or
-   still visible as unresolved — no unknown got silently dropped.
+   an artifact or registered as an `assumption` / `hot-spot` artifact still
+   visible as unresolved — no unknown got silently dropped.
 5. `know baseline verify --adopted` exits 0.
 
 Hard rules:

@@ -1,0 +1,26 @@
+name: ecoma-strategic-2026-12-strategic-baseline
+kind: ratification-manifest
+engagement: ecoma-strategic-2026-12
+checkpoint: ecoma-strategic-2026-12:strategic-baseline
+approvedBy: John Martin
+approvedAt: 2026-12-11T02:03:45.197Z
+commit: 0238907b2ad2ae1c7d010ff76bf68b4ad7963696003d9fb5dda1f4d1304ed15b
+artifactIds:
+  - ecoma:subdomain:audit
+  - ecoma:subdomain:communication
+  - ecoma:subdomain:consent
+  - ecoma:subdomain:consumer-management
+  - ecoma:subdomain:dispute-resolution
+  - ecoma:subdomain:financial
+  - ecoma:subdomain:gpu
+  - ecoma:subdomain:iam
+  - ecoma:subdomain:llm
+  - ecoma:subdomain:marketplace
+  - ecoma:subdomain:provider-management
+  - ecoma:subdomain:trust-compliance
+  - ecoma:domain-vision:ecoma-marketplace-platform
+  - ecoma:hot-spot:incentive-program-placement
+  - ecoma:hot-spot:moderation-lifecycle-naming
+  - ecoma:hot-spot:service-operations-subdomain
+note: Durable record replacing ephemeral P-code pointers into gitignored working
+  notes; per-artifact approvals dated 2026-12-11 by the same approver

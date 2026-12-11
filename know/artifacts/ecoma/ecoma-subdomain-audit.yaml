@@ -15,13 +15,13 @@ relations:
 sourceMappings: []
 classification:
   tier: generic
-  evidence: 'P-D06/P-D35: audit trail + evidence retention theo mẫu hình chuẩn
-    platform-action evidence (F-26).'
+  evidence: "P-D06/P-D35: audit trail + evidence retention theo mẫu hình chuẩn
+    platform-action evidence (F-26)."
   classifiedAt: 2026-12-11
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

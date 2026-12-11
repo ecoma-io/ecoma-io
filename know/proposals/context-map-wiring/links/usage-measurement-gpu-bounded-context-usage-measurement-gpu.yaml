@@ -1,0 +1,28 @@
+id: usage-measurement-gpu:bounded-context:usage-measurement-gpu
+kind: bounded-context
+title: Usage Measurement (GPU)
+context: usage-measurement-gpu
+status: proposed
+summary: Ghi nhận usage GPU theo duration từ platform-side agent — căn cứ chốt
+  tiền DUY NHẤT, provider không tự báo (F-56, P-D29).
+boundedContext:
+  ownership: unassigned
+relations:
+  - type: implements
+    target: ecoma:subdomain:gpu
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: upstream-of
+    target: usage-rating-gpu:bounded-context:usage-rating-gpu
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-11
+  approval: null

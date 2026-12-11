@@ -3,8 +3,8 @@ kind: context-relationship
 title: identity -> organization
 context: organization
 status: approved
-summary: 'Ownership cascade: freeze/unfreeze chủ thể Account làm Owner;
-  email↔Account resolution cho invitation acceptance (F-62/F-63, P-D34).'
+summary: "Ownership cascade: freeze/unfreeze chủ thể Account làm Owner;
+  email↔Account resolution cho invitation acceptance (F-62/F-63, P-D34)."
 relations: []
 sourceMappings: []
 relationship:
@@ -16,5 +16,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

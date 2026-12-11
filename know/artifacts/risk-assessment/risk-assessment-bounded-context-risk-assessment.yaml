@@ -5,6 +5,8 @@ context: risk-assessment
 status: approved
 summary: Chấm Risk Score theo assessment run; Risk Profile là attribute không
   phải context (B-D03).
+boundedContext:
+  ownership: unassigned
 relations:
   - type: implements
     target: ecoma:subdomain:trust-compliance
@@ -18,5 +20,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

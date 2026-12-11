@@ -3,7 +3,7 @@ kind: term
 title: model-capability
 context: llm-listing
 status: approved
-summary: 'Năng lực model: Vision, Tool Call.'
+summary: "Năng lực model: Vision, Tool Call."
 relations: []
 sourceMappings: []
 provenance:
@@ -11,5 +11,5 @@ provenance:
   author: agent
   createdAt: 2026-12-10
   approval:
-    approvedBy: 'John Martin'
-    approvedAt: '2026-12-11'
+    approvedBy: John Martin
+    approvedAt: 2026-12-11
