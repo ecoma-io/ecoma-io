@@ -47,19 +47,22 @@ a mistaken proposal must then be retracted by hand.
 
 ## Pattern selection
 
-| Pattern                                | When                                               | Cost when misapplied                                             |
-| -------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| customer-supplier                      | Internal seam, upstream negotiates with downstream | Upstream ignores downstream needs                                |
-| open-host-service + published-language | Many consumers of one upstream                     | Without the language, every consumer re-derives semantics        |
-| conformist                             | Downstream tolerates upstream's model as-is        | Cheap now, expensive when downstream must model its own concepts |
-| anticorruption-layer                   | Foreign model, own model matters                   | Becomes a permanent crutch — translation cost is recurring       |
-| shared-kernel                          | Budgeted exception with a named inventory          | Kernel creep; every change becomes cross-team                    |
-| partnership                            | Two contexts change together, no clear supplier    | Unmanaged, deadlines slip together                               |
-| separate-ways                          | Non-integration on purpose                         | Silently violated later if not recorded                          |
+| Pattern                                | When                                                 | Cost when misapplied                                             |
+| -------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
+| customer-supplier                      | Internal seam, upstream negotiates with downstream   | Upstream ignores downstream needs                                |
+| open-host-service + published-language | Many consumers of one upstream                       | Without the language, every consumer re-derives semantics        |
+| conformist                             | Downstream tolerates upstream's model as-is          | Cheap now, expensive when downstream must model its own concepts |
+| anticorruption-layer                   | Foreign model, own model matters                     | Becomes a permanent crutch — translation cost is recurring       |
+| shared-kernel                          | Budgeted exception with a named inventory            | Kernel creep; every change becomes cross-team                    |
+| partnership                            | Two contexts change together, no clear supplier      | Unmanaged, deadlines slip together                               |
+| separate-ways                          | Non-integration on purpose                           | Silently violated later if not recorded                          |
+| big-ball-of-mud                        | Legacy or acquired mess consumed without modeling it | Containment decays — sprawl reaches other contexts unwatched     |
 
 Rules of thumb: open host service without a published language is a
 half-pattern; shared kernel without a named inventory is unbounded; separate
-ways is a decision to record, not an omission; relationships evolve
+ways is a decision to record, not an omission; `big-ball-of-mud` is the
+containment decision for a mess you consume but refuse to model — every
+consuming edge is the sprawl alarm; relationships evolve
 (conformist → anticorruption-layer when the downstream starts caring;
 customer-supplier → conformist when the upstream stops negotiating), so the
 map gets reviewed on a cadence and at every roadmap shift. A context that is
@@ -96,6 +99,12 @@ the upstream's `term` set — without a shared term set the pattern is a
 half-pattern; register the terms or record the risk in `coordination`.
 Translation code is mapped onto the relationship artifact via source
 mappings, so upstream drift flags the translator through impact analysis.
+Wire the language instead of naming it: `references` relations from the
+relationship artifact to the upstream `term` artifacts make a term change
+flag the consuming edge, and once an automated contract suite covers an
+edge, a `verification` artifact with a `verifies` relation to the
+relationship (vitest runner, sealed evidence) makes upstream drift demand
+re-verification of the contract.
 
 Team ownership has two homes: the owning team goes in the bounded-context
 `boundedContext.ownership` spec field (`unassigned` is a valid value and is

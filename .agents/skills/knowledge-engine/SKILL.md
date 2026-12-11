@@ -96,7 +96,10 @@ inferring business meaning from the AST alone:
 5. `assumption` (expert-marked uncertainty with a resolving checkpoint) and
    `hot-spot` (open question with the evidence needed to settle it) as soon
    as the session marks them — they are first-class knowledge, not residue
-   in a working report.
+   in a working report. An assumption's `resolvingCheckpoint` and a
+   ratification manifest's `--checkpoint` share one naming convention,
+   `<engagement-slug>:<checkpoint-name>`, so an assumption joins by name to
+   the manifest expected to resolve it.
 6. `verification` last, and only with a real test spec (Step 5).
 
 Granularity rules: one `bounded-context` per context; a `subdomain` is a
@@ -104,7 +107,9 @@ problem-space slice and a `module` is a structural grouping inside it — do not
 mix the two vocabularies for the same thing. Stop the session when every
 invariant touching a trust boundary, money movement or data-loss risk is
 captured; remaining unknowns become `assumption` or `hot-spot` artifacts, not
-guesswork artifacts.
+guesswork artifacts. Evidence fields are self-contained: they cite durable
+sources (documents, systems, people with dates) or carry the content inline —
+a pointer into gitignored working notes is not evidence.
 
 Write each candidate as a draft YAML (Step 2) and register it with
 `know propose`; nothing from the session enters `know/` unreviewed.
@@ -298,7 +303,11 @@ outside the closure, excluding `bounded-context` roots), `unaffected`
 (artifacts in untouched contexts) and `unknown` (changed paths with no
 artifact mapping). Every artifact also gets an explicit `outcomes` entry
 (`must-update`, `must-review`, `must-reverify`, `affected`, `unreviewed`,
-`unaffected`). Every relation type propagates in reverse and the traversal
+`unaffected`). Affected and unreviewed artifacts also carry a `tiers` entry
+when their context realizes a classified subdomain (via `implements`; a
+changed `subdomain` reports its own tier; several tiers on one context
+collapse to the core tier) — display only, the gate never reads it. Every
+relation type propagates in reverse and the traversal
 keeps a visited set, so the closure never depends on edge order and cycles
 terminate; `mustReview` is every reachable invariant.
 

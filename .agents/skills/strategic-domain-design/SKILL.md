@@ -60,9 +60,15 @@ that the matrix never reaches will silently fall out of the design. Work:
 3. Record every answer's epistemic status: fact (with a concrete instance and
    date), assumption, or open question. Unknowns are first-class output, never
    smoothed into summaries.
+4. Give the outcome one measurable signal — the metric whose movement tells
+   the model worked. A target not yet met stays an `assumption` candidate
+   (claim, owner, resolving checkpoint); a target the sponsor commits to is a
+   `business-rule` candidate — both register at Step 7 with the engagement's
+   other drafts.
 
-Exit: outcome statement passes the decision test; every stakeholder has a
-decision right; facts, assumptions and open questions are separated.
+Exit: outcome statement passes the decision test and names its measurable
+signal; every stakeholder has a decision right; facts, assumptions and open
+questions are separated.
 **Checkpoint 1 (human): outcome framing approved.**
 
 ## Step 2 — Discover the domain
@@ -142,7 +148,10 @@ Entry: approved classification. Work — boundary tests and anti-patterns in
    module list.
 2. Run the four-axis test per boundary (ownership/authority, consistency,
    lifecycle, policy/behavior): a boundary that fails all four is not a
-   boundary.
+   boundary. For each boundary that passes, name the expectation whose
+   failure would reopen it: an evidenced expectation is an `assumption`
+   candidate with a resolving checkpoint, one still missing its evidence is
+   a `hot-spot` with `evidenceNeeded`.
 3. Reject technical contexts (`shared`, `common`, `utils`) and check size
    both ways, phrased prospectively because aggregates do not exist yet at
    this stage: a context you cannot envision splitting into more than one
@@ -211,7 +220,9 @@ open-host-service`, `contractOwner: upstream`, the customer-supplier
    upstream's `term` set — an open host service without that shared term
    set is a half-pattern: register the terms or record the risk); legacy or
    external edges → `anticorruption-layer`; low-fidelity-tolerance exports
-   → `conformist`.
+   → `conformist`; a legacy or acquired system you refuse to model gets
+   `big-ball-of-mud`, recorded by the consuming side — the containment
+   decision, revisited at the map's review cadence.
 3. Shared kernel is a budgeted exception: name the exact artifact inventory
    and the coordination mode; anything unlisted is out of the kernel.
    Separate ways is a valid recorded decision (non-integration on purpose)
@@ -224,7 +235,10 @@ open-host-service`, `contractOwner: upstream`, the customer-supplier
    next checkpoint. When a context is merged, dissolved or renamed, every
    edge and term touching it is re-derived explicitly and a dropped edge is
    a recorded decision — a restructure after the adversarial review re-opens
-   Step 7 for the affected surface.
+   Step 7 for the affected surface. Wire the map into the graph: `references`
+   relations from the relationship artifact to the upstream `term` artifacts,
+   and a `verification` artifact with a `verifies` relation to the
+   relationship once an automated contract suite covers the edge.
 5. Before Checkpoint 6, run an edge-completeness sweep: every context has at
    least one relationship artifact (an exchange or a separate-ways
    decision) — a context with none is either a discovery gap or a missing
