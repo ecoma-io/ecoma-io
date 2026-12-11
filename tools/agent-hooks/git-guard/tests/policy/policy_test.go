@@ -80,7 +80,15 @@ func TestBlocksChainedCommandsWithAndOrSemicolon(t *testing.T) {
 
 func TestBlocksPipelinesContainingAMutation(t *testing.T) {
 	expectVerdict(t, "git push | wc -l", "block")
-	expectVerdict(t, "git log | wc -l", "block")
+	expectVerdict(t, "git commit -m x | tee /tmp/f", "block")
+	expectVerdict(t, "echo x | git commit-tree HEAD", "block")
+}
+
+func TestAllowsReadOnlyPipelinesAndDupStreamRedirects(t *testing.T) {
+	expectVerdict(t, "git log | wc -l", "allow")
+	expectVerdict(t, "git log | grep main | tail -1", "allow")
+	expectVerdict(t, "pnpm exec tsx tools/cli/knowledge/index.ts graph 2>&1 | head -60", "allow")
+	expectVerdict(t, "git status 2>&1", "allow")
 }
 
 func TestBlocksCommandSubstitutionAndSubshells(t *testing.T) {
@@ -235,6 +243,8 @@ func TestBlocksArgumentTakingWrappersAroundGitMutations(t *testing.T) {
 	expectVerdict(t, "flock /tmp/l git push", "block")
 	expectVerdict(t, "nice git push", "block")
 	expectVerdict(t, "timeout 30 git push", "block")
+	expectVerdict(t, "timeout 30 git push | head -60", "block")
+	expectVerdict(t, "GIT_DIR=/tmp/.git git push | head -60", "block")
 }
 
 func TestAllowsSignalAndTimingWrappersWithoutSemanticChange(t *testing.T) {

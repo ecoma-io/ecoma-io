@@ -31,6 +31,13 @@ func TestAllowsCleanCommitCommand(t *testing.T) {
 	}
 }
 
+func TestAllowsNonGitPipelineWithDupStreamRedirect(t *testing.T) {
+	decision := evaluate(t, map[string]any{"command": "pnpm exec tsx tools/cli/knowledge/index.ts graph 2>&1 | head -60"})
+	if decision.Action != guard.Allow {
+		t.Fatalf("action = %q (reason %q), want allow", decision.Action, decision.Reason)
+	}
+}
+
 func TestBlocksChainedGitPush(t *testing.T) {
 	decision := evaluate(t, map[string]any{"command": "git add . && git push", "workdir": "."})
 	if decision.Action != guard.Block {
