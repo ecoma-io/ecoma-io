@@ -104,7 +104,7 @@ Entry: T2. Work:
    pair it with the database constraint that the transaction actually
    enforces; the check is the friendly error, the constraint is the
    guarantee. Justify the chosen rung in the invariant spec's
-   `enforcementRung` field (`boundary-change`, `pre-commit-port-check`,
+   `enforcement` field (`boundary-change`, `pre-commit-port-check`,
    `database-constraint`, `atomic-transfer`, `eventual-detection`). One
    named rung
    covers atomic transfers: a conservation rule spanning two aggregate roots
@@ -177,8 +177,10 @@ conventions; do not name infrastructure in command vocabulary.
 
 Exit: every scenario is reachable through named commands/queries; every
 command targets exactly one aggregate; every policy chain's event exists and
-its issued command has a use case. Human review of the surface happens at
-checkpoint T4, together with the aggregate boundaries the commands target.
+its issued command has a use case. Human review of the surface is the T4
+re-run that the iterate rule requires: the checkpoint closes only after the
+reviewer approves the aggregate boundaries together with the commands and
+queries that target them.
 
 ## Step 6 — Implement on the foundation
 
@@ -206,12 +208,15 @@ the model, the code or the tests — or is recorded as an accepted risk.
 
 Work, in the only order that works: register every artifact with `know
 propose` and promote nothing yourself; the human promotes the closed
-dependency set, because `evidence record` requires canonical approved
-artifacts — a proposal cannot carry evidence. Behavior artifacts get
-`verification` artifacts (vitest spec with exact test names); after
-promotion, record evidence with `know evidence record` only after the tests
-really pass; then `know baseline create <name> --by <approver>` (it refuses
-stale evidence) and `know baseline adopt <name> --by <approver>`.
+dependency set, because `link` and `evidence record` require canonical
+approved artifacts — a proposal cannot carry a source mapping or evidence.
+After promotion the agent links behavior to code: declare every invariant's
+symbol mapping with `know link`, then record evidence with `know evidence
+record` only after the tests really pass. Then the human ratifies the
+promoted set (`know governance ratify`) so later drift classifies as owned,
+and — after a human decision to adopt — runs `know baseline create <name>`
+(it refuses stale evidence) followed by `know baseline adopt <name> --by
+<the human who decided>`.
 
 Exit (completion criteria):
 
@@ -222,7 +227,8 @@ inspect` finds each artifact where expected.
    declared via `link`.
 3. Every verification artifact has fresh evidence; `know evidence check
 --all` exits 0.
-4. `know impact --diff origin/main` shows no unexpected `unknown` paths.
+4. `know impact --diff <freshly fetched merge base>` shows no unexpected
+   `unknown` paths.
 5. `know baseline verify --adopted` exits 0.
 
 Hard rules:
