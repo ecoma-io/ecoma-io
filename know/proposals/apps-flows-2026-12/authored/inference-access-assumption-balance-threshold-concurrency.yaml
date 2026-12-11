@@ -1,0 +1,23 @@
+id: inference-access:assumption:balance-threshold-concurrency
+kind: assumption
+title: Ngưỡng balance giới hạn concurrency LLM, GPU dừng ngay
+context: inference-access
+summary: 'Thiết kế nhằm tối thiểu usage debt mà không chặn vận hành: LLM giảm
+  dần concurrent theo ngưỡng, GPU dừng tức thì.'
+relations: []
+sourceMappings: []
+assumption:
+  claim: 'Usage balance được thiết kế để tối thiểu trường hợp âm nhưng không ảnh
+    hưởng hiệu suất vận hành. LLM API: khi balance còn dưới 5.000 credit thì
+    giới hạn còn 3 concurrent request, dưới 1.000 credit thì còn 1 concurrent;
+    request bị limit trả lỗi 429 kèm lý do rõ ràng. GPU: chạm ngưỡng thì dừng
+    dịch vụ ngay lập tức.'
+  owner: John Martin
+  resolvingCheckpoint: Tactical design Inference Access — chốt bảng ngưỡng →
+    concurrency và cách ghi lý do trong 429 trước khi publish contract.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

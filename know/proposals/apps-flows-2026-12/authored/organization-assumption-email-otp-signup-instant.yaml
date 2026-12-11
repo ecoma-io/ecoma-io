@@ -1,0 +1,23 @@
+id: organization:assumption:email-otp-signup-instant
+kind: assumption
+title: Signup email OTP là tức thì, invitation accept/decline
+context: organization
+summary: User mới vào được ngay bằng email + OTP; invitation do member/owner có
+  quyền quản lý user gửi, người nhận chấp nhận hoặc từ chối.
+relations: []
+sourceMappings: []
+assumption:
+  claim: User mới chỉ cần nhập email và xác minh đúng mã email OTP là đăng nhập
+    được (không có bước duyệt hồ sơ). Member/owner thuộc ORG có quyền quản lý
+    user có thể invite user tham gia Ecoma; user nhận link có thể bấm chấp nhận
+    hoặc từ chối.
+  owner: John Martin
+  resolvingCheckpoint:
+    IAM tactical design — chốt quyền 'quản lý user' trong role
+    model và lifecycle invitation trước khi publish contract.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

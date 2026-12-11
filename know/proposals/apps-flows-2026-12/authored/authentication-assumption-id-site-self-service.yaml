@@ -1,0 +1,22 @@
+id: authentication:assumption:id-site-self-service
+kind: assumption
+title: id-site tự quản identity
+context: authentication
+summary: Trang id là nơi user tự quản toàn bộ phương thức đăng nhập và phiên.
+relations: []
+sourceMappings: []
+assumption:
+  claim:
+    'Tại id-site, user tự quản: liên kết social login và các phương thức đăng
+    nhập khác, bật chế độ 2FA, thông tin profile (tên hiển thị, avatar), quản lý
+    thiết bị/phiên đăng nhập và logout từ xa.'
+  owner: John Martin
+  resolvingCheckpoint:
+    IAM tactical design — chốt surface scope của id-site trước
+    khi publish contract.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null

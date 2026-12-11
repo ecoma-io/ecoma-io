@@ -1,0 +1,26 @@
+id: compliance-assessment:assumption:entity-switch-reverification
+kind: assumption
+title: Đổi tư cách pháp nhân phải verify lại
+context: compliance-assessment
+summary: Provider đổi qua lại giữa Cá Nhân / Hộ KD / Doanh nghiệp thì phải
+  verify lại tư cách mới; hoạt động kinh doanh trong quá trình re-verify hoàn
+  toàn không bị ảnh hưởng.
+relations: []
+sourceMappings: []
+assumption:
+  claim:
+    Provider có thể đổi tư cách pháp nhân qua lại giữa Cá Nhân, Hộ KD, Doanh
+    nghiệp. Mỗi lần đổi phải verify lại; trong suốt quá trình re-verify, toàn bộ
+    hoạt động kinh doanh đang chạy không bị ảnh hưởng. Doanh thu ghi nhận ở thời
+    điểm nào thì chịu phí, thuế và cách rút tiền theo tư cách pháp nhân đã
+    verified tại thời điểm đó.
+  owner: John Martin
+  resolvingCheckpoint: Tactical design Compliance Assessment + Provider
+    Relationship — chốt state machine đổi tư cách và ranh giới ghi nhận doanh
+    thu trước khi publish contract.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval: null
