@@ -4,6 +4,7 @@ import {
   analyzeImpact,
   buildGraph,
   validateGraphSemantics,
+  type ArtifactRelation,
   type KnowledgeArtifact,
 } from '@workspace/knowledge-model';
 import {
@@ -24,6 +25,7 @@ import {
   verifyBaseline,
 } from './baseline.ts';
 import {
+  linkRelation,
   linkSource,
   proposeArtifact,
   proposeFromScan,
@@ -186,6 +188,30 @@ const link = defineCommand({
         path: args.path,
         symbol: args.symbol,
       },
+      new Date(),
+      args.engagement,
+    );
+    print({ proposal: file });
+  },
+});
+
+const linkRelationCommand = defineCommand({
+  meta: {
+    name: 'link-relation',
+    description: 'Propose adding a relation to an existing artifact',
+  },
+  args: {
+    ...rootArg,
+    id: { type: 'positional', required: true },
+    type: { type: 'string', default: 'upstream-of' },
+    target: { type: 'string', required: true },
+    engagement: { type: 'string', default: 'shared' },
+  },
+  run({ args }) {
+    const file = linkRelation(
+      resolveRoot(args.root),
+      args.id,
+      { type: args.type as ArtifactRelation['type'], target: args.target },
       new Date(),
       args.engagement,
     );
@@ -502,6 +528,7 @@ export const app = defineCommand({
     inspect,
     propose,
     link,
+    'link-relation': linkRelationCommand,
     source,
     impact,
     evidence,

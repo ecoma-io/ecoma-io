@@ -239,6 +239,81 @@ export function linkSource(
   return file;
 }
 
+export function linkRelation(
+  root: string,
+  artifactId: string,
+  relation: { type: ArtifactRelation['type']; target: string },
+  createdAt = new Date(),
+  engagement = 'shared',
+): string {
+  const canonical = loadCanonical(root);
+  const artifact = canonical.artifacts.find(
+    (candidate) => candidate.id === artifactId,
+  );
+  if (artifact === undefined) {
+    throw new Error(`Artifact "${artifactId}" does not exist.`);
+  }
+  const target = canonical.artifacts.find(
+    (candidate) => candidate.id === relation.target,
+  );
+  if (target === undefined) {
+    throw new Error(
+      `Relation target "${relation.target}" does not exist in know/artifacts.`,
+    );
+  }
+  if (
+    relation.type === 'upstream-of' &&
+    (artifact.kind !== 'bounded-context' || target.kind !== 'bounded-context')
+  ) {
+    throw new Error(
+      `"upstream-of" must connect two bounded contexts ("${artifactId}" is ${artifact.kind}, "${relation.target}" is ${target.kind}).`,
+    );
+  }
+  const file = proposalPath(root, engagement, 'links', artifactId);
+  const existed = existsSync(file);
+  const base = existed
+    ? (parseYaml(readFileSync(file, 'utf8')) as KnowledgeArtifact)
+    : artifact;
+  if (
+    base.relations.some(
+      (candidate) =>
+        candidate.type === relation.type &&
+        candidate.target === relation.target,
+    )
+  ) {
+    return file;
+  }
+  const proposal: KnowledgeArtifact = {
+    ...proposalOf(
+      base,
+      createdAt,
+      existed ? base.provenance.createdAt : undefined,
+    ),
+    relations: [
+      ...base.relations,
+      {
+        type: relation.type,
+        target: relation.target,
+        provenance: {
+          origin: 'generated',
+          author: 'knowledge-cli',
+          recordedAt: createdAt.toISOString().slice(0, 10),
+        },
+      },
+    ],
+  };
+  const issues = artifactIssues(proposal);
+  if (issues.length > 0) {
+    throw new Error(
+      `Relation proposal is invalid: ${issues
+        .map((issue) => `${issue.path}: ${issue.message}`)
+        .join('; ')}`,
+    );
+  }
+  writeYaml(file, proposal);
+  return file;
+}
+
 export function reconcile(
   root: string,
   createdAt = new Date(),

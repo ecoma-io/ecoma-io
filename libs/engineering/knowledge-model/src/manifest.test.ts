@@ -102,6 +102,17 @@ describe('validateManifest', () => {
     ]);
   });
 
+  it('accepts sha1 and sha256 repository commit formats', () => {
+    expect(
+      validateManifest({
+        ...valid,
+        commit:
+          '0238907b2ad2ae1c7d010ff76bf68b4ad7963696003d9fb5dda1f4d1304ed15b',
+      }),
+    ).toEqual([]);
+    expect(validateManifest(valid)).toEqual([]);
+  });
+
   it('requires a non-empty set of semantic ids', () => {
     expect(validateManifest({ ...valid, artifactIds: [] })).toEqual([
       {

@@ -2,7 +2,7 @@ import { isSemanticId } from '@workspace/business-primitives';
 
 export const manifestSlugPattern = /^[a-z0-9][a-z0-9-]*$/;
 
-export const manifestCommitPattern = /^[0-9a-f]{40}$/;
+export const manifestCommitPattern = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 export interface RatificationManifest {
   readonly name: string;

@@ -33,14 +33,14 @@ canonical files, so even the first artifact enters as a proposal (Step 2).
 
 ## Layout and ownership
 
-| Path                                         | Contents                                                                                                                                       | Who writes it                                                                            |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `know/artifacts/<context>/*.yaml`            | Canonical approved artifacts                                                                                                                   | A human, after review                                                                    |
-| `know/proposals/<engagement>/<group>/*.yaml` | Proposed artifacts and relations, namespaced per engagement (`authored`, `links`, `reconcile`, `source-scan`; engagement defaults to `shared`) | The CLI (`propose`, `link`, `source scan --propose`, `reconcile`), then a human promotes |
-| `know/evidence/*.yaml`                       | Sealed verification evidence                                                                                                                   | The CLI (`evidence record`) only                                                         |
-| `know/baselines/*.yaml`                      | Immutable baseline snapshots                                                                                                                   | The CLI (`baseline create`) only                                                         |
-| `know/adoption.yaml`                         | Baseline adoption records                                                                                                                      | The CLI (`baseline adopt`) only, on a human decision                                     |
-| `know/governance/ratifications/*.yaml`       | Immutable ratification manifests naming a set of artifact ids                                                                                  | The CLI (`governance ratify`) only, on a human decision                                  |
+| Path                                         | Contents                                                                                                                                       | Who writes it                                                                                             |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `know/artifacts/<context>/*.yaml`            | Canonical approved artifacts                                                                                                                   | A human, after review                                                                                     |
+| `know/proposals/<engagement>/<group>/*.yaml` | Proposed artifacts and relations, namespaced per engagement (`authored`, `links`, `reconcile`, `source-scan`; engagement defaults to `shared`) | The CLI (`propose`, `link`, `link-relation`, `source scan --propose`, `reconcile`), then a human promotes |
+| `know/evidence/*.yaml`                       | Sealed verification evidence                                                                                                                   | The CLI (`evidence record`) only                                                                          |
+| `know/baselines/*.yaml`                      | Immutable baseline snapshots                                                                                                                   | The CLI (`baseline create`) only                                                                          |
+| `know/adoption.yaml`                         | Baseline adoption records                                                                                                                      | The CLI (`baseline adopt`) only, on a human decision                                                      |
+| `know/governance/ratifications/*.yaml`       | Immutable ratification manifests naming a set of artifact ids                                                                                  | The CLI (`governance ratify`) only, on a human decision                                                   |
 
 Working notes from design sessions never enter `know/`: they live in the
 project's gitignored `tmp/` directory (see the design skills' session
@@ -268,6 +268,7 @@ too, so a broken manifest fails the same run as a broken artifact.
 ```bash
 pnpm exec tsx tools/cli/knowledge/index.ts source scan [--propose] [--engagement <slug>]
 pnpm exec tsx tools/cli/knowledge/index.ts link <artifact-id> --path <repo-relative-path> --symbol <Symbol> [--role <role>] [--engagement <slug>]
+pnpm exec tsx tools/cli/knowledge/index.ts link-relation <artifact-id> --type <relation-type> --target <target-id> [--engagement <slug>]
 ```
 
 `source scan` has a fixed scope: it reports semantic ids declared in
@@ -275,13 +276,17 @@ pnpm exec tsx tools/cli/knowledge/index.ts link <artifact-id> --path <repo-relat
 (apps, services, jobs, tools, e2e and non-TypeScript languages are not
 scanned). With `--propose` it writes proposals for artifacts that do not exist
 yet. `link` writes a proposal that adds a source mapping to a copy of the artifact;
-the proposal carries the artifact's own relations and nothing else. Both write
-into the engagement namespace from `--engagement` (default `shared`). `link` is
+the proposal carries the artifact's own relations and nothing else. `link` is
 idempotent: the
 exact same path, symbol and role is a no-op, the same path and symbol with a
 different role updates that role, and the proposal's `createdAt` stays stable
 across re-links. `link` never edits canonical artifacts and requires the
-artifact to exist in `know/artifacts`. A human reviews and promotes proposals
+artifact to exist in `know/artifacts`. `link-relation` is the counterpart for
+relations: it writes a proposal that appends one relation (with `generated`
+provenance) to a copy of an existing artifact, enforces the `upstream-of`
+bounded-context pair rule up front, and is idempotent on the same type and
+target. Both write into the engagement namespace from `--engagement` (default
+`shared`). A human reviews and promotes proposals
 into `know/artifacts/`.
 
 ## Step 4 — Analyse impact (default deny)
