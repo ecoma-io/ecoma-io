@@ -13,9 +13,11 @@ summary: 'Mỗi settlement lot đi qua 5 mốc trên 6 loại balance: T+0 settl
   clawback cấu trúc không thể. Chốt ngày 2026-12-12 — John Martin.'
 relations: []
 sourceMappings: []
-status: proposed
+status: approved
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-11
-  approval: null
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

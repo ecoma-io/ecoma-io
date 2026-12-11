@@ -47,9 +47,11 @@ decision:
         Backstop hai lớp (p-d10-payout-backstop) + Financial Reconciliation
         nhặt lot còn hold quá hạn giữ nguyên; deadline khiếu nại là hard ≤ dùng
         + 14.
-status: proposed
+status: approved
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-11
-  approval: null
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

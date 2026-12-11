@@ -8,9 +8,11 @@ summary: 'Consumer có thể cấu hình bỏ qua yêu cầu xác nhận khi gi�
   input/output/cached/off-peak/peak/...). Story ngày 2026-12-12 — John Martin.'
 relations: []
 sourceMappings: []
-status: proposed
+status: approved
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-11
-  approval: null
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

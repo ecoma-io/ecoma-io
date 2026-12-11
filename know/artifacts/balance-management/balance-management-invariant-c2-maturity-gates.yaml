@@ -2,7 +2,8 @@ id: balance-management:invariant:c2-maturity-gates
 kind: invariant
 title: Maturity gates
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:invariant:c2-maturity-gates-v2
 summary: Lot chỉ convert được từ settlement+15 và chỉ payout được từ
   settlement+30; điều kiện check lại trong transaction.
 relations: []

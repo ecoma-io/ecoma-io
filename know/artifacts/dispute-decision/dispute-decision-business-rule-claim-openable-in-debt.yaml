@@ -6,9 +6,11 @@ summary: Consumer đang có usage debt âm vẫn mở được dispute. Chốt n
   2026-12-12 — John Martin.
 relations: []
 sourceMappings: []
-status: proposed
+status: approved
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-11
-  approval: null
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

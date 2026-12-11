@@ -7,9 +7,11 @@ summary: Payable Balance sau settlement+28 (trừ thuế nếu có theo tư các
   khoản ngân hàng đã cài đặt. Story ngày 2026-12-12 — John Martin.
 relations: []
 sourceMappings: []
-status: proposed
+status: approved
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-11
-  approval: null
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

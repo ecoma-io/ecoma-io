@@ -9,9 +9,11 @@ summary: "Loại phí sàn 'phí xử lý yêu cầu tối thiểu' áp per-requ
   John Martin."
 relations: []
 sourceMappings: []
-status: proposed
+status: approved
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-11
-  approval: null
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

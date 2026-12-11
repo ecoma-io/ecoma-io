@@ -6,9 +6,11 @@ summary: Không có tier nào bắt buộc 2FA — 2FA tự nguyện ở cấp u
   chỉ phát sinh ở cấp ORG (org-2fa-policy). Chốt ngày 2026-12-12 — John Martin.
 relations: []
 sourceMappings: []
-status: proposed
+status: approved
 provenance:
   origin: authored
   author: agent
   createdAt: 2026-12-11
-  approval: null
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12
