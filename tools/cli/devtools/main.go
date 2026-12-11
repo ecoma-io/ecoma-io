@@ -20,6 +20,7 @@ import (
 
 	"ecoma.io/tools/cli/devtools/internal/agentconfig"
 	"ecoma.io/tools/cli/devtools/internal/ciwatch"
+	"ecoma.io/tools/cli/devtools/internal/commitcheck"
 	"ecoma.io/tools/cli/devtools/internal/engine"
 	"ecoma.io/tools/cli/devtools/internal/githook"
 	"ecoma.io/tools/cli/devtools/internal/gitrun"
@@ -47,6 +48,8 @@ func run(args []string) int {
 		return runInstall(args[1:])
 	case "sign-check":
 		return runSignCheck(args[1:])
+	case "commit-check":
+		return runCommitCheck(args[1:])
 	case "githook":
 		return runGithook(args[1:])
 	case "check":
@@ -249,6 +252,8 @@ func writeUsage(w *os.File) {
   devtools lint --fix|--check [--project PROJECT] [--root DIR] [--result text|json] [files...]
   devtools install [--root DIR] [tools...]
   devtools sign-check <config|head|push|pr> [--base REF] [--head REF] [--root DIR]
+  devtools commit-check <staged|pr> [--title TITLE] [--message FILE]
+                        [--base REF] [--head REF] [--root DIR]
   devtools githook <hook> [--root DIR]
   devtools check [--root DIR] [tools...]
   devtools list [--json] [--root DIR]
@@ -265,12 +270,19 @@ func writeUsage(w *os.File) {
 // gate phải fail closed.
 var signCheckGates = []string{"config", "head", "push", "pr"}
 
+// commitCheckGates liệt kê gate commit-message của runCommitCheck: staged
+// (commit-msg — message vừa soạn phải conventional và scope đủ project staged
+// diff chạm tới), pr (CI — aggregate commit type/breaking/scope của cả PR phải
+// phản chiếu trong PR title). Gate fail exit 1; lỗi git cũng là gate fail vì
+// gate phải fail closed.
+var commitCheckGates = []string{"staged", "pr"}
+
 // splitGate tách gate khỏi args bất kể vị trí: `pr --base X` và `--base X pr`
 // đều hợp lệ — flag.Parse dừng ở positional đầu nên cờ viết sau gate cần gate
 // được rút ra trước.
-func splitGate(args []string) (string, []string, bool) {
+func splitGate(args []string, gates []string) (string, []string, bool) {
 	for i, arg := range args {
-		if slices.Contains(signCheckGates, arg) {
+		if slices.Contains(gates, arg) {
 			return arg, slices.Delete(slices.Clone(args), i, i+1), true
 		}
 	}
@@ -278,7 +290,7 @@ func splitGate(args []string) (string, []string, bool) {
 }
 
 func runSignCheck(args []string) int {
-	gate, flagArgs, found := splitGate(args)
+	gate, flagArgs, found := splitGate(args, signCheckGates)
 	if !found {
 		if slices.Contains(args, "-h") || slices.Contains(args, "--help") {
 			writeUsage(os.Stdout)
@@ -337,6 +349,64 @@ func runSignCheck(args []string) int {
 	default:
 		logf("Commit signing check passed: %d unpushed commit(s) are signed.", checked)
 	}
+	return 0
+}
+
+// runCommitCheck chạy gate commit-message: staged đọc message file git truyền
+// cho hook commit-msg, pr kiểm aggregate commit của pull request đối chiếu
+// PR title. Lỗi git/filesystem cũng thoát 1 — gate phải fail closed.
+func runCommitCheck(args []string) int {
+	gate, flagArgs, found := splitGate(args, commitCheckGates)
+	if !found {
+		if slices.Contains(args, "-h") || slices.Contains(args, "--help") {
+			writeUsage(os.Stdout)
+			return 0
+		}
+		return usageError("exactly one gate is required: staged or pr")
+	}
+	fs := flag.NewFlagSet("commit-check", flag.ContinueOnError)
+	root := fs.String("root", ".", "workspace root")
+	title := fs.String("title", "", "pr gate: pull request title")
+	message := fs.String("message", "", "staged gate: commit message file passed by git")
+	base := fs.String("base", "origin/main", "pr gate: base ref (exclusive)")
+	head := fs.String("head", "HEAD", "pr gate: head ref (inclusive)")
+	if code, done := parseFlags(fs, flagArgs); done {
+		return code
+	}
+	if len(fs.Args()) > 0 {
+		return usageError(fmt.Sprintf("unexpected argument %q (only one gate is accepted)", fs.Args()[0]))
+	}
+	workspaceRoot, err := filepath.Abs(*root)
+	if err != nil {
+		return usageError(err.Error())
+	}
+	var problems []string
+	switch gate {
+	case "staged":
+		if *message == "" {
+			return usageError("--message is required for the staged gate")
+		}
+		problems, err = commitcheck.CheckStaged(context.Background(), workspaceRoot, *message)
+	case "pr":
+		if *title == "" {
+			return usageError("--title is required for the pr gate")
+		}
+		problems, err = commitcheck.CheckPullRequest(context.Background(), workspaceRoot, *title, *base, *head)
+	default:
+		return usageError(fmt.Sprintf("unknown gate %q (staged, pr)", gate))
+	}
+	if err != nil {
+		_, _ = fmt.Fprintf(os.Stderr, "Commit message check failed: %v\n", err)
+		return 1
+	}
+	if len(problems) > 0 {
+		_, _ = fmt.Fprintln(os.Stderr, "Commit message check failed:")
+		for _, problem := range problems {
+			_, _ = fmt.Fprintln(os.Stderr, problem)
+		}
+		return 1
+	}
+	logf("Commit message check passed: %s gate found no problem.", gate)
 	return 0
 }
 

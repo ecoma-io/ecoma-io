@@ -95,6 +95,19 @@ jobs:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
 
+      # Gate commit-check bổ sung những gì commitlint không thấy: scope từng
+      # commit phải đủ project nó chạm tới, và PR title phải phản chiếu aggregate
+      # type/breaking/scope của toàn bộ commit (changelog/release đọc từ đây).
+      - name: Check pull request commit aggregate
+        id: commit-aggregate-check
+        if: github.event_name == 'pull_request'
+        background: true
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: go run ./tools/cli/devtools commit-check pr --title "$PR_TITLE" --base "$PR_BASE" --head "$PR_HEAD"
+
       # Body đi qua `env:` thay vì nội suy thẳng vào `run:`: body chỉ là dữ
       # liệu vô hại, không bao giờ thành văn bản script của shell. Gate ủy
       # quyền cho mode `--pr-body-file` của language-policy — cùng một checker

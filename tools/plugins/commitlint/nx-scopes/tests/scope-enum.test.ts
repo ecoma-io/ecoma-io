@@ -72,6 +72,47 @@ describe('scopeEnum', () => {
     expect(valid).toBe(true);
   });
 
+  it('accepts every comma-separated project scope', async () => {
+    const commit = await parsed('console-site,home-site');
+    const root = createFixture({
+      'apps/webs/console-site/project.json': '{"name": "console-site"}',
+      'apps/webs/home-site/project.json': '{"name": "home-site"}',
+    });
+
+    const [valid] = withWorkspaceRoot(root, () =>
+      scopeEnum(commit, 'always', { extras: [] }),
+    );
+
+    expect(valid).toBe(true);
+  });
+
+  it('accepts a comma-separated scope with an optional space after the comma', async () => {
+    const commit = await parsed('console-site, home-site');
+    const root = createFixture({
+      'apps/webs/console-site/project.json': '{"name": "console-site"}',
+      'apps/webs/home-site/project.json': '{"name": "home-site"}',
+    });
+
+    const [valid] = withWorkspaceRoot(root, () =>
+      scopeEnum(commit, 'always', { extras: [] }),
+    );
+
+    expect(valid).toBe(true);
+  });
+
+  it('fails when one comma-separated token is not a declared scope', async () => {
+    const commit = await parsed('console-site,bogus');
+    const root = createFixture({
+      'apps/webs/console-site/project.json': '{"name": "console-site"}',
+    });
+
+    const [valid] = withWorkspaceRoot(root, () =>
+      scopeEnum(commit, 'always', { extras: [] }),
+    );
+
+    expect(valid).toBe(false);
+  });
+
   it('inverts the result for the never condition', async () => {
     const [valid, message] = scopeEnum(await parsed('release'), 'never', {
       extras: ['release'],

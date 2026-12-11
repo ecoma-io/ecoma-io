@@ -19,6 +19,9 @@ export const config: UserConfig = {
     // Dấu cấu trúc ( ) : ! đều là ASCII nên không bị ascii-only-header chặn.
     'english-only': [RuleConfigSeverity.Error, 'always'],
     'ascii-only-header': [RuleConfigSeverity.Error, 'always'],
+    // Từ nay mọi commit phải có scope; phạm vi hợp lệ do nx-scopes/scope-enum
+    // quyết định, rule này chỉ cấm thiếu scope hoàn toàn.
+    'scope-empty': [RuleConfigSeverity.Error, 'never'],
     // Scope = tên project Nx kèm scope ngoài project; rule liệt kê project
     // bằng walk project.json với workspace root là process.cwd() của runner
     // commitlint (thay @commitlint/config-nx-scopes vốn spawn graph Nx).

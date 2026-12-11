@@ -29,26 +29,30 @@
     ]
   },
   "release": {
-    "projects": ["deployable"],
+    "projects": ["apps/**"],
     "projectsRelationship": "independent",
-    "version": {
-      "conventionalCommits": true,
-      "fallbackCurrentVersionResolver": "disk"
+    "conventionalCommits": {
+      "types": {
+        "perf": {
+          "semverBump": "patch"
+        }
+      }
     },
-    "versionPlans": true,
+    "version": {
+      "specifierSource": "conventional-commits",
+      "currentVersionResolver": "git-tag",
+      "fallbackCurrentVersionResolver": "disk",
+      "versionActions": "./tools/plugins/release/version-actions/index.ts"
+    },
     "git": {
       "commit": false,
-      "commitMessage": "chore(release): release {projectName} {version}",
-      "tag": false,
+      "tag": true,
       "push": false
     },
     "changelog": {
       "projectChangelogs": {
         "file": "{projectRoot}/CHANGELOG.md"
       }
-    },
-    "releaseTag": {
-      "pattern": "{projectName}@{version}"
     }
   },
   "plugins": [

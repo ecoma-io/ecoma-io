@@ -619,6 +619,8 @@ githooks:
     jobs:
       - name: lint-commit-message
         run: pnpm exec commitlint --edit {1}
+      - name: check-commit-scope
+        run: go run ./tools/cli/devtools commit-check staged --message {1}
 
   pre-commit:
     parallel: true
