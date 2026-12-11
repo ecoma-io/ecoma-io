@@ -1,6 +1,6 @@
 ---
 name: gh-auth-device-login
-description: "Log in the GitHub CLI (gh) in a headless, non-interactive environment using the device flow, where the agent reads the one-time code and login URL from command output and sends them to the user. USE WHEN gh commands fail with 'gh auth status' showing not logged in, 'To get started with GitHub CLI', 'authentication required', or when the user asks to log in gh / GitHub CLI. EXAMPLES: 'gh not logged in', 'login github cli', 'gh: To get started with GitHub CLI, please run: gh auth login'."
+description: "Log in the GitHub CLI (gh) in a headless, non-interactive environment using the device flow, where the agent reads the one-time code and login URL from command output and sends them to the user. USE WHEN gh commands fail because 'gh auth status' shows not logged in, when 'gh auth login' dies with 'could not prompt: EOF', on 'To get started with GitHub CLI' or 'authentication required' errors, or when the user asks to log in gh / GitHub CLI. EXAMPLES: 'gh not logged in', 'login github cli', 'gh auth login: could not prompt: EOF', 'gh: To get started with GitHub CLI, please run: gh auth login'."
 ---
 
 # gh CLI Device-Flow Login (Headless)

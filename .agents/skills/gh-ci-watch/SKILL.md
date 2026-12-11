@@ -1,6 +1,6 @@
 ---
 name: gh-ci-watch
-description: "Watch or check GitHub CI status for a pull request using the repo's trap-hardened ci-watch CLI instead of hand-rolled gh polling loops. USE WHEN waiting for CI results, watching checks, checking PR status, deciding whether a PR is green or red, or before rerunning failed CI. EXAMPLES: 'watch CI on PR 640', 'is PR green yet?', 'wait for checks to finish', 'CI failed, should I rerun?', 'gh pr checks shows FAIL'."
+description: "Watch or check GitHub CI status for a pull request or workflow run using the repo's trap-hardened ci-watch CLI instead of hand-rolled gh polling loops. USE WHEN waiting for CI results, watching checks, checking PR status, deciding whether a PR is green or red, or before rerunning failed CI. EXAMPLES: 'watch CI on PR 640', 'is PR green yet?', 'wait for checks to finish', 'CI failed, should I rerun?', 'gh pr checks shows FAIL'."
 ---
 
 # gh CI Watch (trap-hardened)

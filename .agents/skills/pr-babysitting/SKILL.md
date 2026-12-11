@@ -1,6 +1,6 @@
 ---
 name: pr-babysitting
-description: "Drive a pull request through its full lifecycle: watch CI with gh-ci-watch, triage and fix CI failures, fetch and adjudicate review findings with gh-pr-review-findings, and repeat until the PR is merge-ready. USE WHEN a PR needs its CI failures fixed, when review findings must be addressed, when a green CI is not the end of the story, or when asked to babysit a PR until it can merge. EXAMPLES: 'babysit PR 35', 'fix the CI failures on our PR', 'the PR is green — handle the findings', 'keep working this PR until it is merge-ready', 'address the review feedback and get it green'."
+description: "Drive an existing pull request through its remaining lifecycle until merge-ready: watch CI with gh-ci-watch, triage and fix CI failures with its failure-mode table, fetch and adjudicate review findings with gh-pr-review-findings, and end at the merge-ready check owned by the ship skill. USE WHEN the PR already exists and needs its CI failures fixed, when review findings must be addressed, when a green CI is not the end of the story, or when asked to babysit a PR until it can merge. EXAMPLES: 'babysit PR 35', 'fix the CI failures on our PR', 'the PR is green — handle the findings', 'keep working this PR until it is merge-ready', 'address the review feedback and get it green'."
 ---
 
 # PR Babysitting (the loop agents abandon halfway)

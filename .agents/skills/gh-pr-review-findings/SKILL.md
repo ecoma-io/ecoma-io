@@ -1,6 +1,6 @@
 ---
 name: gh-pr-review-findings
-description: "Fetch and adjudicate pull request review findings using the repo's trap-hardened pr-findings CLI: review threads with resolution state, full inline conversations, review summaries, and the ecoma-code-review findings relayed by github-advanced-security[bot]. Findings never fail CI, so a green or merged PR does not mean findings were read. USE WHEN ci-watch reports CI_SUCCESS/MERGED, before merging a PR, when asked for review comments or feedback, or to check unresolved review threads. EXAMPLES: 'PR is green, any review comments?', 'fetch review findings on PR 35', 'address review feedback', 'did the bot leave comments?', 'are all review threads resolved?'."
+description: "Fetch and adjudicate pull request review findings using the repo's trap-hardened pr-findings CLI: review threads with resolution state, full inline conversations, review summaries, and the ecoma-code-review findings relayed by github-advanced-security[bot]. Findings never fail CI, so a green or merged PR does not mean findings were read. USE WHEN gh-ci-watch reports CI_SUCCESS/MERGED, before merging a PR, when asked what reviewers said on a pull request, or to check unresolved review threads. EXAMPLES: 'PR is green, any review comments?', 'fetch review findings on PR 35', 'what did reviewers say on PR 35', 'did the bot leave comments?', 'are all review threads resolved?'."
 ---
 
 # gh PR Review Findings (trap-hardened)

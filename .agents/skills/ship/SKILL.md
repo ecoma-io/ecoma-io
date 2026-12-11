@@ -1,6 +1,6 @@
 ---
 name: ship
-description: "Open a pull request from the current branch and drive it to merge-ready: preflight the title and body against the same gates CI applies, create the PR with auto-merge, then babysit it through CI and review findings until the branch ruleset lets it merge. USE WHEN the user says ship, asks to create or open a pull request, wants the current work turned into a PR, or asks to get a PR merged. EXAMPLES: 'ship this', 'create a PR for these commits', 'open a PR and get it merged', 'turn this branch into a PR', 'ship and babysit it until mergeable'."
+description: "Open a pull request from the current branch and drive it to merge-ready: preflight the title and body against the same gates CI applies, create the PR with gh pr create and auto-merge, then babysit it through CI and review findings until the main branch ruleset lets it merge. USE WHEN the user says ship, asks to create or open a pull request, wants the current work turned into a PR, or asks to get that new PR merged — an already-open PR belongs to pr-babysitting. EXAMPLES: 'ship this', 'create a PR for these commits', 'open a PR and get it merged', 'turn this branch into a PR', 'ship and babysit it until mergeable'."
 ---
 
 # Ship (open the PR, then drive it to merge-ready)
