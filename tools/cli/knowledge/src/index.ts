@@ -205,13 +205,20 @@ const linkRelationCommand = defineCommand({
     id: { type: 'positional', required: true },
     type: { type: 'string', default: 'upstream-of' },
     target: { type: 'string', required: true },
+    via: { type: 'string' },
     engagement: { type: 'string', default: 'shared' },
   },
   run({ args }) {
     const file = linkRelation(
       resolveRoot(args.root),
       args.id,
-      { type: args.type as ArtifactRelation['type'], target: args.target },
+      {
+        type: args.type as ArtifactRelation['type'],
+        target: args.target,
+        ...(args.via === undefined
+          ? {}
+          : { via: args.via as ArtifactRelation['via'] }),
+      },
       new Date(),
       args.engagement,
     );

@@ -44,9 +44,24 @@ export const relationTypes = [
   'distinct-from',
   'reshapes',
   'composes',
+  'reaches',
+  'requires',
 ] as const;
 
 export type RelationType = (typeof relationTypes)[number];
+
+export const transportKinds = [
+  'tcp',
+  'http',
+  'service-binding',
+  'queue',
+] as const;
+
+export type TransportKind = (typeof transportKinds)[number];
+
+export const deploymentRuntimes = ['workers', 'on-prem', 'any'] as const;
+
+export type DeploymentRuntime = (typeof deploymentRuntimes)[number];
 
 export interface SourceMapping {
   readonly role: string;
@@ -63,6 +78,7 @@ export interface RelationProvenance {
 export interface ArtifactRelation {
   readonly type: RelationType;
   readonly target: string;
+  readonly via?: TransportKind;
   readonly provenance?: RelationProvenance;
 }
 
@@ -150,6 +166,11 @@ export interface BoundedContextSpec {
 
 export interface ServiceSpec {
   readonly ownership: string;
+  readonly runtime: DeploymentRuntime;
+}
+
+export interface InfrastructureSpec {
+  readonly capability: string;
 }
 
 export interface SubdomainClassification {
@@ -203,6 +224,7 @@ export interface KnowledgeArtifact {
   readonly relationship?: ContextRelationshipSpec;
   readonly boundedContext?: BoundedContextSpec;
   readonly service?: ServiceSpec;
+  readonly infrastructure?: InfrastructureSpec;
   readonly decision?: ArchitectureDecisionSpec;
   readonly assumption?: AssumptionSpec;
   readonly hotSpot?: HotSpotSpec;
@@ -446,6 +468,25 @@ export function validateArtifactSemantics(
       message: 'Only service artifacts may declare a service spec.',
     });
   }
+  if (
+    artifact.kind === 'infrastructure' &&
+    artifact.infrastructure === undefined
+  ) {
+    findings.push({
+      path: 'infrastructure',
+      message: 'Infrastructure artifacts must declare an infrastructure spec.',
+    });
+  }
+  if (
+    artifact.kind !== 'infrastructure' &&
+    artifact.infrastructure !== undefined
+  ) {
+    findings.push({
+      path: 'infrastructure',
+      message:
+        'Only infrastructure artifacts may declare an infrastructure spec.',
+    });
+  }
   if (artifact.kind === 'subdomain' && artifact.classification === undefined) {
     findings.push({
       path: 'classification',
@@ -559,6 +600,7 @@ export const knowledgeArtifactSchema = {
         properties: {
           type: { enum: [...relationTypes] },
           target: { type: 'string', minLength: 1 },
+          via: { enum: [...transportKinds] },
           provenance: {
             type: 'object',
             additionalProperties: false,
@@ -668,9 +710,18 @@ export const knowledgeArtifactSchema = {
     service: {
       type: 'object',
       additionalProperties: false,
-      required: ['ownership'],
+      required: ['ownership', 'runtime'],
       properties: {
         ownership: { type: 'string', minLength: 1 },
+        runtime: { enum: [...deploymentRuntimes] },
+      },
+    },
+    infrastructure: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['capability'],
+      properties: {
+        capability: { type: 'string', minLength: 1 },
       },
     },
     decision: {

@@ -409,6 +409,131 @@ describe('validateGraphSemantics', () => {
     expect(validateGraphSemantics(graph)).toEqual([]);
   });
 
+  it('restricts reaches to services pointing at services', () => {
+    const graph = buildGraph([
+      artifact('ecoma:service:platform-api', 'service', {
+        context: 'ecoma',
+        relations: [
+          { type: 'reaches', target: 'identity:bounded-context:identity' },
+        ],
+      }),
+      artifact('identity:bounded-context:identity', 'bounded-context'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'ecoma:service:platform-api',
+        path: 'relations',
+        message:
+          '"reaches" must run from a service to a service ("ecoma:service:platform-api" is service, "identity:bounded-context:identity" is bounded-context).',
+      },
+    ]);
+  });
+
+  it('requires reaches relations to declare their transport', () => {
+    const graph = buildGraph([
+      artifact('ecoma:service:platform-api', 'service', {
+        context: 'ecoma',
+        relations: [{ type: 'reaches', target: 'ecoma:service:worker-api' }],
+      }),
+      artifact('ecoma:service:worker-api', 'service', { context: 'ecoma' }),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'ecoma:service:platform-api',
+        path: 'relations',
+        message:
+          '"reaches" must declare its transport in "via" ("ecoma:service:platform-api" -> "ecoma:service:worker-api").',
+      },
+    ]);
+  });
+
+  it('accepts services reaching services over declared transports', () => {
+    const graph = buildGraph([
+      artifact('ecoma:service:platform-api', 'service', {
+        context: 'ecoma',
+        relations: [
+          { type: 'reaches', target: 'ecoma:service:worker-api', via: 'http' },
+          {
+            type: 'reaches',
+            target: 'ecoma:service:ledger-api',
+            via: 'service-binding',
+          },
+        ],
+      }),
+      artifact('ecoma:service:worker-api', 'service', { context: 'ecoma' }),
+      artifact('ecoma:service:ledger-api', 'service', { context: 'ecoma' }),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([]);
+  });
+
+  it('restricts via to reaches relations', () => {
+    const graph = buildGraph([
+      artifact('ecoma:service:platform-api', 'service', {
+        context: 'ecoma',
+        relations: [
+          {
+            type: 'composes',
+            target: 'identity:bounded-context:identity',
+            via: 'http',
+          },
+        ],
+      }),
+      artifact('identity:bounded-context:identity', 'bounded-context'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'ecoma:service:platform-api',
+        path: 'relations',
+        message:
+          '"via" records the transport of a "reaches" relation and belongs on no other relation type ("ecoma:service:platform-api" -> "identity:bounded-context:identity").',
+      },
+    ]);
+  });
+
+  it('restricts requires to services pointing at infrastructure', () => {
+    const graph = buildGraph([
+      artifact('ecoma:service:platform-api', 'service', {
+        context: 'ecoma',
+        relations: [
+          { type: 'requires', target: 'identity:bounded-context:identity' },
+        ],
+      }),
+      artifact('identity:bounded-context:identity', 'bounded-context'),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([
+      {
+        artifactId: 'ecoma:service:platform-api',
+        path: 'relations',
+        message:
+          '"requires" must run from a service to an infrastructure artifact ("ecoma:service:platform-api" is service, "identity:bounded-context:identity" is bounded-context).',
+      },
+    ]);
+  });
+
+  it('accepts services requiring infrastructure artifacts', () => {
+    const graph = buildGraph([
+      artifact('ecoma:service:platform-api', 'service', {
+        context: 'ecoma',
+        relations: [
+          {
+            type: 'requires',
+            target: 'ecoma:infrastructure:postgresql',
+          },
+        ],
+      }),
+      artifact('ecoma:infrastructure:postgresql', 'infrastructure', {
+        context: 'ecoma',
+      }),
+    ]);
+
+    expect(validateGraphSemantics(graph)).toEqual([]);
+  });
+
   it('requires replaces edges to stay inside one kind and to be unique', () => {
     const graph = buildGraph([
       artifact('identity:aggregate:otp-v1', 'aggregate', {

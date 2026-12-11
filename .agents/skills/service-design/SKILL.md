@@ -16,9 +16,10 @@ cost. It never redraws a context boundary to fit a deployment, never writes
 
 Non-goals: this skill does not classify subdomains or design context
 boundaries (use strategic-domain-design), does not model aggregates or
-CQRS surfaces (use tactical-domain-design), does not pick infrastructure,
-runtime topology or deployment tooling (that belongs to IaC and the deploy
-strategy), and does not generate code.
+CQRS surfaces (use tactical-domain-design), does not pick infrastructure
+instances, sizing or deployment tooling (that belongs to IaC and the deploy
+strategy — it records which infrastructure mechanisms a service requires,
+not how they are provisioned), and does not generate code.
 
 ## Workflow
 
@@ -38,7 +39,10 @@ strategy), and does not generate code.
    services is a strategic finding to escalate, never a silent service split.
 3. Decide the seams: for every context pair the same service composes that
    has a context-relationship edge, decide in-process versus network, and
-   record the seam map in the composition decision (Step 4). The context
+   for every service-to-service dependency decide whether it is a network
+   seam and over which transport (`tcp`, `http`, `service-binding`,
+   `queue`). Record the seam map in the composition decision (Step 4); a
+   network seam becomes a `reaches` relation in Step 5. The context
    relationship keeps carrying contract semantics; service design does not
    rewrite it.
 4. Register the decision: author one `architecture-decision` under `ecoma`
@@ -49,8 +53,15 @@ strategy), and does not generate code.
 5. Register through the knowledge engine: draft one `service` artifact per
    deployment unit — `ecoma:service:<name>`, `kind: service`, context
    `ecoma`, `service.ownership` (`unassigned` allowed and itself a finding
-   to resolve), relations `composes` to every composed
-   `<context>:bounded-context:<context>` id. Register drafts with `know
+   to resolve), `service.runtime` (`workers`, `on-prem` or `any`),
+   relations `composes` to every composed
+   `<context>:bounded-context:<context>` id, `reaches` with `via` to every
+   peer service behind a network seam, and `requires` to every
+   infrastructure mechanism the service depends on — one
+   `ecoma:infrastructure:<mechanism>` artifact per mechanism (postgresql,
+   pgbouncer, hyperdrive, r2, openobserve, cf-queues, cf-cron,
+   docker-schedule) with `infrastructure.capability` naming what it
+   provides. Register drafts with `know
 propose` and relations with `know link-relation`; when
    `apps/services/<name>` code exists, `know link` the composition-root
    declaration so reconcile, impact and the baseline gate cover it.
@@ -62,11 +73,14 @@ propose` and relations with `know link-relation`; when
 1. `know validate` exits 0; `know graph` resolves every relation.
 2. Every service artifact composes at least one bounded context; a service
    composing nothing is not a deployment unit.
-3. Every composition is covered by an architecture decision with recorded
+3. Every service declares `runtime`; every network seam is a `reaches`
+   relation with a declared transport; every infrastructure dependency is a
+   `requires` relation to a mechanism artifact with a capability.
+4. Every composition is covered by an architecture decision with recorded
    alternatives and accepted risks, including the seam map.
-4. Every composed context either keeps its ownership or leaves it
+5. Every composed context either keeps its ownership or leaves it
    `unassigned` as a recorded finding to resolve at the next checkpoint.
-5. `know baseline verify --adopted` exits 0, or the drift is explained by an
+6. `know baseline verify --adopted` exits 0, or the drift is explained by an
    approved change and a new baseline was created and adopted.
 
 ## Hard rules

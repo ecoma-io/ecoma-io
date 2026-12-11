@@ -54,6 +54,14 @@ describe('parseSemanticId', () => {
     });
   });
 
+  it('parses infrastructure identities', () => {
+    expect(parseSemanticId('ecoma:infrastructure:postgresql')).toEqual({
+      context: 'ecoma',
+      kind: 'infrastructure',
+      name: 'postgresql',
+    });
+  });
+
   it.each([
     'identity:aggregate',
     'identity:aggregate:name:extra',
