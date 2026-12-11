@@ -1,0 +1,22 @@
+id: llm-listing:term:offer
+kind: term
+title: offer
+context: llm-listing
+status: approved
+summary: Offer LLM trên marketplace — định giá theo token/request, upstream mapping
+  và capability; thuộc tính khác Offer GPU — homonym có chủ ý (F-30).
+relations:
+  - type: distinct-from
+    target: compute-listing:term:offer
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

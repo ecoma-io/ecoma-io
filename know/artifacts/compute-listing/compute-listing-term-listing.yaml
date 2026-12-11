@@ -1,0 +1,23 @@
+id: compute-listing:term:listing
+kind: term
+title: listing
+context: compute-listing
+status: approved
+summary: Listing trong Compute Listing — cách offer GPU hiện diện trên market
+  catalog; khác "listing" của Listing Management (placement/curation) — homonym
+  có chủ ý.
+relations:
+  - type: distinct-from
+    target: listing-management:term:listing
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-11

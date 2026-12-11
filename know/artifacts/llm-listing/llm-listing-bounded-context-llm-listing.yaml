@@ -16,6 +16,24 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-10
+  - type: upstream-of
+    target: market-catalog:bounded-context:market-catalog
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: message-composition:bounded-context:message-composition
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: usage-rating-llm:bounded-context:usage-rating-llm
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored

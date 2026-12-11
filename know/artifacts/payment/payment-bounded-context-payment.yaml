@@ -14,6 +14,30 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-10
+  - type: upstream-of
+    target: balance-management:bounded-context:balance-management
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: financial-reconciliation:bounded-context:financial-reconciliation
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: ledger:bounded-context:ledger
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
+  - type: upstream-of
+    target: message-composition:bounded-context:message-composition
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-11
 sourceMappings: []
 provenance:
   origin: authored
