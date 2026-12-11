@@ -2,6 +2,8 @@ name: ci-pr
 
 on:
   pull_request:
+    # `edited` để title đổi giữa chừng vẫn chạy lại gate title/aggregate.
+    types: [opened, synchronize, reopened, edited]
 
 permissions: {}
 

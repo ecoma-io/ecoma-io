@@ -12,7 +12,8 @@
       "Skip nested manifests whose parent project already owns the subtree.",
       "Strip the npm scope prefix from scoped project names.",
       "Fall back to the directory name when a manifest declares no name.",
-      "Validate commit scope against the enumerated project list via the nx-scopes/scope-enum rule."
+      "Validate commit scope against the enumerated project list via the nx-scopes/scope-enum rule.",
+      "Split comma-separated scope tokens and require every token to be a declared project or extra."
     ],
     "nonResponsibilities": [
       "Not responsible for reading the Nx project graph through nx APIs or its daemon.",

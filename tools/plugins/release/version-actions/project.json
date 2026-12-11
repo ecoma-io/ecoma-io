@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "release-version-actions",
+  "sourceRoot": "tools/plugins/release/version-actions/src",
+  "projectType": "library",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Nx Release VersionActions storing per-project versions in the workspace-root versions.json manifest.",
+    "purpose": "Let nx release version and bump projects that have no package.json of their own.",
+    "responsibilities": [
+      "Read the current version of a project from its entry in the root versions.json manifest.",
+      "Write the new version of a project back to its manifest entry, preserving sibling entries.",
+      "Report null for registry lookups and for dependency versions missing from the manifest.",
+      "Produce actionable errors when the manifest is missing, unparsable, or lacks a project entry."
+    ],
+    "nonResponsibilities": [
+      "Does not decide the new version, semver bumps are owned by the nx release conventional-commits engine.",
+      "Does not write package.json manifests, changelogs, git tags or commits.",
+      "Does not update dependency specifiers inside other projects' manifests."
+    ]
+  }
+}
