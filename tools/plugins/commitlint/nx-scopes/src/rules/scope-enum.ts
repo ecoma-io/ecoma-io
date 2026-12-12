@@ -22,12 +22,15 @@ export const scopeEnum: SyncRule<ScopeEnumOptions> = (
   if (scopes.length === 0) {
     return [true];
   }
-  // Mirror scope-enum của commitlint 21: scope phân cách bởi dấu phẩy (có
-  // thể kèm khoảng trắng) tách thành token, mọi token phải thuộc enum; nhờ
-  // vậy một commit chạm nhiều project scope được danh sách đầy đủ.
-  const isValid = scope.split(/, ?/).every((token) => scopes.includes(token));
-  const message = `scope must ${
-    when === 'never' ? 'not ' : ''
-  }be one of [${scopes.join(', ')}]`;
+  // Chính sách một commit một project (owner: AGENTS.md Ship): scope chỉ
+  // nhận đúng một token; scope phân cách dấu phẩy là vi phạm cấu trúc nên
+  // báo lỗi riêng, không in danh sách enum dài.
+  const isSingle = !scope.includes(',');
+  const isValid = isSingle && scopes.includes(scope);
+  const message = isSingle
+    ? `scope must ${
+        when === 'never' ? 'not ' : ''
+      }be one of [${scopes.join(', ')}]`
+    : 'scope must name exactly one project; a commit belongs to a single Nx project';
   return when === 'never' ? [!isValid, message] : [isValid, message];
 };

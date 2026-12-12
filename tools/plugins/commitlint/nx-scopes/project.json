@@ -6,14 +6,14 @@
   "tags": ["kind:tooling"],
   "metadata": {
     "description": "Commitlint plugin that replaces @commitlint/config-nx-scopes with a filesystem walk of project.json manifests.",
-    "purpose": "Restrict commit scopes to Nx project names (plus declared extras) without loading the Nx project graph engine.",
+    "purpose": "Restrict commit scopes to exactly one Nx project name (plus declared extras) without the Nx graph engine.",
     "responsibilities": [
       "Enumerate Nx projects by walking project.json manifests from the workspace root.",
       "Skip nested manifests whose parent project already owns the subtree.",
       "Strip the npm scope prefix from scoped project names.",
       "Fall back to the directory name when a manifest declares no name.",
       "Validate commit scope against the enumerated project list via the nx-scopes/scope-enum rule.",
-      "Split comma-separated scope tokens and require every token to be a declared project or extra."
+      "Require the commit scope to be exactly one declared project or extra, rejecting comma-separated scope lists."
     ],
     "nonResponsibilities": [
       "Not responsible for reading the Nx project graph through nx APIs or its daemon.",

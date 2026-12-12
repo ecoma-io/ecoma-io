@@ -72,21 +72,22 @@ describe('scopeEnum', () => {
     expect(valid).toBe(true);
   });
 
-  it('accepts every comma-separated project scope', async () => {
+  it('rejects a comma-separated multi-project scope with the single-project message', async () => {
     const commit = await parsed('console-site,home-site');
     const root = createFixture({
       'apps/webs/console-site/project.json': '{"name": "console-site"}',
       'apps/webs/home-site/project.json': '{"name": "home-site"}',
     });
 
-    const [valid] = withWorkspaceRoot(root, () =>
+    const [valid, message] = withWorkspaceRoot(root, () =>
       scopeEnum(commit, 'always', { extras: [] }),
-    );
+    ) as [boolean, string];
 
-    expect(valid).toBe(true);
+    expect(valid).toBe(false);
+    expect(message).toContain('exactly one project');
   });
 
-  it('accepts a comma-separated scope with an optional space after the comma', async () => {
+  it('rejects a comma-separated scope with an optional space after the comma', async () => {
     const commit = await parsed('console-site, home-site');
     const root = createFixture({
       'apps/webs/console-site/project.json': '{"name": "console-site"}',
@@ -97,20 +98,21 @@ describe('scopeEnum', () => {
       scopeEnum(commit, 'always', { extras: [] }),
     );
 
-    expect(valid).toBe(true);
+    expect(valid).toBe(false);
   });
 
-  it('fails when one comma-separated token is not a declared scope', async () => {
+  it('rejects a comma-separated scope mixing declared and unknown tokens', async () => {
     const commit = await parsed('console-site,bogus');
     const root = createFixture({
       'apps/webs/console-site/project.json': '{"name": "console-site"}',
     });
 
-    const [valid] = withWorkspaceRoot(root, () =>
+    const [valid, message] = withWorkspaceRoot(root, () =>
       scopeEnum(commit, 'always', { extras: [] }),
-    );
+    ) as [boolean, string];
 
     expect(valid).toBe(false);
+    expect(message).toContain('exactly one project');
   });
 
   it('inverts the result for the never condition', async () => {
