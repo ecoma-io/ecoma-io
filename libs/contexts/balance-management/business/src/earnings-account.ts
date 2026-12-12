@@ -3,6 +3,7 @@ import {
   domainError,
   err,
   ok,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import { BalanceManagementEvents } from './events.ts';
@@ -101,6 +102,12 @@ export const twentyOneDaysMs = 21 * 24 * 60 * 60 * 1000;
 export const twentyEightDaysMs = 28 * 24 * 60 * 60 * 1000;
 
 export class EarningsAccount extends AggregateRoot<EarningsAccountId> {
+  static semanticId = semanticId(
+    'balance-management',
+    'aggregate',
+    'earnings-account',
+  );
+
   readonly providerOrgId: string;
   #lots: SettlementLotState[];
   #holds: LotHoldState[];

@@ -1,4 +1,9 @@
-import { err, ok, type Result } from '@workspace/business-primitives';
+import {
+  err,
+  ok,
+  semanticId,
+  type Result,
+} from '@workspace/business-primitives';
 import type {
   Clock,
   CommandHandler,
@@ -23,6 +28,27 @@ import type {
   ReleaseLotHoldCommand,
 } from './commands.ts';
 import { transact } from './transaction.ts';
+
+export const uc04RecordSettlementLotSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc04-record-settlement-lot',
+);
+export const uc05HoldLotForClaimSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc05-hold-lot-for-claim',
+);
+export const uc06ReleaseLotHoldSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc06-release-lot-hold',
+);
+export const uc08PayOutDueEarningsSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc08-pay-out-due-earnings',
+);
 
 export interface EarningBalanceResult {
   readonly earningBalance: number;

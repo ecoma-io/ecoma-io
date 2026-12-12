@@ -1,10 +1,17 @@
 import {
   DomainIntegrityError,
+  semanticId,
   type Result,
   ok,
 } from '@workspace/business-primitives';
 import type { EarningsAccount } from './earnings-account.ts';
 import type { UsageAccount } from './usage-account.ts';
+
+export const conservationTransferSemanticId = semanticId(
+  'balance-management',
+  'domain-service',
+  'conservation-transfer',
+);
 
 export interface ConvertToUsageInput {
   readonly earningsAccount: EarningsAccount;

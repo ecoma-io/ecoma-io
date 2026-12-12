@@ -1,5 +1,22 @@
+import { semanticId } from '@workspace/business-primitives';
 import type { Query } from '@workspace/executor-primitives';
 import type { TransactionEntry, TransactionFilter } from './ports.ts';
+
+export const balancesByOrgSemanticId = semanticId(
+  'balance-management',
+  'query',
+  'balances-by-org',
+);
+export const transactionsByOrgSemanticId = semanticId(
+  'balance-management',
+  'query',
+  'transactions-by-org',
+);
+export const lotsByOrgSemanticId = semanticId(
+  'balance-management',
+  'query',
+  'lots-by-org',
+);
 
 export interface BalancesByOrgQuery extends Query {
   readonly name: 'balances-by-org';
