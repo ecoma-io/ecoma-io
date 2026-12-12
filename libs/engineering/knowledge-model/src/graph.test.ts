@@ -167,6 +167,29 @@ describe('analyzeImpact', () => {
     );
   });
 
+  it('does not demand reverification of a superseded verification', () => {
+    const graph = buildGraph([
+      artifact('identity:aggregate:otp-challenge', 'aggregate', {
+        paths: ['contexts/identity/business/src/otp-challenge.ts'],
+      }),
+      artifact('identity:verification:otp-challenge-spec', 'verification', {
+        status: 'superseded',
+        supersededBy: 'identity:verification:otp-challenge-spec-v2',
+        relations: [
+          { type: 'verifies', target: 'identity:aggregate:otp-challenge' },
+        ],
+      }),
+    ]);
+    const report = analyzeImpact(graph, [
+      'contexts/identity/business/src/otp-challenge.ts',
+    ]);
+
+    expect(report.mustReverify).toEqual([]);
+    expect(report.outcomes['identity:verification:otp-challenge-spec']).toBe(
+      'affected',
+    );
+  });
+
   it('fails closed on unknown paths instead of reporting no impact', () => {
     const report = analyzeImpact(scenario(), ['contexts/identity/unknown.ts']);
 
