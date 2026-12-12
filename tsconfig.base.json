@@ -48,6 +48,33 @@
       "@workspace/balance-management-infrastructure": [
         "./libs/contexts/balance-management/infrastructure/index.ts"
       ],
+      "@workspace/consent-evidence-business": [
+        "./libs/contexts/consent-evidence/business/index.ts"
+      ],
+      "@workspace/consent-evidence-executor": [
+        "./libs/contexts/consent-evidence/executor/index.ts"
+      ],
+      "@workspace/consent-evidence-infrastructure": [
+        "./libs/contexts/consent-evidence/infrastructure/index.ts"
+      ],
+      "@workspace/audit-trail-business": [
+        "./libs/contexts/audit-trail/business/index.ts"
+      ],
+      "@workspace/audit-trail-executor": [
+        "./libs/contexts/audit-trail/executor/index.ts"
+      ],
+      "@workspace/audit-trail-infrastructure": [
+        "./libs/contexts/audit-trail/infrastructure/index.ts"
+      ],
+      "@workspace/device-business": [
+        "./libs/contexts/device/business/index.ts"
+      ],
+      "@workspace/device-executor": [
+        "./libs/contexts/device/executor/index.ts"
+      ],
+      "@workspace/device-infrastructure": [
+        "./libs/contexts/device/infrastructure/index.ts"
+      ],
       "@workspace/test-utils": ["./libs/engineering/test-utils/src/index.ts"],
       "@workspace/nx-plugin-shared": [
         "./libs/engineering/nx-plugin-shared/src/index.ts"

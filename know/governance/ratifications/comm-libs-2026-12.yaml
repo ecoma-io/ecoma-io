@@ -1,0 +1,39 @@
+name: comm-libs-2026-12
+kind: ratification-manifest
+engagement: comm-libs-2026-12
+checkpoint: comm-libs-2026-12:gap-completion
+approvedBy: John Martin
+approvedAt: 2026-12-12T16:07:51.845Z
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+artifactIds:
+  - communication-delivery:aggregate:channel-endpoint
+  - communication-delivery:invariant:de1-stale-endpoint-not-dispatched
+  - communication-delivery:invariant:de2-endpoint-unique-per-scope
+  - communication-delivery:command:register-endpoint
+  - communication-delivery:command:revoke-endpoint
+  - communication-delivery:domain-event:endpoint-registered
+  - communication-delivery:domain-event:endpoint-revoked
+  - communication-delivery:domain-event:endpoint-expired
+  - communication-delivery:port:address-resolution
+  - communication-delivery:port:channel-adapter
+  - communication-delivery:architecture-decision:endpoint-ownership-delivery
+  - communication-delivery:context-relationship:device
+  - communication-delivery:hot-spot:device-revocation-endpoint-cascade
+  - message-composition:architecture-decision:notify-then-fetch-inbox-sync
+  - message-composition:term:inbox-cursor
+  - message-composition:term:seen-state
+  - message-composition:aggregate:inbox-v2
+  - message-composition:domain-event:notification-seen
+  - message-composition:hot-spot:presenting-session-arbitration
+  - message-composition:assumption:static-routing-sufficient-v1
+  - message-composition:hot-spot:escalation-ladder-unseen
+  - message-composition:entity:notification-type-otp-challenge
+  - message-composition:entity:notification-type-payment-receipt
+  - message-composition:entity:notification-type-usage-depleted
+  - message-composition:entity:notification-type-payout-confirmed
+  - message-composition:entity:notification-type-security-alert
+  - consent-policy:assumption:v1-catalog-st-class-only
+  - ecoma:assumption:libs-first-service-ownership-deferred
+note: 'Communication domain gap completion for libs-first scope: push endpoint
+  ownership, inbox sync, escalation deferral, channel adapter ports, initial
+  notification-type catalog'

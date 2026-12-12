@@ -2,7 +2,8 @@ id: communication-delivery:aggregate:delivery
 kind: aggregate
 title: Delivery
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:aggregate:delivery-v2
 summary: Một delivery = notification request × channel; attempts là child
   entities ghi lịch sử retry; state machine kết thúc ở delivered hoặc
   dead-lettered.
@@ -49,11 +50,17 @@ relations:
       origin: generated
       author: agent
       recordedAt: 2026-12-11
+  - type: enforces
+    target: communication-delivery:invariant:d2-preference-filter-v2
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-12
 sourceMappings: []
 provenance:
-  origin: authored
-  author: agent
-  createdAt: 2026-12-11
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-12
   approval:
     approvedBy: John Martin
-    approvedAt: 2026-12-11
+    approvedAt: 2026-12-12

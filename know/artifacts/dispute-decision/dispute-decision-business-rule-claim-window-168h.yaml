@@ -1,0 +1,19 @@
+id: dispute-decision:business-rule:claim-window-168h
+kind: business-rule
+title: claim-window-168h
+context: dispute-decision
+summary: Dispute chỉ mở được trong 168h (7 ngày) kể từ lúc sử dụng; mở dispute
+  phải kèm bằng chứng cụ thể (request-id nào, lỗi gì). Provider có 7 ngày xử lý
+  (chấp nhận hoàn tiền hoặc phản đối với lý do cụ thể). Củng cố cửa sổ 7 ngày mà
+  assumption claim-window-7-days đã đánh dấu uncertain. Story ngày 2026-12-12 —
+  John Martin.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

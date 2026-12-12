@@ -1,0 +1,23 @@
+id: communication-delivery:command:record-complaint
+kind: command
+title: record-complaint
+context: communication-delivery
+status: approved
+summary: ESP webhook feedback loop ghi nhận spam complaint trên (recipient,
+  channel) — phát complaint-received; suppression entry chỉ thêm cho class O/M
+  theo AD suppression-model (class S/T chỉ mark suspect qua bounce-suppression).
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:suppression-list
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

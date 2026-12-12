@@ -1,4 +1,61 @@
+import { semanticId } from '@workspace/business-primitives';
 import type { Command } from '@workspace/executor-primitives';
+
+export const creditTopUpSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'credit-top-up',
+);
+export const creditRewardSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'credit-reward',
+);
+export const creditRefundSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'credit-refund',
+);
+export const debitConsumptionSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'debit-consumption',
+);
+export const chargeOffDebtSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'charge-off-debt',
+);
+export const recordSettlementLotSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'record-settlement-lot',
+);
+export const holdLotForClaimSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'hold-lot-for-claim',
+);
+export const releaseLotHoldSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'release-lot-hold',
+);
+export const convertEarningSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'convert-earning',
+);
+export const settleClaimAdjustmentSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'settle-claim-adjustment',
+);
+export const payOutDueEarningsSemanticId = semanticId(
+  'balance-management',
+  'command',
+  'pay-out-due-earnings',
+);
 
 export interface CreditTopUpCommand extends Command {
   readonly name: 'credit-top-up';

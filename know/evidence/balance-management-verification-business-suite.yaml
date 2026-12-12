@@ -1,21 +1,21 @@
 artifactId: balance-management:verification:business-suite
 project: balance-management-business
-commit: 54a3f3d10368fc1053d3ce9d93847d18d6f2ea36a9737817ed4bf405755e7dca
-recordedAt: 2026-12-10T22:40:53.777Z
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+recordedAt: 2026-12-12T17:25:07.109Z
 command: pnpm exec vitest run --config
   libs/contexts/balance-management/business/vitest.config.mts --reporter=json
-  --outputFile=/tmp/knowledge-evidence-qCL15x/vitest.json
+  --outputFile=/tmp/knowledge-evidence-VpGK79/vitest.json
 exitCode: 0
-artifactSha256: 8b5bff083533c217dad1dbd35ea148f695b1c1c243a94b0b25b6110fa675cbfb
-outputSha256: 256153e9cfa566e30089af21d96f39364e2b574d63f70a954ff1f8fa9c7e48fa
+artifactSha256: e45051729a885ba6a6cb331768956ba7dacd999c78544291bf70a1be31b85caf
+outputSha256: 7486b1f123d3258087d85d6e4b1f85c10e4de1bc16ae4e770a206647707b2fca
 sources:
   - path: libs/contexts/balance-management/business/src/conservation-transfer.ts
-    sha256: 8bf300f41e2c574f07ee6a9a41dcf41bff09de104999a00155a39708c0b6da18
+    sha256: 266bb5feeba2ff604052ac89305c419bdfd642ab281c615bc95f0690dd0dab95
   - path: libs/contexts/balance-management/business/src/earnings-account.ts
-    sha256: 35bd33e69bf86c44ce51c26bfa2bd89e8ca19815e30616f3f1213175a5da5028
+    sha256: 0b926cc6715078e7046ffed1dcc8247846c60759906f82a4bec33b86885614e7
   - path: libs/contexts/balance-management/business/src/usage-account.ts
-    sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
-evidenceSha256: 5ba4a377bbdbb91a8cb12700094cdcbebe61bc088a37c03a7ea591983f75f935
+    sha256: d7bf072dfc085ee8b70374e76ba55bca8300d31791cab2744a95c69645475391
+evidenceSha256: 0b71ed626317e7bbc7c0144a0783515127687c7c5d8f2e70a0a924a99008e873
 tests:
   - name: convertToUsage moves the amount from the lot into the usage balance in one
       step
@@ -101,10 +101,10 @@ tests:
     status: passed
   - name: rejects a release when no open hold exists
     status: passed
-  - name: EarningsAccount.convertLot refuses conversion before the lot is fifteen
+  - name: EarningsAccount.convertLot refuses conversion before the lot is twenty-one
       days mature
     status: passed
-  - name: refuses conversion before the lot is fifteen days mature
+  - name: refuses conversion before the lot is twenty-one days mature
     status: passed
   - name: EarningsAccount.convertLot converts a mature lot remainder and records the
       conversion

@@ -2,7 +2,8 @@ id: message-composition:scenario:c07-inbox-mark-read-unread-count
 kind: scenario
 title: c07-inbox-mark-read-unread-count
 context: message-composition
-status: approved
+status: superseded
+supersededBy: message-composition:scenario:c07-inbox-mark-read-unread-count-v2
 summary: Minh đọc một thông báo in-app → unread count giảm; mark-all → về 0.
 relations:
   - type: exercises

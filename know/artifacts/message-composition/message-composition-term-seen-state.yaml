@@ -1,0 +1,18 @@
+id: message-composition:term:seen-state
+kind: term
+title: seen-state
+context: message-composition
+summary: Hai trạng thái phân biệt trên inbox — seen là notification đã được
+  present/acknowledge trên bất kỳ client nào (chặn email/push dư), read là user
+  đọc explicit trong inbox UI.
+relations: []
+sourceMappings: []
+status: superseded
+supersededBy: message-composition:term:seen-state-v2
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

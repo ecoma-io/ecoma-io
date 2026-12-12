@@ -1,0 +1,25 @@
+id: evidence-management:business-rule:retention-classes-v2
+kind: business-rule
+title: Năm lớp retention theo loại dữ liệu
+context: evidence-management
+status: approved
+summary: "Tài chính 10 năm từ kết thúc kỳ kế toán năm (NĐ 174/2016 Đ13, NĐ
+  254/2026 Đ5); quản lý điều hành và hồ sơ KYC/giao dịch 5 năm từ kết thúc
+  quan hệ/giao dịch — floor PCAMLD 14/2022 Đ38.2.a chỉ ràng buộc khi Ecoma là
+  đối tượng báo cáo, trước đó PDP 91/2025 Đ14.1 buộc xóa khi hết mục đích;
+  truy vết điều tra an ninh 2 năm từ thời điểm sự kiện (NĐ 53/2022 Đ27.1–27.3
+  yêu cầu 12–24 tháng, NĐ 147/2024 Đ27.2.b log MXH 2 năm); inference và
+  prompt/output 12 tháng từ thời điểm request với hot tier 30 ngày (Luật AI
+  134/2025 Đ14.1.c mức cần thiết); khác — read-action records — 3 tháng.
+  Không xóa trước hạn, không giữ quá hạn; legal hold đè lên expire."
+relations:
+  - type: replaces
+    target: evidence-management:business-rule:retention-classes
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

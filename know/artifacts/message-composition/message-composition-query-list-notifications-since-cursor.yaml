@@ -1,0 +1,17 @@
+id: message-composition:query:list-notifications-since-cursor
+kind: query
+title: list-notifications-since-cursor
+context: message-composition
+status: approved
+summary: Delta inbox cho client resume theo inbox-cursor — trả các notification
+  đã compose của subject có số thứ tự > cursor, join read-state và seen-state
+  (notify-then-fetch — server trả phần thiếu).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

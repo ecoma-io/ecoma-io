@@ -2,7 +2,8 @@ id: balance-management:verification:business-suite
 kind: verification
 title: Balance Management business suite
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:verification:business-suite-v2
 summary: "Suite unit của business layer: 2 aggregate + conservation transfer, 50
   test (vitest)."
 relations:

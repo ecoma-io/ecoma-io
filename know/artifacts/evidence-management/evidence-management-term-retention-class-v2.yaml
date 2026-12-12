@@ -1,0 +1,20 @@
+id: evidence-management:term:retention-class-v2
+kind: term
+title: retention-class
+context: evidence-management
+status: approved
+summary: "Năm lớp thời gian giữ evidence: financial 10 năm, operational 5 năm,
+  security 2 năm, inference 12 tháng, other 3 tháng — class của audit-record
+  kế thừa source-event-type; mốc tính hạn riêng cho từng class (kỳ kế toán
+  năm, kết thúc quan hệ/giao dịch, thời điểm sự kiện)."
+relations:
+  - type: replaces
+    target: evidence-management:term:retention-class
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

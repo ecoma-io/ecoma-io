@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "consent-evidence-executor",
+  "sourceRoot": "libs/contexts/consent-evidence/executor/src",
+  "projectType": "library",
+  "tags": ["context:consent-evidence", "kind:domain", "layer:executor"],
+  "implicitDependencies": [
+    "business-primitives",
+    "consent-evidence-business",
+    "executor-primitives"
+  ],
+  "metadata": {
+    "description": "Consent Evidence executor: commands, queries, handlers and boundary gates.",
+    "purpose": "Translate the consent-evidence CQRS surface into transactions over the business layer.",
+    "responsibilities": [
+      "Commands and queries of the approved tactical surface.",
+      "Handlers owning transactions and post-commit event drain.",
+      "Boundary gates: subject access for evidence listing.",
+      "Use-case ports: subject access, legal holds and subject keys."
+    ],
+    "nonResponsibilities": [
+      "No artifact state or invariant logic.",
+      "No persistence or key-store adapters.",
+      "No service composition.",
+      "No knowledge engine access."
+    ]
+  }
+}

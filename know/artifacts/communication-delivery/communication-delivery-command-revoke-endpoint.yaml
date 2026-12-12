@@ -1,0 +1,22 @@
+id: communication-delivery:command:revoke-endpoint
+kind: command
+title: revoke-endpoint
+context: communication-delivery
+summary: Gỡ endpoint khi app đăng xuất cứng, uninstall hoặc user thu hồi quyền
+  notification trên thiết bị.
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:channel-endpoint
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

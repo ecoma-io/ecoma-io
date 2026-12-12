@@ -2,7 +2,8 @@ id: evidence-management:architecture-decision:evidence-store-worm-separate
 kind: architecture-decision
 title: Evidence store WORM bucket riêng, credential tách biệt
 context: evidence-management
-status: approved
+status: superseded
+supersededBy: evidence-management:architecture-decision:evidence-store-worm-separate-v2
 summary: Evidence artifacts lưu object storage object-lock (WORM) ở bucket riêng
   với credential tách cả DB audit-trail lẫn anchor store — evidence là bản sao
   độc lập.

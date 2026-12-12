@@ -1,0 +1,15 @@
+id: communication-delivery:domain-event:endpoint-registered
+kind: domain-event
+title: endpoint-registered
+context: communication-delivery
+summary: Một channel-endpoint mới đã được đăng ký cho (subject, app, device).
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

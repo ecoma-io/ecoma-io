@@ -2,7 +2,8 @@ id: audit-trail:architecture-decision:retention-erasure
 kind: architecture-decision
 title: "Retention và erasure trên chain bất biến: sealed-expiry + crypto-shredding"
 context: audit-trail
-status: approved
+status: superseded
+supersededBy: audit-trail:architecture-decision:retention-erasure-v2
 summary: "Hết retention expire/archive TOÀN bộ sealed segment, không xóa giữa
   chuỗi; GDPR erasure bằng crypto-shredding: subject-id là token, key
   per-subject, erasure = drop key + tombstone."

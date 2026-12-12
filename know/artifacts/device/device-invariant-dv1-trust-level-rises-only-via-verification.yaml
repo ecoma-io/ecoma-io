@@ -6,7 +6,13 @@ status: approved
 summary: Trust-level chỉ nâng qua verification thành công của authenticator —
   không có đường nâng thủ công.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: verify
+    path: libs/contexts/device/business/src/device.ts
+    symbol: Device.verify
+  - role: provision
+    path: libs/contexts/device/business/src/device.ts
+    symbol: Device.provision
 invariant:
   statement: Trust-level của device chỉ chuyển lên tới verified qua một
     verification event thành công của authenticator cư trú trên device đó

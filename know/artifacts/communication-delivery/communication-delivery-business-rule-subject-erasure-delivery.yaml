@@ -1,0 +1,43 @@
+id: communication-delivery:business-rule:subject-erasure-delivery
+kind: business-rule
+title: Subject erasure purge delivery
+context: communication-delivery
+status: superseded
+supersededBy: communication-delivery:business-rule:subject-erasure-delivery-v2
+summary: subject-erased từ audit-trail → purge delivery records (attempts +
+  địa chỉ recipient), suppression entries (địa chỉ recipient) và channel
+  endpoints (revoke + xoá provider token) của subject; sau erasure
+  communication-delivery không giữ dữ liệu định danh.
+relations:
+  - type: reacts-to
+    target: audit-trail:domain-event:subject-erased
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: issues
+    target: communication-delivery:command:purge-subject-deliveries
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: issues
+    target: communication-delivery:command:purge-subject-suppressions
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: issues
+    target: communication-delivery:command:purge-subject-endpoints
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

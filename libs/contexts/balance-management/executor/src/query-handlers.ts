@@ -1,9 +1,11 @@
 import { ok } from '@workspace/business-primitives';
 import type { Clock, QueryHandler } from '@workspace/executor-primitives';
-import type {
-  EarningsAccountRepository,
-  SettlementLotState,
-  UsageAccountRepository,
+import {
+  twentyEightDaysMs,
+  twentyOneDaysMs,
+  type EarningsAccountRepository,
+  type SettlementLotState,
+  type UsageAccountRepository,
 } from '@workspace/balance-management-business';
 import type { TransactionLogPort } from './ports.ts';
 import type {
@@ -22,9 +24,6 @@ export interface QueryHandlerDeps {
   readonly transactionLog: TransactionLogPort;
   readonly clock: Clock;
 }
-
-const fifteenDaysMs = 15 * 24 * 60 * 60 * 1000;
-const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
 
 export function createBalancesByOrgHandler(
   deps: QueryHandlerDeps,
@@ -87,11 +86,12 @@ function toLotView(lot: SettlementLotState, nowMs: number): LotView {
     heldAmount: lot.heldAmount,
     paidOut: lot.paidOut,
     convertibleNow:
-      !lot.paidOut && nowMs >= Date.parse(lot.settlementDate) + fifteenDaysMs
+      !lot.paidOut && nowMs >= Date.parse(lot.settlementDate) + twentyOneDaysMs
         ? remainder - lot.heldAmount
         : 0,
     payableNow:
-      !lot.paidOut && nowMs >= Date.parse(lot.settlementDate) + thirtyDaysMs
+      !lot.paidOut &&
+      nowMs >= Date.parse(lot.settlementDate) + twentyEightDaysMs
         ? remainder
         : 0,
   };

@@ -176,6 +176,14 @@ jobs:
           KNOW_IMPACT_BASE: ${{ steps.nx-shas.outputs.base }}
         run: pnpm exec tsx tools/cli/knowledge/index.ts impact --diff "$KNOW_IMPACT_BASE" --review-scoped
 
+      - name: Check knowledge supersession discipline
+        id: knowledge-supersession
+        if: ${{ inputs.affected }}
+        background: true
+        env:
+          KNOW_IMPACT_BASE: ${{ steps.nx-shas.outputs.base }}
+        run: pnpm exec tsx tools/cli/knowledge/index.ts supersession --diff "$KNOW_IMPACT_BASE"
+
       - name: Wait for Playwright
         id: wait-playwright
         wait: [setup-playwright]

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "device-infrastructure",
+  "sourceRoot": "libs/contexts/device/infrastructure/src",
+  "projectType": "library",
+  "tags": ["context:device", "kind:domain", "layer:infrastructure"],
+  "implicitDependencies": ["device-business", "device-executor"],
+  "metadata": {
+    "description": "Device infrastructure: in-memory port implementations.",
+    "purpose": "Implement the device ports for tests and local runs.",
+    "responsibilities": [
+      "In-memory device repository with optimistic concurrency.",
+      "In-memory org authority, device admin and authenticator registries."
+    ],
+    "nonResponsibilities": [
+      "No business decisions or validation.",
+      "No real database, MDM or clock infrastructure.",
+      "No service composition."
+    ]
+  }
+}

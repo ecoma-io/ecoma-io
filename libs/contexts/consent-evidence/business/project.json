@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "consent-evidence-business",
+  "sourceRoot": "libs/contexts/consent-evidence/business/src",
+  "projectType": "library",
+  "tags": ["context:consent-evidence", "kind:domain", "layer:business"],
+  "metadata": {
+    "description": "Consent Evidence business layer: append-only consent artifacts, retention expiry and grant reconciliation.",
+    "purpose": "Own the consent-proof model of Consent Evidence; every committed state satisfies the approved invariants.",
+    "responsibilities": [
+      "Consent Artifact aggregate: append-only proof of one consent action per source grant.",
+      "Retention selection rule for operational-expiry destruction.",
+      "Grant reconciliation rule detecting grants without artifacts.",
+      "Repository port with optimistic concurrency.",
+      "Domain events and semantic identities of the context."
+    ],
+    "nonResponsibilities": [
+      "No commands, queries or handlers.",
+      "No subject key or legal hold adapters.",
+      "No service composition or application wiring.",
+      "No cross-context reads of policy catalogs or consent state."
+    ]
+  }
+}

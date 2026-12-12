@@ -1,0 +1,32 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/tsconfig.lib.tsbuildinfo",
+    "emitDeclarationOnly": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "index.ts"],
+  "exclude": [
+    "vitest.config.mts",
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts",
+    "tests/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../business/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../foundation/business-primitives/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../foundation/executor-primitives/tsconfig.lib.json"
+    }
+  ]
+}

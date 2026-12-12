@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "audit-trail-executor",
+  "sourceRoot": "libs/contexts/audit-trail/executor/src",
+  "projectType": "library",
+  "tags": ["context:audit-trail", "kind:domain", "layer:executor"],
+  "implicitDependencies": [
+    "audit-trail-business",
+    "business-primitives",
+    "executor-primitives"
+  ],
+  "metadata": {
+    "description": "Audit Trail executor layer: commands, queries, handlers and use-case ports for the segmented audit chain.",
+    "purpose": "Orchestrate Audit Trail use cases transactionally; every committed state satisfies the approved invariants.",
+    "responsibilities": [
+      "Commands: append, seal, expire, verify, crypto-shred.",
+      "Queries: read audit trail per context, list records by subject (reads-are-logged).",
+      "Transactional handlers with hash, WORM anchor, subject key and legal hold ports.",
+      "Signal dispatch for chain-broken and completeness-drift findings."
+    ],
+    "nonResponsibilities": [
+      "No persistence or port implementations.",
+      "No hash algorithm selection.",
+      "No service composition or application wiring.",
+      "No incident escalation workflow."
+    ]
+  }
+}

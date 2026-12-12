@@ -1,0 +1,27 @@
+id: balance-management:command:release-lot-hold-v2
+kind: command
+title: release-lot-hold
+context: balance-management
+status: approved
+summary: Trả phần hold về lot khi claim rejected hoặc rút.
+relations:
+  - type: targets
+    target: balance-management:aggregate:earnings-account-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:command:release-lot-hold
+    provenance: *a1
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+    symbol: createReleaseLotHoldHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

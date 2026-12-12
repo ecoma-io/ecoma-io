@@ -2,7 +2,8 @@ id: balance-management:architecture-decision:p-d10-payout-backstop
 kind: architecture-decision
 title: Backstop hai lớp cho lot còn hold
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:architecture-decision:p-d10-payout-backstop-v2
 summary: payDueLots bỏ qua lot còn hold; adjustLotForClaim chặn lot đã payout
   fail-closed — hợp đồng gãy thành chậm một batch, không mất tiền.
 relations:

@@ -1,19 +1,33 @@
 id: pricing:hot-spot:performance-metric-contract
 kind: hot-spot
-title: Hợp đồng metrics provider → commission
+title: Hợp đồng metrics provider → eligibility chương trình giảm hoa hồng
 context: pricing
-summary: Commission hai chiều theo metrics provider mở vĩnh viễn consumer đầu
-  tiên cho Provider Performance (trước đây separate-ways, chưa có consumer).
+summary: >-
+  Chương trình giảm hoa hồng theo eligibility (cohort tốt) mở consumer đầu
+  tiên cho Provider Performance (hiện separate-ways, chưa có consumer).
+  Tăng-fee theo continuous metrics đã bị loại khỏi chính sách hoa hồng
+  (adversarial-analysis 2026-12-12) — hot-spot chỉ phục vụ reduce-side và
+  event-based remedy.
 relations: []
 sourceMappings: []
 hotSpot:
-  question: Metrics nào (tỉ lệ request lỗi, uptime, đánh giá — định nghĩa và cửa
-    sổ tính) do Provider Performance cung và contract nào giữa Provider
-    Performance ↔ Pricing/Settlement cho điều chỉnh commission hai chiều? Cần
-    re-wire context-relationship separate-ways hiện có.
+  question: >-
+    Metrics nào (định nghĩa, cửa sổ tính, minimum sample, exclusion rules)
+    Provider Performance cung cho eligibility chương trình giảm hoa hồng
+    (cohort tốt — provider mới, volume tier) và cho event-based remedy qua
+    dispute? Contract Provider Performance ↔ Pricing/Settlement phải được
+    CREATE dạng context-relationship mới — hiện chưa tồn tại artifact
+    relationship nào (separate-ways chỉ là văn bản tường thuật trong BC
+    summary, không có gì để re-wire). Exclusion bắt buộc cho mọi metric
+    admissible: lỗi user (400/413/429/403), lỗi platform (failover, retry,
+    mid-stream), maintenance windows đã khai báo; attribution phải tách lỗi
+    platform khỏi provider; dưới minimum sample thì không điều chỉnh gì.
   owner: John Martin
-  evidenceNeeded: 'Tactical design Pricing + Provider Performance: định nghĩa
-    metrics, ngưỡng tăng/giảm base rate, cơ chế cập nhật.'
+  evidenceNeeded: >-
+    Tactical design Pricing + Provider Performance: định nghĩa metrics, cửa
+    sổ, min sample (calibrate từ floor 100-request của OpenRouter), exclusion
+    rules, snapshot-at-rating semantics; create context-relationship Provider
+    Performance → Pricing.
 status: proposed
 provenance:
   origin: authored

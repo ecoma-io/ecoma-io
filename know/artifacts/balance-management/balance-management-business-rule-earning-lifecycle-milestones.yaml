@@ -1,0 +1,23 @@
+id: balance-management:business-rule:earning-lifecycle-milestones
+kind: business-rule
+title: earning-lifecycle-milestones
+context: balance-management
+summary: 'Mỗi settlement lot đi qua 5 mốc trên 6 loại balance: T+0 settlement —
+  ghi nhận vào Earning (claim intake mở, hold được áp P4); T+7 kể từ ngày dùng —
+  intake đóng, sang Settling (không claim mới, claim cũ vẫn trừ được); T+14 kể
+  từ ngày dùng — hạn chót giải quyết dispute, mọi hold gỡ (P5), sang Cleared
+  (dispute-free); T+21 settlement — sang Payable (convert sang Usage được); T+28
+  settlement — trừ thuế, sang Withdraw (rút được). Dispute clock chạy theo usage
+  date, maturity clock chạy theo settlement date; settlement ≥ ngày dùng ⇒
+  payout mở ≥ ngày dùng + 28, muộn hơn hạn dispute (dùng + 14) ít nhất 14 ngày —
+  clawback cấu trúc không thể. Chốt ngày 2026-12-12 — John Martin.'
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

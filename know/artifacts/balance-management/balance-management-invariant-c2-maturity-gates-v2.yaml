@@ -1,0 +1,39 @@
+id: balance-management:invariant:c2-maturity-gates-v2
+kind: invariant
+title: Maturity gates v2
+context: balance-management
+summary: 'Cửa maturity mới theo story 2026-12-12: payable từ settlement+21,
+  payout từ settlement+28. Thay INV-C2 (+15/+30). Clawback vẫn cấu trúc không
+  thể: payout mở ≥ ngày dùng + 28, trễ hơn hạn giải quyết khiếu nại (dùng+14) ít
+  nhất 14 ngày.'
+relations:
+  - type: replaces
+    target: balance-management:invariant:c2-maturity-gates
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings:
+  - role: convert
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount.convertLot
+  - role: payout
+    path: libs/contexts/balance-management/business/src/earnings-account.ts
+    symbol: EarningsAccount.payDueLots
+invariant:
+  statement: convertLot yêu cầu now >= settlementDate + 21 ngày; payDueLots yêu
+    cầu now >= settlementDate + 28 ngày. Hai cửa đều check lại trong
+    transaction, không tin timer bên ngoài. Earning lot sang Payable từ
+    settlement+21; sang Withdraw Balance (Payable − thuế) từ settlement+28.
+  scope:
+    'Một EarningsAccount instance: mọi lot của account đều qua isMature trước
+    khi chuyển tiền.'
+  guarantee: transactional
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

@@ -1,0 +1,27 @@
+id: communication-delivery:command:apply-provider-status-v2
+kind: command
+title: apply-provider-status-v2
+context: communication-delivery
+status: approved
+summary: Áp trạng thái cuối cùng từ provider webhook lên delivery attempt —
+  delivered, bounced (hard/soft), failed; permanent failure (hard-bounce) →
+  dead-lettered với reason hard-bounce, không retry thêm (AD
+  retry-policy-delivery).
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:delivery-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: communication-delivery:command:apply-provider-status
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

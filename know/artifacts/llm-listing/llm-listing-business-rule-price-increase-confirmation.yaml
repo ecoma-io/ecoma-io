@@ -1,0 +1,18 @@
+id: llm-listing:business-rule:price-increase-confirmation
+kind: business-rule
+title: price-increase-confirmation
+context: llm-listing
+summary: 'Consumer có thể cấu hình bỏ qua yêu cầu xác nhận khi giá listing LLM
+  thay đổi. Mặc định: bật xác nhận khi giá TĂNG, tắt xác nhận (bỏ qua) khi giá
+  GIẢM. Giá tăng = bất cứ giá thành phần nào tăng so với trước (request/
+  input/output/cached/off-peak/peak/...). Story ngày 2026-12-12 — John Martin.'
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

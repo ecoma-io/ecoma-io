@@ -1,0 +1,23 @@
+id: communication-delivery:command:purge-subject-deliveries
+kind: command
+title: purge-subject-deliveries
+context: communication-delivery
+status: superseded
+supersededBy: communication-delivery:command:purge-subject-deliveries-v2
+summary: Xoá delivery và attempts của subject kèm địa chỉ recipient — DSAR
+  erasure.
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:delivery
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

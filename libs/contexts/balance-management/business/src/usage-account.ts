@@ -3,6 +3,7 @@ import {
   domainError,
   err,
   ok,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import { BalanceManagementEvents } from './events.ts';
@@ -27,6 +28,12 @@ export interface ChargeOffOutcome {
 }
 
 export class UsageAccount extends AggregateRoot<UsageAccountId> {
+  static semanticId = semanticId(
+    'balance-management',
+    'aggregate',
+    'usage-account',
+  );
+
   readonly orgId: string;
   #balance: number;
   #absorbedTotal: number;

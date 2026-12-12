@@ -1,0 +1,25 @@
+id: message-composition:entity:notification-type-otp-challenge
+kind: entity
+title: notification-type-otp-challenge
+context: message-composition
+summary: Type OTP login — chỉ email kể cả khi user bật push (scenario c01);
+  purpose class S; template theo locale của subject.
+relations:
+  - type: contains
+    target: message-composition:aggregate:type-registry
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: reacts-to
+    target: authentication:domain-event:challenge-issued
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

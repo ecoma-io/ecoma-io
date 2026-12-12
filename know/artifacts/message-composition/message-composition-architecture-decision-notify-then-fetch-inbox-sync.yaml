@@ -1,0 +1,42 @@
+id: message-composition:architecture-decision:notify-then-fetch-inbox-sync
+kind: architecture-decision
+title: notify-then-fetch-inbox-sync
+context: message-composition
+summary: Đồng bộ in-app theo hint — socket chỉ báo thay đổi kèm cursor, payload
+  luôn fetch qua query; transport pluggable, nền background dùng push channel.
+relations:
+  - type: exercises
+    target: message-composition:term:inbox-cursor
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+decision:
+  decision: Socket chỉ đẩy hint {inbox.updated, cursor}; payload luôn được fetch
+    qua query REST từ inbox — source of truth duy nhất; transport foreground
+    pluggable (SSE mặc định, WS khi cần bidirectional khác), device nền nhận qua
+    push channel; client chỉ present toast khi focused, client hidden chỉ sync
+    badge.
+  decidedBy: John Martin
+  decidedAt: 2026-12-12
+  alternatives:
+    - option: Đẩy nguyên payload notification qua socket
+      whyNot: Nhân bản state ngoài inbox, phải tự viết resume/dedup/ordering ở tầng
+        transport và lộ payload trong kênh socket; inbox là source of truth thì
+        transport chỉ nên là hint.
+    - option: Chỉ polling REST theo chu kỳ
+      whyNot: Latency toast xấu và tốn request khi fleet lớn; polling chỉ xứng làm bậc
+        degradation khi transport chết.
+  acceptedRisks:
+    - risk: Mỗi notification thêm một lượt RTT fetch
+      mitigation: ~100ms không cảm nhận được với in-app inbox; đổi lại resume và dedup
+        gần như mất hẳn ở tầng transport.
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

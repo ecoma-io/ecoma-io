@@ -43,8 +43,8 @@ import {
 
 const settlementDate = '2026-12-04T00:00:00.000Z';
 const claimWindowOpen = new Date('2026-12-08T00:00:00.000Z');
-const convertibleAt = new Date('2026-12-19T00:00:00.000Z');
-const payoutDueAt = new Date('2027-01-03T00:00:00.000Z');
+const convertibleAt = new Date('2026-12-25T00:00:00.000Z');
+const payoutDueAt = new Date('2027-01-01T00:00:00.000Z');
 
 interface World {
   readonly creditTopUp: (
@@ -367,7 +367,7 @@ describe('earnings journeys', () => {
     expect(matured[0]).toMatchObject({ convertibleNow: 900, payableNow: 0 });
   });
 
-  it('pays out due lots only after T+30 with verified KYC', async () => {
+  it('pays out due lots only after T+28 with verified KYC', async () => {
     const world = createWorld(defaultOrgs, payoutKyc);
     await providerWithLot(world, 1000);
 
@@ -448,7 +448,7 @@ describe('conversion journeys', () => {
     });
   });
 
-  it('rejects conversion before the lot is fifteen days mature', async () => {
+  it('rejects conversion before the lot is twenty-one days mature', async () => {
     const world = createWorld(defaultOrgs);
     await providerWithLot(world, 1000);
     world.setNow(claimWindowOpen);

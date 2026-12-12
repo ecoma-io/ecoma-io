@@ -1,0 +1,23 @@
+id: message-composition:hot-spot:escalation-ladder-unseen
+kind: hot-spot
+title: escalation-ladder-unseen
+context: message-composition
+summary: Câu hỏi mở cho phase 2 — có cần escalation ladder cho notification chưa
+  được seen không, shape thế nào.
+relations: []
+hotSpot:
+  question: Có cần escalation ladder cho action-required không — chưa seen sau T1
+    thì push, chưa seen sau T2 thì email; T1/T2 bao nhiêu và loại notification
+    nào đủ điều kiện?
+  owner: John Martin
+  evidenceNeeded: Open-rate per channel và time-to-interact từ dữ liệu release
+    đầu; chưa có dữ liệu thì quyết định sẽ là đoán.
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

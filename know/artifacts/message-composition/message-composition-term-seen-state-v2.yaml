@@ -1,0 +1,31 @@
+id: message-composition:term:seen-state-v2
+kind: term
+title: seen-state-v2
+context: message-composition
+status: approved
+summary: Hai trạng thái phân biệt trên inbox — seen là notification đã được
+  present/acknowledge trên bất kỳ client nào, dùng để sync đa client và resume
+  qua cursor; read là user đọc explicit trong inbox UI. Chặn email/push dư theo
+  seen là escalation phase 2 (hot-spot escalation-ladder-unseen) — không hoạt
+  động ở v1 (assumption static-routing-sufficient-v1).
+relations:
+  - type: documents
+    target: message-composition:hot-spot:escalation-ladder-unseen
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: message-composition:term:seen-state
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

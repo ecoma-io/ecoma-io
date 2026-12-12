@@ -62,7 +62,7 @@ describe('createTransactionLog', () => {
       lotId: 'lot-1',
       amount: 300,
       targetOrgId: 'provider-1',
-      now: new Date('2026-12-19T00:00:00.000Z'),
+      now: new Date('2026-12-25T00:00:00.000Z'),
     });
     earnings.releaseLotHold('claim-1', occurredAt);
     earnings.payDueLots({

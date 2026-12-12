@@ -1,0 +1,22 @@
+id: communication-delivery:command:purge-subject-suppressions
+kind: command
+title: purge-subject-suppressions
+context: communication-delivery
+status: approved
+summary: Xoá suppression entries của subject (địa chỉ recipient là PII) — DSAR
+  erasure.
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:suppression-list
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

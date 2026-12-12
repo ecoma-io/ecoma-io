@@ -2,7 +2,8 @@ id: balance-management:scenario:s10-conversion-identity-gate
 kind: scenario
 title: s10-conversion-identity-gate
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:scenario:s10-conversion-identity-gate-v2
 summary: Convert khác ultimate identity bị chặn boundary.identity-mismatch.
 relations:
   - type: exercises

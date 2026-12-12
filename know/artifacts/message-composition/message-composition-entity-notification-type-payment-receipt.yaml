@@ -1,0 +1,25 @@
+id: message-composition:entity:notification-type-payment-receipt
+kind: entity
+title: notification-type-payment-receipt
+context: message-composition
+summary: Biên nhận thanh toán — email + in-app; purpose class T; nội dung gắn
+  e-invoice của khoản thu.
+relations:
+  - type: contains
+    target: message-composition:aggregate:type-registry
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: reacts-to
+    target: payment:domain-event:payment-succeeded
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

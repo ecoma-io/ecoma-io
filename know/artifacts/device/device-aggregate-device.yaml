@@ -36,7 +36,10 @@ relations:
       origin: generated
       author: agent
       recordedAt: 2026-12-11
-sourceMappings: []
+sourceMappings:
+  - role: aggregate
+    path: libs/contexts/device/business/src/device.ts
+    symbol: Device
 provenance:
   origin: authored
   author: agent

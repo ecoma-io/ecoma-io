@@ -12,11 +12,17 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
+  - type: exercises
+    target: communication-delivery:architecture-decision:retry-policy-delivery
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-12
 sourceMappings: []
 provenance:
-  origin: authored
-  author: agent
-  createdAt: 2026-12-11
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-12
   approval:
     approvedBy: John Martin
-    approvedAt: 2026-12-11
+    approvedAt: 2026-12-13

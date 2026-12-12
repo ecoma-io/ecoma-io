@@ -1,0 +1,16 @@
+id: dispute-decision:business-rule:claim-openable-in-debt
+kind: business-rule
+title: claim-openable-in-debt
+context: dispute-decision
+summary: Consumer đang có usage debt âm vẫn mở được dispute. Chốt ngày
+  2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

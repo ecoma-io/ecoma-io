@@ -1,0 +1,30 @@
+id: balance-management:scenario:s05-lot-maturity-view-v2
+kind: scenario
+title: s05-lot-maturity-view
+context: balance-management
+status: approved
+summary: "Lot view trước và sau maturity: convertibleNow 0 -> full, payableNow 0."
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc04-record-settlement-lot-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: exercises
+    target: balance-management:query:lots-by-org
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: replaces
+    target: balance-management:scenario:s05-lot-maturity-view
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

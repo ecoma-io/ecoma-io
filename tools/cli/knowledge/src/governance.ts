@@ -8,6 +8,8 @@ import {
 import { currentCommit } from './evidence.ts';
 import {
   knowledgePaths,
+  loadCanonical,
+  loadProposals,
   locateArtifact,
   writeYaml,
   yamlFiles,
@@ -24,7 +26,10 @@ export function ratificationFile(root: string, name: string): string {
   return join(knowledgePaths(root).governance, 'ratifications', `${name}.yaml`);
 }
 
-export function loadManifests(root: string): ManifestLoad {
+export function loadManifests(
+  root: string,
+  knownArtifactIds?: ReadonlySet<string>,
+): ManifestLoad {
   const directory = join(knowledgePaths(root).governance, 'ratifications');
   const manifests: RatificationManifest[] = [];
   const files = new Map<string, string>();
@@ -83,6 +88,13 @@ export function loadManifests(root: string): ManifestLoad {
         });
         continue;
       }
+      if (knownArtifactIds !== undefined && !knownArtifactIds.has(id)) {
+        findings.push({
+          file: relative(root, files.get(manifest.name) ?? ''),
+          path: 'artifactIds',
+          message: `Artifact id "${id}" ratified by "${manifest.name}" exists neither in know/artifacts nor know/proposals.`,
+        });
+      }
       ratified.set(id, manifest.name);
     }
   }
@@ -97,12 +109,19 @@ export function ratifiedArtifactIds(root: string): ReadonlySet<string> {
   return new Set(manifests.flatMap((manifest) => manifest.artifactIds));
 }
 
+function knownArtifactIdSet(root: string): ReadonlySet<string> {
+  return new Set([
+    ...loadCanonical(root).files.keys(),
+    ...loadProposals(root).files.keys(),
+  ]);
+}
+
 export function verifyManifests(root: string): {
   ok: boolean;
   manifests: number;
   findings: readonly { file: string; path: string; message: string }[];
 } {
-  const { manifests, findings } = loadManifests(root);
+  const { manifests, findings } = loadManifests(root, knownArtifactIdSet(root));
   return { ok: findings.length === 0, manifests: manifests.length, findings };
 }
 

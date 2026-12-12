@@ -1,0 +1,30 @@
+id: balance-management:business-rule:p1-settlement-lot-recording-v2
+kind: business-rule
+title: p1-settlement-lot-recording
+context: balance-management
+status: approved
+summary: "Policy P1: SettlementResult -> record-settlement-lot."
+relations:
+  - type: reacts-to
+    target: settlement:domain-event:settlement-result
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: issues
+    target: balance-management:command:record-settlement-lot-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:business-rule:p1-settlement-lot-recording
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

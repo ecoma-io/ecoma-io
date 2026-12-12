@@ -1,0 +1,41 @@
+name: apps-flows-2026-12-r1
+kind: ratification-manifest
+engagement: apps-flows-2026-12
+checkpoint: apps-flows-2026-12:promotion-r1
+approvedBy: John Martin
+approvedAt: 2026-12-11T21:32:34.318Z
+commit: f6eef9c0d80ede4fb412a85991de9cac0d809d63db21821795a7f481f010a928
+artifactIds:
+  - ecoma:term:application-surface
+  - ecoma:business-rule:cross-surface-sso
+  - organization:business-rule:surface-onboarding
+  - authentication:business-rule:post-auth-onboarding
+  - authentication:business-rule:two-fa-voluntary
+  - federation:business-rule:consumer-social-only
+  - listing-management:business-rule:draft-before-active
+  - llm-listing:business-rule:price-increase-confirmation
+  - communication-delivery:business-rule:price-change-notification-channel
+  - compute-listing:business-rule:price-change-new-rentals-only
+  - dispute-decision:business-rule:claim-window-168h
+  - dispute-decision:business-rule:ecoma-final-arbiter
+  - dispute-decision:business-rule:claim-openable-in-debt
+  - inference-access:business-rule:limit-error-contract
+  - payment:term:credit
+  - payment:business-rule:top-up-non-refundable
+  - pricing:term:minimum-request-fee
+  - market-catalog:business-rule:anonymous-read-access
+  - balance-management:business-rule:debt-perpetual-until-repaid
+  - balance-management:business-rule:debt-scoped-to-consumer-org
+  - balance-management:business-rule:earning-lifecycle-milestones
+  - balance-management:term:settling-balance
+  - balance-management:term:cleared-balance
+  - balance-management:term:withdraw-balance
+  - compliance-assessment:term:legal-entity-verification
+  - balance-management:invariant:c2-maturity-gates-v2
+  - balance-management:architecture-decision:settlement-timeline-v3
+  - balance-management:invariant:c2-maturity-gates
+  - balance-management:architecture-decision:settlement-timeline-redesign
+  - balance-management:assumption:claim-window-7-days
+note: Expert confirmed 25 items and chose to promote INV-C2-v2 and
+  settlement-timeline ADR v3 together to keep canonical coherent; remaining 25
+  proposals stay proposed as assumptions.

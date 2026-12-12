@@ -3,6 +3,7 @@ import {
   domainError,
   err,
   ok,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import { BalanceManagementEvents } from './events.ts';
@@ -97,10 +98,16 @@ export interface PayDueLotsOutcome {
   readonly entries: readonly PaidLotEntry[];
 }
 
-const fifteenDaysMs = 15 * 24 * 60 * 60 * 1000;
-const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+export const twentyOneDaysMs = 21 * 24 * 60 * 60 * 1000;
+export const twentyEightDaysMs = 28 * 24 * 60 * 60 * 1000;
 
 export class EarningsAccount extends AggregateRoot<EarningsAccountId> {
+  static semanticId = semanticId(
+    'balance-management',
+    'aggregate',
+    'earnings-account',
+  );
+
   readonly providerOrgId: string;
   #lots: SettlementLotState[];
   #holds: LotHoldState[];
@@ -173,7 +180,7 @@ export class EarningsAccount extends AggregateRoot<EarningsAccountId> {
     return this.#lots
       .filter(
         (lot) =>
-          !lot.paidOut && isMature(lot.settlementDate, thirtyDaysMs, now),
+          !lot.paidOut && isMature(lot.settlementDate, twentyEightDaysMs, now),
       )
       .reduce((sum, lot) => sum + lot.amount - lot.convertedAmount, 0);
   }
@@ -345,12 +352,12 @@ export class EarningsAccount extends AggregateRoot<EarningsAccountId> {
         ),
       );
     }
-    if (!isMature(lot.settlementDate, fifteenDaysMs, input.now)) {
+    if (!isMature(lot.settlementDate, twentyOneDaysMs, input.now)) {
       return err(
         domainError(
           'invariant',
           'earnings.lot-not-mature',
-          'Settlement lot is not fifteen days past settlement yet.',
+          'Settlement lot is not twenty-one days past settlement yet.',
           { lotId: input.lotId, settlementDate: lot.settlementDate },
         ),
       );
@@ -475,7 +482,7 @@ export class EarningsAccount extends AggregateRoot<EarningsAccountId> {
       if (
         lot.paidOut ||
         lot.heldAmount > 0 ||
-        !isMature(lot.settlementDate, thirtyDaysMs, input.now)
+        !isMature(lot.settlementDate, twentyEightDaysMs, input.now)
       ) {
         return lot;
       }

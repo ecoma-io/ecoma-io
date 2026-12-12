@@ -2,7 +2,8 @@ id: balance-management:scenario:s07-payout-kyc-gate
 kind: scenario
 title: s07-payout-kyc-gate
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:scenario:s07-payout-kyc-gate-v2
 summary: KYC unverified chặn payout, lot không đánh dấu paid.
 relations:
   - type: exercises

@@ -2,7 +2,8 @@ id: message-composition:aggregate:inbox
 kind: aggregate
 title: Inbox
 context: message-composition
-status: approved
+status: superseded
+supersededBy: message-composition:aggregate:inbox-v2
 summary: "Trạng thái đọc in-app của một subject: tập notification đã đọc; list
   inbox = notification đã compose join read-state."
 relations:

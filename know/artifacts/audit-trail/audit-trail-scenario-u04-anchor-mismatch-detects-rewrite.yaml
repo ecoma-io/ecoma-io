@@ -2,7 +2,8 @@ id: audit-trail:scenario:u04-anchor-mismatch-detects-rewrite
 kind: scenario
 title: u04-anchor-mismatch-detects-rewrite
 context: audit-trail
-status: approved
+status: superseded
+supersededBy: audit-trail:scenario:u04-anchor-mismatch-detects-rewrite-v2
 summary: Attacker có full write DB, rewrite chuỗi + anchor nội bộ →
   verify-audit-chain đối chiếu anchor WORM → audit-chain-broken đúng segment.
 relations:

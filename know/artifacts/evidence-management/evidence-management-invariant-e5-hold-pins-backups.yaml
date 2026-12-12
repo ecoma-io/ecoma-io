@@ -1,0 +1,24 @@
+id: evidence-management:invariant:e5-hold-pins-backups
+kind: invariant
+title: hold-pins-backups
+context: evidence-management
+status: approved
+summary: Legal hold có hiệu lực cả trên backup set — rotation không xóa bản
+  copy đang hold; release mới mở cửa sổ purge.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Legal hold có hiệu lực trên cả backup set, không chỉ primary —
+    backup chứa artifact đang hold không bị rotation xóa; release hold mới
+    mở cửa sổ purge cho các bản copy đó.
+  scope: Một legal hold trên evidence artifact, áp xuống mọi bản copy backup
+    chứa artifact.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-13
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

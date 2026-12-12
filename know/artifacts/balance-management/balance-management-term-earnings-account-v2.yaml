@@ -1,0 +1,25 @@
+id: balance-management:term:earnings-account-v2
+kind: term
+title: earnings-account
+context: balance-management
+status: approved
+summary: Tài khoản phía Provider ORG, chứa Earning Balance + Payable Balance qua
+  các Settlement Lot.
+relations:
+  - type: names
+    target: balance-management:aggregate:earnings-account-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:term:earnings-account
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

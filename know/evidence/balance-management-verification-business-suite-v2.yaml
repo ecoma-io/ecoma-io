@@ -1,0 +1,243 @@
+artifactId: balance-management:verification:business-suite-v2
+project: balance-management-business
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+recordedAt: 2026-12-12T17:57:47.651Z
+command: pnpm exec vitest run --config
+  libs/contexts/balance-management/business/vitest.config.mts --reporter=json
+  --outputFile=/tmp/knowledge-evidence-GFdgKK/vitest.json
+exitCode: 0
+artifactSha256: e2174f94a733b76d73865d235c08b9625f1e4fdc61b382a53ad7854b69c8c35d
+outputSha256: f9e66ae90bdf9fa772025a195c875427c06e5ecfaa917810986d469b7ee14caa
+sources:
+  - path: libs/contexts/balance-management/business/src/conservation-transfer.ts
+    sha256: 266bb5feeba2ff604052ac89305c419bdfd642ab281c615bc95f0690dd0dab95
+  - path: libs/contexts/balance-management/business/src/earnings-account.ts
+    sha256: 0b926cc6715078e7046ffed1dcc8247846c60759906f82a4bec33b86885614e7
+  - path: libs/contexts/balance-management/business/src/usage-account.ts
+    sha256: d7bf072dfc085ee8b70374e76ba55bca8300d31791cab2744a95c69645475391
+evidenceSha256: 173141886497291bc7f2ffaea85e648cbca9f56d6d76ed5712234219f3693e5b
+tests:
+  - name: convertToUsage moves the amount from the lot into the usage balance in one
+      step
+    status: passed
+  - name: moves the amount from the lot into the usage balance in one step
+    status: passed
+  - name: convertToUsage replays idempotently without changing either side
+    status: passed
+  - name: replays idempotently without changing either side
+    status: passed
+  - name: convertToUsage fails on an immature lot and leaves the usage balance
+      untouched
+    status: passed
+  - name: fails on an immature lot and leaves the usage balance untouched
+    status: passed
+  - name: convertToUsage throws an integrity error when exactly one side already
+      applied
+    status: passed
+  - name: throws an integrity error when exactly one side already applied
+    status: passed
+  - name: settleClaimAdjustment moves the upheld amount from the provider lot to the
+      consumer balance
+    status: passed
+  - name: moves the upheld amount from the provider lot to the consumer balance
+    status: passed
+  - name: settleClaimAdjustment fails when the claim hold is missing
+    status: passed
+  - name: fails when the claim hold is missing
+    status: passed
+  - name: settleClaimAdjustment fails when the upheld amount exceeds the hold
+    status: passed
+  - name: fails when the upheld amount exceeds the hold
+    status: passed
+  - name: settleClaimAdjustment replays idempotently without changing either side
+    status: passed
+  - name: replays idempotently without changing either side
+    status: passed
+  - name: EarningsAccount.recordLot records a settlement lot and raises the earning
+      balance
+    status: passed
+  - name: records a settlement lot and raises the earning balance
+    status: passed
+  - name: EarningsAccount.recordLot rejects a duplicate lot id
+    status: passed
+  - name: rejects a duplicate lot id
+    status: passed
+  - name: EarningsAccount.recordLot is idempotent on a repeated event id
+    status: passed
+  - name: is idempotent on a repeated event id
+    status: passed
+  - name: EarningsAccount.recordLot rejects non-positive and non-integer amounts
+    status: passed
+  - name: rejects non-positive and non-integer amounts
+    status: passed
+  - name: EarningsAccount.holdLotPortion holds a portion of a lot and records the
+      claim hold
+    status: passed
+  - name: holds a portion of a lot and records the claim hold
+    status: passed
+  - name: EarningsAccount.holdLotPortion caps the hold at the unconverted remainder
+    status: passed
+  - name: caps the hold at the unconverted remainder
+    status: passed
+  - name: EarningsAccount.holdLotPortion is idempotent per claim id
+    status: passed
+  - name: is idempotent per claim id
+    status: passed
+  - name: EarningsAccount.holdLotPortion rejects a hold on an unknown or
+      already-paid lot
+    status: passed
+  - name: rejects a hold on an unknown or already-paid lot
+    status: passed
+  - name: EarningsAccount.holdLotPortion replays a hold idempotently even after the
+      lot was paid out
+    status: passed
+  - name: replays a hold idempotently even after the lot was paid out
+    status: passed
+  - name: EarningsAccount.releaseLotHold releases the hold and frees the held portion
+    status: passed
+  - name: releases the hold and frees the held portion
+    status: passed
+  - name: EarningsAccount.releaseLotHold rejects a release when no open hold exists
+    status: passed
+  - name: rejects a release when no open hold exists
+    status: passed
+  - name: EarningsAccount.convertLot refuses conversion before the lot is twenty-one
+      days mature
+    status: passed
+  - name: refuses conversion before the lot is twenty-one days mature
+    status: passed
+  - name: EarningsAccount.convertLot converts a mature lot remainder and records the
+      conversion
+    status: passed
+  - name: converts a mature lot remainder and records the conversion
+    status: passed
+  - name: EarningsAccount.convertLot excludes held portions from the convertible
+      remainder
+    status: passed
+  - name: excludes held portions from the convertible remainder
+    status: passed
+  - name: EarningsAccount.convertLot is idempotent on a repeated transfer id
+    status: passed
+  - name: is idempotent on a repeated transfer id
+    status: passed
+  - name: EarningsAccount.convertLot refuses a conversion on an unknown or paid lot
+    status: passed
+  - name: refuses a conversion on an unknown or paid lot
+    status: passed
+  - name: EarningsAccount.convertLot replays a conversion idempotently even after
+      the lot was paid out
+    status: passed
+  - name: replays a conversion idempotently even after the lot was paid out
+    status: passed
+  - name: EarningsAccount.adjustLotForClaim removes the upheld amount from the lot
+      and the hold
+    status: passed
+  - name: removes the upheld amount from the lot and the hold
+    status: passed
+  - name: EarningsAccount.adjustLotForClaim drops the hold once fully consumed
+    status: passed
+  - name: drops the hold once fully consumed
+    status: passed
+  - name: EarningsAccount.adjustLotForClaim rejects an adjustment above the held
+      amount
+    status: passed
+  - name: rejects an adjustment above the held amount
+    status: passed
+  - name: EarningsAccount.adjustLotForClaim rejects an adjustment when the claim
+      hold is missing
+    status: passed
+  - name: rejects an adjustment when the claim hold is missing
+    status: passed
+  - name: EarningsAccount.adjustLotForClaim is idempotent on a repeated adjustment id
+    status: passed
+  - name: is idempotent on a repeated adjustment id
+    status: passed
+  - name: EarningsAccount.adjustLotForClaim rejects an adjustment on an already-paid
+      lot
+    status: passed
+  - name: rejects an adjustment on an already-paid lot
+    status: passed
+  - name: EarningsAccount.payDueLots pays all mature lots in one event and marks
+      them paid
+    status: passed
+  - name: pays all mature lots in one event and marks them paid
+    status: passed
+  - name: EarningsAccount.payDueLots leaves immature lots unpaid and reports nothing
+      to pay
+    status: passed
+  - name: leaves immature lots unpaid and reports nothing to pay
+    status: passed
+  - name: EarningsAccount.payDueLots leaves contested lots for a later payout batch
+    status: passed
+  - name: leaves contested lots for a later payout batch
+    status: passed
+  - name: EarningsAccount.payDueLots pays only the unconverted remainder of a
+      partially converted lot
+    status: passed
+  - name: pays only the unconverted remainder of a partially converted lot
+    status: passed
+  - name: EarningsAccount.payDueLots is idempotent on a repeated payout batch id
+    status: passed
+  - name: is idempotent on a repeated payout batch id
+    status: passed
+  - name: EarningsAccount state round trip reconstitutes lots, holds and dedupe
+      memory
+    status: passed
+  - name: reconstitutes lots, holds and dedupe memory
+    status: passed
+  - name: UsageAccount.open starts at zero balance and version 0
+    status: passed
+  - name: starts at zero balance and version 0
+    status: passed
+  - name: UsageAccount.creditTopUp credits the balance and records a top-up event
+    status: passed
+  - name: credits the balance and records a top-up event
+    status: passed
+  - name: UsageAccount.creditTopUp rejects non-positive and non-integer amounts
+    status: passed
+  - name: rejects non-positive and non-integer amounts
+    status: passed
+  - name: UsageAccount.creditTopUp is idempotent on a repeated event id
+    status: passed
+  - name: is idempotent on a repeated event id
+    status: passed
+  - name: UsageAccount reward, refund and conversion credits records the matching
+      event name for each credit kind
+    status: passed
+  - name: records the matching event name for each credit kind
+    status: passed
+  - name: UsageAccount.debitConsumption debits the balance and flags depletion at
+      zero
+    status: passed
+  - name: debits the balance and flags depletion at zero
+    status: passed
+  - name: UsageAccount.debitConsumption goes negative without rejection and flags
+      depletion
+    status: passed
+  - name: goes negative without rejection and flags depletion
+    status: passed
+  - name: UsageAccount.debitConsumption rejects invalid amounts without mutation
+    status: passed
+  - name: rejects invalid amounts without mutation
+    status: passed
+  - name: UsageAccount.debitConsumption is idempotent on a repeated event id
+    status: passed
+  - name: is idempotent on a repeated event id
+    status: passed
+  - name: UsageAccount.chargeOffDebt absorbs the negative balance into absorbedTotal
+    status: passed
+  - name: absorbs the negative balance into absorbedTotal
+    status: passed
+  - name: UsageAccount.chargeOffDebt rejects a charge-off when there is no debt
+    status: passed
+  - name: rejects a charge-off when there is no debt
+    status: passed
+  - name: UsageAccount.chargeOffDebt is idempotent on a repeated event id
+    status: passed
+  - name: is idempotent on a repeated event id
+    status: passed
+  - name: UsageAccount state round trip reconstitutes state and version with dedupe
+      memory
+    status: passed
+  - name: reconstitutes state and version with dedupe memory
+    status: passed

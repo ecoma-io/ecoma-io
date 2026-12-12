@@ -1,0 +1,24 @@
+id: message-composition:entity:notification-type-payout-confirmed
+kind: entity
+title: notification-type-payout-confirmed
+context: message-composition
+summary: Xác nhận payout cho provider — email + in-app; purpose class T.
+relations:
+  - type: contains
+    target: message-composition:aggregate:type-registry
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: reacts-to
+    target: balance-management:domain-event:lot-paid-out
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

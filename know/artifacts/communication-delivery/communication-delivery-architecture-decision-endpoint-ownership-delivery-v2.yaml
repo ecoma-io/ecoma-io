@@ -1,0 +1,43 @@
+id: communication-delivery:architecture-decision:endpoint-ownership-delivery-v2
+kind: architecture-decision
+title: endpoint-ownership-delivery-v2
+context: communication-delivery
+status: approved
+summary: Channel-endpoint là aggregate của communication-delivery, không phải
+  device — push token là địa chỉ giao tiếp, không phải tín hiệu trust; token là
+  credential được bảo vệ tại registry.
+relations:
+  - type: replaces
+    target: communication-delivery:architecture-decision:endpoint-ownership-delivery
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+decision:
+  decision: Channel-endpoint sống trong communication-delivery và chỉ tham chiếu
+    deviceId; device context không biết gì về push token. Provider token là
+    credential — lưu encrypted-at-rest, chỉ dùng cho dispatch, không log; caller
+    của register-endpoint bị ràng buộc bởi invariant de3 (owner-bound); token bị
+    xoá theo purge-subject-endpoints khi DSAR erasure.
+  decidedBy: John Martin
+  decidedAt: 2026-12-12
+  alternatives:
+    - option: Device context sở hữu push token
+      whyNot: Token rotate và hết hạn theo provider notification, không theo vòng đời
+        trust của device; trộn comm addressing vào IAM làm ô nhiễm trust context
+        và tạo coupling mỗi lần token đổi.
+    - option: Tách bounded context riêng cho addressing
+      whyNot: Communication là generic subdomain — thêm một bounded context cho một
+        aggregate là over-splitting.
+  acceptedRisks:
+    - risk: communication-delivery vừa dispatch vừa giữ registry endpoint
+      mitigation: Registry là read-model nhỏ phục vụ dispatch targeting; nếu cần tách
+        sau, tách theo cơ chế deployment chứ không phải vì mô hình.
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

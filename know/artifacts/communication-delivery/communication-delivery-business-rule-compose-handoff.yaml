@@ -2,7 +2,8 @@ id: communication-delivery:business-rule:compose-handoff
 kind: business-rule
 title: Compose → dispatch handoff event-driven
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:business-rule:compose-handoff-v2
 summary: notification-composed từ message-compose → dispatch-delivery; delivery
   bị defer (rate-limit, channel tạm lỗi) thì delivery-deferred tái điều khiển
   re-drive — không có gọi trực tiếp compose→dispatch.

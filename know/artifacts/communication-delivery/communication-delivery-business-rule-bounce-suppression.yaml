@@ -2,7 +2,8 @@ id: communication-delivery:business-rule:bounce-suppression
 kind: business-rule
 title: Bounce/complaint chỉ suppress theo class
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:business-rule:bounce-suppression-v2
 summary: "Dead-letter vì hard-bounce: class O/M → thêm suppression entry; class
   S/T → chỉ mark suspect + warn. Complaint: chỉ suppress O/M (miễn trừ S/T)."
 relations:

@@ -1,0 +1,27 @@
+id: balance-management:use-case:uc04-record-settlement-lot-v2
+kind: use-case
+title: uc04-record-settlement-lot
+context: balance-management
+status: approved
+summary: Use case xử lý lệnh record-settlement-lot.
+relations:
+  - type: handles
+    target: balance-management:command:record-settlement-lot-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:use-case:uc04-record-settlement-lot
+    provenance: *a1
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+    symbol: createRecordSettlementLotHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

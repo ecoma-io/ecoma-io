@@ -294,7 +294,9 @@ workspace without a real commit. One id is ratified by exactly one manifest —
 a second `ratify` naming an already-ratified id is a `governance verify`
 finding; a superseding decision registers a new set with new ids. `governance
 verify` fails closed on malformed manifests, a name that does not match its
-file name and cross-manifest overlap: while any finding exists the ratified
+file name, cross-manifest overlap and an id that exists neither canonically
+nor as a proposal — the guard against deleting a ratified artifact without a
+superseding decision: while any finding exists the ratified
 set is empty and no drift counts as owned. `validate` audits the manifests
 too, so a broken manifest fails the same run as a broken artifact.
 

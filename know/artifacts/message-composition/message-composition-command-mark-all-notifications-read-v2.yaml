@@ -1,0 +1,27 @@
+id: message-composition:command:mark-all-notifications-read-v2
+kind: command
+title: mark-all-notifications-read-v2
+context: message-composition
+status: approved
+summary: Đánh dấu tất cả thông báo chưa đọc của subject là đã đọc.
+relations:
+  - type: targets
+    target: message-composition:aggregate:inbox-v3
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: message-composition:command:mark-all-notifications-read
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

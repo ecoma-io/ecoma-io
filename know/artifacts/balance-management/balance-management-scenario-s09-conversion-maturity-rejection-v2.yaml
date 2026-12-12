@@ -1,0 +1,30 @@
+id: balance-management:scenario:s09-conversion-maturity-rejection-v2
+kind: scenario
+title: s09-conversion-maturity-rejection
+context: balance-management
+status: approved
+summary: Convert trước settlement+15 bị chặn lot-not-mature, usage không đổi.
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc11-convert-earning-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: exercises
+    target: balance-management:invariant:c2-maturity-gates-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: replaces
+    target: balance-management:scenario:s09-conversion-maturity-rejection
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

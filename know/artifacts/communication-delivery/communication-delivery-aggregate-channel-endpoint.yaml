@@ -1,0 +1,44 @@
+id: communication-delivery:aggregate:channel-endpoint
+kind: aggregate
+title: channel-endpoint
+context: communication-delivery
+summary: Địa chỉ giao tiếp bền vững của một subject trên kênh push — (subject,
+  app, device) trỏ tới một provider token. Nơi duy nhất quyết định push đi đâu;
+  email/phone không phải endpoint ở đây mà resolve qua port address-resolution.
+relations:
+  - type: contains
+    target: communication-delivery:bounded-context:communication-delivery
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: emits
+    target: communication-delivery:domain-event:endpoint-registered
+    provenance: *a1
+  - type: emits
+    target: communication-delivery:domain-event:endpoint-revoked
+    provenance: *a1
+  - type: emits
+    target: communication-delivery:domain-event:endpoint-expired
+    provenance: *a1
+  - type: enforces
+    target: communication-delivery:invariant:de1-stale-endpoint-not-dispatched
+    provenance: *a1
+  - type: enforces
+    target: communication-delivery:invariant:de2-endpoint-unique-per-scope
+    provenance: *a1
+  - type: enforces
+    target: communication-delivery:invariant:de3-endpoint-register-owner-bound
+    provenance:
+      origin: generated
+      author: knowledge-cli
+      recordedAt: 2026-12-12
+sourceMappings: []
+status: approved
+provenance:
+  origin: generated
+  author: knowledge-cli
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

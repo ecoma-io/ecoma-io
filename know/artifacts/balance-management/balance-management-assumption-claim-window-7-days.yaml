@@ -19,6 +19,8 @@ assumption:
   owner: John Martin
   resolvingCheckpoint: Tactical design của Dispute (contract P4/P5 designed-later)
     — expert xác nhận lại con số trước khi hợp đồng publish.
+  resolvedBy: dispute-decision:business-rule:claim-window-168h
+  resolvedAt: 2026-12-12
 provenance:
   origin: authored
   author: agent

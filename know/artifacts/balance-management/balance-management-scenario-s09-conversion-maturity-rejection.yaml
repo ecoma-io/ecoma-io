@@ -2,7 +2,8 @@ id: balance-management:scenario:s09-conversion-maturity-rejection
 kind: scenario
 title: s09-conversion-maturity-rejection
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:scenario:s09-conversion-maturity-rejection-v2
 summary: Convert trước settlement+15 bị chặn lot-not-mature, usage không đổi.
 relations:
   - type: exercises

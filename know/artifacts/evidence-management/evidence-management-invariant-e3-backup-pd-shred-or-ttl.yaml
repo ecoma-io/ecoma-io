@@ -1,0 +1,28 @@
+id: evidence-management:invariant:e3-backup-pd-shred-or-ttl
+kind: invariant
+title: backup-pd-shred-or-ttl
+context: evidence-management
+status: approved
+summary: PD trong backup phải key-encrypted (chết cùng key) hoặc có recovery
+  window ngắn hơn deadline xóa — không có trạng thái thứ ba.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Dữ liệu cá nhân chỉ được tồn tại trong backup khi (a) field PD mã
+    hóa bằng key per-subject — drop key làm mọi bản copy backup không khôi
+    phục được, hoặc (b) vòng đời recovery của backup set (backupTtl) ngắn hơn
+    deadline xóa ngắn nhất mà dữ liệu đó có thể đối mặt. PD plaintext trong
+    backup vượt deadline bị cấm.
+  scope: Toàn bộ backup set của store chứa PD thuộc retention class của
+    evidence-management.
+  guarantee: eventual
+  enforcement: eventual-detection
+  detection: Đối soát định kỳ giữa purge journal và inventory backup set —
+    snapshot chứa subject chưa purge mà tuổi vượt deadline là finding.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-13
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

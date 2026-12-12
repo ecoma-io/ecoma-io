@@ -77,3 +77,33 @@ records:
   - baseline: payment-tactical-final
     adoptedBy: John Martin
     adoptedAt: 2026-12-11T14:00:10.650Z
+  - baseline: apps-flows-2026-12-r1
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T21:32:54.623Z
+  - baseline: apps-flows-2026-12-r2
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-11T21:57:14.556Z
+  - baseline: source-link-2026-12-r1
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-12T10:09:34.922Z
+  - baseline: source-link-2026-12-r2
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-12T10:26:06.320Z
+  - baseline: comm-libs-2026-12-r1
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-12T16:08:06.268Z
+  - baseline: comm-libs-2026-12-r2
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-12T16:59:13.645Z
+  - baseline: retention-classes-2026-12-r1
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-12T17:12:46.748Z
+  - baseline: retention-2026-12-r2
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-12T17:29:15.135Z
+  - baseline: supersession-reconciliation-2026-12-r1
+    adoptedBy: John
+    adoptedAt: 2026-12-12T18:01:45.456Z
+  - baseline: supersession-reconciliation-2026-12-r1
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-12T18:01:50.473Z

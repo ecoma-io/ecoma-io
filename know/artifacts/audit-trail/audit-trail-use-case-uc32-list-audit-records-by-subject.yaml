@@ -12,7 +12,10 @@ relations:
       origin: authored
       author: agent
       recordedAt: 2026-12-11
-sourceMappings: []
+sourceMappings:
+  - role: handler
+    path: libs/contexts/audit-trail/executor/src/query-handlers.ts
+    symbol: createListAuditRecordsBySubjectHandler
 provenance:
   origin: authored
   author: agent

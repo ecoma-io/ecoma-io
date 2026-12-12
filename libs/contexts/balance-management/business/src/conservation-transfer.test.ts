@@ -8,7 +8,7 @@ import { EarningsAccount } from './earnings-account.ts';
 import { UsageAccount } from './usage-account.ts';
 
 const settlementDate = '2026-12-04T00:00:00.000Z';
-const now = new Date('2026-12-19T00:00:00.000Z');
+const now = new Date('2026-12-25T00:00:00.000Z');
 
 function providerAccount(): EarningsAccount {
   const earnings = EarningsAccount.open('provider-1');

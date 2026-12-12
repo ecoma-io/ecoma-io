@@ -7,7 +7,13 @@ summary: Mỗi chain-segment khi seal phải có digest được neo ra kho ngo�
   trước khi segment kế mở; verify-audit-chain đối chiếu digest lưu với anchor —
   sai lệch chứng tỏ rewrite cả chuỗi gồm anchor nội bộ.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: anchor-write
+    path: libs/contexts/audit-trail/executor/src/audit-handlers.ts
+    symbol: appendAuditRecord
+  - role: anchor-verify
+    path: libs/contexts/audit-trail/business/src/chain.ts
+    symbol: verifySegment
 invariant:
   statement: Mỗi chain-segment khi seal phải có digest được neo ra kho ngoài DB
     trước khi segment kế mở; verify-audit-chain đối chiếu digest lưu với anchor

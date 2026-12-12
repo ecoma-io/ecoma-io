@@ -6,7 +6,10 @@ status: approved
 summary: Mỗi consent-granted phải có consent-artifact tương ứng trong kho bằng
   chứng; grant thiếu artifact bị phát hiện trong cửa sổ eventual để vá lại.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: reconcile
+    path: libs/contexts/consent-evidence/business/src/grant-reconcile.ts
+    symbol: missingArtifacts
 invariant:
   statement: Mỗi consent-granted phải có đúng một consent-artifact tương ứng trong
     kho bằng chứng; sự thiếu hụt được phát hiện trong cửa sổ eventual.

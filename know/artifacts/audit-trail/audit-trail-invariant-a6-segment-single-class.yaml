@@ -6,7 +6,13 @@ status: approved
 summary: Seal từ chối segment trộn class — mỗi segment chỉ chứa record cùng
   retention class để expire segment-level đúng hạn.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: rollover
+    path: libs/contexts/audit-trail/business/src/segment-policy.ts
+    symbol: requiresClassRollover
+  - role: append
+    path: libs/contexts/audit-trail/business/src/chain-segment.ts
+    symbol: ChainSegment.append
 invariant:
   statement: Lệnh seal-chain-segment chỉ thực thi khi mọi record trong segment
     cùng một retention class; segment trộn class bị từ chối trước khi ghi

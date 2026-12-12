@@ -2,7 +2,8 @@ id: balance-management:term:settlement-lot
 kind: term
 title: settlement-lot
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:term:settlement-lot-v2
 summary: Đơn vị tiền trong Payable, mang settlement date; hai cổng maturity —
   settlement+15 mở convert, settlement+30 mở payout; phần claim hold và paidOut
   là fact trên lot.

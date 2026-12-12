@@ -1,4 +1,9 @@
-import { err, ok, type Result } from '@workspace/business-primitives';
+import {
+  err,
+  ok,
+  semanticId,
+  type Result,
+} from '@workspace/business-primitives';
 import type {
   Clock,
   CommandHandler,
@@ -23,6 +28,17 @@ import type {
   SettleClaimAdjustmentCommand,
 } from './commands.ts';
 import { transact } from './transaction.ts';
+
+export const uc11ConvertEarningSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc11-convert-earning',
+);
+export const uc07SettleClaimAdjustmentSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc07-settle-claim-adjustment',
+);
 
 export interface TransferResult {
   readonly usageBalanceAfter: number;

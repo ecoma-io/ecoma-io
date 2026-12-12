@@ -2,7 +2,8 @@ id: balance-management:domain-service:conservation-transfer
 kind: domain-service
 title: Conservation Transfer
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:domain-service:conservation-transfer-v2
 summary: "Một transaction trừ Earnings root + cộng Usage root: convertToUsage
   (Earning -> Usage) và settleClaimAdjustment (refund upheld về consumer); guard
   DomainIntegrityError one-sided + conservation probe; ngoại lệ sanctioned của

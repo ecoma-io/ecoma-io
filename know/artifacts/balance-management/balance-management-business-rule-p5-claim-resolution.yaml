@@ -2,7 +2,8 @@ id: balance-management:business-rule:p5-claim-resolution
 kind: business-rule
 title: p5-claim-resolution
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:business-rule:p5-claim-resolution-v2
 summary: "Policy P5: ClaimResolved binary — upheld -> settle-claim-adjustment
   (transfer ngược), rejected -> release-lot-hold. Deadline hard <= ngày dùng +
   14 thuộc Dispute; trễ là vi phạm hợp đồng, backstop keep-money giữ lot."

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "device-executor",
+  "sourceRoot": "libs/contexts/device/executor/src",
+  "projectType": "library",
+  "tags": ["context:device", "kind:domain", "layer:executor"],
+  "implicitDependencies": [
+    "business-primitives",
+    "device-business",
+    "executor-primitives"
+  ],
+  "metadata": {
+    "description": "Device executor: commands, queries, handlers and boundary gates.",
+    "purpose": "Translate the device CQRS surface into transactions over the business layer.",
+    "responsibilities": [
+      "Commands and queries of the approved tactical surface.",
+      "Handlers owning transactions and post-commit event drain.",
+      "Boundary gates: subject ownership, org authority and device admins.",
+      "Use-case ports: authenticator challenge, org authority, device admins."
+    ],
+    "nonResponsibilities": [
+      "No device state or invariant logic.",
+      "No persistence or authenticator adapters.",
+      "No trust-status propagation pipeline beyond the context.",
+      "No service composition."
+    ]
+  }
+}

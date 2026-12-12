@@ -1,0 +1,24 @@
+id: message-composition:entity:notification-type-usage-depleted
+kind: entity
+title: notification-type-usage-depleted
+context: message-composition
+summary: Cảnh báo usage đã cạn — in-app + push + email; purpose class T.
+relations:
+  - type: contains
+    target: message-composition:aggregate:type-registry
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: reacts-to
+    target: balance-management:domain-event:usage-depleted
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

@@ -2,7 +2,8 @@ id: balance-management:command:hold-lot-for-claim
 kind: command
 title: hold-lot-for-claim
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:command:hold-lot-for-claim-v2
 summary: Giữ phần lot cho claim mới (policy P4 từ claim-opened); phần hold chặn
   convert và payout.
 relations:

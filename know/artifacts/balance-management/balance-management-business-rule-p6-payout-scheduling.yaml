@@ -2,7 +2,8 @@ id: balance-management:business-rule:p6-payout-scheduling
 kind: business-rule
 title: p6-payout-scheduling
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:business-rule:p6-payout-scheduling-v2
 summary: "Timer policy P6: scheduler phát pay-out-due-earnings định kỳ;
   aggregate re-check settlement+30 + KYC trong transaction — transition không
   nằm ở scheduler."

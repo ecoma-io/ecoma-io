@@ -2,7 +2,8 @@ id: balance-management:command:convert-earning
 kind: command
 title: convert-earning
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:command:convert-earning-v2
 summary: Earning -> Usage 1:1 qua conservation transfer; gate identity/owner;
   maturity settlement+15.
 relations:

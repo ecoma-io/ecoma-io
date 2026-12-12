@@ -2,7 +2,8 @@ id: balance-management:architecture-decision:settlement-timeline-redesign
 kind: architecture-decision
 title: Thiết kế lại timeline settlement
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:architecture-decision:settlement-timeline-v3
 summary: Giải quyết khiếu nại hard ≤ ngày dùng + 14, conversion maturity
   settlement + 15, payout settlement + 30 — clawback là cấu trúc không thể.
 relations:

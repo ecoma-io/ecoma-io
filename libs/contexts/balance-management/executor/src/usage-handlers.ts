@@ -1,4 +1,9 @@
-import { err, ok, type Result } from '@workspace/business-primitives';
+import {
+  err,
+  ok,
+  semanticId,
+  type Result,
+} from '@workspace/business-primitives';
 import type {
   Clock,
   CommandHandler,
@@ -18,6 +23,32 @@ import type {
   DebitConsumptionCommand,
 } from './commands.ts';
 import { transact } from './transaction.ts';
+
+export const uc01TopUpSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc01-top-up',
+);
+export const uc02CreditRewardSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc02-credit-reward',
+);
+export const uc03CreditRefundSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc03-credit-refund',
+);
+export const uc10ChargeConsumptionSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc10-charge-consumption',
+);
+export const uc09ChargeOffDebtSemanticId = semanticId(
+  'balance-management',
+  'use-case',
+  'uc09-charge-off-debt',
+);
 
 export interface BalanceAfterResult {
   readonly balanceAfter: number;

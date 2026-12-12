@@ -1,4 +1,34 @@
-import { domainError, type DomainError } from '@workspace/business-primitives';
+import {
+  domainError,
+  semanticId,
+  type DomainError,
+} from '@workspace/business-primitives';
+
+export const orgDirectorySemanticId = semanticId(
+  'balance-management',
+  'port',
+  'org-directory',
+);
+export const kycStatusSemanticId = semanticId(
+  'balance-management',
+  'port',
+  'kyc-status',
+);
+export const transactionLogSemanticId = semanticId(
+  'balance-management',
+  'port',
+  'transaction-log',
+);
+export const usageAccountRepositorySemanticId = semanticId(
+  'balance-management',
+  'port',
+  'usage-account-repository',
+);
+export const earningsAccountRepositorySemanticId = semanticId(
+  'balance-management',
+  'port',
+  'earnings-account-repository',
+);
 
 export type OrgStatus = 'active' | 'suspended';
 export type OrgRole = 'owner' | 'member';

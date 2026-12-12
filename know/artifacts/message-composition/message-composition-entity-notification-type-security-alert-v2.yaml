@@ -1,0 +1,33 @@
+id: message-composition:entity:notification-type-security-alert-v2
+kind: entity
+title: notification-type-security-alert-v2
+context: message-composition
+status: approved
+summary: Cảnh báo bảo mật — push + email + in-app ngay lập tức; purpose class
+  S; chỉ fire cho session revoke ngoài logout thường (remote-logout, suspension
+  cascade) và device mới đăng ký; redundancy đa kênh có chủ đích vì email là
+  kênh duy nhất còn lại khi user mất session.
+relations:
+  - type: contains
+    target: message-composition:aggregate:type-registry
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: reacts-to
+    target: session:domain-event:session-revoked
+    provenance: *a1
+  - type: reacts-to
+    target: device:domain-event:device-registered
+    provenance: *a1
+  - type: replaces
+    target: message-composition:entity:notification-type-security-alert
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

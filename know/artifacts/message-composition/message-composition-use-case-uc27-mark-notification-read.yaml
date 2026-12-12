@@ -2,7 +2,8 @@ id: message-composition:use-case:uc27-mark-notification-read
 kind: use-case
 title: uc27-mark-notification-read
 context: message-composition
-status: approved
+status: superseded
+supersededBy: message-composition:use-case:uc27-mark-notification-read-v2
 summary: "Use case xử lý lệnh mark-notification-read: boundary gates +
   transaction + dispatch event."
 relations:

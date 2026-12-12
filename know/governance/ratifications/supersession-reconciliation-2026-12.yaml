@@ -1,0 +1,63 @@
+name: supersession-reconciliation-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: supersession-reconciliation-2026-12:full-redo
+approvedBy: John Martin
+approvedAt: 2026-12-12T17:59:20.786Z
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+artifactIds:
+  - audit-trail:architecture-decision:chain-anchoring-v2-v2
+  - audit-trail:scenario:u04-anchor-mismatch-detects-rewrite-v2
+  - audit-trail:scenario:u05-segment-expire-on-schedule-v2
+  - audit-trail:scenario:u06-crypto-shred-preserves-chain-v2
+  - balance-management:aggregate:earnings-account-v2
+  - balance-management:architecture-decision:atomic-transfer-conversion-v2
+  - balance-management:architecture-decision:p-d10-payout-backstop-v2
+  - balance-management:business-rule:p1-settlement-lot-recording-v2
+  - balance-management:business-rule:p4-claim-hold-v2
+  - balance-management:business-rule:p5-claim-resolution-v2
+  - balance-management:business-rule:p6-payout-scheduling-v2
+  - balance-management:command:convert-earning-v2
+  - balance-management:command:hold-lot-for-claim-v2
+  - balance-management:command:pay-out-due-earnings-v2
+  - balance-management:command:record-settlement-lot-v2
+  - balance-management:command:release-lot-hold-v2
+  - balance-management:command:settle-claim-adjustment-v2
+  - balance-management:domain-service:conservation-transfer-v2
+  - balance-management:scenario:s05-lot-maturity-view-v2
+  - balance-management:scenario:s06-payout-t30-v2
+  - balance-management:scenario:s07-payout-kyc-gate-v2
+  - balance-management:scenario:s08-atomic-conversion-v2
+  - balance-management:scenario:s09-conversion-maturity-rejection-v2
+  - balance-management:scenario:s10-conversion-identity-gate-v2
+  - balance-management:scenario:s11-conversion-replay-v2
+  - balance-management:scenario:s12-hold-blocks-conversion-v2
+  - balance-management:scenario:s13-upheld-claim-settlement-v2
+  - balance-management:scenario:s14-rejected-claim-release-v2
+  - balance-management:scenario:s15-suspended-org-freeze-v2
+  - balance-management:term:earnings-account-v2
+  - balance-management:term:settlement-lot-v2
+  - balance-management:use-case:uc04-record-settlement-lot-v2
+  - balance-management:use-case:uc05-hold-lot-for-claim-v2
+  - balance-management:use-case:uc06-release-lot-hold-v2
+  - balance-management:use-case:uc07-settle-claim-adjustment-v2
+  - balance-management:use-case:uc08-pay-out-due-earnings-v2
+  - balance-management:use-case:uc11-convert-earning-v2
+  - balance-management:verification:business-suite-v2
+  - balance-management:verification:executor-suite-v2
+  - balance-management:verification:infrastructure-suite-v2
+  - consent-evidence:architecture-decision:artifact-retention-operational-v2
+  - consent-evidence:business-rule:artifact-retention-jobs-v2
+  - consent-evidence:scenario:u04-withdrawal-append-and-block-v2
+  - consent-evidence:term:consent-artifact-v2-v2
+  - evidence-management:architecture-decision:evidence-store-worm-separate-v2
+  - evidence-management:scenario:v01-finance-evidence-retained-10y-v2
+  - evidence-management:term:evidence-artifact-v2
+  - identity:business-rule:closure-tombstone-not-delete-v2
+  - identity:scenario:s01-close-with-open-balance-blocked-v2
+note: 'Full supersession redo: 49 cascade successors registered and promoted so
+  every live relation into a superseded artifact was retargeted through
+  propose/promote; the 18 touched originals were restored and flipped in place
+  with supersededBy only. Covers the actor-retargeted closure
+  (balance-management earnings-account cascade, audit-trail retention,
+  consent-evidence, evidence-management, identity).'

@@ -1,0 +1,17 @@
+id: payment:term:credit
+kind: term
+title: credit
+context: payment
+summary: 'Đơn vị tiền tệ nội bộ của Ecoma: credits (danh nghĩa), nền là VNĐ.
+  Credit trong Usage Balance chỉ dùng được cho dịch vụ. Story ngày 2026-12-12 —
+  John Martin.'
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

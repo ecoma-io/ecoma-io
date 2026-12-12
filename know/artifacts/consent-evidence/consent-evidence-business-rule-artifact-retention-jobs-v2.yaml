@@ -1,0 +1,32 @@
+id: consent-evidence:business-rule:artifact-retention-jobs-v2
+kind: business-rule
+title: Lịch retention artifact
+context: consent-evidence
+status: approved
+summary: Timer điều hành expire-consent-artifacts theo retention operational 5y
+  của AD artifact-retention-operational — evidence-management owns hold riêng
+  của nó, consent-evidence owns lịch hết hạn của artifact.
+relations:
+  - type: issues
+    target: consent-evidence:command:expire-consent-artifacts
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: consent-evidence:architecture-decision:artifact-retention-operational-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: consent-evidence:business-rule:artifact-retention-jobs
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

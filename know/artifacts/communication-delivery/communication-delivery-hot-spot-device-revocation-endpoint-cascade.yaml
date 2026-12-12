@@ -1,0 +1,22 @@
+id: communication-delivery:hot-spot:device-revocation-endpoint-cascade
+kind: hot-spot
+title: device-revocation-endpoint-cascade
+context: communication-delivery
+summary: Câu hỏi mở — device mất trust có phải kéo theo thu hồi push endpoint
+  trên device đó không.
+relations: []
+hotSpot:
+  question: Device bị revoke có cần cascade revoke push endpoint không — nội dung
+    push có nhạy cảm đến mức một device mất trust không được nhận nữa?
+  owner: John Martin
+  evidenceNeeded: Threat model trên payload push (có hiển thị nội dung message/số
+    dư không) và chính sách product về remote wipe.
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

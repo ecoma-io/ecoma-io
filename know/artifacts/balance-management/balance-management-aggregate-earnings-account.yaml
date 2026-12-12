@@ -2,7 +2,8 @@ id: balance-management:aggregate:earnings-account
 kind: aggregate
 title: Earnings Account
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:aggregate:earnings-account-v2
 summary: "Tài khoản provider ORG: các Settlement Lot (settlement date, amount,
   converted, held, paidOut) + holds theo claim; gác cổng maturity settlement+15
   convert / settlement+30 payout, payout một lần, skip lot còn hold; bên trừ của

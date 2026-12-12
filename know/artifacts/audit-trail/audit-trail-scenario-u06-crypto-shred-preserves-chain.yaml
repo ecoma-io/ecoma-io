@@ -2,7 +2,8 @@ id: audit-trail:scenario:u06-crypto-shred-preserves-chain
 kind: scenario
 title: u06-crypto-shred-preserves-chain
 context: audit-trail
-status: approved
+status: superseded
+supersededBy: audit-trail:scenario:u06-crypto-shred-preserves-chain-v2
 summary: "DSAR xóa dữ liệu: clearance pháp lý → crypto-shred-subject drop key +
   tombstone → verify-audit-chain vẫn pass vì chain không đổi."
 relations:

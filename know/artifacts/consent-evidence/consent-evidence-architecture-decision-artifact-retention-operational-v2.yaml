@@ -1,0 +1,48 @@
+id: consent-evidence:architecture-decision:artifact-retention-operational-v2
+kind: architecture-decision
+title: Consent artifact áp retention class operational 5 năm
+context: consent-evidence
+status: approved
+summary: Retention operational 5y tính từ artifact cuối cùng của subject (hoặc
+  closure tombstone nếu account đóng sớm) — khớp bảng retention-classes;
+  consent-evidence owns lịch hết hạn của mình (BR artifact-retention-jobs →
+  expire-consent-artifacts) và legal hold riêng của artifact, không phụ thuộc
+  legal hold e1/e2 mà evidence-management áp cho evidence của audit.
+relations:
+  - type: exercises
+    target: evidence-management:business-rule:retention-classes-v2
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: replaces
+    target: consent-evidence:architecture-decision:artifact-retention-operational
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+decision:
+  decision: Consent-artifact áp retention class operational (5 năm) theo bảng
+    retention-classes của evidence-management; mốc tính từ artifact cuối cùng
+    của subject, hoặc từ closure tombstone nếu account đóng sớm hơn. Quá hạn và
+    không legal hold → destroy theo e1/e2 của evidence-management.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Retention gắn theo tuổi của policy-version + 3 năm
+      whyNot: Hai timeline lệch nhau (version vs subject) — reconcile phức tạp và dễ
+        rơi vào trạng thái không xác định khi version superseded sớm.
+    - option: Giữ vĩnh viễn mọi artifact
+      whyNot: Vi phạm GDPR storage-limitation — bằng chứng cũng phải có hạn giữ.
+  acceptedRisks:
+    - risk: Tranh chấp phát sinh sau 5 năm mất bằng chứng grant gốc
+      mitigation: Legal hold trên evidence store khi có tranh chấp; hành động consent
+        vẫn còn trong audit trail theo class của source event.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

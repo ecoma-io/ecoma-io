@@ -1,0 +1,24 @@
+id: evidence-management:term:evidence-artifact-v2
+kind: term
+title: evidence-artifact
+context: evidence-management
+status: approved
+summary: Artifact evidence đã retain theo retention policy.
+relations:
+  - type: distinct-from
+    target: consent-evidence:term:consent-artifact-v2-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: evidence-management:term:evidence-artifact
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

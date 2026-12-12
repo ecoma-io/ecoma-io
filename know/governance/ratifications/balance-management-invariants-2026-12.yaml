@@ -1,0 +1,12 @@
+name: balance-management-invariants-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: source-link-2026-12:adversarial-review-approval-2026-12-12
+approvedBy: John Martin
+approvedAt: 2026-12-12T10:44:10.436Z
+commit: ee3568b99e49300a65d000eb54f71ecb17e13745f681485a71019865bc43e021
+artifactIds:
+  - balance-management:invariant:c1-conservation-transfer
+  - balance-management:invariant:c6-credit-repays-debt
+  - balance-management:invariant:c7-charge-off-isolation
+  - balance-management:invariant:c9-identity-owner-gate

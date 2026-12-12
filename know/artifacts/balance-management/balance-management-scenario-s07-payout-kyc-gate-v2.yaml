@@ -1,0 +1,24 @@
+id: balance-management:scenario:s07-payout-kyc-gate-v2
+kind: scenario
+title: s07-payout-kyc-gate
+context: balance-management
+status: approved
+summary: KYC unverified chặn payout, lot không đánh dấu paid.
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc08-pay-out-due-earnings-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:scenario:s07-payout-kyc-gate
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

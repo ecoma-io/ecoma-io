@@ -1,0 +1,18 @@
+id: communication-delivery:business-rule:price-change-notification-channel
+kind: business-rule
+title: price-change-notification-channel
+context: communication-delivery
+summary: Thông báo thay đổi giá listing LLM gửi in-app khi consumer có bất cứ
+  thiết bị nào online, nếu không thì gửi qua email. Story ngày 2026-12-12 — John
+  Martin.
+relations: []
+sourceMappings: []
+status: superseded
+supersededBy: message-composition:business-rule:price-change-notification-channel
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

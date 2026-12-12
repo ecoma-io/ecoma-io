@@ -1,0 +1,39 @@
+id: message-composition:aggregate:inbox-v3
+kind: aggregate
+title: inbox-v3
+context: message-composition
+summary: Trạng thái hiển thị in-app của một subject, bất khả tri về thiết bị —
+  read-state (đã đọc) + seen-state (đã present trên client nào đó); entry tạo
+  tại compose-time (channel in-app không đi qua dispatch-delivery); membership
+  = mọi notification đã compose kể cả type không có in-app channel (giữ
+  inbox-cursor đơn điệu toàn cục, presentation filter theo channels của type);
+  list inbox = notification đã compose join hai trạng thái; đồng bộ đa client
+  qua inbox-cursor.
+relations:
+  - type: contains
+    target: message-composition:bounded-context:message-composition
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: emits
+    target: message-composition:domain-event:notification-read
+    provenance: *a1
+  - type: emits
+    target: message-composition:domain-event:notification-seen
+    provenance: *a1
+  - type: emits
+    target: message-composition:domain-event:inbox-hint-pending
+    provenance: *a1
+  - type: replaces
+    target: message-composition:aggregate:inbox-v2
+    provenance: *a1
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

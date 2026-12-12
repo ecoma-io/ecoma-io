@@ -223,6 +223,39 @@ describe('verifyManifests', () => {
       ),
     ).toBe(true);
   });
+
+  it('fails closed when a ratified id exists neither canonically nor as a proposal', () => {
+    const root = gitWorkspace();
+    const file = writeCanonical(
+      root,
+      artifact({ id: 'identity:aggregate:session-lock' }),
+    );
+    ratify(root);
+    rmSync(file, { force: true });
+
+    const audit = verifyManifests(root);
+
+    expect(audit.ok).toBe(false);
+    expect(
+      audit.findings.some((finding) =>
+        finding.message.includes(
+          'exists neither in know/artifacts nor know/proposals',
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it('accepts ids still living only as proposals', () => {
+    const root = gitWorkspace();
+    const draft = join(root, 'draft.yaml');
+    writeYaml(draft, artifact({ id: 'identity:aggregate:session-lock' }));
+    proposeArtifact(root, draft, 'john');
+    ratify(root);
+
+    const audit = verifyManifests(root);
+
+    expect(audit).toEqual({ ok: true, manifests: 1, findings: [] });
+  });
 });
 
 describe('proposeArtifact engagement namespaces', () => {

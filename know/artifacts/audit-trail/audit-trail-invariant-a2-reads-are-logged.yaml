@@ -6,7 +6,13 @@ status: approved
 summary: Mọi lệnh đọc audit trail tự động sinh một audit-record về chính hành
   động đọc đó (log-reads-logged); không tồn tại đường đọc không ghi.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: read
+    path: libs/contexts/audit-trail/executor/src/query-handlers.ts
+    symbol: createReadAuditTrailHandler
+  - role: list
+    path: libs/contexts/audit-trail/executor/src/query-handlers.ts
+    symbol: createListAuditRecordsBySubjectHandler
 invariant:
   statement: Mọi lệnh đọc audit trail tự động sinh một audit-record về chính hành
     động đọc đó (log-reads-logged); không tồn tại đường đọc không ghi.

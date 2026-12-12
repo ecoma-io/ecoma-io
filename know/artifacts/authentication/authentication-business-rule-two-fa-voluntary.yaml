@@ -1,0 +1,16 @@
+id: authentication:business-rule:two-fa-voluntary
+kind: business-rule
+title: two-fa-voluntary
+context: authentication
+summary: Không có tier nào bắt buộc 2FA — 2FA tự nguyện ở cấp user; yêu cầu 2FA
+  chỉ phát sinh ở cấp ORG (org-2fa-policy). Chốt ngày 2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

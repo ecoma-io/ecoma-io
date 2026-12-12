@@ -2,7 +2,8 @@ id: audit-trail:scenario:u05-segment-expire-on-schedule
 kind: scenario
 title: u05-segment-expire-on-schedule
 context: audit-trail
-status: approved
+status: superseded
+supersededBy: audit-trail:scenario:u05-segment-expire-on-schedule-v2
 summary: Segment other (3 tháng) hết hạn được expire đúng mốc; segment financial
   (10 năm) vẫn nguyên — expire theo class không đụng chuỗi.
 relations:

@@ -1,0 +1,24 @@
+id: ecoma:assumption:libs-first-service-ownership-deferred
+kind: assumption
+title: libs-first-service-ownership-deferred
+context: ecoma
+summary: Giả định phạm vi — communication implement như libs 3 tầng trước,
+  ownership và service composition quyết định sau bằng service-design.
+relations: []
+assumption:
+  claim: Các bounded context của communication (message-composition,
+    communication-delivery, communication-preferences, consent-management,
+    consent-policy) được implement như libs business/executor/infrastructure
+    trước; ownership unassigned và việc compose vào deployment unit là quyết
+    định của service-design chạy sau, không chặn libs.
+  owner: John Martin
+  resolvingCheckpoint: comm-libs-2026-12:service-design-run
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

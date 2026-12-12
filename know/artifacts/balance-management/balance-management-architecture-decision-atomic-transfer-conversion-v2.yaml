@@ -1,0 +1,42 @@
+id: balance-management:architecture-decision:atomic-transfer-conversion-v2
+kind: architecture-decision
+title: Atomic transfer cho conversion và claim adjustment
+context: balance-management
+status: approved
+summary: Conversion và settle-claim-adjustment đi qua conservation transfer
+  trong MỘT transaction — không eventual.
+relations:
+  - type: depends-on
+    target: balance-management:domain-service:conservation-transfer-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:architecture-decision:atomic-transfer-conversion
+    provenance: *a1
+sourceMappings: []
+decision:
+  decision: Conversion Earning→Usage và settle-claim-adjustment thực hiện qua
+    domain service conservation transfer trong một transaction duy nhất (atomic,
+    transactional) — không eventual.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Eventual per-lot conversion (ghi debit và credit riêng, đối chiếu sau)
+      whyNot: Mở cửa sổ tiền đã rời một bên mà chưa tới bên kia — conservation bị vi
+        phạm tại thời điểm quan sát giữa chừng.
+    - option: Eventual per-account kèm saga bù trừ
+      whyNot: Compensation ngược khi thất bại giữa chừng biến tiền thành thứ có thể
+        đòi lại — mô hình phức tạp hơn lợi ích, mâu thuẫn payout một lần.
+  acceptedRisks:
+    - risk: Transaction hai root giữ lock cả hai account trong thời gian ngắn
+      mitigation: Cửa sổ lock nhỏ và cục bộ trong context, không có dependency ngoài
+        transaction.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

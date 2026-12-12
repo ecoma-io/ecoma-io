@@ -1,0 +1,33 @@
+id: message-composition:scenario:c07-inbox-mark-read-unread-count-v2
+kind: scenario
+title: c07-inbox-mark-read-unread-count-v2
+context: message-composition
+status: approved
+summary: Minh đọc một thông báo in-app → unread count giảm; mark-all → về 0.
+relations:
+  - type: exercises
+    target: message-composition:aggregate:inbox-v3
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: exercises
+    target: message-composition:query:count-unread-notifications
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: message-composition:scenario:c07-inbox-mark-read-unread-count
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

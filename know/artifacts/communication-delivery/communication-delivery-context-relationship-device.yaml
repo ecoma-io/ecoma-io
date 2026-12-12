@@ -1,0 +1,21 @@
+id: communication-delivery:context-relationship:device
+kind: context-relationship
+title: device -> communication-delivery
+context: communication-delivery
+summary: Endpoint tham chiếu deviceId của device context; revocation của device
+  không tự động thu hồi endpoint (đang mở ở hot-spot
+  device-revocation-endpoint-cascade).
+relations: []
+relationship:
+  pattern: customer-supplier
+  contractOwner: downstream
+  coordination: eventual
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

@@ -1,0 +1,18 @@
+id: message-composition:domain-event:inbox-hint-pending
+kind: domain-event
+title: inbox-hint-pending
+context: message-composition
+status: approved
+summary: Hint sẵn sàng đẩy cho các client active của subject khi inbox thay đổi
+  — payload chỉ mang {inbox.updated, cursor}, không mang nội dung notification
+  (notify-then-fetch); transport đẩy là executor concern (SSE/WS foreground,
+  push channel cho device nền).
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

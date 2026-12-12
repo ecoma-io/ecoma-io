@@ -1,0 +1,18 @@
+id: balance-management:business-rule:debt-perpetual-until-repaid
+kind: business-rule
+title: debt-perpetual-until-repaid
+context: balance-management
+summary: Usage debt âm kéo dài vĩnh viễn, không charge-off theo thời gian — chỉ
+  hết khi consumer nạp tiền (P2, INV-C6 trả nợ trước) hoặc convert Payable→Usage
+  (cùng ultimate identity, INV-C9). Charge-off vẫn chỉ xảy ra khi account đóng
+  (P7). Chốt ngày 2026-12-12 — John Martin.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-11
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12
