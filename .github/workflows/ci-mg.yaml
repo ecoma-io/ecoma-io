@@ -2,6 +2,7 @@ name: ci-mg
 
 on:
   merge_group:
+    types: [checks_requested]
 
 permissions: {}
 
