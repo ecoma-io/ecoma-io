@@ -3,6 +3,9 @@
   "env": {
     "CLAUDE_CODE_DISABLE_SHIP": "1"
   },
+  "permissions": {
+    "blockWritesOutsideWorkingDirectories": true
+  },
   "hooks": {
     "PreToolUse": [
       {
