@@ -7,7 +7,7 @@ RUN make -C /tmp/pg_fts-1.18.4 install PG_CONFIG=/usr/lib/postgresql/18/bin/pg_c
 USER postgres
 
 FROM postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 AS postgres-full
-RUN apt-get purge -y postgresql-18-jit && apt-get autoremove --purge -y && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/locale /usr/share/man /usr/share/postgresql/18/man /usr/lib/apt /usr/lib/systemd /usr/lib/udev /usr/lib/gnupg /usr/lib/kernel /usr/lib/postgresql/18/lib/pgxs && echo "shared_preload_libraries = 'timescaledb'" >> /usr/share/postgresql/18/postgresql.conf.sample && echo "jit = off" >> /usr/share/postgresql/18/postgresql.conf.sample
+RUN apt-get purge -y postgresql-18-jit && apt-get autoremove --purge -y && dpkg --remove --force-depends perl perl-modules-5.40 libperl5.40 debconf ucf postgresql-common postgresql-client-common && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/locale /usr/share/man /usr/share/postgresql/18/man /usr/lib/apt /usr/lib/systemd /usr/lib/udev /usr/lib/gnupg /usr/lib/kernel /usr/lib/postgresql/18/lib/pgxs && echo "shared_preload_libraries = 'timescaledb'" >> /usr/share/postgresql/18/postgresql.conf.sample && echo "jit = off" >> /usr/share/postgresql/18/postgresql.conf.sample
 
 FROM debian@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
 COPY --from=postgres-full /usr/lib/ /usr/lib/
