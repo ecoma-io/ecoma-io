@@ -12,4 +12,6 @@ use ./tools/agent-hooks/lint
 
 use ./tools/agent-hooks/projects-map
 
+use ./tools/agent-hooks/strategic-map
+
 use ./tools/cli/db-migrator
