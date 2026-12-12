@@ -240,7 +240,9 @@ need no gate; report them in the summary.
 lint,typecheck,test`, then `nx run-many` before finishing (AGENTS.md
    owns these rules). If not converging, roll back rather than shipping
    partial work.
-7. **Ship**: commit scope = `deps` for manifests/lockfiles/patch files,
+7. **Ship**: commit scope = `deps` for changes touching nothing outside the
+   workspace root (manifests, lockfiles, patch files — root files riding
+   along with a project change never count as a second project),
    `github-configs` for `.github/` paths, the owning Nx project for
    container files; `fix(deps):` for security patches, `chore(deps):`
    for routine; PR body in Vietnamese with the acceptance records;

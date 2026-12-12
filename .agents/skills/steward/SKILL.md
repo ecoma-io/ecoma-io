@@ -25,8 +25,8 @@ FINDINGS_CLEAR/NO_REVIEWS → MERGE-READY CHECK (see the `ship` skill) → done
    failure-mode table in `gh-ci-watch`, then either rerun the failed jobs
    once for a transient mode (`gh run rerun --failed <run-id>`; find the run
    with `gh run list --commit <head-sha>`) or fix the code. Fix commits
-   follow the commit conventions (Conventional Commits, scope covers every
-   touched Nx project). Pushing restarts the loop — the stale-review dismiss
+   follow the commit conventions (Conventional Commits, scope = the one Nx
+   project the change belongs to). Pushing restarts the loop — the stale-review dismiss
    and outdated-thread flags that a push causes are expected, not bugs.
 3. **On `CI_SUCCESS`/`MERGED`**: fetch findings with the
    `gh-pr-review-findings` skill (`devtools pr-findings <pr>`). A green

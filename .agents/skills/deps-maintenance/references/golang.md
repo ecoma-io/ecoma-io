@@ -120,6 +120,8 @@ patching") is a fork + `replace` (gate 11):
   or pruned (see Patching).
 - Workspace-wide scanners re-run per SKILL.md.
 
-Commit scope: `deps` (`chore(deps):` routine, `fix(deps):` security);
-split into separate commits per module within the SAME PR if a module
-needs an isolated review — the pass still ships as one PR.
+Commit scope: `deps` (`chore(deps):` routine, `fix(deps):` security) when
+nothing outside the workspace root is touched; a Go module bump that edits
+the module alongside `go.work` stays one commit scoped to the module —
+`go.work` never counts as a second project; a change spanning two modules
+must split into separate PRs.

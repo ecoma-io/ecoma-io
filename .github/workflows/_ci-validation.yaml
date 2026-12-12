@@ -95,9 +95,11 @@ jobs:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
 
-      # Gate commit-check bổ sung những gì commitlint không thấy: scope từng
-      # commit phải đủ project nó chạm tới, và PR title phải phản chiếu aggregate
-      # type/breaking/scope của toàn bộ commit (changelog/release đọc từ đây).
+      # Gate commit-check bổ sung những gì commitlint không thấy: toàn bộ PR
+      # và từng commit phải thuộc đúng một Nx project (scope = đúng project
+      # đó, carve-out know/ + manifest root, merge commit được miễn kiểm), và
+      # PR title phải phản chiếu aggregate type/breaking/scope của toàn bộ
+      # commit (changelog/release đọc từ đây).
       - name: Check pull request commit aggregate
         id: commit-aggregate-check
         if: github.event_name == 'pull_request'
