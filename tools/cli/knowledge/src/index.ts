@@ -40,6 +40,7 @@ import {
 } from './governance.ts';
 import { scanSemanticIds } from './scan.ts';
 import { shouldFailImpact } from './impact.ts';
+import { checkSupersession, loadSupersessionChanges } from './supersession.ts';
 import {
   graphSummary,
   loadCanonical,
@@ -549,6 +550,30 @@ const source = defineCommand({
   subCommands: { scan },
 });
 
+const supersession = defineCommand({
+  meta: {
+    name: 'supersession',
+    description:
+      'Flag in-place rewrites of canonical knowledge outside the supersession flow',
+  },
+  args: { ...rootArg, diff: { type: 'string' } },
+  run({ args }) {
+    const root = resolveRoot(args.root);
+    const revision =
+      args.diff !== undefined && args.diff.trim().length > 0
+        ? args.diff
+        : 'HEAD';
+    const changes = loadSupersessionChanges(root, revision);
+    const findings = changes
+      .map((change) => checkSupersession(change))
+      .filter((finding) => finding !== undefined);
+    print({ files: changes.length, findings });
+    if (findings.length > 0) {
+      process.exitCode = 1;
+    }
+  },
+});
+
 export const app = defineCommand({
   meta: {
     name: 'know',
@@ -566,6 +591,7 @@ export const app = defineCommand({
     evidence,
     baseline,
     governance,
+    supersession,
     reconcile: reconcileCommand,
     summary: defineCommand({
       meta: { name: 'summary', description: 'Baseline and graph summary' },
