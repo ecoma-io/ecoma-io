@@ -361,6 +361,78 @@ describe('baseline', () => {
     ]);
   });
 
+  it('skips superseded verifications when collecting evidence', () => {
+    const root = workspace();
+    const spec = {
+      project: 'identity-slice-e2e',
+      runner: 'vitest' as const,
+      config: 'e2e/identity-slice/vitest.config.mts',
+      testNames: ['verifies once'],
+    };
+    const superseded = artifact({
+      id: 'identity:verification:otp-lifecycle',
+      kind: 'verification',
+      title: 'OTP lifecycle',
+      status: 'superseded',
+      supersededBy: 'identity:verification:otp-lifecycle-v2',
+      sourceMappings: [],
+      verification: spec,
+    });
+    const successor = artifact({
+      id: 'identity:verification:otp-lifecycle-v2',
+      kind: 'verification',
+      title: 'OTP lifecycle v2',
+      relations: [
+        { type: 'replaces', target: 'identity:verification:otp-lifecycle' },
+      ],
+      sourceMappings: [],
+      verification: spec,
+    });
+    const supersededFile = writeCanonical(root, superseded);
+    const successorFile = writeCanonical(
+      root,
+      successor,
+      'otp-lifecycle-v2.yaml',
+    );
+
+    expect(() => createBaseline(root, 'v1')).toThrow(
+      'Verification "identity:verification:otp-lifecycle-v2" has no fresh evidence',
+    );
+
+    const record = recordEvidence(
+      root,
+      successor,
+      successorFile,
+      (_command, _root, outputFile) => {
+        writeFileSync(
+          outputFile,
+          JSON.stringify({
+            testResults: [
+              {
+                assertionResults: [
+                  { title: 'verifies once', status: 'passed' },
+                ],
+              },
+            ],
+          }),
+          'utf8',
+        );
+        return { exitCode: 0 };
+      },
+      new Date('2026-12-10T00:00:00.000Z'),
+    );
+
+    const baseline = createBaseline(root, 'v1');
+    expect(baseline.evidence).toEqual([
+      {
+        artifactId: 'identity:verification:otp-lifecycle-v2',
+        evidenceSha256: record.evidenceSha256,
+      },
+    ]);
+    expect(checkEvidence(root, superseded, supersededFile).fresh).toBe(false);
+    expect(verifyBaseline(root, 'v1').ok).toBe(true);
+  });
+
   it('detects drift in mapped source files', () => {
     const root = workspace();
     writeSource(root);

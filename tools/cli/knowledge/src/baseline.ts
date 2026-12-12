@@ -146,7 +146,7 @@ export function createBaseline(
       sha256: artifactFingerprint(artifactFile),
       sources: sourceEntries(root, artifact),
     });
-    if (artifact.kind === 'verification') {
+    if (artifact.kind === 'verification' && artifact.status !== 'superseded') {
       const check = checkEvidence(root, artifact, artifactFile);
       if (!check.fresh) {
         throw new Error(
