@@ -276,10 +276,11 @@ func writeUsage(w *os.File) {
 var signCheckGates = []string{"config", "head", "push", "pr"}
 
 // commitCheckGates liệt kê gate commit-message của runCommitCheck: staged
-// (commit-msg — message vừa soạn phải conventional và scope đủ project staged
-// diff chạm tới), pr (CI — aggregate commit type/breaking/scope của cả PR phải
-// phản chiếu trong PR title). Gate fail exit 1; lỗi git cũng là gate fail vì
-// gate phải fail closed.
+// (commit-msg — message vừa soạn phải conventional và staged diff phải thuộc
+// đúng một Nx project khớp scope; merge commit được miễn kiểm project), pr
+// (CI — aggregate commit type/breaking và chính sách một project của cả PR
+// phải phản chiếu trong PR title). Gate fail exit 1; lỗi git cũng là gate
+// fail vì gate phải fail closed.
 var commitCheckGates = []string{"staged", "pr"}
 
 // splitGate tách gate khỏi args bất kể vị trí: `pr --base X` và `--base X pr`
