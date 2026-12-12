@@ -3,6 +3,7 @@ import {
   domainError,
   err,
   ok,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import { ConsentEvidenceEvents } from './events.ts';
@@ -36,6 +37,12 @@ export interface AppendConsentArtifactInput {
 }
 
 export class ConsentArtifact extends AggregateRoot<ConsentArtifactId> {
+  static semanticId = semanticId(
+    'consent-evidence',
+    'aggregate',
+    'consent-artifact',
+  );
+
   readonly sourceEventId: string;
   readonly sourceGrantId: string;
   readonly subjectId: string;

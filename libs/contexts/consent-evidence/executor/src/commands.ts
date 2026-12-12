@@ -1,5 +1,22 @@
+import { semanticId } from '@workspace/business-primitives';
 import type { Command } from '@workspace/executor-primitives';
 import type { ConsentAction } from '@workspace/consent-evidence-business';
+
+export const appendConsentArtifactSemanticId = semanticId(
+  'consent-evidence',
+  'command',
+  'append-consent-artifact',
+);
+export const expireConsentArtifactsSemanticId = semanticId(
+  'consent-evidence',
+  'command',
+  'expire-consent-artifacts',
+);
+export const shredSubjectKeySemanticId = semanticId(
+  'consent-evidence',
+  'command',
+  'shred-subject-key',
+);
 
 export interface AppendConsentArtifactCommand extends Command {
   readonly name: 'append-consent-artifact';

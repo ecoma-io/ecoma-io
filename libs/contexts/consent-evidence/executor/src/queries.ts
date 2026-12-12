@@ -1,4 +1,11 @@
+import { semanticId } from '@workspace/business-primitives';
 import type { Query } from '@workspace/executor-primitives';
+
+export const listConsentArtifactsBySubjectSemanticId = semanticId(
+  'consent-evidence',
+  'query',
+  'list-consent-artifacts-by-subject',
+);
 
 export interface ConsentArtifactsBySubjectQuery extends Query {
   readonly name: 'consent-artifacts-by-subject';

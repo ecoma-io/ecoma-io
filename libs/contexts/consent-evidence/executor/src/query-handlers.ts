@@ -1,4 +1,4 @@
-import { err, ok } from '@workspace/business-primitives';
+import { err, ok, semanticId } from '@workspace/business-primitives';
 import type { QueryHandler } from '@workspace/executor-primitives';
 import type { ConsentArtifactRepository } from '@workspace/consent-evidence-business';
 import {
@@ -17,6 +17,12 @@ export interface QueryHandlerDeps {
   readonly subjectAccess: SubjectAccessPort;
   readonly subjectKeys: SubjectKeyPort;
 }
+
+export const uc38ListConsentArtifactsBySubjectSemanticId = semanticId(
+  'consent-evidence',
+  'use-case',
+  'uc38-list-consent-artifacts-by-subject',
+);
 
 export function createConsentArtifactsBySubjectHandler(
   deps: QueryHandlerDeps,

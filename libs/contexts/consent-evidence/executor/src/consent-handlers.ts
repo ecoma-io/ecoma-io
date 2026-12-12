@@ -2,6 +2,7 @@ import {
   domainError,
   err,
   ok,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import type {
@@ -26,6 +27,12 @@ import type {
   SubjectKeyPort,
 } from './ports.ts';
 import { transact, type TransactionStep } from './transaction.ts';
+
+export const uc49AppendConsentArtifactSemanticId = semanticId(
+  'consent-evidence',
+  'use-case',
+  'uc49-append-consent-artifact',
+);
 
 export interface AppendResult {
   readonly applied: boolean;
