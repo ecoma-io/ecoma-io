@@ -1,13 +1,13 @@
 // Package bashparser là adapter parse shell bằng mvdan.cc/sh/v3 cho git-guard.
 //
 // Duyệt AST và chỉ chấp nhận cấu trúc an toàn: một danh sách lệnh phẳng (mỗi
-// `command` là một chuỗi argv với word/quoting đơn giản); pipeline được
-// flatten thành các SimpleCommand riêng theo thứ tự thực thi, policy phía
-// trên (isolation) lo phần mutation-phải-standalone. Redirect chỉ chấp nhận
-// dup thuần (`2>&1`, `1>&2`, `2>&-`, `2<&1` — chỉ trỏ fd đã mở, không mở
-// file cũng không inject dữ liệu). Mọi construct khác (subshell, command
-// substitution, heredoc, expansion biến, file redirect) trả opaque, và
-// policy phía trên sẽ block (fail-closed).
+// `command` là một chuỗi argv với word/quoting đơn giản); pipeline và chuỗi
+// nối tiếp (`&&`, `||`, `;`) được flatten thành các SimpleCommand riêng theo
+// thứ tự thực thi, policy phía trên (isolation) lo phần mutation-phải-
+// standalone. Redirect chỉ chấp nhận dup thuần (`2>&1`, `1>&2`, `2>&-`,
+// `2<&1` — chỉ trỏ fd đã mở, không mở file cũng không inject dữ liệu). Mọi
+// construct khác (subshell, command substitution, heredoc, expansion biến,
+// file redirect) trả opaque, và policy phía trên sẽ block (fail-closed).
 //
 // Lit của mvdan giữ text thô (backslash chưa collapse) giống tree-sitter, nên
 // các rule fail-closed quanh backslash giữ nguyên. Khác tree-sitter, mvdan
@@ -68,16 +68,13 @@ func Parse(input string) (outcome ir.ParseOutcome) {
 }
 
 // flattenStmt duyệt một statement top-level và đẩy các SimpleCommand hợp lệ
-// vào out; trả về reason rỗng khi hợp lệ. Pipeline được bóc element trái-ke,
-// mỗi element đi qua lại đầy đủ các kiểm tra như statement thường (mvdan gắn
-// redirect vào element Stmt nên check Redirs phải chạy lại ở đây, không nằm
-// trong extractStmt).
+// vào out; trả về reason rỗng khi hợp lệ. Pipeline và list (`&&`, `||`) được
+// bóc element trái-ke, mỗi element đi qua lại đầy đủ các kiểm tra như
+// statement thường (mvdan gắn redirect vào element Stmt nên check Redirs phải
+// chạy lại ở đây, không nằm trong extractStmt).
 func flattenStmt(stmt *syntax.Stmt, out *[]ir.SimpleCommand) string {
 	if stmt.Background {
 		return "anonymous syntax node: &"
-	}
-	if stmt.Semicolon.IsValid() {
-		return "anonymous syntax node: ;"
 	}
 	if stmt.Negated {
 		return "unsupported top-level construct: negation"
@@ -86,14 +83,23 @@ func flattenStmt(stmt *syntax.Stmt, out *[]ir.SimpleCommand) string {
 		return "unsupported top-level construct: redirected_statement"
 	}
 
-	if binary, ok := stmt.Cmd.(*syntax.BinaryCmd); ok &&
-		(binary.Op == syntax.Pipe || binary.Op == syntax.PipeAll) {
-		for _, element := range pipeElements(binary) {
-			if reason := flattenStmt(element, out); reason != "" {
-				return reason
+	if binary, ok := stmt.Cmd.(*syntax.BinaryCmd); ok {
+		switch binary.Op {
+		case syntax.Pipe, syntax.PipeAll:
+			for _, element := range pipeElements(binary) {
+				if reason := flattenStmt(element, out); reason != "" {
+					return reason
+				}
 			}
+			return ""
+		case syntax.AndStmt, syntax.OrStmt:
+			for _, element := range listElements(binary) {
+				if reason := flattenStmt(element, out); reason != "" {
+					return reason
+				}
+			}
+			return ""
 		}
-		return ""
 	}
 
 	command, extract := extractStmt(stmt)
@@ -116,6 +122,25 @@ func appendPipeElements(binary *syntax.BinaryCmd, out *[]*syntax.Stmt) {
 	if left, ok := binary.X.Cmd.(*syntax.BinaryCmd); ok &&
 		(left.Op == syntax.Pipe || left.Op == syntax.PipeAll) {
 		appendPipeElements(left, out)
+	} else {
+		*out = append(*out, binary.X)
+	}
+	*out = append(*out, binary.Y)
+}
+
+// listElements phẳng hóa chuỗi `&&`/`||` trái-ke như pipeline; separator `;`
+// không tạo BinaryCmd — mvdan trả các statement riêng ở file.Stmts, và
+// `stmt.Semicolon` chỉ ghi dấu `;` tường minh nên không cần chặn.
+func listElements(binary *syntax.BinaryCmd) []*syntax.Stmt {
+	var elements []*syntax.Stmt
+	appendListElements(binary, &elements)
+	return elements
+}
+
+func appendListElements(binary *syntax.BinaryCmd, out *[]*syntax.Stmt) {
+	if left, ok := binary.X.Cmd.(*syntax.BinaryCmd); ok &&
+		(left.Op == syntax.AndStmt || left.Op == syntax.OrStmt) {
+		appendListElements(left, out)
 	} else {
 		*out = append(*out, binary.X)
 	}

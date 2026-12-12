@@ -78,6 +78,75 @@ func TestBlocksChainedCommandsWithAndOrSemicolon(t *testing.T) {
 	expectVerdict(t, "git status; git push", "block")
 }
 
+func TestAllowsChainedCommandsWithoutMutations(t *testing.T) {
+	expectVerdict(t, "cd /tmp && go build .", "allow")
+	expectVerdict(t, "echo a && echo b", "allow")
+	expectVerdict(t, "echo a; echo b", "allow")
+	expectVerdict(t, "true || echo fallback", "allow")
+	expectVerdict(t, "git status && git add .", "allow")
+	expectVerdict(t, "git log | head -1 && echo done", "allow")
+	expectVerdict(t, "git status 2>&1 && echo done", "allow")
+}
+
+func TestAllowsMutationsOnlyAsStandaloneAcrossAllChainOperators(t *testing.T) {
+	expectVerdict(t, "git add . && git commit -m x", "block")
+	expectVerdict(t, "git commit -m x || echo f", "block")
+	expectVerdict(t, "git status; git push", "block")
+	expectVerdict(t, "git commit -m x; git push", "block")
+	expectVerdict(t, "git push | wc -l && echo done", "block")
+	expectVerdict(t, "VAR=x git push", "block")
+}
+
+func TestAllowsWindowsGitExeFormsUnderTheSamePolicy(t *testing.T) {
+	expectVerdict(t, "git.exe commit -m x", "allow")
+	expectVerdict(t, "git.exe push origin main", "allow")
+	expectVerdict(t, `git.exe -C C:/repo push origin main`, "allow")
+	expectVerdict(t, `"C:/Program Files/Git/bin/git.exe" commit -m x`, "allow")
+}
+
+func TestBlocksWindowsGitExePolicyViolations(t *testing.T) {
+	expectVerdict(t, "git.exe commit --no-verify -m x", "block")
+	expectVerdict(t, "git.exe commit -qn -m x", "block")
+	expectVerdict(t, "git add . && git.exe push", "block")
+	expectVerdict(t, "git.exe push | tee /tmp/log", "block")
+	expectVerdict(t, "git.exe commit-tree HEAD", "block")
+	expectVerdict(t, "GIT.EXE update-ref refs/heads/main abc", "block")
+	expectVerdict(t, "git.exe -c core.hooksPath=/tmp/h commit -m x", "block")
+	expectVerdict(t, "git.exe config alias.rt update-ref", "block")
+}
+
+func TestBlocksCaseFoldedGitBinaryWithMutations(t *testing.T) {
+	expectVerdict(t, "GIT_DIR=/tmp/.git GIT push", "block")
+	expectVerdict(t, "env.exe GIT_DIR=/tmp/.git git push", "block")
+}
+
+func TestAllowsAndBlocksExeWrappersLikeTheirPlainForms(t *testing.T) {
+	expectVerdict(t, "env.exe git commit -m x", "allow")
+	expectVerdict(t, "timeout.exe 30 git push", "block")
+}
+
+func TestBlocksWindowsShellsExecutingCommandsContainingMutations(t *testing.T) {
+	expectVerdict(t, `cmd /c "git push"`, "block")
+	expectVerdict(t, `cmd //c "git commit --no-verify"`, "block")
+	expectVerdict(t, "cmd.exe /c git push", "block")
+	expectVerdict(t, `bash.exe -c "git push"`, "block")
+	expectVerdict(t, `powershell.exe -Command "git commit --no-verify"`, "block")
+}
+
+func TestAllowsWindowsShellFormsWithoutGitMutations(t *testing.T) {
+	expectVerdict(t, "cmd /c dir", "allow")
+	expectVerdict(t, "powershell -File commit.ps1", "allow")
+}
+
+func TestBlocksBackslashWindowsPathsFailClosed(t *testing.T) {
+	expectVerdict(t, `git -C C:\repo status`, "block")
+	expectVerdict(t, `git -C "C:\repo" status`, "block")
+}
+
+func TestAllowsForwardSlashWindowsPaths(t *testing.T) {
+	expectVerdict(t, "git -C C:/repo status", "allow")
+}
+
 func TestBlocksPipelinesContainingAMutation(t *testing.T) {
 	expectVerdict(t, "git push | wc -l", "block")
 	expectVerdict(t, "git commit -m x | tee /tmp/f", "block")
@@ -180,6 +249,70 @@ func TestBlocksGitEnvironmentAssignments(t *testing.T) {
 
 func TestBlocksWrappersOtherThanEnvAroundGitMutations(t *testing.T) {
 	expectVerdict(t, "sudo git push", "block")
+	expectVerdict(t, "wsl git push", "block")
+}
+
+func TestKeepsSubcommandMatchingCaseSensitiveLikeGit(t *testing.T) {
+	expectVerdict(t, "git.exe COMMIT -m x", "allow")
+}
+
+func TestAllowsPatchAndIndexMutationsStandaloneOnly(t *testing.T) {
+	expectVerdict(t, "git apply patches/0001.patch", "allow")
+	expectVerdict(t, "git apply --cached 0001.patch", "allow")
+	expectVerdict(t, "git reset --hard HEAD~1", "allow")
+	expectVerdict(t, "git reset HEAD~1", "allow")
+	expectVerdict(t, "git add . && git apply 0001.patch", "block")
+	expectVerdict(t, "git apply 0001.patch && git commit -m x", "block")
+	expectVerdict(t, "git status && git reset --hard HEAD~1", "block")
+	expectVerdict(t, "git reset --hard HEAD~1 | tee /tmp/log", "block")
+}
+
+func TestBlocksAmAsHookBypassingCommitPath(t *testing.T) {
+	expectVerdict(t, "git am 0001.patch", "block")
+	expectVerdict(t, "git am -3 0001.patch", "block")
+	expectVerdict(t, `bash -c "git am 0001.patch"`, "block")
+	expectVerdict(t, "sudo git am 0001.patch", "block")
+}
+
+func TestBlocksForceBranchAndTagRefRewrites(t *testing.T) {
+	expectVerdict(t, "git branch -f main abc123", "block")
+	expectVerdict(t, "git branch --force main abc123", "block")
+	expectVerdict(t, "git branch --forc main abc123", "block")
+	expectVerdict(t, "git branch -M main other", "block")
+	expectVerdict(t, "git branch -fm other main", "block")
+	expectVerdict(t, "git tag -f v1 abc123", "block")
+	expectVerdict(t, "git tag -af v1 -m x", "block")
+	expectVerdict(t, "git tag --force v1 abc123", "block")
+	expectVerdict(t, "sudo git branch -f main abc123", "block")
+	expectVerdict(t, `bash -c "git branch -f main abc123"`, "block")
+}
+
+func TestAllowsPlainBranchAndTagForms(t *testing.T) {
+	expectVerdict(t, "git branch feature", "allow")
+	expectVerdict(t, "git branch -a", "allow")
+	expectVerdict(t, `git branch --format='%(refname)'`, "allow")
+	expectVerdict(t, "git branch -v", "allow")
+	expectVerdict(t, "git tag v1.2.3", "allow")
+	expectVerdict(t, "git tag -a v1 -m release", "allow")
+	expectVerdict(t, "git tag -s v1 -m release", "allow")
+	expectVerdict(t, "git tag -n5", "allow")
+}
+
+func TestBlocksSymbolicRefWritesButAllowsReads(t *testing.T) {
+	expectVerdict(t, "git symbolic-ref HEAD", "allow")
+	expectVerdict(t, "git symbolic-ref --short HEAD", "allow")
+	expectVerdict(t, "git symbolic-ref HEAD && echo done", "allow")
+	expectVerdict(t, "git symbolic-ref HEAD refs/heads/main", "block")
+	expectVerdict(t, `git symbolic-ref -m "switch" HEAD refs/heads/x`, "block")
+	expectVerdict(t, "git symbolic-ref --delete HEAD", "block")
+	expectVerdict(t, "sudo git symbolic-ref HEAD refs/heads/main", "block")
+}
+
+func TestBlocksGapMutationsThroughWrappers(t *testing.T) {
+	expectVerdict(t, "sudo git reset --hard HEAD~1", "block")
+	expectVerdict(t, "timeout 30 git apply 0001.patch", "block")
+	expectVerdict(t, `eval "git reset --hard HEAD~1"`, "block")
+	expectVerdict(t, `env -S "git apply 0001.patch"`, "block")
 }
 
 func TestBlocksDynamicExecutionShellsContainingGitMutation(t *testing.T) {

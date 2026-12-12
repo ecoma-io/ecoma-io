@@ -15,18 +15,19 @@ import (
 )
 
 // hookBypassingSubcommands là các subcommand thay đổi repo mà không chạy hook
-// xác thực nào: `commit-tree` tạo commit object, `update-ref`/`replace` đổi
-// ref trực tiếp. Agent phải commit qua `git commit` để pre-commit và
-// devtools sign-check chạy, nên các subcommand này bị chặn ở mọi dạng policy quan
-// sát được (flat, wrapper, dynamic exec). Đây không phải danh sách đóng các
-// cách đổi ref không hook: alias định nghĩa sẵn trong config người dùng
-// (`git rt` trỏ tới update-ref) và các subcommand khác có flag tương đương
-// (`branch -f`, `tag -f`, `symbolic-ref`) nằm ngoài phạm vi tĩnh của policy.
+// xác thực nào: `commit-tree` tạo commit object, `am` áp patch tạo commit
+// mà không qua pre-commit, `update-ref`/`replace` đổi ref trực tiếp. Agent
+// phải commit qua `git commit` để pre-commit và devtools sign-check chạy,
+// nên các subcommand này bị chặn ở mọi dạng policy quan sát được (flat,
+// wrapper, dynamic exec). Ref-rewrite còn hai dạng tương đương update-ref
+// được gate riêng: force flag của `branch`/`tag` (forceRefRules) và dạng
+// write của `symbolic-ref` (blockSymbolicRefWrite).
 var hookBypassingSubcommands = map[string]bool{
 	"commit-tree":   true,
 	"update-ref":    true,
 	"replace":       true,
 	"filter-branch": true,
+	"am":            true,
 }
 
 // mutationSubcommands là toàn bộ subcommand thuộc policy mutation: isolation
@@ -39,9 +40,27 @@ var mutationSubcommands = map[string]bool{
 	"update-ref":    true,
 	"replace":       true,
 	"filter-branch": true,
+	"apply":         true,
+	"reset":         true,
 }
 
-var mutationWordPattern = regexp.MustCompile(`\b(commit|push|commit-tree|update-ref|replace|filter-branch)\b`)
+var mutationWordPattern = regexp.MustCompile(`\b(commit|push|commit-tree|update-ref|replace|filter-branch|reset|apply|am|symbolic-ref)\b`)
+
+// branchTagForcePattern bắt dạng force flag xuất hiện sau từ `branch`/`tag`
+// trong text của wrapper/dynamic exec, nơi không parse được argv cấu trúc;
+// `-f`, `-M`, `--force`, `--forc` đều khớp, còn `--format`, `-n5` thì không.
+var branchTagForcePattern = regexp.MustCompile(`\b(branch|tag)\b[^|;&]*\s-{1,2}[a-zA-Z]*[fM]`)
+
+// forceRefRules chặn force flag rewrite ref của branch/tag — tương đương
+// update-ref mà không qua hook — ở mọi quan sát được của lệnh git trực tiếp:
+// long prefix `--forc` (form đầy đủ và abbreviation tường minh; `--fo`/`--for`
+// là ambiguous git tự lỗi), short cluster mang `f`, và `-M` rơi vào nhánh
+// unknown-letter fail-closed. Không force: `git branch new`, `git tag v1`
+// chỉ tạo ref tại commit đã verify nên được phép.
+var forceRefRules = map[string]shortFlagRule{
+	"branch": {longPrefixes: []string{"--forc"}, dangerous: 'f', valueLetters: "bcCmu", flagLetters: "adlqvD"},
+	"tag":    {longPrefixes: []string{"--forc"}, dangerous: 'f', valueLetters: "mu", flagLetters: "adelns"},
+}
 
 // inertWrappers là wrapper không đổi ngữ nghĩa thực thi, được phép đứng trước
 // git mutation. Wrapper nhận tham số riêng (`timeout 30`, `flock <file>`,
@@ -83,9 +102,6 @@ var configReadFlags = map[string]bool{
 	"-l": true, "--get-urlmatch": true,
 }
 
-// gitBinaryPattern nhận diện token là binary git (kể cả path-qualified).
-var gitBinaryPattern = regexp.MustCompile(`(^|/)git$`)
-
 // EvaluateCommand đánh giá một lệnh đơn; trả verdict block hoặc nil khi
 // không vi phạm. Các phase chạy tuần tự, phase đầu vi phạm quyết định.
 func EvaluateCommand(command ir.SimpleCommand) *ir.Verdict {
@@ -113,6 +129,13 @@ func blockVerdict(reason string) *ir.Verdict {
 	return &ir.Verdict{Verdict: "block", Reason: reason}
 }
 
+// containsGatedMutation là phép kiểm tra text dùng chung cho wrapper,
+// indirection và dynamic exec: từ của mutation trực tiếp, hoặc cặp
+// branch/tag + force flag.
+func containsGatedMutation(text string) bool {
+	return mutationWordPattern.MatchString(text) || branchTagForcePattern.MatchString(text)
+}
+
 // blockUntrustedTokens chặn token chứa backslash (bash collapse escape trước
 // khi exec, parser giữ text thô nên argv có thể khác shell chạy thật) và
 // control char (`\r` dính token, \0...). Fail-closed, chỉ với token nào chứa
@@ -135,11 +158,11 @@ func blockContextSwitching(rawArgv []string, hasArgv0 bool) *ir.Verdict {
 		return nil
 	}
 	stripped := ir.TokenBasename(rawArgv[0])
-	if stripped == "git" || inertWrappers[stripped] {
+	if ir.IsGitBinary(stripped) || inertWrappers[stripped] {
 		return nil
 	}
-	if !slices.ContainsFunc(rawArgv, gitBinaryPattern.MatchString) ||
-		!mutationWordPattern.MatchString(strings.Join(rawArgv, " ")) {
+	if !slices.ContainsFunc(rawArgv, ir.IsGitBinary) ||
+		!containsGatedMutation(strings.Join(rawArgv, " ")) {
 		return nil
 	}
 	return blockVerdict("Running git through " + stripped + " is not allowed; run git directly")
@@ -158,7 +181,7 @@ func blockWrapperIndirection(rawArgv, argv []string, hasArgv0 bool) *ir.Verdict 
 	stripped := ir.TokenBasename(rawArgv[0])
 	gitIdx := -1
 	for i := 1; i < len(argv); i++ {
-		if ir.TokenBasename(argv[i]) == "git" {
+		if ir.IsGitBinary(argv[i]) {
 			gitIdx = i
 			break
 		}
@@ -171,7 +194,7 @@ func blockWrapperIndirection(rawArgv, argv []string, hasArgv0 bool) *ir.Verdict 
 		// có token `git` để duyệt; chỉ phát hiện được bằng heuristic text
 		// (giống dynamic-exec check).
 		text := strings.Join(rawArgv, " ")
-		if gitWordPattern.MatchString(text) && mutationWordPattern.MatchString(text) {
+		if gitWordPattern.MatchString(text) && containsGatedMutation(text) {
 			return blockVerdict(stripped + " arguments hide a git mutation from inspection (fail closed); run git directly")
 		}
 	}
@@ -199,7 +222,7 @@ func blockWrapperBetweenTokens(stripped string, between []string) *ir.Verdict {
 // blockEnvBeforeGit chặn env assignment trước git mutation (PATH= đổi binary
 // resolve, GIT_* đổi hành vi git).
 func blockEnvBeforeGit(envAssignments []ir.EnvAssignment, argv0 string, hasArgv0 bool) *ir.Verdict {
-	if len(envAssignments) == 0 || !hasArgv0 || argv0 != "git" {
+	if len(envAssignments) == 0 || !hasArgv0 || !ir.IsGitBinary(argv0) {
 		return nil
 	}
 	names := make([]string, len(envAssignments))
@@ -209,14 +232,15 @@ func blockEnvBeforeGit(envAssignments []ir.EnvAssignment, argv0 string, hasArgv0
 	return blockVerdict("Environment variable assignment before git is not allowed (found: " + strings.Join(names, ", ") + ")")
 }
 
-// blockDynamicExec chặn shell thực thi động (`eval`, shell tên miền khác,
-// `xargs`) khi text của lệnh chứa git mutation.
+// blockDynamicExec chặn shell thực thi động (`eval`, `bash`, PowerShell,
+// `cmd`, `xargs`) khi text của lệnh chứa git mutation; cmd của Windows nhận
+// chuỗi lệnh qua `/c` nên cùng nhóm không thể inspect.
 func blockDynamicExec(rawArgv []string, argv0 string, hasArgv0 bool) *ir.Verdict {
 	if !hasArgv0 || !isDynamicExecShell(argv0) {
 		return nil
 	}
 	text := strings.Join(rawArgv, " ")
-	if gitWordPattern.MatchString(text) && mutationWordPattern.MatchString(text) {
+	if gitWordPattern.MatchString(text) && containsGatedMutation(text) {
 		return blockVerdict("Dynamic execution via " + argv0 + " containing a git mutation is not allowed; run git directly")
 	}
 	return nil
@@ -224,9 +248,11 @@ func blockDynamicExec(rawArgv []string, argv0 string, hasArgv0 bool) *ir.Verdict
 
 // blockGitMutation áp phần policy chỉ dành cho lệnh git trực tiếp: global
 // flag đổi repo, -c/--config-env, config guard, subcommand hook-bypass và
-// mutation flags.
+// mutation flags. So sánh binary theo IsGitBinary (`git.exe`, `GIT` của
+// Windows vẫn là git); subcommand giữ case-sensitive đúng như git tự nhận
+// diện (`git COMMIT` không phải lệnh hợp lệ).
 func blockGitMutation(argv []string, argv0 string, hasArgv0 bool) *ir.Verdict {
-	if !hasArgv0 || argv0 != "git" {
+	if !hasArgv0 || !ir.IsGitBinary(argv0) {
 		return nil
 	}
 	gitIdx, sub, found := ir.FindGitSubcommand(argv)
@@ -248,6 +274,16 @@ func blockGitMutation(argv []string, argv0 string, hasArgv0 bool) *ir.Verdict {
 	if hookBypassingSubcommands[sub] {
 		return blockVerdict("git " + sub + " mutates the repository without running verification hooks and is not allowed")
 	}
+	if rule, scoped := forceRefRules[sub]; scoped {
+		if verdict := blockForceFlags(argv[gitIdx+1:], sub, rule); verdict != nil {
+			return verdict
+		}
+	}
+	if sub == "symbolic-ref" {
+		if verdict := blockSymbolicRefWrite(argv[gitIdx+1:]); verdict != nil {
+			return verdict
+		}
+	}
 	if rule, scoped := shellExecRules[sub]; scoped {
 		if verdict := blockShellExecFlags(argv[gitIdx+1:], rule); verdict != nil {
 			return verdict
@@ -257,6 +293,44 @@ func blockGitMutation(argv []string, argv0 string, hasArgv0 bool) *ir.Verdict {
 		return nil
 	}
 	return blockMutationFlags(argv, gitIdx, sub)
+}
+
+// blockForceFlags chặn force flag của branch/tag ở mọi dạng quan sát được:
+// long prefix tường minh, short cluster mang `f`, và `-M` qua nhánh
+// unknown-letter fail-closed của shortFlagClusterHits.
+func blockForceFlags(args []string, sub string, rule shortFlagRule) *ir.Verdict {
+	for _, arg := range args {
+		for _, prefix := range rule.longPrefixes {
+			if strings.HasPrefix(arg, prefix) {
+				return blockVerdict(arg + " force-rewrites refs of " + sub + " without running verification hooks and is not allowed")
+			}
+		}
+		if shortFlagClusterHits(arg, rule) {
+			return blockVerdict(arg + " bundles a force ref-rewrite flag of " + sub + " and is not allowed")
+		}
+	}
+	return nil
+}
+
+// blockSymbolicRefWrite tách read/write: read là một positional duy nhất
+// (kèm `-q`/`--short`), write là positional thứ hai (re-point), flag
+// `-m`/`-d` hay prefix `--m`/`--d` đều chỉ có nghĩa trên write.
+func blockSymbolicRefWrite(args []string) *ir.Verdict {
+	positionals := 0
+	writes := false
+	for _, arg := range args {
+		if strings.HasPrefix(arg, "-") {
+			if arg == "-m" || arg == "-d" || strings.HasPrefix(arg, "--m") || strings.HasPrefix(arg, "--d") {
+				writes = true
+			}
+			continue
+		}
+		positionals++
+	}
+	if writes || positionals > 1 {
+		return blockVerdict("git symbolic-ref re-points refs without running verification hooks and is not allowed")
+	}
+	return nil
 }
 
 // blockProtectedConfigWrite: deny write vào key bảo vệ (exact, prefix
@@ -362,7 +436,7 @@ var gitWordPattern = regexp.MustCompile(`\bgit\b`)
 
 func isDynamicExecShell(argv0 string) bool {
 	switch argv0 {
-	case "eval", "bash", "sh", "zsh", "pwsh", "powershell", "xargs":
+	case "eval", "bash", "sh", "zsh", "pwsh", "powershell", "xargs", "cmd":
 		return true
 	}
 	return false

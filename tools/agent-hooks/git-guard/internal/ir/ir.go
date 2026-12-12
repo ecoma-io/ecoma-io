@@ -92,12 +92,23 @@ var commandPrefixes = map[string]bool{
 
 // TokenBasename so sánh token theo basename (`/usr/bin/env` là `env`): lệnh
 // gọi qua đường dẫn tuyệt đối vẫn là cùng binary, không được lách policy bằng
-// path.
+// path. Trên Windows mọi shell resolve `git.exe`, `GIT.EXE` như tên trần,
+// nên suffix `.exe` được bóc case-insensitive trước khi so sánh.
 func TokenBasename(token string) string {
 	if _, after, ok := strings.CutLast(token, "/"); ok {
-		return after
+		token = after
+	}
+	if len(token) > len(".exe") && strings.EqualFold(token[len(token)-len(".exe"):], ".exe") {
+		token = token[:len(token)-len(".exe")]
 	}
 	return token
+}
+
+// IsGitBinary cho biết token có phải binary git hay không: basename sau khi
+// bóc path và suffix `.exe`, so sánh không phân biệt hoa-thường (filesystem
+// Windows resolve `GIT.EXE` = `git.exe`).
+func IsGitBinary(token string) bool {
+	return strings.EqualFold(TokenBasename(token), "git")
 }
 
 // ContainsControlChars cho biết input có ký tự điều khiển mà shell diễn giải
@@ -186,11 +197,11 @@ func SplitEnvAssignments(argv []string) ([]EnvAssignment, []string) {
 // argv.
 func FindGitSubcommand(argv []string) (int, string, bool) {
 	normalized, ok := NormalizeArgv0(argv)
-	if !ok || normalized != "git" {
+	if !ok || !IsGitBinary(normalized) {
 		return 0, "", false
 	}
 	start := UnwrapCommandPrefix(argv)
-	if TokenBasename(argv[start]) != "git" {
+	if !IsGitBinary(argv[start]) {
 		return 0, "", false
 	}
 	i := start + 1
