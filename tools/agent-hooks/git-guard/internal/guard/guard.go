@@ -47,7 +47,7 @@ type Decision struct {
 	Reason string
 }
 
-var fallbackMutationPattern = regexp.MustCompile(`(\bgit\b[^|;&]*\b(commit|push|commit-tree|update-ref|replace)\b)|(\bgh\b[^|;&]*\bpr\b[^|;&]*\b(create|edit)\b)`)
+var fallbackMutationPattern = regexp.MustCompile(`(\bgit\b[^|;&]*\b(commit|push|commit-tree|update-ref|replace|filter-branch)\b)|(\bgh\b[^|;&]*\bpr\b[^|;&]*\b(create|edit)\b)`)
 
 // Evaluate đánh giá payload của hook PreToolUse.
 //

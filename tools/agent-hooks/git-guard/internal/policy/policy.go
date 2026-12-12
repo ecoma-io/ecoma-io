@@ -23,23 +23,25 @@ import (
 // (`git rt` trỏ tới update-ref) và các subcommand khác có flag tương đương
 // (`branch -f`, `tag -f`, `symbolic-ref`) nằm ngoài phạm vi tĩnh của policy.
 var hookBypassingSubcommands = map[string]bool{
-	"commit-tree": true,
-	"update-ref":  true,
-	"replace":     true,
+	"commit-tree":   true,
+	"update-ref":    true,
+	"replace":       true,
+	"filter-branch": true,
 }
 
 // mutationSubcommands là toàn bộ subcommand thuộc policy mutation: isolation
 // đếm theo đây, và các heuristic tìm mutation trong text (wrapper, dynamic
 // execution, fallback pre-filter) dùng cùng định nghĩa để không lệch nhau.
 var mutationSubcommands = map[string]bool{
-	"commit":      true,
-	"push":        true,
-	"commit-tree": true,
-	"update-ref":  true,
-	"replace":     true,
+	"commit":        true,
+	"push":          true,
+	"commit-tree":   true,
+	"update-ref":    true,
+	"replace":       true,
+	"filter-branch": true,
 }
 
-var mutationWordPattern = regexp.MustCompile(`\b(commit|push|commit-tree|update-ref|replace)\b`)
+var mutationWordPattern = regexp.MustCompile(`\b(commit|push|commit-tree|update-ref|replace|filter-branch)\b`)
 
 // inertWrappers là wrapper không đổi ngữ nghĩa thực thi, được phép đứng trước
 // git mutation. Wrapper nhận tham số riêng (`timeout 30`, `flock <file>`,
@@ -50,7 +52,29 @@ var inertWrappers = map[string]bool{
 	"setsid": true, "time": true,
 }
 
-var noVerifyFlags = map[string]bool{"--no-verify": true, "-n": true}
+type shortFlagRule struct {
+	longPrefixes []string
+	dangerous    byte
+	valueLetters string
+	flagLetters  string
+}
+
+var noVerifyShortRule = shortFlagRule{
+	dangerous:    'n',
+	valueLetters: "FmcCtUSu",
+	flagLetters:  "qvesaipozh",
+}
+
+var shellExecRules = map[string]shortFlagRule{
+	"rebase": {
+		longPrefixes: []string{"--ex"},
+		dangerous:    'x',
+		valueLetters: "CxrsXS",
+		flagLetters:  "qvnfmih",
+	},
+	"cherry-pick": {longPrefixes: []string{"--ex"}},
+	"push":        {longPrefixes: []string{"--ex", "--receive"}},
+}
 
 var repoRedirectGlobalFlags = []string{"--git-dir", "--work-tree", "--super-prefix"}
 
@@ -224,6 +248,11 @@ func blockGitMutation(argv []string, argv0 string, hasArgv0 bool) *ir.Verdict {
 	if hookBypassingSubcommands[sub] {
 		return blockVerdict("git " + sub + " mutates the repository without running verification hooks and is not allowed")
 	}
+	if rule, scoped := shellExecRules[sub]; scoped {
+		if verdict := blockShellExecFlags(argv[gitIdx+1:], rule); verdict != nil {
+			return verdict
+		}
+	}
 	if !mutationSubcommands[sub] {
 		return nil
 	}
@@ -259,15 +288,61 @@ func blockMutationFlags(argv []string, gitIdx int, sub string) *ir.Verdict {
 		}
 	}
 	for _, arg := range argv {
-		if noVerifyFlags[arg] && (sub != "push" || arg != "-n") {
-			label := "--no-verify"
-			if arg == "-n" {
-				label = "-n"
-			}
-			return blockVerdict(label + " bypasses verification hooks and is not allowed")
+		if isNoVerifyFlag(arg, sub) {
+			return blockVerdict(arg + " bypasses verification hooks and is not allowed")
+		}
+		if sub == "commit" && shortFlagClusterHits(arg, noVerifyShortRule) {
+			return blockVerdict(arg + " bundles the -n (--no-verify) bypass and is not allowed")
 		}
 		if arg == "-c" || strings.HasPrefix(arg, "--config-env") {
 			return blockVerdict(arg + " overrides git configuration and is not allowed")
+		}
+	}
+	return nil
+}
+
+func isNoVerifyFlag(arg, sub string) bool {
+	if arg == "-n" {
+		return sub != "push"
+	}
+	return strings.HasPrefix(arg, "--no-v") && !strings.HasPrefix(arg, "--no-verb")
+}
+
+func shortFlagClusterHits(arg string, rule shortFlagRule) bool {
+	if len(arg) < 2 || arg[0] != '-' || arg[1] == '-' {
+		return false
+	}
+	for i := 1; i < len(arg); i++ {
+		letter := arg[i]
+		if letter == rule.dangerous {
+			return true
+		}
+		if strings.IndexByte(rule.valueLetters, letter) >= 0 {
+			return false
+		}
+		if !isShortFlagLetter(letter) {
+			return false
+		}
+		if strings.IndexByte(rule.flagLetters, letter) < 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func isShortFlagLetter(letter byte) bool {
+	return letter >= 'a' && letter <= 'z' || letter >= 'A' && letter <= 'Z'
+}
+
+func blockShellExecFlags(args []string, rule shortFlagRule) *ir.Verdict {
+	for _, arg := range args {
+		for _, prefix := range rule.longPrefixes {
+			if strings.HasPrefix(arg, prefix) {
+				return blockVerdict(arg + " embeds a shell command the guard cannot inspect and is not allowed")
+			}
+		}
+		if rule.dangerous != 0 && shortFlagClusterHits(arg, rule) {
+			return blockVerdict(arg + " bundles the -" + string(rule.dangerous) + " shell-exec channel and is not allowed")
 		}
 	}
 	return nil

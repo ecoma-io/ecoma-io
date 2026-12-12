@@ -106,6 +106,68 @@ func TestBlocksNoVerifyAndShortNOnCommit(t *testing.T) {
 	expectVerdict(t, "git commit -n -m x", "block")
 }
 
+func TestBlocksNoVerifyUniquePrefixAbbreviations(t *testing.T) {
+	expectVerdict(t, "git commit --no-veri -m x", "block")
+	expectVerdict(t, "git commit --no-verif -m x", "block")
+	expectVerdict(t, "git push --no-veri --dry-run origin", "block")
+}
+
+func TestBlocksAmbiguousNoVerifyPrefixesFailClosed(t *testing.T) {
+	expectVerdict(t, "git commit --no-v -m x", "block")
+	expectVerdict(t, "git commit --no-ver -m x", "block")
+}
+
+func TestAllowsVerboseNegationSharingTheNoVPrefix(t *testing.T) {
+	expectVerdict(t, "git commit --no-verbose --dry-run -m x", "allow")
+	expectVerdict(t, "git commit --no-verb --dry-run -m x", "allow")
+}
+
+func TestBlocksShortFlagClustersCarryingNoVerify(t *testing.T) {
+	expectVerdict(t, "git commit -qn -m x", "block")
+	expectVerdict(t, "git commit -nq -m x", "block")
+	expectVerdict(t, "git commit -azn -m x", "block")
+}
+
+func TestAllowsShortFlagsAndGluedValuesWithoutTheNoVerifyFlag(t *testing.T) {
+	expectVerdict(t, "git commit -q -m x", "allow")
+	expectVerdict(t, "git commit -uno --dry-run -m x", "allow")
+	expectVerdict(t, "git commit -mmonday -m x", "allow")
+	expectVerdict(t, "git push -qn origin main", "allow")
+}
+
+func TestBlocksRebaseExecShellChannelForms(t *testing.T) {
+	expectVerdict(t, "git rebase --exec 'make test' main", "block")
+	expectVerdict(t, "git rebase --exec='make test' main", "block")
+	expectVerdict(t, "git rebase --exe 'make test' main", "block")
+	expectVerdict(t, "git rebase -x 'make test' main", "block")
+	expectVerdict(t, "git rebase -x'make test' main", "block")
+	expectVerdict(t, "git rebase -ix main", "block")
+}
+
+func TestAllowsRebaseFormsWithoutTheExecChannel(t *testing.T) {
+	expectVerdict(t, "git rebase main", "allow")
+	expectVerdict(t, "git rebase -i main", "allow")
+	expectVerdict(t, "git rebase -n main", "allow")
+}
+
+func TestBlocksCherryPickLongExecButKeepsRecordOriginShortX(t *testing.T) {
+	expectVerdict(t, "git cherry-pick --exec 'make test' main", "block")
+	expectVerdict(t, "git cherry-pick --exec=x main", "block")
+	expectVerdict(t, "git cherry-pick --exe main", "block")
+	expectVerdict(t, "git cherry-pick -x HEAD~1", "allow")
+}
+
+func TestBlocksPushRemoteReceivePackExecChannel(t *testing.T) {
+	expectVerdict(t, "git push --exec /usr/bin/git-receive-pack origin main", "block")
+	expectVerdict(t, "git push --receive-pack=/usr/bin/git-receive-pack origin main", "block")
+}
+
+func TestBlocksFilterBranchHistoryRewrites(t *testing.T) {
+	expectVerdict(t, "git filter-branch --tree-filter 'rm -f x' HEAD", "block")
+	expectVerdict(t, "sudo git filter-branch --tree-filter 'rm -f x' HEAD", "block")
+	expectVerdict(t, `bash -c "git filter-branch --tree-filter 'rm -f x' HEAD"`, "block")
+}
+
 func TestBlocksConfigOverrides(t *testing.T) {
 	expectVerdict(t, "git -c core.hooksPath=/tmp/h commit -m x", "block")
 	expectVerdict(t, "git --config-env=core.hooksPath=V commit", "block")
