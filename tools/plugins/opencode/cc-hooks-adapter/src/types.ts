@@ -100,3 +100,27 @@ export interface HookResult {
   updatedInput?: Record<string, unknown>;
   additionalContext?: string;
 }
+
+export interface HookToolTextContent {
+  type: 'text';
+  text: string;
+}
+
+export interface HookToolFileContent {
+  type: 'file';
+  uri: string;
+}
+
+export type HookToolContent = HookToolTextContent | HookToolFileContent;
+
+export interface HookToolResult {
+  content?: string | ReadonlyArray<HookToolContent>;
+}
+
+export interface HookToolError {
+  message: string;
+}
+
+export type ToolFeedbackEvent =
+  | { status: 'completed'; result: HookToolResult }
+  | { status: 'error'; error: HookToolError };

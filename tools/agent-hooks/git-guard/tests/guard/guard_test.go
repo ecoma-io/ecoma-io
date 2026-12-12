@@ -86,6 +86,7 @@ func TestFallbackPreFilterBlocksHookBypassingSubcommandsAndEnvWrappedForms(t *te
 		"git commit-tree HEAD^{tree} -m x",
 		"git update-ref refs/heads/main abc",
 		"git replace HEAD HEAD~1",
+		"git filter-branch --tree-filter 'rm -f x' HEAD",
 		"env -i git update-ref refs/heads/main abc",
 		"command -p git update-ref refs/heads/main abc",
 		"gh pr create --body-file x.md",
