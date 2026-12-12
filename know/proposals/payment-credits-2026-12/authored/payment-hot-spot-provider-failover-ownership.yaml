@@ -1,0 +1,22 @@
+id: payment:hot-spot:provider-failover-ownership
+kind: hot-spot
+title: Ai sở hữu routing và failover G-PAY ↔ SePay
+context: payment
+summary: Hai kênh G-PAY và SePay hợp tác dự phòng lẫn nhau nhưng chưa ai sở hữu
+  thuật toán chọn route và chuyển failover khi một bên sự cố.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Routing và failover giữa G-PAY và SePay thuộc aggregate/command nào
+    của payment, health-check của channel định thế nào, và có đối chiếu được với
+    llm-supply:business-rule:upstream-selection-algorithm không?
+  owner: John Martin
+  evidenceNeeded: AD route-config channel hiện có của payment tactical; health
+    signal khả dụng từ gateway G-PAY/SePay (contract docs); so sánh thuật toán
+    upstream-selection của llm-supply.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null

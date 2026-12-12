@@ -1,0 +1,17 @@
+id: compliance-assessment:term:buyer-entity
+kind: term
+title: buyer-entity
+context: compliance-assessment
+summary: 'Phân loại bên mua trong một giao dịch: cá nhân Việt Nam, cá nhân nước
+  ngoài, doanh nghiệp Việt Nam, doanh nghiệp nước ngoài; mã số thuế (MST/MSTNN)
+  tùy chọn theo loại — đối xứng với provider-side legal-entity-verification.
+  Định nghĩa này quyết định mẫu thông tin hóa đơn điện tử và nghĩa vụ thuế tương
+  ứng.'
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null

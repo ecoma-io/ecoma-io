@@ -1,0 +1,23 @@
+id: payment:hot-spot:qr-vs-card-dispute-path
+kind: hot-spot
+title: Đường khiếu nại QR khác thẻ quốc tế
+context: payment
+summary: Chuyển khoản QR (VietQR/GlobalQR) không có chargeback như thẻ quốc tế;
+  term:chargeback hiện chỉ mô tả đường thẻ — tranh chấp QR cần đường claim khác.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Tranh chấp tiền QR đi qua dispute-decision (claim window 7 ngày,
+    resolvedBy 168h) với evidence nào, và term:chargeback có cần tách thành
+    card-only với term riêng cho QR dispute không?
+  owner: John Martin
+  evidenceNeeded:
+    Khả năng dispute/recall của NAPAS VietQR và GlobalQR từ hợp đồng
+    G-PAY/SePay; cơ chế claim hiện có của dispute-decision; đối chiếu policy
+    hoàn tiền của các platform cùng loại.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null

@@ -1,0 +1,25 @@
+id: ecoma:assumption:binding-regulations-inventory
+kind: assumption
+title: Inventory quy định pháp lý ràng buộc cho bán toàn cầu
+context: ecoma
+summary: 'Quyết định D2 tuân thủ mọi quy định pháp lý ràng buộc khi mở bán toàn
+  cầu nhưng chưa có inventory: VAT/GST nước buyer theo hành lang, sanctions
+  screening, PDPL, đăng ký MoIT.'
+relations: []
+sourceMappings: []
+assumption:
+  claim:
+    'Bán quốc tế đòi hỏi inventory ràng buộc có chủ: điều kiện VAT 0% dịch vụ
+    xuất khẩu, VAT/GST quốc gia buyer theo hành lang thu (EU OSS, UK GST, AU/NZ
+    GST, Nhật consumption tax, US sales tax nexus), sanctions screening theo
+    hành lang thanh toán, PDPL cho dữ liệu cá nhân, đăng ký thương mại điện tử
+    MoIT; danh sách này chưa được lập và xác minh.'
+  owner: John Martin
+  resolvingCheckpoint: legal-review-truoc-khi-mo-ban-quoc-te — lập inventory từ
+    tax memo + tư vấn pháp lý trước khi bật thanh toán quốc tế.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null

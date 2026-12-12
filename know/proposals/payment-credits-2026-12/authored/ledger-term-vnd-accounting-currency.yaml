@@ -1,0 +1,18 @@
+id: ledger:term:vnd-accounting-currency
+kind: term
+title: vnd-accounting-currency
+context: ledger
+summary: 'VND là đồng tiền hạch toán và kiểm toán duy nhất của Ecoma: mọi entry
+  sổ cái ghi bằng số nguyên VND, sổ một currency duy nhất, không có dual-ledger
+  đa tiền tệ. Giá hiển thị ngoại tệ cho buyer quốc tế chỉ là lớp display, không
+  đổi bản chất ghi sổ. Bắt buộc theo Luật Kế toán 88/2015 và TT200; nhất quán
+  với payment:invariant:pt3 (net = gross − fee, số nguyên VND). Story ngày
+  2026-12-12 — John Martin.'
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null

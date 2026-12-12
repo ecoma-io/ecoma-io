@@ -1,0 +1,19 @@
+id: payment:term:channel-sepay-gpay
+kind: term
+title: channel-sepay-gpay
+context: payment
+summary: 'Hai kênh trung gian thanh toán chính thức: G-PAY và SePay — hai bên
+  hợp tác hỗ trợ nhau làm dự phòng lẫn nhau (mutual failover). Cả hai cùng hỗ
+  trợ VietQR và GlobalQR; G-PAY bổ sung năng lực thanh toán bằng thẻ quốc tế
+  global. Ecoma vận hành self-MoR trên các kênh này (không dùng full-MoR nước
+  ngoài), bán trực tiếp cho end-buyer và tự chịu nghĩa vụ thuế buyer-country khi
+  phát sinh. Nguồn: quyết định kinh doanh John Martin ngày 2026-12-12, chi tiết
+  kỹ thuật theo hợp đồng G-PAY + SePay.'
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null

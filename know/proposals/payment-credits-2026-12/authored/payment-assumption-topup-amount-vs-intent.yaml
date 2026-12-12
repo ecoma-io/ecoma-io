@@ -1,0 +1,27 @@
+id: payment:assumption:topup-amount-vs-intent
+kind: assumption
+title: Tiền thực nhận quyết định credit, intent amount chỉ là target
+context: payment
+summary: 'Chưa có policy cho tiền về ≠ intent amount trên rail QR: thiếu
+  trước/sau expiry, thừa tiền; GlobalQR làm exact-match vô dụng về cấu trúc vì
+  bank buyer quy đổi với spread riêng.'
+relations: []
+sourceMappings: []
+assumption:
+  claim:
+    'Mọi tiền thực nhận khớp pt5 đều creditable 1:1 theo số VND nhận, độc lập
+    với intent amount — intent là target có expiry, không phải điều kiện nhận
+    tiền. Thiếu tiền khi intent còn hạn: intent mở tiếp phần còn lại đến expiry.
+    Thiếu tiền sau expiry: vẫn credit, intent đóng. Thừa tiền: mặc định thành
+    credits (nhất quán với top-up non-refundable); hoàn phần thừa chỉ qua
+    dispute-decision. Code không nhận diện: ERP unmatched queue. Hệ quả: một
+    intent có thể sinh nhiều money-in event nên nhiều hóa đơn.'
+  owner: John Martin
+  resolvingCheckpoint: Payment tactical — top-up intent lifecycle chốt máy trạng
+    thái intent theo mô hình này trước khi viết adapter SePay.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null

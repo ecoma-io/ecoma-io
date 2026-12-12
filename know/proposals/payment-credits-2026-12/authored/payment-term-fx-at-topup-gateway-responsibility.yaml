@@ -1,0 +1,18 @@
+id: payment:term:fx-at-topup-gateway-responsibility
+kind: term
+title: fx-at-topup-gateway-responsibility
+context: payment
+summary: Cổng trung gian thanh toán chịu trách nhiệm quy đổi ngoại tệ khi thu
+  tiền từ buyer quốc tế; Ecoma luôn nhận gross bằng số nguyên VND vào tài khoản
+  ngân hàng trong nước. Ecoma không giữ vị thế ngoại tệ nên nghĩa vụ hồi hương
+  FX với thu nhập xuất khẩu không phát sinh. Chứng từ tỷ giá thuộc về gateway;
+  phía Ecoma chỉ cần giữ receipt của khoản VND đã nhận. Story ngày 2026-12-12 —
+  John Martin.
+relations: []
+sourceMappings: []
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null
