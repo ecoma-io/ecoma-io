@@ -1,4 +1,16 @@
+import { semanticId } from '@workspace/business-primitives';
 import type { Query } from '@workspace/executor-primitives';
+
+export const readAuditTrailSemanticId = semanticId(
+  'audit-trail',
+  'query',
+  'read-audit-trail',
+);
+export const listAuditRecordsBySubjectSemanticId = semanticId(
+  'audit-trail',
+  'query',
+  'list-audit-records-by-subject',
+);
 
 export interface ReadAuditTrailQuery extends Query {
   readonly name: 'read-audit-trail';

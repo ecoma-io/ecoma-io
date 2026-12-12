@@ -1,5 +1,32 @@
+import { semanticId } from '@workspace/business-primitives';
 import type { Command } from '@workspace/executor-primitives';
 import type { RetentionClass } from '@workspace/audit-trail-business';
+
+export const appendAuditRecordSemanticId = semanticId(
+  'audit-trail',
+  'command',
+  'append-audit-record',
+);
+export const sealChainSegmentSemanticId = semanticId(
+  'audit-trail',
+  'command',
+  'seal-chain-segment',
+);
+export const expireSealedSegmentSemanticId = semanticId(
+  'audit-trail',
+  'command',
+  'expire-sealed-segment',
+);
+export const verifyAuditChainSemanticId = semanticId(
+  'audit-trail',
+  'command',
+  'verify-audit-chain',
+);
+export const cryptoShredSubjectSemanticId = semanticId(
+  'audit-trail',
+  'command',
+  'crypto-shred-subject',
+);
 
 export interface AppendAuditRecordCommand extends Command {
   readonly name: 'append-audit-record';

@@ -3,6 +3,7 @@ import {
   domainError,
   err,
   ok,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import {
@@ -79,6 +80,8 @@ export interface ExpireChainSegmentInput {
 }
 
 export class ChainSegment extends AggregateRoot<ChainSegmentId> {
+  static semanticId = semanticId('audit-trail', 'aggregate', 'audit-chain');
+
   readonly chainId: string;
   readonly segmentNumber: number;
   readonly previousSegmentDigest: string;

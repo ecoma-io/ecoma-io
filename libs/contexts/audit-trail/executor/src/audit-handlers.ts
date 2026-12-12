@@ -3,6 +3,7 @@ import {
   domainEvent,
   err,
   ok,
+  semanticId,
   type DomainEvent,
   type DomainEventPayload,
   type Result,
@@ -44,6 +45,32 @@ import type {
 } from './ports.ts';
 import { boundaryError } from './ports.ts';
 import { transact, type TransactionStep } from './transaction.ts';
+
+export const uc24VerifyAuditChainSemanticId = semanticId(
+  'audit-trail',
+  'use-case',
+  'uc24-verify-audit-chain',
+);
+export const uc33CryptoShredSubjectSemanticId = semanticId(
+  'audit-trail',
+  'use-case',
+  'uc33-crypto-shred-subject',
+);
+export const uc50AppendAuditRecordSemanticId = semanticId(
+  'audit-trail',
+  'use-case',
+  'uc50-append-audit-record',
+);
+export const uc51SealChainSegmentSemanticId = semanticId(
+  'audit-trail',
+  'use-case',
+  'uc51-seal-chain-segment',
+);
+export const uc52ExpireSealedSegmentSemanticId = semanticId(
+  'audit-trail',
+  'use-case',
+  'uc52-expire-sealed-segment',
+);
 
 export interface AppendResult {
   readonly applied: boolean;

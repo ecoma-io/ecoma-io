@@ -2,6 +2,7 @@ import {
   domainError,
   err,
   ok,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import type { AuditRecordState } from '@workspace/audit-trail-business';
@@ -15,6 +16,17 @@ import type {
 import { appendAuditRecord, type AuditTrailDeps } from './audit-handlers.ts';
 import { boundaryError } from './ports.ts';
 import { transact, type TransactionStep } from './transaction.ts';
+
+export const uc31ReadAuditTrailSemanticId = semanticId(
+  'audit-trail',
+  'use-case',
+  'uc31-read-audit-trail',
+);
+export const uc32ListAuditRecordsBySubjectSemanticId = semanticId(
+  'audit-trail',
+  'use-case',
+  'uc32-list-audit-records-by-subject',
+);
 
 function toView(record: AuditRecordState): AuditRecordView {
   return {
