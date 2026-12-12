@@ -1,0 +1,16 @@
+id: message-composition:domain-event:notification-seen
+kind: domain-event
+title: notification-seen
+context: message-composition
+summary: Notification đã được present/acknowledge trên một client bất kỳ — đầu
+  vào của seen-state, chất liệu cho escalation sau này.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

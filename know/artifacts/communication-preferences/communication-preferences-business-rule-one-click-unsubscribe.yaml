@@ -2,7 +2,8 @@ id: communication-preferences:business-rule:one-click-unsubscribe
 kind: business-rule
 title: One-click unsubscribe lan sang consent
 context: communication-preferences
-status: approved
+status: superseded
+supersededBy: communication-preferences:business-rule:one-click-unsubscribe-v2
 summary: preference-changed opt-out một kênh O/M → đồng bộ withdraw-consent cho
   purpose tương ứng ở consent-management — một click là trạng thái hai hệ thống
   nhất quán (AD one-click-preference-and-consent).

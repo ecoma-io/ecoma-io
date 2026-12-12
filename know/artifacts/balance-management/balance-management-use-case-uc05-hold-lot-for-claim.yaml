@@ -2,7 +2,8 @@ id: balance-management:use-case:uc05-hold-lot-for-claim
 kind: use-case
 title: uc05-hold-lot-for-claim
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:use-case:uc05-hold-lot-for-claim-v2
 summary: Use case xử lý lệnh hold-lot-for-claim.
 relations:
   - type: handles

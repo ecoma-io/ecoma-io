@@ -1,0 +1,22 @@
+id: message-composition:command:purge-subject-notification-requests
+kind: command
+title: purge-subject-notification-requests
+context: message-composition
+status: approved
+summary: Xoá notification-request của subject (recipient, consent decision,
+  payload refs) — DSAR erasure.
+relations:
+  - type: targets
+    target: message-composition:aggregate:notification-request
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

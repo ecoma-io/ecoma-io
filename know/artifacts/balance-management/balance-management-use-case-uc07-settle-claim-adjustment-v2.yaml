@@ -1,0 +1,27 @@
+id: balance-management:use-case:uc07-settle-claim-adjustment-v2
+kind: use-case
+title: uc07-settle-claim-adjustment
+context: balance-management
+status: approved
+summary: Use case xử lý lệnh settle-claim-adjustment qua conservation transfer.
+relations:
+  - type: handles
+    target: balance-management:command:settle-claim-adjustment-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:use-case:uc07-settle-claim-adjustment
+    provenance: *a1
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+    symbol: createSettleClaimAdjustmentHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

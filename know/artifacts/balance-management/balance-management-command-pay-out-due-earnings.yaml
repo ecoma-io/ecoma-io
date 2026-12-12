@@ -2,7 +2,8 @@ id: balance-management:command:pay-out-due-earnings
 kind: command
 title: pay-out-due-earnings
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:command:pay-out-due-earnings-v2
 summary: Payout batch các lot settlement+30, không hold, chưa paid; gate KYC
   verified + ORG active.
 relations:

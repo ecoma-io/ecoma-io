@@ -1,0 +1,24 @@
+id: message-composition:command:mark-notification-seen
+kind: command
+title: mark-notification-seen
+context: message-composition
+status: superseded
+supersededBy: message-composition:command:mark-notification-seen-v2
+summary: Client present một thông báo in-app (toast hoặc mở inbox) trên bất kỳ
+  client nào → ghi seen-state cho (subject, notification); idempotent per
+  notification, phát notification-seen qua inbox-v2.
+relations:
+  - type: targets
+    target: message-composition:aggregate:inbox-v3
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

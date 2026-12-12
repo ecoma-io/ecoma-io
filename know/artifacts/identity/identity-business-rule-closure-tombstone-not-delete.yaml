@@ -2,7 +2,8 @@ id: identity:business-rule:closure-tombstone-not-delete
 kind: business-rule
 title: Closure là tombstone, không xóa dữ liệu
 context: identity
-status: approved
+status: superseded
+supersededBy: identity:business-rule:closure-tombstone-not-delete-v2
 summary: Đóng account chỉ đánh dấu tombstone — không tồn tại đường xóa dữ liệu;
   xóa dữ liệu cá nhân đi qua crypto-shredding đã chốt ở audit-trail.
 relations:

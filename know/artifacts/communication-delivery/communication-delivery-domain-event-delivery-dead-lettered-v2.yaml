@@ -1,0 +1,24 @@
+id: communication-delivery:domain-event:delivery-dead-lettered-v2
+kind: domain-event
+title: delivery-dead-lettered-v2
+context: communication-delivery
+status: approved
+summary: "Hết retry hoặc permanent failure (hard-bounce, address invalid,
+  consent withdrawn giữa compose và dispatch) — dead-lettered, trạng thái kết
+  thúc rõ ràng; payload mang reason (retries-exhausted | hard-bounce |
+  consent-withdrawn) nuôi BR bounce-suppression và ops triage."
+relations:
+  - type: replaces
+    target: communication-delivery:domain-event:delivery-dead-lettered
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

@@ -2,7 +2,8 @@ id: balance-management:business-rule:p1-settlement-lot-recording
 kind: business-rule
 title: p1-settlement-lot-recording
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:business-rule:p1-settlement-lot-recording-v2
 summary: "Policy P1: SettlementResult -> record-settlement-lot."
 relations:
   - type: reacts-to

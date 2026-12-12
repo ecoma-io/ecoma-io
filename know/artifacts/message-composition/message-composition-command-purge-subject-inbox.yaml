@@ -1,0 +1,23 @@
+id: message-composition:command:purge-subject-inbox
+kind: command
+title: purge-subject-inbox
+context: message-composition
+status: superseded
+supersededBy: message-composition:command:purge-subject-inbox-v2
+summary: Xoá toàn bộ notification và read/seen state của subject khỏi inbox-v2
+  — DSAR erasure.
+relations:
+  - type: targets
+    target: message-composition:aggregate:inbox-v3
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

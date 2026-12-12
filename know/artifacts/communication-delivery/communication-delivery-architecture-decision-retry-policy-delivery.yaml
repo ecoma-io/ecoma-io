@@ -1,0 +1,41 @@
+id: communication-delivery:architecture-decision:retry-policy-delivery
+kind: architecture-decision
+title: retry-policy-delivery
+context: communication-delivery
+status: approved
+summary: Retry delivery theo schedule — exponential backoff + jitter, phân loại
+  transient vs permanent; delivery-deferred không re-drive tức thời.
+relations: []
+decision:
+  decision: Delivery retry dùng exponential backoff với jitter qua retry
+    scheduler, tối đa 5 attempts trong 24 giờ; failure phân loại transient
+    (rate-limit, channel tạm lỗi, preference/consent port down → hoãn theo
+    schedule) vs permanent (hard-bounce, address invalid, consent withdrawn
+    giữa compose và dispatch → dead-lettered ngay với reason tương ứng, không
+    retry); delivery-deferred đưa delivery vào schedule của gate kế tiếp, không
+    re-drive tức thời.
+  decidedBy: John Martin
+  decidedAt: 2026-12-12
+  alternatives:
+    - option: Re-drive tức thời qua delivery-deferred
+      whyNot: Khi channel vẫn rate-limited thì re-drive ngay tạo tight loop —
+        hệ thống tự DDoS provider và không có khoảng lùi.
+    - option: Fixed interval cho mọi failure
+      whyNot: Interval cố định vừa mất tính thời gian thực cho OTP (class S) khi
+        đặt dài, vừa không giảm áp lực khi đặt ngắn; exponential phù hợp cả hai.
+  acceptedRisks:
+    - risk: Delivery bị hoãn tối đa 24 giờ trước khi dead-letter
+      mitigation: Dead-letter lộ trong list-dead-letters cho ops triage; message
+        thời gian thực như OTP đã có routing tĩnh ưu tiên channel khác.
+    - risk: Provider webhook mất → trạng thái cuối không áp được
+      mitigation: Sync response tại dispatch là trạng thái chính; webhook chỉ bổ
+        sung trạng thái async, thiếu webhook chỉ làm trễ delivered final chứ
+        không mất delivery.
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

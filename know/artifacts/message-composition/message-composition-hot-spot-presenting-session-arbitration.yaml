@@ -1,0 +1,23 @@
+id: message-composition:hot-spot:presenting-session-arbitration
+kind: hot-spot
+title: presenting-session-arbitration
+context: message-composition
+summary: Câu hỏi mở — nhiều foreground session cùng hoạt động trên một thiết bị,
+  ai quyết session nào present notification.
+relations: []
+hotSpot:
+  question: Khi web tab và desktop app cùng focused trên một máy, ai quyết session
+    nào present notification — server-side arbitration qua presence heartbeat
+    hay client-side visibility guard là đủ?
+  owner: John Martin
+  evidenceNeeded: Telemetry focus/visibility thật từ web và desktop app; đo tần
+    suất xung đột focused song song trên cùng một thiết bị.
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

@@ -2,7 +2,8 @@ id: consent-evidence:architecture-decision:artifact-retention-operational
 kind: architecture-decision
 title: Consent artifact áp retention class operational 5 năm
 context: consent-evidence
-status: approved
+status: superseded
+supersededBy: consent-evidence:architecture-decision:artifact-retention-operational-v2
 summary: Retention operational 5y tính từ artifact cuối cùng của subject (hoặc
   closure tombstone nếu account đóng sớm) — khớp bảng retention-classes;
   consent-evidence owns lịch hết hạn của mình (BR artifact-retention-jobs →

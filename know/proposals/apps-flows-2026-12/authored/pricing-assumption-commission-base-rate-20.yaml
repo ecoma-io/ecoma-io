@@ -1,18 +1,44 @@
 id: pricing:assumption:commission-base-rate-20
 kind: assumption
-title: Commission base rate 20%
+title: Commission structure — ceiling 20% theo supply-type
 context: pricing
-summary: Phí hoa hồng dự kiến base rate 20%, có thể điều chỉnh theo chương trình
-  marketing và chính sách nhóm provider — expert tự đánh dấu 'dự kiến'.
+summary: >-
+  Hoa hồng hai trụ theo supply-type; 20% là ceiling toàn sàn (không phải
+  default phổ quát). LLM: take provider-side single-digit, doanh thu chính từ
+  buyer-side fee tại topup; GPU: default provider-side 20%. Không có cơ chế
+  tăng fee theo continuous metrics — adversarial-analysis 2026-12-12, quyết
+  định thay owner, chờ ratify.
 relations: []
 sourceMappings: []
 assumption:
-  claim: Phí hoa hồng platform dùng base rate 20% làm mặc định; các chương trình
-    marketing và chính sách đặc thù nhóm provider chỉ giảm/trên base rate này.
+  claim: >-
+    Hoa hồng sàn theo cấu trúc hai trụ theo supply-type; 20% toàn sàn là
+    ceiling (giá trần), không phải default phổ quát. (a) LLM — take
+    provider-side ở mức single-digit (con số chốt tại checkpoint); trụ doanh
+    thu chính của phân khúc là buyer-side fee tại topup (bundle
+    settlement/trust: e-invoice VAT, FX tại topup, eKYC payout, payout
+    tax-docs); take provider-side 20% cho LLM bị loại (benchmark pass-through
+    3–8%, OpenRouter giữ 0% provider-side; 20% provider-side buộc provider
+    list 1.25x để net-parity). (b) GPU — default provider-side 20% (thị trường
+    GPU opaque, chưa có benchmark host-payout công khai — revisit khi có
+    data). Điều chỉnh quanh ceiling chỉ theo một chiều GIẢM qua kênh
+    eligibility (waiver / incentive-program, negotiated commission-terms
+    trong trần); KHÔNG có cơ chế tăng fee theo continuous metrics (error rate
+    / uptime / rating) — hình thức này không có precedent và attribution lỗi
+    platform↔provider chưa có; tăng fee chỉ hợp lệ qua opt-in program (fee
+    cao đổi benefit, precedent Preferred-Freelancer) hoặc event-based remedy
+    theo quyết định dispute (at-fault là sự kiện, không phải metric).
   owner: John Martin
-  resolvingCheckpoint:
-    Tactical design của Pricing (fee schedule + waiver rules) —
-    chốt con số base rate trước khi publish contract.
+  resolvingCheckpoint: >-
+    Tactical design Pricing chốt đồng thời 5 mục trước khi publish contract
+    cho bất kỳ phía nào: (1) commission base definition per supply-type
+    (gross rated-charge hay sau điều chỉnh; VAT in/ex; rounding mode
+    integer-VND ghim per fee-schedule version — edge case
+    minimum-request-fee 1đ), (2) tổng thứ tự channel precedence (negotiated
+    commission-terms / program overlay / schedule default — đúng một tỷ lệ
+    hiệu quả, không âm thầm cộng dồn), (3) bounds (floor, ceiling per
+    schedule version, combining rule khi provider khớp nhiều cohort), (4) con
+    số LLM single-digit cụ thể, (5) xác nhận hoặc điều chỉnh GPU default 20%.
 status: proposed
 provenance:
   origin: authored

@@ -2,7 +2,8 @@ id: balance-management:command:release-lot-hold
 kind: command
 title: release-lot-hold
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:command:release-lot-hold-v2
 summary: Trả phần hold về lot khi claim rejected hoặc rút.
 relations:
   - type: targets

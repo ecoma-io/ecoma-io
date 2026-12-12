@@ -2,7 +2,8 @@ id: balance-management:scenario:s13-upheld-claim-settlement
 kind: scenario
 title: s13-upheld-claim-settlement
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:scenario:s13-upheld-claim-settlement-v2
 summary: "Claim upheld: upheldAmount về consumer, hold giảm, lot giảm."
 relations:
   - type: exercises

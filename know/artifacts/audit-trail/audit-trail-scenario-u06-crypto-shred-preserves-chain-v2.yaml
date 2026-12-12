@@ -1,0 +1,31 @@
+id: audit-trail:scenario:u06-crypto-shred-preserves-chain-v2
+kind: scenario
+title: u06-crypto-shred-preserves-chain
+context: audit-trail
+status: approved
+summary: "DSAR xóa dữ liệu: clearance pháp lý → crypto-shred-subject drop key +
+  tombstone → verify-audit-chain vẫn pass vì chain không đổi."
+relations:
+  - type: exercises
+    target: audit-trail:invariant:a7-shred-requires-legal-clearance
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-11
+  - type: exercises
+    target: audit-trail:architecture-decision:retention-erasure-v2
+    provenance: *a1
+  - type: replaces
+    target: audit-trail:scenario:u06-crypto-shred-preserves-chain
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

@@ -2,7 +2,8 @@ id: communication-delivery:command:record-delivery-attempt
 kind: command
 title: record-delivery-attempt
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:command:record-delivery-attempt-v2
 summary: Ghi một lần thử gửi kèm kết quả — internal từ channel adapter, nuôi
   retry state machine.
 relations:

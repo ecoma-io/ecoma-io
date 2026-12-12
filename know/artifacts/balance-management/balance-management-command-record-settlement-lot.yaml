@@ -2,7 +2,8 @@ id: balance-management:command:record-settlement-lot
 kind: command
 title: record-settlement-lot
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:command:record-settlement-lot-v2
 summary: Ghi settlement lot vào Earnings Account (policy P1 từ
   settlement-result); idempotent theo eventId.
 relations:

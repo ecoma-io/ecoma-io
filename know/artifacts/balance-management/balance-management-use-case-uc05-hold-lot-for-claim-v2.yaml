@@ -1,0 +1,27 @@
+id: balance-management:use-case:uc05-hold-lot-for-claim-v2
+kind: use-case
+title: uc05-hold-lot-for-claim
+context: balance-management
+status: approved
+summary: Use case xử lý lệnh hold-lot-for-claim.
+relations:
+  - type: handles
+    target: balance-management:command:hold-lot-for-claim-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:use-case:uc05-hold-lot-for-claim
+    provenance: *a1
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+    symbol: createHoldLotForClaimHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

@@ -2,7 +2,8 @@ id: balance-management:scenario:s06-payout-t30
 kind: scenario
 title: s06-payout-t30
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:scenario:s06-payout-t30-v2
 summary: Payout trước settlement+30 trả rỗng; đúng hạn xuất một lot, payable về 0.
 relations:
   - type: exercises

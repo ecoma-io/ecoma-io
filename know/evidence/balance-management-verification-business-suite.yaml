@@ -1,13 +1,13 @@
 artifactId: balance-management:verification:business-suite
 project: balance-management-business
-commit: 90b3588572355c2150867382e0a78c980bae17284267ec752d6394ee0c26956b
-recordedAt: 2026-12-12T10:25:37.412Z
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+recordedAt: 2026-12-12T17:25:07.109Z
 command: pnpm exec vitest run --config
   libs/contexts/balance-management/business/vitest.config.mts --reporter=json
-  --outputFile=/tmp/knowledge-evidence-4Ub1O7/vitest.json
+  --outputFile=/tmp/knowledge-evidence-VpGK79/vitest.json
 exitCode: 0
-artifactSha256: cce38084b593ad852473ec724b6f081caee7c3f52861582ad8544f07cf6a3db9
-outputSha256: 99e62cd6de72e3ebf228dcc3c3b34580b3ea1625a847c56acc645677c9fd9879
+artifactSha256: e45051729a885ba6a6cb331768956ba7dacd999c78544291bf70a1be31b85caf
+outputSha256: 7486b1f123d3258087d85d6e4b1f85c10e4de1bc16ae4e770a206647707b2fca
 sources:
   - path: libs/contexts/balance-management/business/src/conservation-transfer.ts
     sha256: 266bb5feeba2ff604052ac89305c419bdfd642ab281c615bc95f0690dd0dab95
@@ -15,7 +15,7 @@ sources:
     sha256: 0b926cc6715078e7046ffed1dcc8247846c60759906f82a4bec33b86885614e7
   - path: libs/contexts/balance-management/business/src/usage-account.ts
     sha256: d7bf072dfc085ee8b70374e76ba55bca8300d31791cab2744a95c69645475391
-evidenceSha256: 6b86b2e99b6eb3554517e7c7df6502b347d829f35e5bdab8c1f8850b82e7ef70
+evidenceSha256: 0b71ed626317e7bbc7c0144a0783515127687c7c5d8f2e70a0a924a99008e873
 tests:
   - name: convertToUsage moves the amount from the lot into the usage balance in one
       step

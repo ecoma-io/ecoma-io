@@ -2,7 +2,8 @@ id: balance-management:scenario:s12-hold-blocks-conversion
 kind: scenario
 title: s12-hold-blocks-conversion
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:scenario:s12-hold-blocks-conversion-v2
 summary: Phần lot có hold bị loại khỏi convertible; lot view thể hiện held.
 relations:
   - type: exercises

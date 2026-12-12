@@ -1,0 +1,140 @@
+id: balance-management:verification:executor-suite-v2
+kind: verification
+title: Balance Management executor suite
+context: balance-management
+status: approved
+summary: "Suite unit của executor layer: command/query handlers, boundary gates,
+  transact; 42 test (vitest)."
+relations:
+  - type: verifies
+    target: balance-management:use-case:uc01-top-up
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: verifies
+    target: balance-management:use-case:uc02-credit-reward
+    provenance: *a1
+  - type: verifies
+    target: balance-management:use-case:uc03-credit-refund
+    provenance: *a1
+  - type: verifies
+    target: balance-management:use-case:uc04-record-settlement-lot-v2
+    provenance: &a2
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: verifies
+    target: balance-management:use-case:uc05-hold-lot-for-claim-v2
+    provenance: *a2
+  - type: verifies
+    target: balance-management:use-case:uc06-release-lot-hold-v2
+    provenance: *a2
+  - type: verifies
+    target: balance-management:use-case:uc07-settle-claim-adjustment-v2
+    provenance: *a2
+  - type: verifies
+    target: balance-management:use-case:uc08-pay-out-due-earnings-v2
+    provenance: *a2
+  - type: verifies
+    target: balance-management:use-case:uc09-charge-off-debt
+    provenance: *a1
+  - type: verifies
+    target: balance-management:use-case:uc10-charge-consumption
+    provenance: *a1
+  - type: verifies
+    target: balance-management:use-case:uc11-convert-earning-v2
+    provenance: *a2
+  - type: replaces
+    target: balance-management:verification:executor-suite
+    provenance: *a2
+sourceMappings:
+  - role: usage-handlers
+    path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+    symbol: createCreditTopUpHandler
+  - role: earnings-handlers
+    path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+    symbol: createRecordSettlementLotHandler
+  - role: transfer-handlers
+    path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+    symbol: createConvertEarningHandler
+  - role: query-handlers
+    path: libs/contexts/balance-management/executor/src/query-handlers.ts
+    symbol: createBalancesByOrgHandler
+  - role: transact
+    path: libs/contexts/balance-management/executor/src/transaction.ts
+    symbol: transact
+  - role: gates
+    path: libs/contexts/balance-management/executor/src/ports.ts
+    symbol: assertSameIdentityOwnerConversion
+verification:
+  project: balance-management-executor
+  runner: vitest
+  config: libs/contexts/balance-management/executor/vitest.config.mts
+  testNames:
+    - assertOrgsActive passes active organizations through
+    - assertOrgsActive treats an unknown organization as active
+    - assertOrgsActive blocks a suspended organization as a conflict
+    - assertOrgsActive checks every named organization
+    - assertKycVerified passes verified KYC
+    - assertKycVerified blocks unverified KYC as a conflict
+    - assertSameIdentityOwnerConversion passes one ultimate identity with the
+      owner role on both sides
+    - assertSameIdentityOwnerConversion blocks differing ultimate identities
+    - assertSameIdentityOwnerConversion blocks an unknown provider identity
+    - assertSameIdentityOwnerConversion blocks a non-owner role on either side
+    - usage command handlers opens an account and credits the top-up
+    - usage command handlers replays the same eventId idempotently
+    - usage command handlers blocks a suspended organization before touching the
+      balance
+    - usage command handlers rejects a non-positive amount
+    - usage command handlers credits rewards and refunds into the same balance
+    - usage command handlers debits consumption into usage debt
+    - usage command handlers charges off the whole debt once and rejects a
+      second charge-off
+    - usage command handlers surfaces a repository conflict without dispatching
+      events
+    - balances-by-org handler reports zeros for an organization without accounts
+    - balances-by-org handler projects usage debt and payable earnings at the
+      queried instant
+    - transactions-by-org handler passes the org and filter through to the
+      transaction log
+    - lots-by-org handler reports no lots for an unknown provider
+    - lots-by-org handler derives maturity amounts from the settlement windows
+      and holds
+    - lots-by-org handler exposes payable and convertible amounts only after
+      their windows
+    - lots-by-org handler hides maturity amounts for a paid-out lot
+    - transact commits the outcome and dispatches the drained events on success
+    - transact dispatches nothing when the outcome fails
+    - transact propagates a unit-of-work failure without dispatching
+    - transact dispatches an empty batch when nothing was touched
+    - convert-earning handler moves the amount across both roots in one
+      transaction
+    - convert-earning handler rejects an immature lot leaving the usage side
+      untouched
+    - convert-earning handler blocks conversion across different ultimate
+      identities
+    - convert-earning handler replays the same transfer idempotently
+    - convert-earning handler blocks conversion of the portion held by an open
+      claim
+    - settle-claim-adjustment handler moves the upheld amount back to the
+      consumer and frees the hold
+    - settle-claim-adjustment handler rejects a settlement exceeding the open
+      hold
+    - settle-claim-adjustment handler blocks the settlement when either
+      organization is suspended
+    - earnings command handlers records settlement lots into the earning balance
+    - earnings command handlers rejects a duplicate lot and a non-positive amount
+    - earnings command handlers holds and releases claim portions on a lot
+    - earnings command handlers pays out mature lots once, after the thirty-day
+      window
+    - earnings command handlers blocks payout behind verified KYC and an active
+      organization
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

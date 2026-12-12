@@ -2,7 +2,8 @@ id: communication-delivery:scenario:c10-stale-otp-no-redrive
 kind: scenario
 title: c10-stale-otp-no-redrive
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:scenario:c10-stale-otp-no-redrive-v2
 summary: Delivery OTP dead-letter hết retry → KHÔNG redrive OTP cũ (sẽ hết
   hạn/sai context); user request challenge mới thay thế.
 relations:

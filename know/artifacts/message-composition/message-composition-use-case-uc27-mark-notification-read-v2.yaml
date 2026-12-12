@@ -1,0 +1,25 @@
+id: message-composition:use-case:uc27-mark-notification-read-v2
+kind: use-case
+title: uc27-mark-notification-read-v2
+context: message-composition
+status: approved
+summary: "Use case xử lý lệnh mark-notification-read-v2: boundary gates +
+  transaction + dispatch event."
+relations:
+  - type: handles
+    target: message-composition:command:mark-notification-read-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: message-composition:use-case:uc27-mark-notification-read
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

@@ -2,7 +2,8 @@ id: balance-management:term:earnings-account
 kind: term
 title: earnings-account
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:term:earnings-account-v2
 summary: Tài khoản phía Provider ORG, chứa Earning Balance + Payable Balance qua
   các Settlement Lot.
 relations:

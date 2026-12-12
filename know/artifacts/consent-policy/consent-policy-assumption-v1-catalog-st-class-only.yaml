@@ -1,0 +1,22 @@
+id: consent-policy:assumption:v1-catalog-st-class-only
+kind: assumption
+title: v1-catalog-st-class-only
+context: consent-policy
+summary: Giả định — catalog launch chỉ gồm notification-type class S/T, class
+  O/M chờ policy-version đầu tiên qua legal review.
+relations: []
+assumption:
+  claim: Catalog launch chỉ gồm notification-type class S/T (không cần consent
+    gate); type class O/M chỉ được thêm sau khi policy-version đầu tiên được
+    soạn, legal review và publish.
+  owner: John Martin
+  resolvingCheckpoint: comm-libs-2026-12:legal-policy-review
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

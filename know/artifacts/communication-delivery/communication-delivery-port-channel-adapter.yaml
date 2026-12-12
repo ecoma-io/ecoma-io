@@ -1,0 +1,17 @@
+id: communication-delivery:port:channel-adapter
+kind: port
+title: channel-adapter
+context: communication-delivery
+summary: Hợp đồng gửi qua một kênh cụ thể — nhận message đã compose kèm
+  endpoint/address, trả accepted/deferred/failed; trạng thái cuối cùng đến sau
+  qua provider webhook và áp lên delivery attempt.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

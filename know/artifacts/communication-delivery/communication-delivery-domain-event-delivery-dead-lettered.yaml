@@ -2,7 +2,8 @@ id: communication-delivery:domain-event:delivery-dead-lettered
 kind: domain-event
 title: delivery-dead-lettered
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:domain-event:delivery-dead-lettered-v2
 summary: Hết retry — dead-lettered, trạng thái kết thúc rõ ràng.
 relations: []
 sourceMappings: []

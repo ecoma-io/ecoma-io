@@ -2,7 +2,8 @@ id: message-composition:command:mark-all-notifications-read
 kind: command
 title: mark-all-notifications-read
 context: message-composition
-status: approved
+status: superseded
+supersededBy: message-composition:command:mark-all-notifications-read-v2
 summary: Đánh dấu tất cả thông báo chưa đọc của subject là đã đọc.
 relations:
   - type: targets

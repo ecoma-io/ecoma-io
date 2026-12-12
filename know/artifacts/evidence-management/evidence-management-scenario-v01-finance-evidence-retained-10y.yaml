@@ -2,7 +2,8 @@ id: evidence-management:scenario:v01-finance-evidence-retained-10y
 kind: scenario
 title: v01-finance-evidence-retained-10y
 context: evidence-management
-status: approved
+status: superseded
+supersededBy: evidence-management:scenario:v01-finance-evidence-retained-10y-v2
 summary: "Sealed segment financial được retain 10 năm: qua 3 mốc expire của
   class other/security mà không bị đụng đến."
 relations:

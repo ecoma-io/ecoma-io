@@ -2,7 +2,8 @@ id: message-composition:query:list-notifications-by-subject
 kind: query
 title: list-notifications-by-subject
 context: message-composition
-status: approved
+status: superseded
+supersededBy: message-composition:query:list-notifications-by-subject-v2
 summary: Danh sách thông báo in-app của subject (composed join read-state) cho
   màn inbox.
 relations: []

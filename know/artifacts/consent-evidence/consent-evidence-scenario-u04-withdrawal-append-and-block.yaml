@@ -2,7 +2,8 @@ id: consent-evidence:scenario:u04-withdrawal-append-and-block
 kind: scenario
 title: u04-withdrawal-append-and-block
 context: consent-evidence
-status: approved
+status: superseded
+supersededBy: consent-evidence:scenario:u04-withdrawal-append-and-block-v2
 summary: "Withdraw consent: consent-artifact append; flow marketing sau đó bị
   chặn — cross-link consent sang communication."
 relations:

@@ -2,7 +2,8 @@ id: balance-management:architecture-decision:atomic-transfer-conversion
 kind: architecture-decision
 title: Atomic transfer cho conversion và claim adjustment
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:architecture-decision:atomic-transfer-conversion-v2
 summary: Conversion và settle-claim-adjustment đi qua conservation transfer
   trong MỘT transaction — không eventual.
 relations:

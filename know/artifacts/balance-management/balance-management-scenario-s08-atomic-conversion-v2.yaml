@@ -1,0 +1,30 @@
+id: balance-management:scenario:s08-atomic-conversion-v2
+kind: scenario
+title: s08-atomic-conversion
+context: balance-management
+status: approved
+summary: "Convert mature lot: earning giảm = usage tăng, statement cả hai ORG."
+relations:
+  - type: exercises
+    target: balance-management:use-case:uc11-convert-earning-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: exercises
+    target: balance-management:invariant:c1-conservation-transfer
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-10
+  - type: replaces
+    target: balance-management:scenario:s08-atomic-conversion
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

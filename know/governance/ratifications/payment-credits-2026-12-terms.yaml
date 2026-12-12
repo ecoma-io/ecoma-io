@@ -1,0 +1,11 @@
+name: payment-credits-2026-12-terms
+kind: ratification-manifest
+engagement: payment-credits-2026-12
+checkpoint: payment-credits-2026-12:terms-review
+approvedBy: John Martin
+approvedAt: 2026-12-12T11:22:23.520Z
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+artifactIds:
+  - payment:term:fx-at-topup-gateway-responsibility
+  - ledger:term:vnd-accounting-currency
+  - compliance-assessment:term:buyer-entity

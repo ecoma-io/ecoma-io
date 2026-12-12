@@ -1,0 +1,44 @@
+name: comm-remediation-2026-12
+kind: ratification-manifest
+engagement: comm-remediation-2026-12
+checkpoint: comm-remediation-2026-12:adversarial-fix
+approvedBy: John Martin
+approvedAt: 2026-12-12T16:58:56.013Z
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+artifactIds:
+  - message-composition:command:mark-notification-seen
+  - message-composition:query:list-notifications-since-cursor
+  - message-composition:scenario:c12-notification-seen-cursor-sync
+  - message-composition:business-rule:price-change-notification-channel
+  - message-composition:domain-event:inbox-hint-pending
+  - message-composition:business-rule:inbox-hint
+  - message-composition:business-rule:subject-erasure-comm
+  - message-composition:command:purge-subject-inbox
+  - message-composition:command:purge-subject-notification-requests
+  - communication-delivery:command:expire-endpoint
+  - communication-delivery:command:record-complaint
+  - communication-delivery:command:apply-provider-status
+  - communication-delivery:architecture-decision:retry-policy-delivery
+  - communication-delivery:business-rule:subject-erasure-delivery
+  - communication-delivery:command:purge-subject-deliveries
+  - communication-delivery:command:purge-subject-suppressions
+  - communication-delivery:command:purge-subject-endpoints
+  - communication-delivery:invariant:de3-endpoint-register-owner-bound
+  - message-composition:command:mark-notification-read-v2
+  - message-composition:command:mark-all-notifications-read-v2
+  - message-composition:scenario:c07-inbox-mark-read-unread-count-v2
+  - message-composition:query:list-notifications-by-subject-v2
+  - message-composition:aggregate:inbox-v3
+  - message-composition:term:seen-state-v2
+  - message-composition:entity:notification-type-security-alert-v2
+  - communication-delivery:business-rule:compose-handoff-v2
+  - communication-delivery:domain-event:delivery-dead-lettered-v2
+  - communication-delivery:business-rule:bounce-suppression-v2
+  - communication-delivery:invariant:d2-preference-filter-v2
+  - communication-delivery:architecture-decision:endpoint-ownership-delivery-v2
+  - communication-preferences:business-rule:one-click-unsubscribe-v2
+note: 'Remediation of adversarial review findings on the communication domain:
+  inbox-v3 CQRS surface wired, notify-then-fetch hint producer, delivery retry
+  policy and provider feedback ingress, static routing for price-change,
+  security-alert trigger scope, DSAR erasure purge across comm contexts,
+  endpoint register owner-binding, d2 fail-closed and class-purpose mapping'

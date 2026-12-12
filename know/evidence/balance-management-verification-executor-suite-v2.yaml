@@ -1,0 +1,210 @@
+artifactId: balance-management:verification:executor-suite-v2
+project: balance-management-executor
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+recordedAt: 2026-12-12T17:57:54.673Z
+command: pnpm exec vitest run --config
+  libs/contexts/balance-management/executor/vitest.config.mts --reporter=json
+  --outputFile=/tmp/knowledge-evidence-YqI9W2/vitest.json
+exitCode: 0
+artifactSha256: 1af3b01478567a16b8c13577eac0ef0158e2788198b0dd8d23d04a320a4ffc72
+outputSha256: d56adb5920d67ba9d60205f520732fdc77d8d4ef42c42a1216140099c8799b3f
+sources:
+  - path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+    sha256: 6d6472daac499f2cd95f4d0cf06ead3306c21a9fdead330097087e1d77d99f6f
+  - path: libs/contexts/balance-management/executor/src/ports.ts
+    sha256: cff0c977cb05395ec47c0679856e4d7ce3fd761654754c3aec9153f68cf27899
+  - path: libs/contexts/balance-management/executor/src/query-handlers.ts
+    sha256: 588322eb6b94f066bf3aff3e3ef65c47f9b34abfdc55e92f8658239cccdad8be
+  - path: libs/contexts/balance-management/executor/src/transaction.ts
+    sha256: 104df9d27ed30887876828bff0e409d3447528dfc889ae51bcbfdeca37e84bc0
+  - path: libs/contexts/balance-management/executor/src/transfer-handlers.ts
+    sha256: 4204346a49c0b0cafa1df123298c7688222b177cd3a47d919694688db2056355
+  - path: libs/contexts/balance-management/executor/src/usage-handlers.ts
+    sha256: 28448220fd65f0f58044efbe1c2f207c788da9121fb185107d3ba710a3d6c29a
+evidenceSha256: 00b97259f5ca9bb318ce00332866352ce9a6024b5aab6863597e227ffe3383c0
+tests:
+  - name: earnings command handlers records settlement lots into the earning balance
+    status: passed
+  - name: records settlement lots into the earning balance
+    status: passed
+  - name: earnings command handlers rejects a duplicate lot and a non-positive amount
+    status: passed
+  - name: rejects a duplicate lot and a non-positive amount
+    status: passed
+  - name: earnings command handlers holds and releases claim portions on a lot
+    status: passed
+  - name: holds and releases claim portions on a lot
+    status: passed
+  - name: earnings command handlers pays out mature lots once, after the thirty-day
+      window
+    status: passed
+  - name: pays out mature lots once, after the thirty-day window
+    status: passed
+  - name: earnings command handlers blocks payout behind verified KYC and an active
+      organization
+    status: passed
+  - name: blocks payout behind verified KYC and an active organization
+    status: passed
+  - name: assertOrgsActive passes active organizations through
+    status: passed
+  - name: passes active organizations through
+    status: passed
+  - name: assertOrgsActive treats an unknown organization as active
+    status: passed
+  - name: treats an unknown organization as active
+    status: passed
+  - name: assertOrgsActive blocks a suspended organization as a conflict
+    status: passed
+  - name: blocks a suspended organization as a conflict
+    status: passed
+  - name: assertOrgsActive checks every named organization
+    status: passed
+  - name: checks every named organization
+    status: passed
+  - name: assertKycVerified passes verified KYC
+    status: passed
+  - name: passes verified KYC
+    status: passed
+  - name: assertKycVerified blocks unverified KYC as a conflict
+    status: passed
+  - name: blocks unverified KYC as a conflict
+    status: passed
+  - name: assertSameIdentityOwnerConversion passes one ultimate identity with the
+      owner role on both sides
+    status: passed
+  - name: passes one ultimate identity with the owner role on both sides
+    status: passed
+  - name: assertSameIdentityOwnerConversion blocks differing ultimate identities
+    status: passed
+  - name: blocks differing ultimate identities
+    status: passed
+  - name: assertSameIdentityOwnerConversion blocks an unknown provider identity
+    status: passed
+  - name: blocks an unknown provider identity
+    status: passed
+  - name: assertSameIdentityOwnerConversion blocks a non-owner role on either side
+    status: passed
+  - name: blocks a non-owner role on either side
+    status: passed
+  - name: balances-by-org handler reports zeros for an organization without accounts
+    status: passed
+  - name: reports zeros for an organization without accounts
+    status: passed
+  - name: balances-by-org handler projects usage debt and payable earnings at the
+      queried instant
+    status: passed
+  - name: projects usage debt and payable earnings at the queried instant
+    status: passed
+  - name: transactions-by-org handler passes the org and filter through to the
+      transaction log
+    status: passed
+  - name: passes the org and filter through to the transaction log
+    status: passed
+  - name: lots-by-org handler reports no lots for an unknown provider
+    status: passed
+  - name: reports no lots for an unknown provider
+    status: passed
+  - name: lots-by-org handler derives maturity amounts from the settlement windows
+      and holds
+    status: passed
+  - name: derives maturity amounts from the settlement windows and holds
+    status: passed
+  - name: lots-by-org handler exposes payable and convertible amounts only after
+      their windows
+    status: passed
+  - name: exposes payable and convertible amounts only after their windows
+    status: passed
+  - name: lots-by-org handler hides maturity amounts for a paid-out lot
+    status: passed
+  - name: hides maturity amounts for a paid-out lot
+    status: passed
+  - name: transact commits the outcome and dispatches the drained events on success
+    status: passed
+  - name: commits the outcome and dispatches the drained events on success
+    status: passed
+  - name: transact dispatches nothing when the outcome fails
+    status: passed
+  - name: dispatches nothing when the outcome fails
+    status: passed
+  - name: transact propagates a unit-of-work failure without dispatching
+    status: passed
+  - name: propagates a unit-of-work failure without dispatching
+    status: passed
+  - name: transact dispatches an empty batch when nothing was touched
+    status: passed
+  - name: dispatches an empty batch when nothing was touched
+    status: passed
+  - name: convert-earning handler moves the amount across both roots in one
+      transaction
+    status: passed
+  - name: moves the amount across both roots in one transaction
+    status: passed
+  - name: convert-earning handler rejects an immature lot leaving the usage side
+      untouched
+    status: passed
+  - name: rejects an immature lot leaving the usage side untouched
+    status: passed
+  - name: convert-earning handler blocks conversion across different ultimate
+      identities
+    status: passed
+  - name: blocks conversion across different ultimate identities
+    status: passed
+  - name: convert-earning handler replays the same transfer idempotently
+    status: passed
+  - name: replays the same transfer idempotently
+    status: passed
+  - name: convert-earning handler blocks conversion of the portion held by an open
+      claim
+    status: passed
+  - name: blocks conversion of the portion held by an open claim
+    status: passed
+  - name: settle-claim-adjustment handler moves the upheld amount back to the
+      consumer and frees the hold
+    status: passed
+  - name: moves the upheld amount back to the consumer and frees the hold
+    status: passed
+  - name: settle-claim-adjustment handler rejects a settlement exceeding the open
+      hold
+    status: passed
+  - name: rejects a settlement exceeding the open hold
+    status: passed
+  - name: settle-claim-adjustment handler blocks the settlement when either
+      organization is suspended
+    status: passed
+  - name: blocks the settlement when either organization is suspended
+    status: passed
+  - name: usage command handlers opens an account and credits the top-up
+    status: passed
+  - name: opens an account and credits the top-up
+    status: passed
+  - name: usage command handlers replays the same eventId idempotently
+    status: passed
+  - name: replays the same eventId idempotently
+    status: passed
+  - name: usage command handlers blocks a suspended organization before touching the
+      balance
+    status: passed
+  - name: blocks a suspended organization before touching the balance
+    status: passed
+  - name: usage command handlers rejects a non-positive amount
+    status: passed
+  - name: rejects a non-positive amount
+    status: passed
+  - name: usage command handlers credits rewards and refunds into the same balance
+    status: passed
+  - name: credits rewards and refunds into the same balance
+    status: passed
+  - name: usage command handlers debits consumption into usage debt
+    status: passed
+  - name: debits consumption into usage debt
+    status: passed
+  - name: usage command handlers charges off the whole debt once and rejects a
+      second charge-off
+    status: passed
+  - name: charges off the whole debt once and rejects a second charge-off
+    status: passed
+  - name: usage command handlers surfaces a repository conflict without dispatching
+      events
+    status: passed
+  - name: surfaces a repository conflict without dispatching events
+    status: passed

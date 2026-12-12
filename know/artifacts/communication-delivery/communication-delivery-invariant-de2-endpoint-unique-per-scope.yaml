@@ -1,0 +1,23 @@
+id: communication-delivery:invariant:de2-endpoint-unique-per-scope
+kind: invariant
+title: endpoint-unique-per-scope
+context: communication-delivery
+summary: Một provider token chỉ gắn với đúng một endpoint active của một
+  (subject, app, device) — đăng ký trùng bị chặn.
+relations: []
+invariant:
+  statement: Trong cùng một (subject, app, device), một provider token (address)
+    chỉ tồn tại trên đúng một endpoint active; register-endpoint với address đã
+    active bị từ chối.
+  scope: Một lần register-endpoint.
+  guarantee: transactional
+  enforcement: database-constraint
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

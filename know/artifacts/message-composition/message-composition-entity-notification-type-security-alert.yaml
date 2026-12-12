@@ -1,0 +1,27 @@
+id: message-composition:entity:notification-type-security-alert
+kind: entity
+title: notification-type-security-alert
+context: message-composition
+summary: Cảnh báo bảo mật (session bị revoke, device mới) — push + email +
+  in-app ngay lập tức; purpose class S; redundancy đa kênh có chủ đích vì email
+  là kênh duy nhất còn lại khi user mất session.
+relations:
+  - type: contains
+    target: message-composition:aggregate:type-registry
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: reacts-to
+    target: session:domain-event:session-revoked
+    provenance: *a1
+sourceMappings: []
+status: superseded
+supersededBy: message-composition:entity:notification-type-security-alert-v2
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

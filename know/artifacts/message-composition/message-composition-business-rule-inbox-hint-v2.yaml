@@ -1,0 +1,27 @@
+id: message-composition:business-rule:inbox-hint-v2
+kind: business-rule
+title: Inbox hint theo compose v2
+context: message-composition
+status: approved
+summary: Mỗi notification compose thành công ghi inbox entry (in-app source of
+  truth tạo tại compose-time) và inbox-v3 phát inbox-hint-pending — client
+  active nhận hint rồi fetch payload qua query theo cursor; device nền nhận qua
+  push channel; client hidden chỉ sync badge (AD notify-then-fetch-inbox-sync).
+relations:
+  - type: reacts-to
+    target: message-composition:domain-event:notification-composed
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: message-composition:business-rule:inbox-hint
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

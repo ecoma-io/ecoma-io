@@ -2,7 +2,8 @@ id: balance-management:scenario:s11-conversion-replay
 kind: scenario
 title: s11-conversion-replay
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:scenario:s11-conversion-replay-v2
 summary: "Replay cùng transferId: applied:false, hai bên không đổi."
 relations:
   - type: exercises

@@ -1,0 +1,22 @@
+id: communication-delivery:command:purge-subject-endpoints
+kind: command
+title: purge-subject-endpoints
+context: communication-delivery
+status: approved
+summary: Revoke và xoá provider token của mọi channel-endpoint của subject —
+  DSAR erasure; token là credential nên bị xoá chứ không chỉ vô hiệu.
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:channel-endpoint
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

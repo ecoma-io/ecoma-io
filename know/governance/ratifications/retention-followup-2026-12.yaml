@@ -1,0 +1,14 @@
+name: retention-followup-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: retention-2026-12:stale-relation-fix
+approvedBy: John Martin
+approvedAt: 2026-12-12T17:39:14.962Z
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+artifactIds:
+  - audit-trail:architecture-decision:retention-erasure-v2
+  - evidence-management:business-rule:retention-classes-v2
+  - evidence-management:term:retention-class-v2
+note: Successors authored by a second user-owned session while fixing stale
+  relations into superseded retention artifacts; user confirmed both sessions
+  and asked to ratify

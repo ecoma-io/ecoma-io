@@ -2,7 +2,8 @@ id: consent-evidence:term:consent-artifact-v2
 kind: term
 title: consent-artifact-v2
 context: consent-evidence
-status: approved
+status: superseded
+supersededBy: consent-evidence:term:consent-artifact-v2-v2
 summary: Bằng chứng append-only của một hành động consent
   (grant/withdraw/re-consent) — snapshot policy-version, hành động, thời điểm,
   nguồn (channel/flow) — đủ để controller chứng minh GDPR Art.7(1); không chứa

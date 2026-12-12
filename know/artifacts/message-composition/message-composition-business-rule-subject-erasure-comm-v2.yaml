@@ -1,0 +1,33 @@
+id: message-composition:business-rule:subject-erasure-comm-v2
+kind: business-rule
+title: Subject erasure purge message-composition v2
+context: message-composition
+status: approved
+summary: subject-erased từ audit-trail → purge toàn bộ dữ liệu cá nhân của
+  subject khỏi message-composition — xoá notification và read/seen state khỏi
+  inbox, xoá notification-request (recipient, consent decision, payload refs);
+  sau erasure không còn bản sao nào trong context.
+relations:
+  - type: reacts-to
+    target: audit-trail:domain-event:subject-erased
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: issues
+    target: message-composition:command:purge-subject-inbox-v2
+    provenance: *a1
+  - type: issues
+    target: message-composition:command:purge-subject-notification-requests
+    provenance: *a1
+  - type: replaces
+    target: message-composition:business-rule:subject-erasure-comm
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

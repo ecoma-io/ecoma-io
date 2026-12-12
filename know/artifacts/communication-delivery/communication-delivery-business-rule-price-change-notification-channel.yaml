@@ -7,7 +7,8 @@ summary: Thông báo thay đổi giá listing LLM gửi in-app khi consumer có 
   Martin.
 relations: []
 sourceMappings: []
-status: approved
+status: superseded
+supersededBy: message-composition:business-rule:price-change-notification-channel
 provenance:
   origin: authored
   author: agent

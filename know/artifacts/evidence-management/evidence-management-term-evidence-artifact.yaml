@@ -2,7 +2,8 @@ id: evidence-management:term:evidence-artifact
 kind: term
 title: evidence-artifact
 context: evidence-management
-status: approved
+status: superseded
+supersededBy: evidence-management:term:evidence-artifact-v2
 summary: Artifact evidence đã retain theo retention policy.
 relations:
   - type: distinct-from

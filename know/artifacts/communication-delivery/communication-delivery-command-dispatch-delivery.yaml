@@ -2,7 +2,8 @@ id: communication-delivery:command:dispatch-delivery
 kind: command
 title: dispatch-delivery
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:command:dispatch-delivery-v2
 summary: Phát delivery qua channel adapter — qua consent gate d1 fail-closed và
   suppression check trước khi đẩy.
 relations:

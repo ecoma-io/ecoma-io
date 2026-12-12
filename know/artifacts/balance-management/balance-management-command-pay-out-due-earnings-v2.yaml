@@ -1,0 +1,28 @@
+id: balance-management:command:pay-out-due-earnings-v2
+kind: command
+title: pay-out-due-earnings
+context: balance-management
+status: approved
+summary: Payout batch các lot settlement+30, không hold, chưa paid; gate KYC
+  verified + ORG active.
+relations:
+  - type: targets
+    target: balance-management:aggregate:earnings-account-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: replaces
+    target: balance-management:command:pay-out-due-earnings
+    provenance: *a1
+sourceMappings:
+  - role: handler
+    path: libs/contexts/balance-management/executor/src/earnings-handlers.ts
+    symbol: createPayOutDueEarningsHandler
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

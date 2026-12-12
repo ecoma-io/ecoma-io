@@ -2,7 +2,8 @@ id: balance-management:verification:executor-suite
 kind: verification
 title: Balance Management executor suite
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:verification:executor-suite-v2
 summary: "Suite unit của executor layer: command/query handlers, boundary gates,
   transact; 42 test (vitest)."
 relations:

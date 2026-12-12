@@ -2,7 +2,8 @@ id: identity:scenario:s01-close-with-open-balance-blocked
 kind: scenario
 title: s01-close-with-open-balance-blocked
 context: identity
-status: approved
+status: superseded
+supersededBy: identity:scenario:s01-close-with-open-balance-blocked-v2
 summary: Đóng account còn settlement đang chạy → closure dừng ở freeze-pending;
   chỉ chốt đóng khi tất toán xong (tombstone, không xóa dữ liệu).
 relations:

@@ -1,0 +1,37 @@
+id: communication-delivery:business-rule:compose-handoff-v2
+kind: business-rule
+title: Compose → dispatch handoff event-driven (retry schedule)
+context: communication-delivery
+status: superseded
+supersededBy: communication-delivery:business-rule:compose-handoff-v3
+summary: notification-composed từ message-compose → dispatch-delivery; delivery
+  bị defer (rate-limit, channel tạm lỗi) thì delivery-deferred đưa delivery
+  vào retry schedule theo AD retry-policy-delivery — không re-drive tức thời;
+  không có gọi trực tiếp compose→dispatch.
+relations:
+  - type: reacts-to
+    target: message-composition:domain-event:notification-composed
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: reacts-to
+    target: communication-delivery:domain-event:delivery-deferred
+    provenance: *a1
+  - type: issues
+    target: communication-delivery:command:dispatch-delivery
+    provenance: *a1
+  - type: documents
+    target: communication-delivery:architecture-decision:retry-policy-delivery
+    provenance: *a1
+  - type: replaces
+    target: communication-delivery:business-rule:compose-handoff
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

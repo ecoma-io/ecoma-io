@@ -1,0 +1,17 @@
+id: message-composition:term:inbox-cursor
+kind: term
+title: inbox-cursor
+context: message-composition
+summary: Số thứ tự đơn điệu của notification đã compose theo mỗi subject —
+  client gửi last cursor khi reconnect, server trả delta phần thiếu; tham số
+  Last-Event-ID của SSE map thẳng vào cursor.
+relations: []
+sourceMappings: []
+status: approved
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

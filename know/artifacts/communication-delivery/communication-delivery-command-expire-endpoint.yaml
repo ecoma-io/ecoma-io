@@ -1,0 +1,23 @@
+id: communication-delivery:command:expire-endpoint
+kind: command
+title: expire-endpoint
+context: communication-delivery
+status: approved
+summary: Provider feedback xác nhận token không còn hợp lệ (dispatch response
+  invalid hoặc provider webhook status) → mark endpoint expired, phát
+  endpoint-expired — đường ghi của detection trong de1.
+relations:
+  - type: targets
+    target: communication-delivery:aggregate:channel-endpoint
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

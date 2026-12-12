@@ -1,0 +1,24 @@
+id: evidence-management:invariant:e4-restore-replays-purge-journal
+kind: invariant
+title: restore-replays-purge-journal
+context: evidence-management
+status: approved
+summary: Restore không được tái sinh dữ liệu đã purge — replay purge journal
+  là bước bắt buộc của quy trình restore.
+relations: []
+sourceMappings: []
+invariant:
+  statement: Mọi restore từ backup phải replay purge journal trước khi hoàn
+    tất — mọi subject-key hoặc segment đã purge mà lộ ra từ bản backup bị
+    xóa hoặc crypto-shred lại trong cùng quy trình restore; restore không
+    hoàn tất khi chưa replay xong.
+  scope: Mỗi phiên restore một backup set.
+  guarantee: transactional
+  enforcement: boundary-change
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-13
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

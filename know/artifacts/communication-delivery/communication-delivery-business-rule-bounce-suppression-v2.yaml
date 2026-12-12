@@ -1,0 +1,37 @@
+id: communication-delivery:business-rule:bounce-suppression-v2
+kind: business-rule
+title: Bounce/complaint chỉ suppress theo class
+context: communication-delivery
+status: approved
+summary: "Dead-letter vì hard-bounce: class O/M → thêm suppression entry; class
+  S/T → chỉ mark suspect + warn. Complaint: chỉ suppress O/M (miễn trừ S/T) —
+  nhánh complaint cũng đi qua add-suppression-entry cho class O/M, class S/T
+  chỉ mark suspect. Entry nguồn opt-out không nằm ở đây — opt-out chặn qua
+  preference gate d2 tại dispatch."
+relations:
+  - type: reacts-to
+    target: communication-delivery:domain-event:delivery-dead-lettered-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: issues
+    target: communication-delivery:command:add-suppression-entry
+    provenance: *a1
+  - type: reacts-to
+    target: communication-delivery:domain-event:complaint-received
+    provenance: *a1
+  - type: issues
+    target: communication-delivery:command:mark-recipient-suspect
+    provenance: *a1
+  - type: replaces
+    target: communication-delivery:business-rule:bounce-suppression
+    provenance: *a1
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

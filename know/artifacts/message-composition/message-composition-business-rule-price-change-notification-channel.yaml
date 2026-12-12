@@ -1,0 +1,32 @@
+id: message-composition:business-rule:price-change-notification-channel
+kind: business-rule
+title: price-change-notification-channel
+context: message-composition
+status: approved
+summary: "Thông báo thay đổi giá listing LLM dùng notification-type
+  price-change (đăng ký qua governance review khi catalog O/M mở qua
+  legal-policy-review) — channel khả dụng theo cấu hình tĩnh của type (allowed
+  channels + thứ tự ưu tiên), quyết tại compose; không escalation theo
+  presence ở v1 (assumption static-routing-sufficient-v1), escalation theo
+  seen/presence là phase 2 (hot-spot escalation-ladder-unseen)."
+relations:
+  - type: replaces
+    target: communication-delivery:business-rule:price-change-notification-channel
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: documents
+    target: message-composition:assumption:static-routing-sufficient-v1
+    provenance:
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-12

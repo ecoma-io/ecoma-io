@@ -2,7 +2,8 @@ id: balance-management:use-case:uc04-record-settlement-lot
 kind: use-case
 title: uc04-record-settlement-lot
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:use-case:uc04-record-settlement-lot-v2
 summary: Use case xử lý lệnh record-settlement-lot.
 relations:
   - type: handles

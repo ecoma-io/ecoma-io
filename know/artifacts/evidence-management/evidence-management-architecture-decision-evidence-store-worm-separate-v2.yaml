@@ -1,0 +1,48 @@
+id: evidence-management:architecture-decision:evidence-store-worm-separate-v2
+kind: architecture-decision
+title: Evidence store WORM bucket riêng, credential tách biệt
+context: evidence-management
+status: approved
+summary: Evidence artifacts lưu object storage object-lock (WORM) ở bucket riêng
+  với credential tách cả DB audit-trail lẫn anchor store — evidence là bản sao
+  độc lập.
+relations:
+  - type: exercises
+    target: evidence-management:term:evidence-artifact-v2
+    provenance: &a1
+      origin: authored
+      author: agent
+      recordedAt: 2026-12-12
+  - type: exercises
+    target: audit-trail:architecture-decision:chain-anchoring-v2-v2
+    provenance: *a1
+  - type: replaces
+    target: evidence-management:architecture-decision:evidence-store-worm-separate
+    provenance: *a1
+sourceMappings: []
+decision:
+  decision: Evidence artifacts lưu trên object storage WORM (object-lock) trong
+    bucket riêng, dùng credential tách biệt với DB audit-trail và với anchor
+    store. Evidence là bản sao độc lập phòng khi chính audit DB hoặc anchor
+    store gặp sự cố; destroy-on-expiry (gap 7A) là đường thoát duy nhất — hết
+    hạn không hold thì xóa thật, không archive thêm tầng nào.
+  decidedBy: John Martin
+  decidedAt: 2026-12-11
+  alternatives:
+    - option: Dùng chung bucket với anchor store
+      whyNot: Một credential compromise làm cả anchor lẫn evidence mất cùng lúc — mất
+        trọn lớp bảo vệ kép.
+    - option: Lưu evidence trong DB của evidence service
+      whyNot: Evidence tồn tại để sống sót qua sự cố kho hoạt động — nằm trong DB là
+        mất ý nghĩa độc lập.
+  acceptedRisks:
+    - risk: Chi phí lưu trữ kép theo class dài (10 năm tài chính)
+      mitigation: Tiering object storage theo class; evidence là sealed segment nén
+        nên volume nhỏ.
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

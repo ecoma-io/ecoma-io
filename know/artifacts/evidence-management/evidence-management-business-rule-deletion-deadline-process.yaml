@@ -1,0 +1,20 @@
+id: evidence-management:business-rule:deletion-deadline-process
+kind: business-rule
+title: Deletion là quá trình có deadline
+context: evidence-management
+status: approved
+summary: "Erasure không kết thúc ở primary store: hoàn tất khi mọi bản copy
+  (primary, backup, archive) không còn khôi phục được, chứng minh bằng purge
+  journal. Deadline theo căn cứ pháp lý của yêu cầu — NĐ 356/2025 Đ5 (thực
+  hiện xóa 20 ngày, qua bên thứ ba 30 ngày), GDPR 12(3) (1 tháng). Backup nằm
+  trong biên purge: field PD key-encrypted ra khỏi mọi backup khi drop key;
+  phần không key-encrypt được bị giới hạn bởi backupTtl của retention class."
+relations: []
+sourceMappings: []
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-13
+  approval:
+    approvedBy: John Martin
+    approvedAt: 2026-12-13

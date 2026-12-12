@@ -1,0 +1,27 @@
+name: comm-followup-2026-12
+kind: ratification-manifest
+engagement: shared
+checkpoint: comm-followup-2026-12:adversarial-fix
+approvedBy: John Martin
+approvedAt: 2026-12-12T17:29:14.941Z
+commit: 320aacb61255d16717186590faa5cb784893d0e07aa80c9fd9e605694cf427ef
+artifactIds:
+  - message-composition:use-case:uc27-mark-notification-read-v2
+  - message-composition:use-case:uc28-mark-all-notifications-read-v2
+  - communication-delivery:aggregate:delivery-v2
+  - communication-delivery:scenario:c10-stale-otp-no-redrive-v2
+  - message-composition:command:mark-notification-seen-v2
+  - message-composition:scenario:c12-notification-seen-cursor-sync-v2
+  - message-composition:command:purge-subject-inbox-v2
+  - message-composition:business-rule:inbox-hint-v2
+  - communication-delivery:command:apply-provider-status-v2
+  - communication-delivery:command:dispatch-delivery-v2
+  - communication-delivery:command:purge-subject-deliveries-v2
+  - communication-delivery:command:record-delivery-attempt-v2
+  - communication-delivery:use-case:uc22-dispatch-delivery-v2
+  - message-composition:business-rule:subject-erasure-comm-v2
+  - communication-delivery:business-rule:compose-handoff-v3
+  - communication-delivery:business-rule:subject-erasure-delivery-v2
+note: 'Follow-up of comm-remediation-2026-12: complete supersession closure
+  (use-case and producer wiring), fix inbox-v3 prose drift, add retry-policy
+  scenario coverage'

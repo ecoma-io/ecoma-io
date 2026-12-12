@@ -2,7 +2,8 @@ id: balance-management:use-case:uc08-pay-out-due-earnings
 kind: use-case
 title: uc08-pay-out-due-earnings
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:use-case:uc08-pay-out-due-earnings-v2
 summary: "Use case xử lý lệnh pay-out-due-earnings: gate KYC + ORG active,
   aggregate re-check settlement+30."
 relations:

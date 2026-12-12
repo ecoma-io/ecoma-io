@@ -2,7 +2,8 @@ id: message-composition:command:mark-notification-read
 kind: command
 title: mark-notification-read
 context: message-composition
-status: approved
+status: superseded
+supersededBy: message-composition:command:mark-notification-read-v2
 summary: User đánh dấu một thông báo in-app là đã đọc.
 relations:
   - type: targets

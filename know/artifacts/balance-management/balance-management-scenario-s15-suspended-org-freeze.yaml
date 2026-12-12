@@ -2,7 +2,8 @@ id: balance-management:scenario:s15-suspended-org-freeze
 kind: scenario
 title: s15-suspended-org-freeze
 context: balance-management
-status: approved
+status: superseded
+supersededBy: balance-management:scenario:s15-suspended-org-freeze-v2
 summary: ORG suspended chặn mọi balance command tại boundary.
 relations:
   - type: exercises

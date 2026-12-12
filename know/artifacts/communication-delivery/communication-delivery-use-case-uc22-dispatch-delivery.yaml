@@ -2,7 +2,8 @@ id: communication-delivery:use-case:uc22-dispatch-delivery
 kind: use-case
 title: uc22-dispatch-delivery
 context: communication-delivery
-status: approved
+status: superseded
+supersededBy: communication-delivery:use-case:uc22-dispatch-delivery-v2
 summary: "Use case xử lý lệnh dispatch-delivery: boundary gates + transaction +
   dispatch event."
 relations:
