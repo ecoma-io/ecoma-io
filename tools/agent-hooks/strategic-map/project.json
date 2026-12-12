@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "strategic-map-hook",
+  "sourceRoot": "tools/agent-hooks/strategic-map",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Hook that prints the strategic map of subdomains and bounded contexts into agent context.",
+    "purpose": "Give agents the strategic layer (subdomain tiers and their bounded contexts) at session start from know/artifacts.",
+    "responsibilities": [
+      "Walk know/artifacts and parse every .yaml at structural level (id, kind, title, context, status, relations, tier).",
+      "Collect subdomain tiers and implements edges from bounded contexts; ignore every other kind and relation.",
+      "Render deterministic lines: header, one line per tier group, unclassified and unimplemented diagnostics when present.",
+      "Exit 1 on an unreadable or malformed artifact; broken knowledge must never silently shrink the map."
+    ],
+    "nonResponsibilities": [
+      "Does not validate artifact schemas or semantics — know validate in CI owns that.",
+      "Does not read proposals, evidence or baselines — only canonical artifacts under know/artifacts.",
+      "Does not run or shell out to the knowledge CLI.",
+      "Does not format or lint files (handled by lint-hook).",
+      "Does not block git commands (handled by git-guard-hook).",
+      "Does not install or sync agent hook configuration (handled by devtools install)."
+    ]
+  }
+}

@@ -33,6 +33,11 @@
             "type": "command",
             "command": "go run -C \"$CLAUDE_PROJECT_DIR\" ./tools/agent-hooks/projects-map",
             "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "go run -C \"$CLAUDE_PROJECT_DIR\" ./tools/agent-hooks/strategic-map",
+            "timeout": 60
           }
         ]
       }
