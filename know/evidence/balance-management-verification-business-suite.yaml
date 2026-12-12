@@ -1,21 +1,21 @@
 artifactId: balance-management:verification:business-suite
 project: balance-management-business
-commit: 0fc628e12699aca259eb3e794e2f3c24b81912785c246b3c0382fce1085bddcc
-recordedAt: 2026-12-11T21:56:44.227Z
+commit: 90b3588572355c2150867382e0a78c980bae17284267ec752d6394ee0c26956b
+recordedAt: 2026-12-12T10:25:37.412Z
 command: pnpm exec vitest run --config
   libs/contexts/balance-management/business/vitest.config.mts --reporter=json
-  --outputFile=/tmp/knowledge-evidence-orze9u/vitest.json
+  --outputFile=/tmp/knowledge-evidence-4Ub1O7/vitest.json
 exitCode: 0
 artifactSha256: cce38084b593ad852473ec724b6f081caee7c3f52861582ad8544f07cf6a3db9
-outputSha256: c37202761fe325fa9715c75ecec477b5b7152e0070b51b08776065dc8dee94bb
+outputSha256: 99e62cd6de72e3ebf228dcc3c3b34580b3ea1625a847c56acc645677c9fd9879
 sources:
   - path: libs/contexts/balance-management/business/src/conservation-transfer.ts
-    sha256: 8bf300f41e2c574f07ee6a9a41dcf41bff09de104999a00155a39708c0b6da18
+    sha256: 266bb5feeba2ff604052ac89305c419bdfd642ab281c615bc95f0690dd0dab95
   - path: libs/contexts/balance-management/business/src/earnings-account.ts
-    sha256: 91c28e0347184cab8d8f71b7cef83ff59d64719f55640eebe584a727cee8ae50
+    sha256: 0b926cc6715078e7046ffed1dcc8247846c60759906f82a4bec33b86885614e7
   - path: libs/contexts/balance-management/business/src/usage-account.ts
-    sha256: 4f99a24ad0044cfaf8d2dab2c3b95fe913e1ea8b5d9dbcb0a8e2cc739872ac3c
-evidenceSha256: 504e13eda4a32e7efe60025e8b52ac18f8bb3b635848981079130757588d34aa
+    sha256: d7bf072dfc085ee8b70374e76ba55bca8300d31791cab2744a95c69645475391
+evidenceSha256: 6b86b2e99b6eb3554517e7c7df6502b347d829f35e5bdab8c1f8850b82e7ef70
 tests:
   - name: convertToUsage moves the amount from the lot into the usage balance in one
       step

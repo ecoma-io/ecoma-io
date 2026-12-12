@@ -86,3 +86,6 @@ records:
   - baseline: source-link-2026-12-r1
     adoptedBy: John Martin
     adoptedAt: 2026-12-12T10:09:34.922Z
+  - baseline: source-link-2026-12-r2
+    adoptedBy: John Martin
+    adoptedAt: 2026-12-12T10:26:06.320Z
