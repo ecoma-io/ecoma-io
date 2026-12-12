@@ -66,6 +66,36 @@ function mappingKey(mapping: {
   return `${mapping.role}:${mapping.path}:${mapping.symbol}`;
 }
 
+function assumptionCore(
+  spec: NonNullable<KnowledgeArtifact['assumption']>,
+): Record<string, unknown> {
+  const rest: Record<string, unknown> = { ...spec };
+  delete rest.resolvedBy;
+  delete rest.resolvedAt;
+  return rest;
+}
+
+function resolvesAssumption(
+  before: KnowledgeArtifact['assumption'],
+  after: KnowledgeArtifact['assumption'],
+): boolean {
+  if (before === undefined || after === undefined) {
+    return false;
+  }
+  if (
+    before.resolvedBy !== undefined ||
+    before.resolvedAt !== undefined ||
+    after.resolvedBy === undefined ||
+    after.resolvedAt === undefined
+  ) {
+    return false;
+  }
+  return (
+    canonicalJson(assumptionCore(before)) ===
+    canonicalJson(assumptionCore(after))
+  );
+}
+
 export function checkSupersession(
   change: SupersessionChange,
 ): SupersessionFinding | undefined {
@@ -102,6 +132,9 @@ export function checkSupersession(
       (was !== undefined || is !== undefined) &&
       canonicalJson(was) !== canonicalJson(is)
     ) {
+      if (key === 'assumption' && resolvesAssumption(before[key], after[key])) {
+        continue;
+      }
       return {
         file,
         message: `rewrote the "${key}" spec in place — replacement is a new artifact plus a replaces edge.`,

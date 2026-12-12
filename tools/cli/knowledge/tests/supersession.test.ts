@@ -202,6 +202,61 @@ describe('checkSupersession', () => {
       checkSupersession({ file: 'f', before, after: enriched }),
     ).toBeUndefined();
   });
+
+  it('allows resolving an assumption in place, but flags any other assumption edit', () => {
+    const before = artifact({
+      kind: 'assumption',
+      id: 'identity:assumption:claim-window-7-days',
+      assumption: {
+        claim: 'Consumers claim within 7 days.',
+        owner: 'john',
+        resolvingCheckpoint: 'dispute tactical design',
+      },
+    });
+
+    const resolved = artifact({
+      ...before,
+      assumption: {
+        claim: 'Consumers claim within 7 days.',
+        owner: 'john',
+        resolvingCheckpoint: 'dispute tactical design',
+        resolvedBy: 'dispute-decision:business-rule:claim-window-168h',
+        resolvedAt: '2026-12-12',
+      },
+    });
+    expect(
+      checkSupersession({ file: 'f', before, after: resolved }),
+    ).toBeUndefined();
+
+    const reResolved = artifact({
+      ...resolved,
+      assumption: {
+        claim: 'Consumers claim within 7 days.',
+        owner: 'john',
+        resolvingCheckpoint: 'dispute tactical design',
+        resolvedBy: 'dispute-decision:business-rule:claim-window-72h',
+        resolvedAt: '2026-12-12',
+      },
+    });
+    expect(
+      checkSupersession({ file: 'f', before: resolved, after: reResolved })
+        ?.message,
+    ).toContain('rewrote the "assumption" spec');
+
+    const rewritten = artifact({
+      ...before,
+      assumption: {
+        claim: 'Consumers claim within 3 days.',
+        owner: 'john',
+        resolvingCheckpoint: 'dispute tactical design',
+        resolvedBy: 'dispute-decision:business-rule:claim-window-168h',
+        resolvedAt: '2026-12-12',
+      },
+    });
+    expect(
+      checkSupersession({ file: 'f', before, after: rewritten })?.message,
+    ).toContain('rewrote the "assumption" spec');
+  });
 });
 
 describe('loadSupersessionChanges', () => {
