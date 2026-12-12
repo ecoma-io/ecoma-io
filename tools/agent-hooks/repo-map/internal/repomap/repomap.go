@@ -76,10 +76,11 @@ func walkDir(dir string, isRoot bool) (*Dir, error) {
 	}
 	if manifest != nil {
 		node.Description = manifest.Metadata.Description
-		// Project không lồng nhau: chỉ root được đi tiếp xuống.
+		// Project không lồng nhau: thư mục có manifest (khác root) dừng tại đây.
 		if !isRoot {
 			return node, nil
 		}
+		// Root luôn đi tiếp xuống dù có manifest để project con song tồn tại.
 	}
 
 	entries, err := os.ReadDir(dir)
