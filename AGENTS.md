@@ -130,6 +130,7 @@ Before working in an area, invoke the relevant repository skill (authored under 
 ### Implement
 
 - Apply Engineering Discipline throughout; comments follow the Code Comments policy.
+- Write every scratch artifact — temporary scripts, throwaway code, research notes and other disposable files — to `tmp/` at the workspace root; never write files anywhere on the machine outside the workspace.
 
 ### Test
 
