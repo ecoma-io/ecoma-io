@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "device-business",
+  "sourceRoot": "libs/contexts/device/business/src",
+  "projectType": "library",
+  "tags": ["context:device", "kind:domain", "layer:business"],
+  "metadata": {
+    "description": "Device business layer: device trust lifecycle with three-tier trust levels.",
+    "purpose": "Own the device trust model of the Device context; every committed state satisfies the approved invariants dv1 and dv2.",
+    "responsibilities": [
+      "Device aggregate: register, authenticator verification, managed provisioning and revocation transitions.",
+      "Trust level value object with the unverified / verified / managed ordering.",
+      "Trust status view feeding access decisions and step-up gates.",
+      "Repository port with optimistic concurrency.",
+      "Domain events and semantic identities of the context."
+    ],
+    "nonResponsibilities": [
+      "No commands, queries or handlers.",
+      "No authenticator, authority or admin adapters.",
+      "No device posture signals (MDM compliance) — open hot spot.",
+      "No service composition or application wiring."
+    ]
+  }
+}
