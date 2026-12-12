@@ -5,7 +5,7 @@
 // về strategic layer, không phải knowledge CLI.
 //
 // Lỗi đọc directory hoặc artifact YAML hỏng thì in stderr và exit 1 — giống
-// hành vi của projects-map: dữ liệu hỏng không được phép làm bản đồ im lặng
+// hành vi của repo-map: dữ liệu hỏng không được phép làm bản đồ im lặng
 // cũ. know validate (CI) là chủ ngữ nghĩa schema; hook chỉ parse ở mức cấu
 // trúc và render defensive với tier lạ.
 package main

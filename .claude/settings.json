@@ -31,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "go run -C \"$CLAUDE_PROJECT_DIR\" ./tools/agent-hooks/projects-map",
+            "command": "go run -C \"$CLAUDE_PROJECT_DIR\" ./tools/agent-hooks/repo-map",
             "timeout": 60
           },
           {

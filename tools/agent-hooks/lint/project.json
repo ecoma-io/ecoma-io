@@ -17,7 +17,7 @@
     "nonResponsibilities": [
       "Does not own the format/lint boundary — toolchain.yaml and devtools do.",
       "Does not verify or block git commands (handled by git-guard-hook).",
-      "Does not map workspace projects for agent context (handled by projects-map-hook).",
+      "Does not map workspace projects for agent context (handled by repo-map-hook).",
       "Does not lint the whole workspace; only files named in the hook payload.",
       "Does not install or sync agent hook configuration (handled by devtools install)."
     ]
