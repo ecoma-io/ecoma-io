@@ -1,4 +1,16 @@
+import { semanticId } from '@workspace/business-primitives';
 import type { Query } from '@workspace/executor-primitives';
+
+export const getDeviceTrustStatusSemanticId = semanticId(
+  'device',
+  'query',
+  'get-device-trust-status',
+);
+export const listDevicesBySubjectSemanticId = semanticId(
+  'device',
+  'query',
+  'list-devices-by-subject',
+);
 
 export interface GetDeviceTrustStatusQuery extends Query {
   readonly name: 'get-device-trust-status';

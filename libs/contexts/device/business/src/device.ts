@@ -3,6 +3,7 @@ import {
   domainError,
   err,
   ok,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import { DeviceEvents } from './events.ts';
@@ -56,6 +57,8 @@ export interface DeviceTrustStatus {
 }
 
 export class Device extends AggregateRoot<DeviceId> {
+  static semanticId = semanticId('device', 'aggregate', 'device');
+
   #subjectId: string;
   #fingerprint: string;
   #trustLevel: DeviceTrustLevel;

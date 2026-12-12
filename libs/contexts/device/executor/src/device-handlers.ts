@@ -3,6 +3,7 @@ import {
   err,
   ok,
   parseDomainId,
+  semanticId,
   type Result,
 } from '@workspace/business-primitives';
 import type {
@@ -30,6 +31,27 @@ import {
   type OrgAuthorityPort,
 } from './ports.ts';
 import { transact } from './transaction.ts';
+
+export const uc42RegisterDeviceSemanticId = semanticId(
+  'device',
+  'use-case',
+  'uc42-register-device',
+);
+export const uc43ProvisionDeviceSemanticId = semanticId(
+  'device',
+  'use-case',
+  'uc43-provision-device',
+);
+export const uc44VerifyDeviceSemanticId = semanticId(
+  'device',
+  'use-case',
+  'uc44-verify-device',
+);
+export const uc45RevokeDeviceSemanticId = semanticId(
+  'device',
+  'use-case',
+  'uc45-revoke-device',
+);
 
 export interface DeviceHandlerDeps {
   readonly devices: DeviceRepository;
