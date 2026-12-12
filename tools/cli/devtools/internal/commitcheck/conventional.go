@@ -1,8 +1,9 @@
 // Package commitcheck cưỡng chính sách commit message dựa trên dữ liệu mà
 // commitlint không nhìn thấy: diff thật của từng commit. Gate `pr` (CI) đối
-// chiếu PR title với tổng hợp commit (breaking, feat, fix, perf) và phạm vi
-// project bị ảnh hưởng; gate `staged` (commit-msg hook) đối chiếu scope của
-// commit vừa soạn với các project mà staged diff chạm tới.
+// chiếu PR title với tổng hợp commit (breaking, feat, fix, perf) và chính
+// sách một project (toàn bộ PR cùng title phải thuộc đúng một Nx project);
+// gate `staged` (commit-msg hook) đối chiếu scope của commit vừa soạn với
+// cùng chính sách trên staged diff.
 package commitcheck
 
 import (
@@ -130,20 +131,63 @@ func CheckTitle(title string, agg Aggregate) []string {
 	return problems
 }
 
-// MissingScopes trả các project bị diff chạm tới mà scope không liệt kê;
-// scope thiếu hẳn được tính như thiếu mọi project.
-func MissingScopes(scopes []string, affected []string) []string {
-	declared := make(map[string]bool, len(scopes))
-	for _, scope := range scopes {
-		declared[scope] = true
-	}
-	var missing []string
-	for _, project := range affected {
-		if !declared[project] {
-			missing = append(missing, project)
+// depsScope là pseudo-scope cho thay đổi của dependency pipeline chỉ chạm
+// manifest/lockfile ở workspace root.
+const depsScope = "deps"
+
+// workspaceScope là tên project root của workspace, chủ sở hữu mọi file nằm
+// ngoài project con.
+const workspaceScope = "workspace"
+
+// allowedScopes trả tập scope hợp lệ cho các project mà thay đổi chạm tới
+// sau carve-out: đúng một project thì scope là project đó, kèm `deps` khi
+// project là workspace root; relevant rỗng nghĩa là thay đổi chỉ chạm file
+// carve-out hoặc project đã bị xoá — scope là `workspace` hoặc `deps`.
+// Nhiều hơn một project là vi phạm single-project, ok=false.
+func allowedScopes(relevant []string) (map[string]bool, bool) {
+	switch len(relevant) {
+	case 0:
+		return map[string]bool{workspaceScope: true, depsScope: true}, true
+	case 1:
+		allowed := map[string]bool{relevant[0]: true}
+		if relevant[0] == workspaceScope {
+			allowed[depsScope] = true
 		}
+		return allowed, true
+	default:
+		return nil, false
 	}
-	return missing
+}
+
+// SingleProjectProblems đối chiếu scope khai báo (của một commit hoặc PR
+// title) với các project relevant sau carve-out; subject mô tả thay đổi
+// trong thông báo lỗi ("commit <id>", "the staged changes", "the pull
+// request"). hasFiles=false (merge commit, PR không mang file nào) bỏ qua
+// kiểm tra; scope thiếu hẳn hoặc khai nhiều token đều là vi phạm.
+func SingleProjectProblems(subject string, declared []string, relevant []string, hasFiles bool) []string {
+	if !hasFiles {
+		return nil
+	}
+	allowed, ok := allowedScopes(relevant)
+	if !ok {
+		return []string{fmt.Sprintf(
+			"%s must belong to exactly one Nx project; it touches %s — split the change into separate pull requests",
+			subject, strings.Join(relevant, ", "),
+		)}
+	}
+	names := make([]string, 0, len(allowed))
+	for name := range allowed {
+		names = append(names, "`"+name+"`")
+	}
+	slices.Sort(names)
+	options := strings.Join(names, " or ")
+	if len(declared) != 1 {
+		return []string{fmt.Sprintf("%s must declare exactly one project scope: %s", subject, options)}
+	}
+	if !allowed[declared[0]] {
+		return []string{fmt.Sprintf("%s must use scope %s", subject, options)}
+	}
+	return nil
 }
 
 func isValidType(name string) bool {

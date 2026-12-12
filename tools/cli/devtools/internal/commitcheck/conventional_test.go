@@ -121,13 +121,55 @@ func TestCheckTitleRejectsNonConventionalTitle(t *testing.T) {
 	}
 }
 
-func TestMissingScopesReportsOnlyUncoveredProjects(t *testing.T) {
-	missing := MissingScopes([]string{"console-site"}, []string{"console-site", "home-site"})
-	if strings.Join(missing, ",") != "home-site" {
-		t.Fatalf("missing = %v, want [home-site]", missing)
+func TestSingleProjectProblemsAcceptsTheMatchingSingleScope(t *testing.T) {
+	if problems := SingleProjectProblems("the commit", []string{"console-site"}, []string{"console-site"}, true); len(problems) != 0 {
+		t.Fatalf("problems = %v, want none", problems)
 	}
 
-	if missing := MissingScopes(nil, []string{"home-site"}); strings.Join(missing, ",") != "home-site" {
-		t.Fatalf("missing with no scopes = %v, want [home-site]", missing)
+	if problems := SingleProjectProblems("the commit", []string{"deps"}, []string{"workspace"}, true); len(problems) != 0 {
+		t.Fatalf("problems = %v, want none for the deps alias", problems)
+	}
+
+	if problems := SingleProjectProblems("the commit", nil, nil, false); len(problems) != 0 {
+		t.Fatalf("problems = %v, want none without files", problems)
+	}
+}
+
+func TestSingleProjectProblemsRejectsWrongMissingAndMultiTokenScope(t *testing.T) {
+	problems := SingleProjectProblems("the commit", []string{"workspace"}, []string{"console-site"}, true)
+	if len(problems) != 1 || !strings.Contains(problems[0], "must use scope `console-site`") {
+		t.Fatalf("problems = %v, want a wrong-scope finding", problems)
+	}
+
+	problems = SingleProjectProblems("the commit", nil, []string{"console-site"}, true)
+	if len(problems) != 1 || !strings.Contains(problems[0], "exactly one project scope") {
+		t.Fatalf("problems = %v, want a missing-scope finding", problems)
+	}
+
+	problems = SingleProjectProblems("the commit", []string{"console-site", "workspace"}, []string{"console-site"}, true)
+	if len(problems) != 1 || !strings.Contains(problems[0], "exactly one project scope") {
+		t.Fatalf("problems = %v, want a multi-token finding", problems)
+	}
+}
+
+func TestSingleProjectProblemsRejectsMultipleProjects(t *testing.T) {
+	problems := SingleProjectProblems("the pull request", []string{"console-site"}, []string{"console-site", "workspace"}, true)
+	if len(problems) != 1 || !strings.Contains(problems[0], "exactly one Nx project") || !strings.Contains(problems[0], "console-site, workspace") {
+		t.Fatalf("problems = %v, want a multi-project finding", problems)
+	}
+}
+
+func TestSingleProjectProblemsAllowsWorkspaceAndDepsWithoutRelevantProjects(t *testing.T) {
+	if problems := SingleProjectProblems("the commit", []string{"workspace"}, nil, true); len(problems) != 0 {
+		t.Fatalf("problems = %v, want none", problems)
+	}
+
+	if problems := SingleProjectProblems("the commit", []string{"deps"}, nil, true); len(problems) != 0 {
+		t.Fatalf("problems = %v, want none for deps", problems)
+	}
+
+	problems := SingleProjectProblems("the commit", []string{"console-site"}, nil, true)
+	if len(problems) != 1 || !strings.Contains(problems[0], "`deps` or `workspace`") {
+		t.Fatalf("problems = %v, want a carve-out-only finding", problems)
 	}
 }

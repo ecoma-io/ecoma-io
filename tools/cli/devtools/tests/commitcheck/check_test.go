@@ -9,7 +9,7 @@ import (
 	"ecoma.io/tools/cli/devtools/internal/commitcheck"
 )
 
-// setupRepo dựng repo với root project tên workspace và một app project,
+// setupRepo dựng repo với root project tên workspace và hai app project,
 // đủ để ownership map diff file ra tên project.
 func setupRepo(t *testing.T) *testutils.GitRepo {
 	t.Helper()
@@ -18,6 +18,8 @@ func setupRepo(t *testing.T) *testutils.GitRepo {
 	repo.Write("nx.json", "{}\n")
 	repo.Write("apps/webs/console-site/project.json", `{"name": "console-site"}`)
 	repo.Write("apps/webs/console-site/src/app.vue", "<template />\n")
+	repo.Write("apps/webs/erp-site/project.json", `{"name": "erp-site"}`)
+	repo.Write("apps/webs/erp-site/src/app.vue", "<template />\n")
 	repo.Git("add", "-A")
 	repo.Git("commit", "-q", "-m", "chore: scaffold workspace")
 	return repo
@@ -92,19 +94,66 @@ func TestCheckPullRequestRejectsTitleTypeBelowCommits(t *testing.T) {
 	}
 }
 
-func TestCheckPullRequestRejectsCommitMissingAffectedProjectInScope(t *testing.T) {
+func TestCheckPullRequestRejectsAChangeSpanningTwoProjects(t *testing.T) {
 	repo := setupRepo(t)
 	base := baseBefore(repo)
 	repo.Write("apps/webs/console-site/src/app.vue", "<template x />\n")
-	repo.Write("nx.json", "{\n  \"x\": true\n}\n")
-	repo.Commit("feat(console-site): change app and root config")
+	repo.Write("apps/webs/erp-site/src/app.vue", "<template x />\n")
+	repo.Commit("feat(console-site): change two apps")
 
-	problems, err := commitcheck.CheckPullRequest(context.Background(), repo.Dir, "feat(console-site): change app and root config", base, "HEAD")
+	problems, err := commitcheck.CheckPullRequest(context.Background(), repo.Dir, "feat(console-site): change two apps", base, "HEAD")
 	if err != nil {
 		t.Fatalf("CheckPullRequest: %v", err)
 	}
-	if len(problems) != 2 || !strings.Contains(problems[0], "workspace") || !strings.Contains(problems[1], "workspace") {
-		t.Fatalf("problems = %v, want commit and title scope findings for workspace", problems)
+	if len(problems) != 1 || !strings.Contains(problems[0], "exactly one Nx project") || !strings.Contains(problems[0], "console-site, erp-site") {
+		t.Fatalf("problems = %v, want a single-project finding", problems)
+	}
+}
+
+func TestCheckPullRequestAcceptsKnowledgeAndRootManifestCompanions(t *testing.T) {
+	repo := setupRepo(t)
+	base := baseBefore(repo)
+	repo.Write("apps/webs/console-site/src/page.vue", "<template />\n")
+	repo.Write("know/consumer/retention/classes.md", "# classes\n")
+	repo.Write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n")
+	repo.Commit("feat(console-site): add page with knowledge")
+
+	problems, err := commitcheck.CheckPullRequest(context.Background(), repo.Dir, "feat(console-site): add page with knowledge", base, "HEAD")
+	if err != nil {
+		t.Fatalf("CheckPullRequest: %v", err)
+	}
+	if len(problems) != 0 {
+		t.Fatalf("problems = %v, want none", problems)
+	}
+}
+
+func TestCheckPullRequestAcceptsDepsForRootOnlyChanges(t *testing.T) {
+	repo := setupRepo(t)
+	base := baseBefore(repo)
+	repo.Write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n")
+	repo.Commit("chore(deps): bump the lockfile")
+
+	problems, err := commitcheck.CheckPullRequest(context.Background(), repo.Dir, "chore(deps): bump the lockfile", base, "HEAD")
+	if err != nil {
+		t.Fatalf("CheckPullRequest: %v", err)
+	}
+	if len(problems) != 0 {
+		t.Fatalf("problems = %v, want none", problems)
+	}
+}
+
+func TestCheckPullRequestRejectsDepsForProjectChanges(t *testing.T) {
+	repo := setupRepo(t)
+	base := baseBefore(repo)
+	repo.Write("apps/webs/console-site/src/app.vue", "<template q />\n")
+	repo.Commit("chore(deps): sneak an app change")
+
+	problems, err := commitcheck.CheckPullRequest(context.Background(), repo.Dir, "chore(deps): sneak an app change", base, "HEAD")
+	if err != nil {
+		t.Fatalf("CheckPullRequest: %v", err)
+	}
+	if len(problems) != 1 || !strings.Contains(problems[0], "must use scope `console-site`") {
+		t.Fatalf("problems = %v, want a wrong-scope finding", problems)
 	}
 }
 
@@ -170,7 +219,7 @@ func TestCheckStagedPassesWhenScopeCoversStagedProjects(t *testing.T) {
 	}
 }
 
-func TestCheckStagedFailsWhenScopeMissesStagedProject(t *testing.T) {
+func TestCheckStagedRejectsAChangeSpanningTwoProjects(t *testing.T) {
 	repo := setupRepo(t)
 	repo.Write("apps/webs/console-site/src/new.vue", "<template />\n")
 	repo.Write("nx.json", "{\n  \"x\": true\n}\n")
@@ -183,7 +232,48 @@ func TestCheckStagedFailsWhenScopeMissesStagedProject(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CheckStaged: %v", err)
 	}
-	if len(problems) != 1 || !strings.Contains(problems[0], "workspace") {
-		t.Fatalf("problems = %v, want a missing-workspace-scope finding", problems)
+	if len(problems) != 1 || !strings.Contains(problems[0], "exactly one Nx project") {
+		t.Fatalf("problems = %v, want a single-project finding", problems)
+	}
+}
+
+func TestCheckStagedAcceptsExemptCompanionsForASingleProject(t *testing.T) {
+	repo := setupRepo(t)
+	repo.Write("apps/webs/console-site/src/new.vue", "<template />\n")
+	repo.Write("know/consumer/retention/note.md", "# note\n")
+	repo.Write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n")
+	repo.Git("add", "-A")
+
+	messageFile := repo.Dir + "/.git/COMMIT_MSG"
+	repo.Write(".git/COMMIT_MSG", "feat(console-site): add page\n")
+
+	problems, err := commitcheck.CheckStaged(context.Background(), repo.Dir, messageFile)
+	if err != nil {
+		t.Fatalf("CheckStaged: %v", err)
+	}
+	if len(problems) != 0 {
+		t.Fatalf("problems = %v, want none", problems)
+	}
+}
+
+func TestCheckStagedSkipsTheProjectCheckWhileMerging(t *testing.T) {
+	repo := setupRepo(t)
+	repo.Git("checkout", "-b", "feature")
+	repo.Write("apps/webs/console-site/src/feature.vue", "<template />\n")
+	repo.Commit("feat(console-site): add feature")
+	repo.Git("checkout", "main")
+	repo.Write("nx.json", "{\n  \"y\": true\n}\n")
+	repo.Commit("chore(workspace): change root config")
+	repo.Git("merge", "--no-ff", "--no-commit", "feature")
+
+	messageFile := repo.Dir + "/.git/COMMIT_MSG"
+	repo.Write(".git/COMMIT_MSG", "chore(workspace): merge the feature branch\n")
+
+	problems, err := commitcheck.CheckStaged(context.Background(), repo.Dir, messageFile)
+	if err != nil {
+		t.Fatalf("CheckStaged: %v", err)
+	}
+	if len(problems) != 0 {
+		t.Fatalf("problems = %v, want none while merging", problems)
 	}
 }
