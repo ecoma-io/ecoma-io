@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "consent-evidence-infrastructure",
+  "sourceRoot": "libs/contexts/consent-evidence/infrastructure/src",
+  "projectType": "library",
+  "tags": ["context:consent-evidence", "kind:domain", "layer:infrastructure"],
+  "implicitDependencies": [
+    "consent-evidence-business",
+    "consent-evidence-executor"
+  ],
+  "metadata": {
+    "description": "Consent Evidence infrastructure: in-memory port implementations.",
+    "purpose": "Implement the consent-evidence ports for tests and local runs.",
+    "responsibilities": [
+      "In-memory consent artifact repository with optimistic concurrency.",
+      "In-memory subject key vault modeling crypto-shred unreachability.",
+      "In-memory legal hold registry and subject access fixtures."
+    ],
+    "nonResponsibilities": [
+      "No business decisions or validation.",
+      "No real database, key management service or clock infrastructure.",
+      "No service composition."
+    ]
+  }
+}
