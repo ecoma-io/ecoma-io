@@ -8,6 +8,7 @@ import { Plugin } from '@opencode/plugin';
 import { loadConfig, warnUnsupportedEvents } from './src/config';
 import type { GenerateText } from './src/executor';
 import {
+  applyBlockFeedback,
   buildSessionHookInput,
   buildToolHookInput,
   collectAdditionalContext,
@@ -162,6 +163,7 @@ export default Plugin.define({
         input,
         generate,
       );
+      applyBlockFeedback(event, findBlockResult(results));
       logResults(eventName, results);
     });
 

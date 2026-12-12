@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  applyBlockFeedback,
   buildSessionHookInput,
   buildToolHookInput,
   collectAdditionalContext,
@@ -8,7 +9,7 @@ import {
   findUpdatedInput,
   toRecord,
 } from './events';
-import type { HookResult } from './types';
+import type { HookResult, ToolFeedbackEvent } from './types';
 
 describe('buildToolHookInput', () => {
   it('maps OpenCode tool event data to Claude hook input', () => {
@@ -91,5 +92,78 @@ describe('toRecord', () => {
     expect(toRecord(null)).toEqual({});
     expect(toRecord([1, 2])).toEqual({});
     expect(toRecord(undefined)).toEqual({});
+  });
+});
+
+describe('applyBlockFeedback', () => {
+  it('appends the block reason to string content of a completed result', () => {
+    const event: ToolFeedbackEvent = {
+      status: 'completed',
+      result: { content: 'lint ran' },
+    };
+
+    applyBlockFeedback(event, { action: 'block', reason: 'no writes' });
+
+    expect(event.result.content).toBe('lint ran\n\n[claude-hooks] no writes');
+  });
+
+  it('appends a text item to array content of a completed result', () => {
+    const event: ToolFeedbackEvent = {
+      status: 'completed',
+      result: { content: [{ type: 'text', text: 'out' }] },
+    };
+
+    applyBlockFeedback(event, { action: 'block', reason: 'bad' });
+
+    expect(event.result.content).toEqual([
+      { type: 'text', text: 'out' },
+      { type: 'text', text: '[claude-hooks] bad' },
+    ]);
+  });
+
+  it('creates string content when a completed result has none', () => {
+    const event: ToolFeedbackEvent = {
+      status: 'completed',
+      result: {},
+    };
+
+    applyBlockFeedback(event, { action: 'block', reason: 'bad' });
+
+    expect(event.result.content).toBe('[claude-hooks] bad');
+  });
+
+  it('appends the block reason to the error message of an errored call', () => {
+    const event: ToolFeedbackEvent = {
+      status: 'error',
+      error: { message: 'tool failed' },
+    };
+
+    applyBlockFeedback(event, { action: 'block', reason: 'check logs' });
+
+    expect(event.error.message).toBe(
+      'tool failed\n\n[claude-hooks] check logs',
+    );
+  });
+
+  it('defaults the reason when the block result has none', () => {
+    const event: ToolFeedbackEvent = {
+      status: 'completed',
+      result: { content: 'out' },
+    };
+
+    applyBlockFeedback(event, { action: 'block' });
+
+    expect(event.result.content).toBe('out\n\n[claude-hooks] Blocked by hook');
+  });
+
+  it('leaves the event untouched when no result blocks', () => {
+    const event: ToolFeedbackEvent = {
+      status: 'completed',
+      result: { content: 'out' },
+    };
+
+    applyBlockFeedback(event, undefined);
+
+    expect(event.result).toEqual({ content: 'out' });
   });
 });

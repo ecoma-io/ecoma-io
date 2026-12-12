@@ -106,6 +106,59 @@ describe('executeHook with command handler', () => {
     expect(result).toEqual({ action: 'allow' });
   });
 
+  it('carries plain SessionStart stdout as additional context on exit 0', async () => {
+    const handler: CommandHandler = {
+      type: 'command',
+      command:
+        "printf 'workspace (root): the workspace\nlibs/ui: ui library\n'",
+    };
+
+    const result = await executeHook(handler, {
+      ...input,
+      hook_event_name: 'SessionStart',
+    });
+
+    expect(result).toEqual({
+      action: 'allow',
+      additionalContext: 'workspace (root): the workspace\nlibs/ui: ui library',
+    });
+  });
+
+  it('carries plain UserPromptSubmit stdout as additional context on exit 0', async () => {
+    const handler: CommandHandler = {
+      type: 'command',
+      command: 'echo remember the deployment checklist',
+    };
+
+    const result = await executeHook(handler, {
+      ...input,
+      hook_event_name: 'UserPromptSubmit',
+    });
+
+    expect(result).toEqual({
+      action: 'allow',
+      additionalContext: 'remember the deployment checklist',
+    });
+  });
+
+  it('prefers JSON additionalContext over raw stdout on context events', async () => {
+    const handler: CommandHandler = {
+      type: 'command',
+      command:
+        'echo \'{"hookSpecificOutput":{"additionalContext":"structured"}}\'',
+    };
+
+    const result = await executeHook(handler, {
+      ...input,
+      hook_event_name: 'SessionStart',
+    });
+
+    expect(result).toEqual({
+      action: 'allow',
+      additionalContext: 'structured',
+    });
+  });
+
   it('reports an error without blocking on other exit codes', async () => {
     const handler: CommandHandler = {
       type: 'command',

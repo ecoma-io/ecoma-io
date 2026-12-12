@@ -1,4 +1,42 @@
-import type { ClaudeHookEventName, HookInput, HookResult } from './types';
+import type {
+  ClaudeHookEventName,
+  HookInput,
+  HookResult,
+  HookToolContent,
+  HookToolResult,
+  ToolFeedbackEvent,
+} from './types';
+
+const FEEDBACK_PREFIX = '[claude-hooks]';
+
+function appendFeedback(
+  content: HookToolResult['content'],
+  reason: string,
+): HookToolResult['content'] {
+  const line = `${FEEDBACK_PREFIX} ${reason}`;
+  if (!content) return line;
+  if (typeof content === 'string') return `${content}\n\n${line}`;
+  return [...content, { type: 'text', text: line } satisfies HookToolContent];
+}
+
+export function applyBlockFeedback(
+  event: ToolFeedbackEvent,
+  block: HookResult | undefined,
+): void {
+  if (!block) return;
+  const reason = block.reason ?? 'Blocked by hook';
+  if (event.status === 'completed') {
+    event.result = {
+      ...event.result,
+      content: appendFeedback(event.result.content, reason),
+    };
+    return;
+  }
+  event.error = {
+    ...event.error,
+    message: `${event.error.message}\n\n${FEEDBACK_PREFIX} ${reason}`,
+  };
+}
 
 export interface ToolEventData {
   sessionId: string;

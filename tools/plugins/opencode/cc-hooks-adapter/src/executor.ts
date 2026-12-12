@@ -45,6 +45,19 @@ function outputToResult(output: HookOutput | null): HookResult {
   };
 }
 
+const CONTEXT_STDOUT_EVENTS: ReadonlySet<string> = new Set([
+  'SessionStart',
+  'UserPromptSubmit',
+]);
+
+function plainStdoutContext(
+  eventName: string,
+  stdout: string,
+): string | undefined {
+  if (!CONTEXT_STDOUT_EVENTS.has(eventName)) return undefined;
+  return stdout.trim() || undefined;
+}
+
 function interpolateEnvVars(value: string): string {
   return value.replace(
     /\$([A-Z_][A-Z0-9_]*)/g,
@@ -120,7 +133,12 @@ async function runCommand(
 
       if (code === 0) {
         const output = parseHookOutput(stdout);
-        resolve(outputToResult(output));
+        const result = outputToResult(output);
+        if (!output) {
+          const context = plainStdoutContext(input.hook_event_name, stdout);
+          if (context) result.additionalContext = context;
+        }
+        resolve(result);
       } else if (code === 2) {
         resolve({ action: 'block', reason: stderr || 'Blocked by hook' });
       } else {
