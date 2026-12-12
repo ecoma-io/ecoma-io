@@ -45,6 +45,35 @@ func TestBlocksChainedGitPush(t *testing.T) {
 	}
 }
 
+func TestAllowsChainedNonGitCommands(t *testing.T) {
+	decision := evaluate(t, map[string]any{"command": "cd /tmp && go build ."})
+	if decision.Action != guard.Allow {
+		t.Fatalf("action = %q (reason %q), want allow", decision.Action, decision.Reason)
+	}
+}
+
+func TestAllowsWindowsGitExeStandalone(t *testing.T) {
+	decision := evaluate(t, map[string]any{"command": "git.exe push origin main"})
+	if decision.Action != guard.Allow {
+		t.Fatalf("action = %q (reason %q), want allow", decision.Action, decision.Reason)
+	}
+}
+
+func TestBlocksWindowsGitExeBypassForms(t *testing.T) {
+	for _, command := range []string{
+		"git.exe commit --no-verify -m x",
+		"GIT.EXE update-ref refs/heads/main abc",
+		`cmd /c "git push"`,
+		`bash.exe -c "git push"`,
+		"git add . && git.exe push",
+	} {
+		decision := evaluate(t, map[string]any{"command": command})
+		if decision.Action != guard.Block {
+			t.Fatalf("command %q: action = %q (reason %q), want block", command, decision.Action, decision.Reason)
+		}
+	}
+}
+
 func TestBlocksFlatCommitTreePayloads(t *testing.T) {
 	decision := evaluate(t, map[string]any{"command": "git commit-tree HEAD^{tree} -m x"})
 	if decision.Action != guard.Block || !strings.Contains(decision.Reason, "commit-tree") {
@@ -87,6 +116,13 @@ func TestFallbackPreFilterBlocksHookBypassingSubcommandsAndEnvWrappedForms(t *te
 		"git update-ref refs/heads/main abc",
 		"git replace HEAD HEAD~1",
 		"git filter-branch --tree-filter 'rm -f x' HEAD",
+		"git am 0001.patch",
+		"git reset --hard HEAD~1",
+		"git apply 0001.patch",
+		"git symbolic-ref HEAD refs/heads/main",
+		"git symbolic-ref --short HEAD",
+		"git branch -f main abc123",
+		"git tag -f v1 abc123",
 		"env -i git update-ref refs/heads/main abc",
 		"command -p git update-ref refs/heads/main abc",
 		"gh pr create --body-file x.md",

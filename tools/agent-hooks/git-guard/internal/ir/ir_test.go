@@ -16,6 +16,56 @@ func TestNormalizeArgv0ReturnsPlainBinaryName(t *testing.T) {
 	}
 }
 
+func TestTokenBasenameStripsExeSuffixCaseInsensitively(t *testing.T) {
+	cases := map[string]string{
+		"git":            "git",
+		"git.exe":        "git",
+		"GIT.EXE":        "GIT",
+		"Git.Exe":        "Git",
+		"/usr/bin/git":   "git",
+		"/x/git.exe":     "git",
+		"env.exe":        "env",
+		"/usr/bin/env":   "env",
+		"gite.exe":       "gite",
+		"git.exe.bak":    "git.exe.bak",
+		"git.sh":         "git.sh",
+		".exe":           ".exe",
+		"exe":            "exe",
+		"C:/x/git.exe":   "git",
+		"C:\\x\\git.exe": "C:\\x\\git",
+	}
+	for token, want := range cases {
+		if got := ir.TokenBasename(token); got != want {
+			t.Fatalf("TokenBasename(%q) = %q, want %q", token, got, want)
+		}
+	}
+}
+
+func TestIsGitBinaryAcceptsWindowsAndPathQualifiedForms(t *testing.T) {
+	for _, token := range []string{"git", "git.exe", "GIT.EXE", "Git", "/usr/bin/git", "C:/Program Files/Git/bin/git.exe"} {
+		if !ir.IsGitBinary(token) {
+			t.Fatalf("token %q not reported as git binary", token)
+		}
+	}
+	for _, token := range []string{"gitex", "gite.exe", "git.exe.bak", "git.sh", "gitbot", "mygit", "github-cli", "/usr/bin/gitt", "GITX.EXE"} {
+		if ir.IsGitBinary(token) {
+			t.Fatalf("token %q unexpectedly reported as git binary", token)
+		}
+	}
+}
+
+func TestNormalizeArgv0UnwrapsExeWrapperForms(t *testing.T) {
+	for _, argv := range [][]string{
+		{"env.exe", "git", "commit"},
+		{"timeout.exe", "30", "git", "push"},
+		{"C:/Program Files/Git/usr/bin/env.exe", "git", "commit"},
+	} {
+		if name, ok := ir.NormalizeArgv0(argv); !ok || !ir.IsGitBinary(name) {
+			t.Fatalf("argv %q: name = %q/%v, want git binary", argv, name, ok)
+		}
+	}
+}
+
 func TestNormalizeArgv0StripsAllowedWrapperPrefixes(t *testing.T) {
 	for _, argv := range [][]string{
 		{"env", "git", "commit"},
@@ -72,6 +122,10 @@ func TestFindGitSubcommandFindsSubcommandAfterGlobalOptions(t *testing.T) {
 		{[]string{"sudo", "git", "push"}, 2, "push"},
 		{[]string{"/usr/bin/git", "commit"}, 1, "commit"},
 		{[]string{"/usr/bin/git", "-C", "sub", "push"}, 3, "push"},
+		{[]string{"git.exe", "commit"}, 1, "commit"},
+		{[]string{"GIT.EXE", "push"}, 1, "push"},
+		{[]string{"git.exe", "-C", "sub", "commit"}, 3, "commit"},
+		{[]string{"git.exe", "COMMIT"}, 1, "COMMIT"},
 	}
 	for _, testCase := range cases {
 		index, name, ok := ir.FindGitSubcommand(testCase.argv)
