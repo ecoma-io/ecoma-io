@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "audit-trail-business",
+  "sourceRoot": "libs/contexts/audit-trail/business/src",
+  "projectType": "library",
+  "tags": ["context:audit-trail", "kind:domain", "layer:business"],
+  "metadata": {
+    "description": "Audit Trail business layer: segmented append-only hash chains, retention classes and chain verification.",
+    "purpose": "Own the tamper-evident audit model of Audit Trail; every committed state satisfies the approved invariants.",
+    "responsibilities": [
+      "Chain Segment aggregate: append-only hash-linked records per retention class.",
+      "Hash-chain linking and segment verification rules.",
+      "Segment seal and expiry policies (size, age, retention class).",
+      "Repository port with optimistic concurrency.",
+      "Domain events and semantic identities of the context."
+    ],
+    "nonResponsibilities": [
+      "No commands, queries or handlers.",
+      "No hash algorithm implementation, anchor vault or subject key adapter.",
+      "No service composition or application wiring.",
+      "No cross-context reads of upstream event streams."
+    ]
+  }
+}
