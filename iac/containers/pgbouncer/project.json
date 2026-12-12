@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "pgbouncer-container",
+  "projectType": "application",
+  "tags": ["kind:infra"],
+  "metadata": {
+    "description": "Pgbouncer 1.26.1 image built as a static musl binary running on a scratch root.",
+    "purpose": "Serve the pinned transaction-mode pooler binary that platform stacks run with uploaded config files.",
+    "responsibilities": [
+      "Pin alpine 3.22 by digest as the static build stage.",
+      "Compile pgbouncer 1.26.1 from the pinned GitHub release tarball as a static musl binary.",
+      "Compile a minimal TCP healthcheck binary and copy both onto a scratch root.",
+      "Expose port 6432 and run pgbouncer as a non-root numeric user.",
+      "Build ecoma-pgbouncer:1.26.1 locally so platform stacks consume the same binary."
+    ],
+    "nonResponsibilities": [
+      "Does not render pgbouncer.ini or userlist.txt; platform programs upload them at container creation.",
+      "Does not publish, push or sign the image to a registry.",
+      "Does not manage networks, TLS client settings or backend topology.",
+      "Does not bump the pgbouncer version; an upgrade requires a new compatibility research pass first."
+    ]
+  },
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker build -f Dockerfile -t ecoma-pgbouncer:1.26.1 .",
+        "cwd": "iac/containers/pgbouncer"
+      },
+      "cache": false
+    }
+  }
+}
