@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "name": "audit-trail-infrastructure",
+  "sourceRoot": "libs/contexts/audit-trail/infrastructure/src",
+  "projectType": "library",
+  "tags": ["context:audit-trail", "kind:domain", "layer:infrastructure"],
+  "implicitDependencies": [
+    "audit-trail-business",
+    "audit-trail-executor",
+    "business-primitives",
+    "executor-primitives"
+  ],
+  "metadata": {
+    "description": "Audit Trail infrastructure layer: chain segment store, anchor vault, subject key vault and legal hold registry.",
+    "purpose": "Provide working port adapters for Audit Trail use cases; translation only, no business decisions.",
+    "responsibilities": [
+      "Chain segment persistence adapter with optimistic concurrency.",
+      "Write-once anchor vault simulating WORM anchoring.",
+      "Subject key vault and legal hold registry adapters."
+    ],
+    "nonResponsibilities": [
+      "No domain logic or policy decisions.",
+      "No service composition or application wiring.",
+      "No real database, object storage or KMS integration."
+    ]
+  }
+}
