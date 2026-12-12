@@ -7,7 +7,10 @@ summary: Mọi source event phát ra trong một cửa sổ phải có đúng m�
   audit-record; reconcile job đếm đối chiếu, chênh lệch phát
   audit-completeness-drift.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: drift
+    path: libs/contexts/audit-trail/executor/src/audit-handlers.ts
+    symbol: createVerifyAuditChainHandler
 invariant:
   statement: Mọi source event của các context upstream trong một cửa sổ thời gian
     phải có đúng một audit-record tương ứng; a1 đảm bảo per-event idempotent, a5

@@ -27,7 +27,10 @@ relations:
   - type: enforces
     target: consent-evidence:invariant:ce1-artifact-immutable
     provenance: *a1
-sourceMappings: []
+sourceMappings:
+  - role: aggregate
+    path: libs/contexts/consent-evidence/business/src/consent-artifact.ts
+    symbol: ConsentArtifact
 provenance:
   origin: authored
   author: agent

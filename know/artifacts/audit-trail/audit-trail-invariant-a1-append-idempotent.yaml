@@ -6,7 +6,13 @@ status: approved
 summary: Mỗi source event được append thành đúng một audit-record; replay cùng
   eventId trả applied:false thay vì lỗi hoặc bản ghi kép.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: replay
+    path: libs/contexts/audit-trail/executor/src/audit-handlers.ts
+    symbol: appendAuditRecord
+  - role: append
+    path: libs/contexts/audit-trail/business/src/chain-segment.ts
+    symbol: ChainSegment.append
 invariant:
   statement: Mỗi source event được append thành đúng một audit-record; replay cùng
     eventId trả applied:false thay vì lỗi hoặc bản ghi kép.

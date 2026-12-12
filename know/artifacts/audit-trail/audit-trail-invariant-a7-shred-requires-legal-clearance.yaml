@@ -6,7 +6,10 @@ status: approved
 summary: crypto-shred-subject chỉ thực thi khi có clearance pháp lý (mã vụ việc)
   — erasure là hành động một chiều nên phải qua review trước.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: clearance
+    path: libs/contexts/audit-trail/executor/src/audit-handlers.ts
+    symbol: createCryptoShredSubjectHandler
 invariant:
   statement: Lệnh crypto-shred-subject bị từ chối nếu không kèm clearance pháp lý
     (reference vụ review); drop key per-subject là một chiều không đảo ngược nên

@@ -6,7 +6,10 @@ status: approved
 summary: Chỉnh sửa hoặc xóa bất kỳ audit-record nào giữa chuỗi đều làm
   verify-audit-chain fail đúng tại vị trí bị tác động.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: verify
+    path: libs/contexts/audit-trail/business/src/chain.ts
+    symbol: verifySegment
 invariant:
   statement: Mọi sửa/xoá/thêm bản ghi trái phép trong segment chưa expire bị phát
     hiện qua hash-chain + anchor WORM khi verify; segment đã expire qua đường

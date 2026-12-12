@@ -6,7 +6,13 @@ status: approved
 summary: Consent-artifact append-only tuyệt đối — không tồn tại đường update hay
   delete; sửa consent = artifact mới.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: append
+    path: libs/contexts/consent-evidence/business/src/consent-artifact.ts
+    symbol: ConsentArtifact.append
+  - role: store
+    path: libs/contexts/consent-evidence/infrastructure/src/consent-artifact-store.ts
+    symbol: createConsentArtifactRepository
 invariant:
   statement: Artifact row append-only — không update hay xoá nội dung sau khi
     append (mọi thay đổi consent là artifact mới); erasure (DSAR) đáp ứng bằng

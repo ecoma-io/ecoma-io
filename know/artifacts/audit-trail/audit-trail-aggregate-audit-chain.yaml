@@ -73,7 +73,10 @@ relations:
   - type: emits
     target: audit-trail:domain-event:audit-completeness-drift
     provenance: *a1
-sourceMappings: []
+sourceMappings:
+  - role: aggregate
+    path: libs/contexts/audit-trail/business/src/chain-segment.ts
+    symbol: ChainSegment
 provenance:
   origin: authored
   author: agent

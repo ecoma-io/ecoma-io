@@ -6,7 +6,10 @@ status: approved
 summary: Device revoked bị loại khỏi mọi access decision — check pipeline đọc
   trust-status là eventual detection.
 relations: []
-sourceMappings: []
+sourceMappings:
+  - role: trust-status
+    path: libs/contexts/device/business/src/device.ts
+    symbol: Device.trustStatus
 invariant:
   statement: Mọi access decision không được coi device revoked là trusted; sau
     device-revoked, trust-status pipeline lan truyền trạng thái revoked
