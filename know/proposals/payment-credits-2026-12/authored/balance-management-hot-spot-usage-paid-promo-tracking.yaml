@@ -1,0 +1,24 @@
+id: balance-management:hot-spot:usage-paid-promo-tracking
+kind: hot-spot
+title: Usage balance có cần tracking paid/promo riêng
+context: balance-management
+summary: Usage Balance là một số duy nhất — sau convert-earning, nguồn gốc
+  paid/promo mất dấu; revenue recognition (#deferred), chargeback statement và
+  refund-to-source tương lai đều không tính được trên balance trộn.
+relations: []
+sourceMappings: []
+hotSpot:
+  question: Usage account có cần sub-tracking paid/promo không — lot-based (mỗi
+    credit mang origin lot, burn FIFO) hay hai sub-balance paid/promo với promo
+    burn trước và consumption-debited mang breakdown?
+  owner: John Martin
+  evidenceNeeded: Yêu cầu báo cáo tài chính TT200 về deferred revenue; nhu cầu
+    statement burn-per-invoice của buyer enterprise; chi phí phức tạp aggregate
+    (hiện một số + absorbedTotal); kịch bản refund-to-source (MOTO card rules)
+    nếu rail thẻ đòi hoàn về thẻ.
+status: proposed
+provenance:
+  origin: authored
+  author: agent
+  createdAt: 2026-12-12
+  approval: null
