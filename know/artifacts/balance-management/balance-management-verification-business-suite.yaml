@@ -96,7 +96,7 @@ verification:
       lot was paid out
     - EarningsAccount.releaseLotHold releases the hold and frees the held portion
     - EarningsAccount.releaseLotHold rejects a release when no open hold exists
-    - EarningsAccount.convertLot refuses conversion before the lot is twenty-one
+    - EarningsAccount.convertLot refuses conversion before the lot is fifteen
       days mature
     - EarningsAccount.convertLot converts a mature lot remainder and records the
       conversion
@@ -141,7 +141,7 @@ verification:
 provenance:
   origin: authored
   author: agent
-  createdAt: 2026-12-12
+  createdAt: 2026-12-10
   approval:
     approvedBy: John Martin
-    approvedAt: 2026-12-12
+    approvedAt: 2026-12-11
