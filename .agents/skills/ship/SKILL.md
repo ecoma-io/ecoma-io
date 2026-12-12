@@ -11,9 +11,9 @@ not "PR created"; it ends only when the `main` ruleset accepts the PR. Steps:
 
 ## 1. Preflight the commits
 
-- Every commit follows Conventional Commits with a scope covering every Nx
-  project it touches (the pre-commit hook enforces this per commit — restated
-  here; owner: AGENTS.md Ship section).
+- Every commit follows Conventional Commits, and the whole PR belongs to
+  exactly one Nx project with the scope naming it (the pre-commit hook
+  enforces this per commit — restated here; owner: AGENTS.md Ship section).
 - Every commit is signed: the pre-push gate enforces it; if it fires, fix the
   signature state before pushing, never bypass the hook.
 - Push the branch.
@@ -21,10 +21,10 @@ not "PR created"; it ends only when the `main` ruleset accepts the PR. Steps:
 ## 2. Preflight the title and body (same gates CI applies)
 
 - Title: written like a commit subject (English-only, present-imperative,
-  ASCII-only header, scope = covered projects). Preflight locally with the
+  ASCII-only header, scope = the single project). Preflight locally with the
   repo CLI (git-guard-safe single command; validates conventional form,
-  breaking marks, highest bump type, and scope coverage against the real
-  base..head diff — restatement; owner: AGENTS.md Ship section):
+  breaking marks, highest bump type, and the single-project scope against the
+  real base..head diff — restatement; owner: AGENTS.md Ship section):
 
   ```bash
   go run ./tools/cli/devtools commit-check pr --title "<title>" --base main --head <branch>

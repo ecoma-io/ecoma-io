@@ -24,9 +24,11 @@ export const config: UserConfig = {
     // Từ nay mọi commit phải có scope; phạm vi hợp lệ do nx-scopes/scope-enum
     // quyết định, rule này chỉ cấm thiếu scope hoàn toàn.
     'scope-empty': [RuleConfigSeverity.Error, 'never'],
-    // Scope = tên project Nx kèm scope ngoài project; rule liệt kê project
-    // bằng walk project.json với workspace root là process.cwd() của runner
-    // commitlint (thay @commitlint/config-nx-scopes vốn spawn graph Nx).
+    // Scope = đúng một tên project Nx (một commit một project — owner:
+    // AGENTS.md Ship); extras `deps`/`release` nằm ngoài project. Rule liệt
+    // kê project bằng walk project.json với workspace root là process.cwd()
+    // của runner commitlint (thay @commitlint/config-nx-scopes vốn spawn
+    // graph Nx).
     'nx-scopes/scope-enum': [
       RuleConfigSeverity.Error,
       'always',
