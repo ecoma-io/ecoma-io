@@ -4,19 +4,34 @@
   "projectType": "application",
   "tags": ["kind:iac"],
   "metadata": {
-    "description": "PostgreSQL 18.7 image with TimescaleDB, pgvector, pgvectorscale, bloom and pg_fts (BM25) instaled and activated.",
+    "description": "PostgreSQL 18.7 image with TimescaleDB, pgvector, pgvectorscale, bloom and pg_fts (BM25) installed and activated.",
     "purpose": "Produce a pinned PostgreSQL image with every platform extension activated in the default database at first boot.",
     "responsibilities": [
-      "Pin base timescale/timescaledb-ha:pg18.7-ts2.32.2-r634.1, which ships TimescaleDB, pgvector, pgvectorscale and bloom.",
-      "Build pg_fts 1.18.4 from source in a builder stage and copy the installed artifacts into the final image.",
+      "Pin official postgres 18.7 (18-trixie) by digest as the postgres filesystem source.",
+      "Overlay the JIT-purged postgres filesystem onto pinned debian:trixie-slim as the runtime base.",
+      "Re-declare PATH, LANG, PGDATA, entrypoint, stop signal and healthcheck on the slim base.",
+      "Copy pinned TimescaleDB 2.32.2, pgvector 0.8.7 and pgvectorscale 0.9.1 artifacts from the timescaledb-ha builder stage.",
+      "Rely on bloom from the official image contrib set.",
+      "Build pg_fts 1.18.4 from source in the builder stage and copy the installed artifacts into the final image.",
+      "Purge the LLVM JIT toolchain and the Debian perl stack, then append preload and jit settings to the conf sample.",
       "Activate timescaledb, vector, vectorscale, bloom and pg_fts in the default DB via docker-entrypoint-initdb.d.",
-      "Ship the Dockerfile for ecoma-io/postgresql:18.7-ts2.32.2; wiring it as an Nx build target is planned, not in place."
+      "Build ecoma-postgresql:pg18.7-ts2.32.2 locally so dependent images and stacks consume the same extension set."
     ],
     "nonResponsibilities": [
-      "Does not build TimescaleDB, pgvector, pgvectorscale or bloom; they come preinstalled in the pinned base image.",
+      "Does not build TimescaleDB, pgvector or pgvectorscale; artifacts come from the builder stage image.",
       "Does not publish, push or sign the image to a registry.",
       "Does not manage runtime deployments, volumes, replication or backups.",
       "Does not bump extension or PostgreSQL versions; an upgrade requires a new compatibility research pass first."
     ]
+  },
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker build -f Dockerfile -t ecoma-postgresql:pg18.7-ts2.32.2 .",
+        "cwd": "iac/containers/postgresql"
+      },
+      "cache": false
+    }
   }
 }
