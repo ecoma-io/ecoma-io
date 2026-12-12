@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "openobserve-container",
+  "projectType": "application",
+  "tags": ["kind:infra"],
+  "metadata": {
+    "description": "OpenObserve v1.2.0 image carrying the pinned official binary and only its runtime libraries on a scratch root.",
+    "purpose": "Serve the pinned local-mode observability binary that platform stacks run with environment configuration.",
+    "responsibilities": [
+      "Pin openobserve/openobserve v1.2.0 by digest as the binary and library source.",
+      "Copy the binary, its linker, needed libraries, NSS modules, CA certs and /tmp onto a scratch root.",
+      "Compile a minimal TCP healthcheck binary and copy it onto the scratch root.",
+      "Declare ZO_DATA_DIR and ZO_HTTP_PORT defaults, expose port 5080 and mount /data as a volume.",
+      "Build ecoma-openobserve:v1.2.0 locally so platform stacks consume the same binary."
+    ],
+    "nonResponsibilities": [
+      "Does not build OpenObserve from source; the binary comes from the pinned official image.",
+      "Does not publish, push or sign the image to a registry.",
+      "Does not configure storage backends, credentials or ingest routing; platform programs set the ZO environment.",
+      "Does not bump the OpenObserve version; an upgrade requires a new compatibility research pass first."
+    ]
+  },
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker build -f Dockerfile -t ecoma-openobserve:v1.2.0 .",
+        "cwd": "iac/containers/openobserve"
+      },
+      "cache": false
+    }
+  }
+}
