@@ -189,6 +189,7 @@ Classify every test by what runs real — its dependency graph and execution bou
 
 ### Ship
 
+- The `ship` and `steward` skills own the `/ship` and `/steward` command names: `.claude/settings.json` sets `CLAUDE_CODE_DISABLE_SHIP=1`, which the Claude Code host consumes to turn off its built-in commands of those names so the repo skills load instead — no repo code reads the variable.
 - Commits follow Conventional Commits, enforced by commitlint: English-only, present-imperative subject, ASCII-only header, scope = the Nx project the change belongs to (or `release`/`deps`).
 - Review findings never fail CI: after CI goes green (and before/at merge), fetch and adjudicate them via the `gh-pr-review-findings` skill (`devtools pr-findings <pr>`).
 - PR titles are validated by the same commitlint rules in CI — write them like a commit subject. PR body must write in vietnamese

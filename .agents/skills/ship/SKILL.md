@@ -1,6 +1,6 @@
 ---
 name: ship
-description: "Open a pull request from the current branch and drive it to merge-ready: preflight the title and body against the same gates CI applies, create the PR with gh pr create and auto-merge, then babysit it through CI and review findings until the main branch ruleset lets it merge. USE WHEN the user says ship, asks to create or open a pull request, wants the current work turned into a PR, or asks to get that new PR merged — an already-open PR belongs to pr-babysitting. EXAMPLES: 'ship this', 'create a PR for these commits', 'open a PR and get it merged', 'turn this branch into a PR', 'ship and babysit it until mergeable'."
+description: "Open a pull request from the current branch and drive it to merge-ready: preflight the title and body against the same gates CI applies, create the PR with gh pr create and auto-merge, then babysit it through CI and review findings until the main branch ruleset lets it merge. USE WHEN the user says ship, asks to create or open a pull request, wants the current work turned into a PR, or asks to get that new PR merged — an already-open PR belongs to steward. EXAMPLES: 'ship this', 'create a PR for these commits', 'open a PR and get it merged', 'turn this branch into a PR', 'ship and babysit it until mergeable'."
 ---
 
 # Ship (open the PR, then drive it to merge-ready)
@@ -52,7 +52,7 @@ gh pr merge <pr> --auto --squash
 
 ## 4. Babysit until merge-ready
 
-Hand the PR to the `pr-babysitting` skill (CI loop + findings loop). The PR is
+Hand the PR to the `steward` skill (CI loop + findings loop). The PR is
 merge-ready only when ALL of the following hold — restatement; owner: the
 repo's `main` ruleset. Verify live before relying on this list:
 

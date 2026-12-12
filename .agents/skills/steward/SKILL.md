@@ -1,9 +1,9 @@
 ---
-name: pr-babysitting
-description: "Drive an existing pull request through its remaining lifecycle until merge-ready: watch CI with gh-ci-watch, triage and fix CI failures with its failure-mode table, fetch and adjudicate review findings with gh-pr-review-findings, and end at the merge-ready check owned by the ship skill. USE WHEN the PR already exists and needs its CI failures fixed, when review findings must be addressed, when a green CI is not the end of the story, or when asked to babysit a PR until it can merge. EXAMPLES: 'babysit PR 35', 'fix the CI failures on our PR', 'the PR is green — handle the findings', 'keep working this PR until it is merge-ready', 'address the review feedback and get it green'."
+name: steward
+description: "Drive an existing pull request through its remaining lifecycle until merge-ready: watch CI with gh-ci-watch, triage and fix CI failures with its failure-mode table, fetch and adjudicate review findings with gh-pr-review-findings, and end at the merge-ready check owned by the ship skill. USE WHEN the PR already exists and needs its CI failures fixed, when review findings must be addressed, when a green CI is not the end of the story, or when asked to steward or babysit a PR until it can merge. EXAMPLES: 'steward PR 35', 'babysit PR 35', 'fix the CI failures on our PR', 'the PR is green — handle the findings', 'keep working this PR until it is merge-ready', 'address the review feedback and get it green'."
 ---
 
-# PR Babysitting (the loop agents abandon halfway)
+# Steward (the loop agents abandon halfway)
 
 Agents treat a green CI run or a fetched findings report as the end. Both are
 mid-loop states: a push to fix findings re-triggers CI, and a green run says
