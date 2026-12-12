@@ -20,7 +20,7 @@
     ],
     "nonResponsibilities": [
       "Does not format or lint files (handled by lint-hook).",
-      "Does not map workspace projects for agent context (handled by projects-map-hook).",
+      "Does not map workspace projects for agent context (handled by repo-map-hook).",
       "Does not register or sync hook configuration (settings.json entries are hand-maintained in the repository).",
       "Does not verify signatures of unpushed commits (handled by devtools sign-check).",
       "Does not judge pull request titles (owned by commitlint in CI).",

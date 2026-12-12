@@ -1,10 +1,10 @@
 // Package strategicmap quét artifact canonical dưới know/artifacts của
 // knowledge engine và render bản đồ chiến lược: một dòng mỗi subdomain với
 // tier và các bounded context implements nó. Nguồn sự thật là YAML canonical,
-// không qua knowledge CLI — cùng triết lý với projects-map (project.json là
+// không qua knowledge CLI — cùng triết lý với repo-map (project.json là
 // nguồn, không phải Nx).
 //
-// Fail-loud theo tiền lệ projects-map: YAML hỏng hoặc artifact thiếu id/kind
+// Fail-loud theo tiền lệ repo-map: YAML hỏng hoặc artifact thiếu id/kind
 // phải trả lỗi thay vì im lặng thu nhỏ bản đồ; know validate (CI) là chủ ngữ
 // nghĩa schema, hook chỉ parse ở mức cấu trúc và render defensive — tier lạ
 // hoặc context thiếu edge được hiển thị thành nhóm riêng, không crash.

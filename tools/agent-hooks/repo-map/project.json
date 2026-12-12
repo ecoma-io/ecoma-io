@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "repo-map-hook",
+  "sourceRoot": "tools/agent-hooks/repo-map",
+  "projectType": "application",
+  "tags": ["kind:tooling"],
+  "metadata": {
+    "description": "Hook that prints the workspace directory tree with Nx project descriptions into agent context.",
+    "purpose": "Give agents a hierarchical repo map at session start: directories as a tree with project descriptions from project.json.",
+    "responsibilities": [
+      "Walk from the nx.json directory through dot-dirs; skip node_modules, dist, out-tsc, coverage, .git and .nx by name.",
+      "Skip the generated .claude and .opencode mirrors by name; their sources stay in .agents.",
+      "Treat each project.json directory as a boundary: emit it and stop descent there.",
+      "Always descend below the workspace root so the root project coexists with subprojects.",
+      "Render a deterministic markdown bullet tree (alphabetical at every level, os.ReadDir order); files are never listed.",
+      "Exit 1 on an unreadable directory or malformed manifest; a broken manifest must never silently shrink the map."
+    ],
+    "nonResponsibilities": [
+      "Does not list files — file discovery is the agent's Glob/Grep work.",
+      "Does not run or depend on the Nx graph or Nx CLI.",
+      "Does not render the domain/strategic map (handled by strategic-map-hook).",
+      "Does not format or lint files (handled by lint-hook).",
+      "Does not block git commands (handled by git-guard-hook).",
+      "Does not resolve project targets — Nx plugin inference owns that.",
+      "Does not install or sync agent hook configuration (handled by devtools install)."
+    ]
+  }
+}
