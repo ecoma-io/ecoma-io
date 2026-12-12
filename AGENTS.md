@@ -130,7 +130,7 @@ Before working in an area, invoke the relevant repository skill (authored under 
 ### Implement
 
 - Apply Engineering Discipline throughout; comments follow the Code Comments policy.
-- Write every scratch artifact — temporary scripts, throwaway code, research notes and other disposable files — to `tmp/` at the workspace root; never write agent-authored files anywhere outside the workspace, except where an owning workflow mandates a specific path (e.g. the Ship-section `/tmp/pr-body.md` preflight).
+- Write every scratch artifact — temporary scripts, throwaway code, research notes and other disposable files — to a gitignored `tmp/` directory inside the workspace (the workspace root's or the project's own); never write agent-authored files anywhere outside the workspace, except where an owning workflow mandates a specific path (e.g. the Ship-section `/tmp/pr-body.md` preflight).
 
 ### Test
 
