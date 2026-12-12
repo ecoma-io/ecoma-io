@@ -612,6 +612,65 @@ describe('validateGraphSemantics', () => {
     expect(validateGraphSemantics(consistent)).toEqual([]);
   });
 
+  it('flags live relations pointing at superseded artifacts', () => {
+    const stale = buildGraph([
+      artifact('identity:use-case:uc27', 'use-case', {
+        relations: [{ type: 'handles', target: 'identity:command:verify-otp' }],
+      }),
+      artifact('identity:command:verify-otp', 'command', {
+        status: 'superseded',
+        supersededBy: 'identity:command:verify-otp-v2',
+      }),
+      artifact('identity:command:verify-otp-v2', 'command', {
+        relations: [
+          { type: 'replaces', target: 'identity:command:verify-otp' },
+        ],
+      }),
+    ]);
+    expect(validateGraphSemantics(stale)).toEqual([
+      {
+        artifactId: 'identity:use-case:uc27',
+        path: 'relations',
+        message:
+          '"handles" from "identity:use-case:uc27" points at superseded artifact "identity:command:verify-otp" — retarget the successor named by its supersededBy.',
+      },
+    ]);
+
+    const successor = buildGraph([
+      artifact('identity:command:verify-otp', 'command', {
+        status: 'superseded',
+        supersededBy: 'identity:command:verify-otp-v2',
+      }),
+      artifact('identity:command:verify-otp-v2', 'command', {
+        relations: [
+          { type: 'replaces', target: 'identity:command:verify-otp' },
+        ],
+      }),
+    ]);
+    expect(validateGraphSemantics(successor)).toEqual([]);
+
+    const deadSource = buildGraph([
+      artifact('identity:use-case:uc27', 'use-case', {
+        status: 'superseded',
+        supersededBy: 'identity:use-case:uc27-v2',
+        relations: [{ type: 'handles', target: 'identity:command:verify-otp' }],
+      }),
+      artifact('identity:use-case:uc27-v2', 'use-case', {
+        relations: [{ type: 'replaces', target: 'identity:use-case:uc27' }],
+      }),
+      artifact('identity:command:verify-otp', 'command', {
+        status: 'superseded',
+        supersededBy: 'identity:command:verify-otp-v2',
+      }),
+      artifact('identity:command:verify-otp-v2', 'command', {
+        relations: [
+          { type: 'replaces', target: 'identity:command:verify-otp' },
+        ],
+      }),
+    ]);
+    expect(validateGraphSemantics(deadSource)).toEqual([]);
+  });
+
   it('restricts names edges to terms naming model concepts', () => {
     const valid = buildGraph([
       artifact('identity:term:otp-challenge', 'term', {

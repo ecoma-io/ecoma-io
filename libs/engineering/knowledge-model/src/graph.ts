@@ -118,6 +118,17 @@ export function validateGraphSemantics(
       if (target === undefined) {
         continue;
       }
+      if (
+        target.status === 'superseded' &&
+        relation.type !== 'replaces' &&
+        artifact.status !== 'superseded'
+      ) {
+        findings.push({
+          artifactId: id,
+          path: 'relations',
+          message: `"${relation.type}" from "${id}" points at superseded artifact "${target.id}" — retarget the successor named by its supersededBy.`,
+        });
+      }
       if (relation.type === 'verifies' && artifact.kind !== 'verification') {
         findings.push({
           artifactId: id,
