@@ -80,7 +80,10 @@ const validate = defineCommand({
     const root = resolveRoot(args.root);
     const canonical = loadCanonical(root);
     const proposals = loadProposals(root);
-    const manifests = loadManifests(root);
+    const manifests = loadManifests(
+      root,
+      new Set([...canonical.files.keys(), ...proposals.files.keys()]),
+    );
     const graph = buildGraph(canonical.artifacts);
     const findings = [
       ...canonical.findings,
